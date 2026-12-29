@@ -19,6 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
@@ -26,15 +27,11 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.shifthealth.app.R
+import com.shifthealth.app.model.ThemeMode
 import com.shifthealth.app.ui.screens.DisciplineScreen
 import com.shifthealth.app.ui.screens.OverviewScreen
 import com.shifthealth.app.ui.screens.SettingsScreen
 import com.shifthealth.app.ui.screens.StatisticsScreen
-import com.shifthealth.app.ui.theme.MidnightBg
-import com.shifthealth.app.ui.theme.SkyPrimary
-import com.shifthealth.app.ui.theme.SurfaceDark
-import com.shifthealth.app.ui.theme.SurfaceElevated
-import com.shifthealth.app.ui.theme.TextSecondary
 
 private enum class ShiftHealthTab(
     val route: String,
@@ -49,7 +46,8 @@ private enum class ShiftHealthTab(
 
 @Composable
 fun ShiftHealthNavHost(
-    viewModel: ShiftHealthViewModel
+    viewModel: ShiftHealthViewModel,
+    isDarkTheme: Boolean
 ) {
     val navController = rememberNavController()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -67,10 +65,11 @@ fun ShiftHealthNavHost(
     }
 
     Scaffold(
-        containerColor = MidnightBg,
+        containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
             NavigationBar(
-                containerColor = SurfaceDark
+                containerColor = MaterialTheme.colorScheme.surface,
+                tonalElevation = 2.dp
             ) {
                 ShiftHealthTab.entries.forEach { tab ->
                     val selected = currentRoute == tab.route
@@ -92,11 +91,11 @@ fun ShiftHealthNavHost(
                             )
                         },
                         colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = SkyPrimary,
-                            selectedTextColor = SkyPrimary,
-                            indicatorColor = SurfaceElevated,
-                            unselectedIconColor = TextSecondary,
-                            unselectedTextColor = TextSecondary
+                            selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            selectedTextColor = MaterialTheme.colorScheme.primary,
+                            indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     )
                 }
@@ -111,6 +110,12 @@ fun ShiftHealthNavHost(
             composable(ShiftHealthTab.OVERVIEW.route) {
                 OverviewScreen(
                     uiState = uiState,
+                    isDarkTheme = isDarkTheme,
+                    onQuickToggleTheme = {
+                        viewModel.updateThemeMode(
+                            if (isDarkTheme) ThemeMode.LIGHT else ThemeMode.DARK
+                        )
+                    },
                     onSelectShift = { date, shift ->
                         viewModel.selectShiftForDate(date, shift)
                     },
@@ -159,6 +164,9 @@ fun ShiftHealthNavHost(
             composable(ShiftHealthTab.SETTINGS.route) {
                 SettingsScreen(
                     uiState = uiState,
+                    onUpdateThemeMode = { mode ->
+                        viewModel.updateThemeMode(mode)
+                    },
                     onUpdateStepGoal = { goal ->
                         viewModel.updateStepGoal(goal)
                     },

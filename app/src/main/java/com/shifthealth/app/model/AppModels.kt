@@ -3,6 +3,18 @@ package com.shifthealth.app.model
 import java.time.LocalDate
 import java.time.ZonedDateTime
 
+enum class ThemeMode(val code: String) {
+    SYSTEM("SYSTEM"),
+    LIGHT("LIGHT"),
+    DARK("DARK");
+
+    companion object {
+        fun fromCode(code: String?): ThemeMode {
+            return entries.firstOrNull { it.code.equals(code, ignoreCase = true) } ?: SYSTEM
+        }
+    }
+}
+
 data class BedtimeConfig(
     val enabled: Boolean,
     val hour: Int,
@@ -21,7 +33,8 @@ data class UserSettings(
     val k3Bedtime: BedtimeConfig = BedtimeConfig(enabled = true, hour = 8, minute = 45),
     val offBedtime: BedtimeConfig = BedtimeConfig(enabled = true, hour = 23, minute = 0),
     val currentStreakStartTimeMillis: Long = -1L,
-    val journeyStartDate: String = "2023-04-18"
+    val journeyStartDate: String = "2023-04-18",
+    val themeMode: ThemeMode = ThemeMode.SYSTEM
 ) {
     fun bedtimeFor(shift: ShiftType): BedtimeConfig = when (shift) {
         ShiftType.K1 -> k1Bedtime

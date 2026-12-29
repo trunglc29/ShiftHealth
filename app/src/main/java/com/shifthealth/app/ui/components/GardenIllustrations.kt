@@ -1,0 +1,827 @@
+package com.shifthealth.app.ui.components
+
+import androidx.annotation.StringRes
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.shifthealth.app.R
+import com.shifthealth.app.ui.theme.LocalGardenColors
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
+
+data class PlantGrowthStage(
+    val stageIndex: Int,
+    @StringRes val titleRes: Int,
+    @StringRes val descRes: Int
+)
+
+fun plantStageForDays(completeDays: Long): PlantGrowthStage = when {
+    completeDays <= 2L -> PlantGrowthStage(0, R.string.plant_stage_0_title, R.string.plant_stage_0_desc)
+    completeDays <= 6L -> PlantGrowthStage(1, R.string.plant_stage_1_title, R.string.plant_stage_1_desc)
+    completeDays <= 20L -> PlantGrowthStage(2, R.string.plant_stage_2_title, R.string.plant_stage_2_desc)
+    completeDays <= 59L -> PlantGrowthStage(3, R.string.plant_stage_3_title, R.string.plant_stage_3_desc)
+    completeDays <= 89L -> PlantGrowthStage(4, R.string.plant_stage_4_title, R.string.plant_stage_4_desc)
+    else -> PlantGrowthStage(5, R.string.plant_stage_5_title, R.string.plant_stage_5_desc)
+}
+
+@Composable
+fun DisciplineGardenCard(
+    completeDays: Long,
+    modifier: Modifier = Modifier
+) {
+    val gardenColors = LocalGardenColors.current
+    val isDark = gardenColors.isDark
+    val stage = plantStageForDays(completeDays)
+
+    val infiniteTransition = rememberInfiniteTransition(label = "garden_anim")
+    val swayDegrees by infiniteTransition.animateFloat(
+        initialValue = -2.6f,
+        targetValue = 2.6f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 3200, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "leaf_sway"
+    )
+    val ambientPhase by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 7000, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "ambient_particles"
+    )
+    val glowPulse by infiniteTransition.animateFloat(
+        initialValue = 0.55f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 2600, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "glow_pulse"
+    )
+
+    val skyTop = if (isDark) Color(0xFF121E18) else Color(0xFFE7F6EC)
+    val skyBottom = if (isDark) Color(0xFF1D2E25) else Color(0xFFFFF5F8)
+    val groundColor = if (isDark) Color(0xFF23382C) else Color(0xFFD8F0DF)
+    val stemColor = if (isDark) Color(0xFF66BA84) else Color(0xFF3E945B)
+    val leafLight = if (isDark) Color(0xFF83D9A0) else Color(0xFF56B874)
+    val leafDeep = if (isDark) Color(0xFF4CA36B) else Color(0xFF348850)
+    val flowerPink = if (isDark) Color(0xFFF4ADC0) else Color(0xFFEF93AD)
+    val flowerCenter = if (isDark) Color(0xFFFFE082) else Color(0xFFFFD56B)
+    val coralBerry = if (isDark) Color(0xFFF09090) else Color(0xFFE57373)
+    val potBody = if (isDark) Color(0xFFD68488) else Color(0xFFEC8F96)
+    val potRim = if (isDark) Color(0xFFE39BA0) else Color(0xFFF4A8AE)
+    val potFace = if (isDark) Color(0xFF421C22) else Color(0xFF5A252D)
+    val potBlush = if (isDark) Color(0xFFF2B3BE) else Color(0xFFFFCCD5)
+
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        shape = RoundedCornerShape(20.dp),
+        modifier = modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(stage.titleRes),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = stringResource(stage.descRes),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Surface(
+                    color = if (isDark) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.primaryContainer,
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text(
+                        text = stringResource(
+                            if (isDark) R.string.theme_garden_night_tag else R.string.theme_garden_day_tag
+                        ),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (isDark) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                    )
+                }
+            }
+
+            Canvas(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(206.dp)
+                    .clip(RoundedCornerShape(16.dp))
+            ) {
+                val w = size.width
+                val h = size.height
+                val centerX = w * 0.5f
+
+                // Sky gradient background
+                drawRect(
+                    brush = Brush.verticalGradient(listOf(skyTop, skyBottom)),
+                    size = size
+                )
+
+                // Soft horizon hill
+                drawOval(
+                    color = groundColor,
+                    topLeft = Offset(-w * 0.15f, h * 0.78f),
+                    size = Size(w * 1.3f, h * 0.45f)
+                )
+
+                // Stage 5 (90+ days) soft golden-mint halo behind the tree
+                if (stage.stageIndex >= 5) {
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            colors = listOf(
+                                (if (isDark) Color(0xFF83D9A0) else Color(0xFFFFD6E4)).copy(alpha = 0.28f * glowPulse),
+                                Color.Transparent
+                            ),
+                            center = Offset(centerX, h * 0.42f),
+                            radius = h * 0.46f
+                        ),
+                        radius = h * 0.46f,
+                        center = Offset(centerX, h * 0.42f)
+                    )
+                }
+
+                // Ambient sky elements: Dark Mode = Moon + Fireflies, Light Mode = Sun glow + Drifting Pink Petals
+                if (isDark) {
+                    drawCrescentMoon(
+                        center = Offset(w * 0.84f, h * 0.20f),
+                        radius = 18.dp.toPx(),
+                        moonColor = Color(0xFFFFE7A3).copy(alpha = 0.92f),
+                        cutoutColor = skyTop
+                    )
+                    drawFireflies(
+                        w = w,
+                        h = h,
+                        phase = ambientPhase,
+                        pulse = glowPulse
+                    )
+                } else {
+                    // Warm soft morning sun glow
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            colors = listOf(
+                                Color(0xFFFFE6A8).copy(alpha = 0.45f * glowPulse),
+                                Color.Transparent
+                            ),
+                            center = Offset(w * 0.85f, h * 0.19f),
+                            radius = 36.dp.toPx()
+                        ),
+                        radius = 36.dp.toPx(),
+                        center = Offset(w * 0.85f, h * 0.19f)
+                    )
+                    drawDriftingPetals(
+                        w = w,
+                        h = h,
+                        phase = ambientPhase,
+                        petalColor = flowerPink
+                    )
+                }
+
+                val potTopY = h * 0.67f
+                val potBottomY = h * 0.89f
+                val pivot = Offset(centerX, potTopY + 4.dp.toPx())
+
+                // Draw plant growth stage with gentle sway
+                rotate(degrees = swayDegrees, pivot = pivot) {
+                    when (stage.stageIndex) {
+                        0 -> drawStage0Sprout(
+                            cx = centerX,
+                            baseY = potTopY + 3.dp.toPx(),
+                            stemColor = stemColor,
+                            leafLight = leafLight,
+                            leafDeep = leafDeep
+                        )
+                        1 -> drawStage1Shoot(
+                            cx = centerX,
+                            baseY = potTopY + 3.dp.toPx(),
+                            stemColor = stemColor,
+                            leafLight = leafLight,
+                            leafDeep = leafDeep,
+                            budColor = flowerPink
+                        )
+                        2 -> drawStage2BloomingSapling(
+                            cx = centerX,
+                            baseY = potTopY + 3.dp.toPx(),
+                            stemColor = stemColor,
+                            leafLight = leafLight,
+                            leafDeep = leafDeep,
+                            flowerPink = flowerPink,
+                            flowerCenter = flowerCenter
+                        )
+                        3 -> drawStage3FullCanopy(
+                            cx = centerX,
+                            baseY = potTopY + 3.dp.toPx(),
+                            stemColor = stemColor,
+                            leafLight = leafLight,
+                            leafDeep = leafDeep,
+                            flowerPink = flowerPink,
+                            flowerCenter = flowerCenter,
+                            coralBerry = coralBerry
+                        )
+                        4 -> drawStage4MiniGarden(
+                            cx = centerX,
+                            baseY = potTopY + 3.dp.toPx(),
+                            stemColor = stemColor,
+                            leafLight = leafLight,
+                            leafDeep = leafDeep,
+                            flowerPink = flowerPink,
+                            flowerCenter = flowerCenter,
+                            coralBerry = coralBerry
+                        )
+                        else -> drawStage5GreatTree(
+                            cx = centerX,
+                            baseY = potTopY + 3.dp.toPx(),
+                            stemColor = stemColor,
+                            leafLight = leafLight,
+                            leafDeep = leafDeep,
+                            flowerPink = flowerPink,
+                            flowerCenter = flowerCenter,
+                            coralBerry = coralBerry
+                        )
+                    }
+                }
+
+                // Draw cute smiling pot on top of stem base
+                drawCutePot(
+                    cx = centerX,
+                    topY = potTopY,
+                    bottomY = potBottomY,
+                    potBody = potBody,
+                    potRim = potRim,
+                    faceColor = potFace,
+                    blushColor = potBlush
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun OverviewBotanicalAccent(
+    modifier: Modifier = Modifier
+) {
+    val isDark = LocalGardenColors.current.isDark
+    val leafMain = MaterialTheme.colorScheme.primary
+    val leafSoft = MaterialTheme.colorScheme.primary.copy(alpha = 0.65f)
+    val blossom = MaterialTheme.colorScheme.secondary
+    val centerDot = if (isDark) Color(0xFFFFE082) else Color(0xFFFFD56B)
+
+    Canvas(modifier = modifier.size(46.dp)) {
+        val w = size.width
+        val h = size.height
+        // Two gentle curved leaves
+        drawLeaf(
+            pivot = Offset(w * 0.45f, h * 0.78f),
+            length = w * 0.46f,
+            width = w * 0.24f,
+            angleDeg = -48f,
+            color = leafMain
+        )
+        drawLeaf(
+            pivot = Offset(w * 0.50f, h * 0.80f),
+            length = w * 0.40f,
+            width = w * 0.22f,
+            angleDeg = 28f,
+            color = leafSoft
+        )
+        // Little pastel pink blossom
+        drawCuteFlower(
+            center = Offset(w * 0.56f, h * 0.36f),
+            petalRadius = w * 0.14f,
+            petalColor = blossom,
+            centerColor = centerDot
+        )
+    }
+}
+
+@Composable
+fun CalmLotusBreathingCanvas(
+    animatedScale: Float,
+    completed: Boolean,
+    modifier: Modifier = Modifier
+) {
+    val primary = MaterialTheme.colorScheme.primary
+    val secondary = MaterialTheme.colorScheme.secondary
+    val tertiary = MaterialTheme.colorScheme.tertiary
+
+    Canvas(modifier = modifier) {
+        val maxR = size.minDimension / 2f
+        val center = Offset(size.width / 2f, size.height / 2f)
+
+        // Outer soft breathing aura
+        drawCircle(
+            color = primary.copy(alpha = 0.10f),
+            radius = maxR,
+            center = center
+        )
+        drawCircle(
+            color = secondary.copy(alpha = 0.14f),
+            radius = maxR * (0.72f + animatedScale * 0.24f),
+            center = center
+        )
+
+        // 6 soft petals rotating around center
+        val petalCount = 6
+        val petalDist = maxR * 0.34f * animatedScale
+        val petalRadius = maxR * 0.34f * animatedScale
+        for (i in 0 until petalCount) {
+            val angleRad = (i * 60.0) * PI / 180.0
+            val px = center.x + (cos(angleRad) * petalDist).toFloat()
+            val py = center.y + (sin(angleRad) * petalDist).toFloat()
+            val petalColor = when {
+                completed -> primary.copy(alpha = 0.40f)
+                i % 2 == 0 -> primary.copy(alpha = 0.38f)
+                else -> secondary.copy(alpha = 0.42f)
+            }
+            drawCircle(
+                color = petalColor,
+                radius = petalRadius,
+                center = Offset(px, py)
+            )
+        }
+
+        // Warm core circle
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(
+                    (if (completed) primary else secondary).copy(alpha = 0.65f),
+                    (if (completed) primary else tertiary).copy(alpha = 0.25f)
+                ),
+                center = center,
+                radius = maxR * 0.50f * animatedScale
+            ),
+            radius = maxR * 0.48f * animatedScale,
+            center = center
+        )
+    }
+}
+
+private fun DrawScope.drawCutePot(
+    cx: Float,
+    topY: Float,
+    bottomY: Float,
+    potBody: Color,
+    potRim: Color,
+    faceColor: Color,
+    blushColor: Color
+) {
+    val topHalfW = 30.dp.toPx()
+    val bottomHalfW = 22.dp.toPx()
+    val rimH = 10.dp.toPx()
+
+    // Pot trapezoid body
+    val bodyPath = Path().apply {
+        moveTo(cx - topHalfW + 3.dp.toPx(), topY + rimH - 2.dp.toPx())
+        lineTo(cx + topHalfW - 3.dp.toPx(), topY + rimH - 2.dp.toPx())
+        lineTo(cx + bottomHalfW, bottomY)
+        lineTo(cx - bottomHalfW, bottomY)
+        close()
+    }
+    drawPath(bodyPath, color = potBody)
+
+    // Rounded rim
+    drawRoundRect(
+        color = potRim,
+        topLeft = Offset(cx - topHalfW - 2.dp.toPx(), topY),
+        size = Size((topHalfW + 2.dp.toPx()) * 2f, rimH),
+        cornerRadius = CornerRadius(6.dp.toPx(), 6.dp.toPx())
+    )
+
+    // Cute smiling face on pot
+    val faceY = topY + (bottomY - topY) * 0.56f
+    val eyeOffsetX = 8.5.dp.toPx()
+    drawCircle(color = faceColor, radius = 2.1.dp.toPx(), center = Offset(cx - eyeOffsetX, faceY))
+    drawCircle(color = faceColor, radius = 2.1.dp.toPx(), center = Offset(cx + eyeOffsetX, faceY))
+
+    // Rosy cheeks
+    drawOval(
+        color = blushColor.copy(alpha = 0.72f),
+        topLeft = Offset(cx - eyeOffsetX - 6.dp.toPx(), faceY + 2.dp.toPx()),
+        size = Size(6.dp.toPx(), 3.6.dp.toPx())
+    )
+    drawOval(
+        color = blushColor.copy(alpha = 0.72f),
+        topLeft = Offset(cx + eyeOffsetX, faceY + 2.dp.toPx()),
+        size = Size(6.dp.toPx(), 3.6.dp.toPx())
+    )
+
+    // Tiny gentle smile
+    drawArc(
+        color = faceColor,
+        startAngle = 15f,
+        sweepAngle = 150f,
+        useCenter = false,
+        topLeft = Offset(cx - 4.5.dp.toPx(), faceY + 1.dp.toPx()),
+        size = Size(9.dp.toPx(), 6.dp.toPx()),
+        style = Stroke(width = 1.8.dp.toPx(), cap = StrokeCap.Round)
+    )
+}
+
+private fun DrawScope.drawLeaf(
+    pivot: Offset,
+    length: Float,
+    width: Float,
+    angleDeg: Float,
+    color: Color
+) {
+    rotate(degrees = angleDeg, pivot = pivot) {
+        val path = Path().apply {
+            moveTo(pivot.x, pivot.y)
+            quadraticTo(
+                pivot.x - width * 0.75f,
+                pivot.y - length * 0.55f,
+                pivot.x,
+                pivot.y - length
+            )
+            quadraticTo(
+                pivot.x + width * 0.75f,
+                pivot.y - length * 0.55f,
+                pivot.x,
+                pivot.y
+            )
+            close()
+        }
+        drawPath(path, color = color)
+    }
+}
+
+private fun DrawScope.drawCuteFlower(
+    center: Offset,
+    petalRadius: Float,
+    petalColor: Color,
+    centerColor: Color
+) {
+    val dist = petalRadius * 0.92f
+    for (i in 0 until 5) {
+        val angle = (i * 72.0 - 90.0) * PI / 180.0
+        val px = center.x + (cos(angle) * dist).toFloat()
+        val py = center.y + (sin(angle) * dist).toFloat()
+        drawCircle(color = petalColor, radius = petalRadius, center = Offset(px, py))
+    }
+    drawCircle(color = centerColor, radius = petalRadius * 0.72f, center = center)
+}
+
+private fun DrawScope.drawStage0Sprout(
+    cx: Float,
+    baseY: Float,
+    stemColor: Color,
+    leafLight: Color,
+    leafDeep: Color
+) {
+    val topY = baseY - 26.dp.toPx()
+    drawLine(
+        color = stemColor,
+        start = Offset(cx, baseY),
+        end = Offset(cx, topY),
+        strokeWidth = 3.5.dp.toPx(),
+        cap = StrokeCap.Round
+    )
+    drawLeaf(Offset(cx, topY + 2.dp.toPx()), 22.dp.toPx(), 13.dp.toPx(), -46f, leafLight)
+    drawLeaf(Offset(cx, topY + 2.dp.toPx()), 20.dp.toPx(), 12.dp.toPx(), 44f, leafDeep)
+}
+
+private fun DrawScope.drawStage1Shoot(
+    cx: Float,
+    baseY: Float,
+    stemColor: Color,
+    leafLight: Color,
+    leafDeep: Color,
+    budColor: Color
+) {
+    val topY = baseY - 54.dp.toPx()
+    drawLine(
+        color = stemColor,
+        start = Offset(cx, baseY),
+        end = Offset(cx, topY),
+        strokeWidth = 4.5.dp.toPx(),
+        cap = StrokeCap.Round
+    )
+    drawLeaf(Offset(cx, baseY - 18.dp.toPx()), 24.dp.toPx(), 14.dp.toPx(), -52f, leafDeep)
+    drawLeaf(Offset(cx, baseY - 26.dp.toPx()), 24.dp.toPx(), 14.dp.toPx(), 48f, leafLight)
+    drawLeaf(Offset(cx, baseY - 40.dp.toPx()), 20.dp.toPx(), 12.dp.toPx(), -38f, leafLight)
+    // Cute pink flower bud at tip
+    drawOval(
+        color = budColor,
+        topLeft = Offset(cx - 6.dp.toPx(), topY - 13.dp.toPx()),
+        size = Size(12.dp.toPx(), 15.dp.toPx())
+    )
+}
+
+private fun DrawScope.drawStage2BloomingSapling(
+    cx: Float,
+    baseY: Float,
+    stemColor: Color,
+    leafLight: Color,
+    leafDeep: Color,
+    flowerPink: Color,
+    flowerCenter: Color
+) {
+    val topY = baseY - 74.dp.toPx()
+    drawLine(
+        color = stemColor,
+        start = Offset(cx, baseY),
+        end = Offset(cx, topY),
+        strokeWidth = 5.dp.toPx(),
+        cap = StrokeCap.Round
+    )
+    drawLine(
+        color = stemColor,
+        start = Offset(cx, baseY - 34.dp.toPx()),
+        end = Offset(cx - 24.dp.toPx(), baseY - 58.dp.toPx()),
+        strokeWidth = 3.5.dp.toPx(),
+        cap = StrokeCap.Round
+    )
+    drawLine(
+        color = stemColor,
+        start = Offset(cx, baseY - 40.dp.toPx()),
+        end = Offset(cx + 24.dp.toPx(), baseY - 62.dp.toPx()),
+        strokeWidth = 3.5.dp.toPx(),
+        cap = StrokeCap.Round
+    )
+
+    drawLeaf(Offset(cx, baseY - 22.dp.toPx()), 24.dp.toPx(), 14.dp.toPx(), -56f, leafDeep)
+    drawLeaf(Offset(cx, baseY - 26.dp.toPx()), 24.dp.toPx(), 14.dp.toPx(), 54f, leafLight)
+    drawLeaf(Offset(cx - 20.dp.toPx(), baseY - 54.dp.toPx()), 22.dp.toPx(), 14.dp.toPx(), -42f, leafLight)
+    drawLeaf(Offset(cx + 20.dp.toPx(), baseY - 58.dp.toPx()), 22.dp.toPx(), 14.dp.toPx(), 42f, leafDeep)
+    drawLeaf(Offset(cx, topY + 6.dp.toPx()), 24.dp.toPx(), 15.dp.toPx(), -14f, leafLight)
+
+    // 3 blooming pastel pink flowers
+    drawCuteFlower(Offset(cx, topY - 4.dp.toPx()), 5.5.dp.toPx(), flowerPink, flowerCenter)
+    drawCuteFlower(Offset(cx - 25.dp.toPx(), baseY - 60.dp.toPx()), 4.8.dp.toPx(), flowerPink, flowerCenter)
+    drawCuteFlower(Offset(cx + 25.dp.toPx(), baseY - 64.dp.toPx()), 4.8.dp.toPx(), flowerPink, flowerCenter)
+}
+
+private fun DrawScope.drawStage3FullCanopy(
+    cx: Float,
+    baseY: Float,
+    stemColor: Color,
+    leafLight: Color,
+    leafDeep: Color,
+    flowerPink: Color,
+    flowerCenter: Color,
+    coralBerry: Color
+) {
+    // Trunk
+    drawLine(
+        color = stemColor,
+        start = Offset(cx, baseY),
+        end = Offset(cx, baseY - 56.dp.toPx()),
+        strokeWidth = 8.dp.toPx(),
+        cap = StrokeCap.Round
+    )
+    val canopyCenterY = baseY - 72.dp.toPx()
+    // Layered soft round foliage clouds
+    drawCircle(color = leafDeep, radius = 32.dp.toPx(), center = Offset(cx - 22.dp.toPx(), canopyCenterY + 8.dp.toPx()))
+    drawCircle(color = leafDeep, radius = 32.dp.toPx(), center = Offset(cx + 22.dp.toPx(), canopyCenterY + 8.dp.toPx()))
+    drawCircle(color = leafLight, radius = 36.dp.toPx(), center = Offset(cx, canopyCenterY - 4.dp.toPx()))
+    drawCircle(color = leafLight.copy(alpha = 0.85f), radius = 24.dp.toPx(), center = Offset(cx - 18.dp.toPx(), canopyCenterY - 12.dp.toPx()))
+    drawCircle(color = leafLight.copy(alpha = 0.85f), radius = 24.dp.toPx(), center = Offset(cx + 18.dp.toPx(), canopyCenterY - 10.dp.toPx()))
+
+    // Blossoms & coral buds
+    drawCuteFlower(Offset(cx - 20.dp.toPx(), canopyCenterY - 6.dp.toPx()), 5.dp.toPx(), flowerPink, flowerCenter)
+    drawCuteFlower(Offset(cx + 18.dp.toPx(), canopyCenterY - 12.dp.toPx()), 5.2.dp.toPx(), flowerPink, flowerCenter)
+    drawCuteFlower(Offset(cx + 2.dp.toPx(), canopyCenterY + 12.dp.toPx()), 4.8.dp.toPx(), flowerPink, flowerCenter)
+    drawCuteFlower(Offset(cx - 4.dp.toPx(), canopyCenterY - 24.dp.toPx()), 4.6.dp.toPx(), flowerPink, flowerCenter)
+
+    drawCircle(color = coralBerry, radius = 3.8.dp.toPx(), center = Offset(cx - 32.dp.toPx(), canopyCenterY + 12.dp.toPx()))
+    drawCircle(color = coralBerry, radius = 3.8.dp.toPx(), center = Offset(cx + 30.dp.toPx(), canopyCenterY + 10.dp.toPx()))
+    drawCircle(color = coralBerry, radius = 3.4.dp.toPx(), center = Offset(cx + 14.dp.toPx(), canopyCenterY + 2.dp.toPx()))
+}
+
+private fun DrawScope.drawStage4MiniGarden(
+    cx: Float,
+    baseY: Float,
+    stemColor: Color,
+    leafLight: Color,
+    leafDeep: Color,
+    flowerPink: Color,
+    flowerCenter: Color,
+    coralBerry: Color
+) {
+    // Side mini shrubs sprouting from pot edges
+    drawLeaf(Offset(cx - 20.dp.toPx(), baseY), 26.dp.toPx(), 15.dp.toPx(), -58f, leafDeep)
+    drawLeaf(Offset(cx + 20.dp.toPx(), baseY), 26.dp.toPx(), 15.dp.toPx(), 58f, leafDeep)
+
+    // Main trunk & twin side branches
+    drawLine(
+        color = stemColor,
+        start = Offset(cx, baseY),
+        end = Offset(cx, baseY - 62.dp.toPx()),
+        strokeWidth = 9.dp.toPx(),
+        cap = StrokeCap.Round
+    )
+    drawLine(
+        color = stemColor,
+        start = Offset(cx, baseY - 36.dp.toPx()),
+        end = Offset(cx - 40.dp.toPx(), baseY - 62.dp.toPx()),
+        strokeWidth = 5.dp.toPx(),
+        cap = StrokeCap.Round
+    )
+    drawLine(
+        color = stemColor,
+        start = Offset(cx, baseY - 38.dp.toPx()),
+        end = Offset(cx + 40.dp.toPx(), baseY - 64.dp.toPx()),
+        strokeWidth = 5.dp.toPx(),
+        cap = StrokeCap.Round
+    )
+
+    val topY = baseY - 78.dp.toPx()
+    drawCircle(color = leafDeep, radius = 30.dp.toPx(), center = Offset(cx - 38.dp.toPx(), topY + 18.dp.toPx()))
+    drawCircle(color = leafDeep, radius = 30.dp.toPx(), center = Offset(cx + 38.dp.toPx(), topY + 18.dp.toPx()))
+    drawCircle(color = leafLight, radius = 38.dp.toPx(), center = Offset(cx, topY))
+    drawCircle(color = leafLight, radius = 26.dp.toPx(), center = Offset(cx - 28.dp.toPx(), topY + 8.dp.toPx()))
+    drawCircle(color = leafLight, radius = 26.dp.toPx(), center = Offset(cx + 28.dp.toPx(), topY + 8.dp.toPx()))
+
+    // Rich blossoms & berries
+    drawCuteFlower(Offset(cx - 36.dp.toPx(), topY + 12.dp.toPx()), 5.dp.toPx(), flowerPink, flowerCenter)
+    drawCuteFlower(Offset(cx + 36.dp.toPx(), topY + 10.dp.toPx()), 5.dp.toPx(), flowerPink, flowerCenter)
+    drawCuteFlower(Offset(cx - 12.dp.toPx(), topY - 14.dp.toPx()), 5.4.dp.toPx(), flowerPink, flowerCenter)
+    drawCuteFlower(Offset(cx + 16.dp.toPx(), topY - 10.dp.toPx()), 5.2.dp.toPx(), flowerPink, flowerCenter)
+    drawCuteFlower(Offset(cx, topY + 14.dp.toPx()), 5.dp.toPx(), flowerPink, flowerCenter)
+
+    drawCircle(color = coralBerry, radius = 4.dp.toPx(), center = Offset(cx - 24.dp.toPx(), topY + 24.dp.toPx()))
+    drawCircle(color = coralBerry, radius = 4.dp.toPx(), center = Offset(cx + 22.dp.toPx(), topY + 22.dp.toPx()))
+    drawCircle(color = coralBerry, radius = 3.8.dp.toPx(), center = Offset(cx + 2.dp.toPx(), topY - 26.dp.toPx()))
+}
+
+private fun DrawScope.drawStage5GreatTree(
+    cx: Float,
+    baseY: Float,
+    stemColor: Color,
+    leafLight: Color,
+    leafDeep: Color,
+    flowerPink: Color,
+    flowerCenter: Color,
+    coralBerry: Color
+) {
+    // Companion bamboo/garden stalks flanking the grand tree
+    drawLine(
+        color = leafDeep,
+        start = Offset(cx - 56.dp.toPx(), baseY + 12.dp.toPx()),
+        end = Offset(cx - 52.dp.toPx(), baseY - 56.dp.toPx()),
+        strokeWidth = 4.5.dp.toPx(),
+        cap = StrokeCap.Round
+    )
+    drawLeaf(Offset(cx - 53.dp.toPx(), baseY - 38.dp.toPx()), 22.dp.toPx(), 12.dp.toPx(), -48f, leafLight)
+    drawLeaf(Offset(cx - 52.dp.toPx(), baseY - 54.dp.toPx()), 20.dp.toPx(), 11.dp.toPx(), 32f, leafLight)
+
+    drawLine(
+        color = leafDeep,
+        start = Offset(cx + 56.dp.toPx(), baseY + 12.dp.toPx()),
+        end = Offset(cx + 52.dp.toPx(), baseY - 56.dp.toPx()),
+        strokeWidth = 4.5.dp.toPx(),
+        cap = StrokeCap.Round
+    )
+    drawLeaf(Offset(cx + 53.dp.toPx(), baseY - 38.dp.toPx()), 22.dp.toPx(), 12.dp.toPx(), 48f, leafLight)
+    drawLeaf(Offset(cx + 52.dp.toPx(), baseY - 54.dp.toPx()), 20.dp.toPx(), 11.dp.toPx(), -32f, leafLight)
+
+    // Grand flourishing tree
+    drawStage4MiniGarden(
+        cx = cx,
+        baseY = baseY,
+        stemColor = stemColor,
+        leafLight = leafLight,
+        leafDeep = leafDeep,
+        flowerPink = flowerPink,
+        flowerCenter = flowerCenter,
+        coralBerry = coralBerry
+    )
+
+    // Crown flower at apex
+    drawCuteFlower(
+        center = Offset(cx, baseY - 108.dp.toPx()),
+        petalRadius = 6.2.dp.toPx(),
+        petalColor = flowerPink,
+        centerColor = flowerCenter
+    )
+}
+
+private fun DrawScope.drawCrescentMoon(
+    center: Offset,
+    radius: Float,
+    moonColor: Color,
+    cutoutColor: Color
+) {
+    drawCircle(color = moonColor, radius = radius, center = center)
+    drawCircle(
+        color = cutoutColor,
+        radius = radius * 0.86f,
+        center = Offset(center.x + radius * 0.42f, center.y - radius * 0.16f)
+    )
+}
+
+private fun DrawScope.drawFireflies(
+    w: Float,
+    h: Float,
+    phase: Float,
+    pulse: Float
+) {
+    val points = listOf(
+        Triple(0.16f, 0.28f, 0f),
+        Triple(0.28f, 0.56f, 0.22f),
+        Triple(0.72f, 0.46f, 0.48f),
+        Triple(0.84f, 0.64f, 0.65f),
+        Triple(0.36f, 0.22f, 0.80f),
+        Triple(0.64f, 0.26f, 0.35f)
+    )
+    points.forEachIndexed { idx, (fx, fy, offset) ->
+        val angle = (phase + offset) * 2.0 * PI
+        val dx = (cos(angle) * 8.dp.toPx()).toFloat()
+        val dy = (sin(angle * 1.5) * 6.dp.toPx()).toFloat()
+        val pos = Offset(w * fx + dx, h * fy + dy)
+        val dotColor = if (idx % 2 == 0) Color(0xFFFFE58F) else Color(0xFF9BF2BA)
+        val alpha = (0.35f + 0.55f * ((sin(angle) + 1.0) / 2.0).toFloat()) * pulse
+
+        drawCircle(color = dotColor.copy(alpha = alpha * 0.35f), radius = 7.dp.toPx(), center = pos)
+        drawCircle(color = dotColor.copy(alpha = alpha), radius = 2.6.dp.toPx(), center = pos)
+    }
+}
+
+private fun DrawScope.drawDriftingPetals(
+    w: Float,
+    h: Float,
+    phase: Float,
+    petalColor: Color
+) {
+    val seeds = listOf(
+        Pair(0.14f, 0.0f),
+        Pair(0.32f, 0.35f),
+        Pair(0.66f, 0.18f),
+        Pair(0.82f, 0.58f),
+        Pair(0.50f, 0.78f)
+    )
+    seeds.forEachIndexed { index, (baseX, startOffset) ->
+        val progress = (phase + startOffset) % 1f
+        val x = w * baseX + (sin(progress * 2.0 * PI + index) * 14.dp.toPx()).toFloat()
+        val y = h * (0.06f + progress * 0.80f)
+        val alpha = when {
+            progress < 0.15f -> progress / 0.15f
+            progress > 0.85f -> (1f - progress) / 0.15f
+            else -> 0.85f
+        }
+        rotate(degrees = progress * 160f + index * 30f, pivot = Offset(x, y)) {
+            drawOval(
+                color = petalColor.copy(alpha = alpha * 0.75f),
+                topLeft = Offset(x - 4.5.dp.toPx(), y - 2.6.dp.toPx()),
+                size = Size(9.dp.toPx(), 5.2.dp.toPx())
+            )
+        }
+    }
+}

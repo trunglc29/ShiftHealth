@@ -37,8 +37,6 @@ import androidx.compose.ui.unit.dp
 import com.shifthealth.app.R
 import com.shifthealth.app.data.local.SleepSessionEntity
 import com.shifthealth.app.model.ShiftType
-import com.shifthealth.app.ui.theme.RoseError
-import com.shifthealth.app.ui.theme.TextSecondary
 import com.shifthealth.app.util.TimeFormatters
 import java.time.Instant
 import java.time.LocalTime
@@ -116,7 +114,7 @@ fun SleepEditorDialog(
                 Text(
                     text = stringResource(R.string.sleep_editor_start_label),
                     style = MaterialTheme.typography.labelLarge,
-                    color = TextSecondary
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -139,7 +137,7 @@ fun SleepEditorDialog(
                 Text(
                     text = stringResource(R.string.sleep_editor_end_label),
                     style = MaterialTheme.typography.labelLarge,
-                    color = TextSecondary
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -172,14 +170,14 @@ fun SleepEditorDialog(
                     Text(
                         text = stringResource(R.string.sleep_editor_invalid_range),
                         style = MaterialTheme.typography.bodySmall,
-                        color = RoseError
+                        color = MaterialTheme.colorScheme.tertiary
                     )
                 }
 
                 Text(
                     text = stringResource(R.string.sleep_editor_shift_context),
                     style = MaterialTheme.typography.labelLarge,
-                    color = TextSecondary
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),

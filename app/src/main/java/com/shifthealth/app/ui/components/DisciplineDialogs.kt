@@ -6,8 +6,6 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -58,7 +56,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
@@ -73,14 +70,7 @@ import com.shifthealth.app.domain.DisciplineQuote
 import com.shifthealth.app.domain.DisciplineQuoteRepository
 import com.shifthealth.app.domain.QuoteCategory
 import com.shifthealth.app.model.IronWillImportResult
-import com.shifthealth.app.ui.theme.EmeraldSuccess
-import com.shifthealth.app.ui.theme.IndigoSleep
-import com.shifthealth.app.ui.theme.MidnightBg
-import com.shifthealth.app.ui.theme.OutlineDark
-import com.shifthealth.app.ui.theme.RoseError
-import com.shifthealth.app.ui.theme.SkyPrimary
-import com.shifthealth.app.ui.theme.SurfaceDark
-import com.shifthealth.app.ui.theme.TextSecondary
+import com.shifthealth.app.ui.theme.LocalGardenColors
 import com.shifthealth.app.util.AppLanguage
 import com.shifthealth.app.util.TimeFormatters
 import kotlinx.coroutines.delay
@@ -119,10 +109,10 @@ fun CalmModeDialog(
         else -> stringResource(R.string.calm_phase_exhale)
     }
     val targetScale = when {
-        completed -> 0.72f
-        cycleSec < 4 -> 0.96f
-        cycleSec < 11 -> 0.96f
-        else -> 0.50f
+        completed -> 0.78f
+        cycleSec < 4 -> 0.98f
+        cycleSec < 11 -> 0.98f
+        else -> 0.52f
     }
     val animDuration = when {
         cycleSec < 4 -> 3800
@@ -141,7 +131,7 @@ fun CalmModeDialog(
     ) {
         Surface(
             modifier = Modifier.fillMaxSize(),
-            color = MidnightBg
+            color = MaterialTheme.colorScheme.background
         ) {
             Column(
                 modifier = Modifier
@@ -158,13 +148,13 @@ fun CalmModeDialog(
                     Text(
                         text = stringResource(R.string.calm_title),
                         style = MaterialTheme.typography.titleLarge,
-                        color = SkyPrimary
+                        color = MaterialTheme.colorScheme.primary
                     )
                     IconButton(onClick = onDismiss) {
                         Icon(
                             imageVector = Icons.Rounded.Close,
                             contentDescription = stringResource(R.string.action_close),
-                            tint = TextSecondary
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -178,30 +168,19 @@ fun CalmModeDialog(
                     Text(
                         text = stringResource(R.string.calm_subtitle),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = TextSecondary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center
                     )
 
                     Box(
-                        modifier = Modifier.size(220.dp),
+                        modifier = Modifier.size(230.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        Canvas(modifier = Modifier.fillMaxSize()) {
-                            val maxRadius = size.minDimension / 2f
-                            drawCircle(
-                                color = SkyPrimary.copy(alpha = 0.10f),
-                                radius = maxRadius
-                            )
-                            drawCircle(
-                                brush = Brush.radialGradient(
-                                    colors = listOf(
-                                        SkyPrimary.copy(alpha = 0.55f),
-                                        IndigoSleep.copy(alpha = 0.25f)
-                                    )
-                                ),
-                                radius = maxRadius * animatedScale
-                            )
-                        }
+                        CalmLotusBreathingCanvas(
+                            animatedScale = animatedScale,
+                            completed = completed,
+                            modifier = Modifier.fillMaxSize()
+                        )
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(
                                 text = if (completed) "✓" else "${remaining}s",
@@ -213,7 +192,7 @@ fun CalmModeDialog(
                                 Text(
                                     text = stringResource(R.string.calm_remaining_seconds, remaining),
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = TextSecondary
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }
@@ -222,14 +201,14 @@ fun CalmModeDialog(
                     Text(
                         text = phaseText,
                         style = MaterialTheme.typography.titleMedium,
-                        color = if (completed) EmeraldSuccess else SkyPrimary,
+                        color = if (completed) LocalGardenColors.current.success else MaterialTheme.colorScheme.primary,
                         textAlign = TextAlign.Center
                     )
 
                     Card(
-                        colors = CardDefaults.cardColors(containerColor = SurfaceDark),
-                        border = BorderStroke(1.dp, OutlineDark.copy(alpha = 0.7f)),
-                        shape = RoundedCornerShape(18.dp),
+                        colors = CardDefaults.cardColors(containerColor = LocalGardenColors.current.softPinkSurface),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.45f)),
+                        shape = RoundedCornerShape(20.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -247,7 +226,7 @@ fun CalmModeDialog(
                             Text(
                                 text = "— ${quote.source(language)}",
                                 style = MaterialTheme.typography.labelMedium,
-                                color = SkyPrimary,
+                                color = MaterialTheme.colorScheme.primary,
                                 textAlign = TextAlign.End,
                                 modifier = Modifier.fillMaxWidth()
                             )
@@ -264,6 +243,7 @@ fun CalmModeDialog(
                             quote = DisciplineQuoteRepository.randomQuote(quote.id)
                             sessionKey++
                         },
+                        shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.weight(1f)
                     ) {
                         Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -272,6 +252,7 @@ fun CalmModeDialog(
                     }
                     Button(
                         onClick = onDismiss,
+                        shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.weight(1f)
                     ) {
                         Text(stringResource(R.string.action_close))
@@ -299,7 +280,7 @@ fun QuoteLibraryDialog(
     ) {
         Surface(
             modifier = Modifier.fillMaxSize(),
-            color = MidnightBg
+            color = MaterialTheme.colorScheme.background
         ) {
             Column(
                 modifier = Modifier
@@ -313,7 +294,8 @@ fun QuoteLibraryDialog(
                 ) {
                     Text(
                         text = "${stringResource(R.string.discipline_quote_library)} (${filteredQuotes.size})",
-                        style = MaterialTheme.typography.titleLarge
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onBackground
                     )
                     IconButton(onClick = onDismiss) {
                         Icon(
@@ -359,9 +341,9 @@ fun QuoteLibraryDialog(
 @Composable
 private fun QuoteCardItem(quote: DisciplineQuote, language: AppLanguage) {
     Card(
-        colors = CardDefaults.cardColors(containerColor = SurfaceDark),
-        border = BorderStroke(1.dp, OutlineDark.copy(alpha = 0.65f)),
-        shape = RoundedCornerShape(14.dp)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        shape = RoundedCornerShape(18.dp)
     ) {
         Column(
             modifier = Modifier
@@ -377,7 +359,7 @@ private fun QuoteCardItem(quote: DisciplineQuote, language: AppLanguage) {
             Text(
                 text = "— ${quote.source(language)}",
                 style = MaterialTheme.typography.labelMedium,
-                color = SkyPrimary
+                color = MaterialTheme.colorScheme.primary
             )
         }
     }
@@ -417,7 +399,7 @@ fun BulkImportDialog(
     ) {
         Surface(
             modifier = Modifier.fillMaxSize(),
-            color = MidnightBg
+            color = MaterialTheme.colorScheme.background
         ) {
             Column(
                 modifier = Modifier
@@ -432,7 +414,8 @@ fun BulkImportDialog(
                 ) {
                     Text(
                         text = stringResource(R.string.bulk_import_title),
-                        style = MaterialTheme.typography.titleLarge
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onBackground
                     )
                     IconButton(onClick = onDismiss) {
                         Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.action_close))
@@ -440,14 +423,14 @@ fun BulkImportDialog(
                 }
 
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = SurfaceDark),
-                    border = BorderStroke(1.dp, OutlineDark.copy(alpha = 0.7f)),
-                    shape = RoundedCornerShape(14.dp)
+                    colors = CardDefaults.cardColors(containerColor = LocalGardenColors.current.softGreenSurface),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                    shape = RoundedCornerShape(16.dp)
                 ) {
                     Text(
                         text = stringResource(R.string.bulk_import_instructions),
                         style = MaterialTheme.typography.bodySmall,
-                        color = TextSecondary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(12.dp)
                     )
                 }
@@ -458,6 +441,7 @@ fun BulkImportDialog(
                 ) {
                     FilledTonalButton(
                         onClick = { filePicker.launch(arrayOf("text/plain", "*/*")) },
+                        shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.weight(1f)
                     ) {
                         Icon(Icons.Rounded.UploadFile, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -470,6 +454,7 @@ fun BulkImportDialog(
                     value = rawText,
                     onValueChange = { rawText = it },
                     placeholder = { Text(stringResource(R.string.bulk_import_paste_hint)) },
+                    shape = RoundedCornerShape(14.dp),
                     modifier = Modifier
                         .fillMaxWidth()
                         .weight(1f),
@@ -478,15 +463,15 @@ fun BulkImportDialog(
 
                 resultMessage?.let { msg ->
                     Card(
-                        colors = CardDefaults.cardColors(containerColor = EmeraldSuccess.copy(alpha = 0.14f)),
-                        border = BorderStroke(1.dp, EmeraldSuccess.copy(alpha = 0.5f)),
-                        shape = RoundedCornerShape(12.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)),
+                        shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
                             text = msg,
                             style = MaterialTheme.typography.bodySmall,
-                            color = EmeraldSuccess,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
                             modifier = Modifier.padding(12.dp)
                         )
                     }
@@ -498,6 +483,7 @@ fun BulkImportDialog(
                 ) {
                     OutlinedButton(
                         onClick = onDismiss,
+                        shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.weight(1f)
                     ) {
                         Text(stringResource(R.string.action_close))
@@ -530,6 +516,7 @@ fun BulkImportDialog(
                                 resultMessage = summary
                             }
                         },
+                        shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.weight(1f)
                     ) {
                         Text(stringResource(R.string.bulk_import_action))
@@ -572,12 +559,14 @@ fun EditStartTimeDialog(
                 ) {
                     OutlinedButton(
                         onClick = { showDatePicker = true },
+                        shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.weight(1f)
                     ) {
                         Text(TimeFormatters.formatDateFull(date))
                     }
                     OutlinedButton(
                         onClick = { showTimePicker = true },
+                        shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.weight(0.8f)
                     ) {
                         Text(TimeFormatters.formatClock(hour, minute))
@@ -587,7 +576,7 @@ fun EditStartTimeDialog(
                     Text(
                         text = stringResource(R.string.discipline_edit_start_future_error),
                         style = MaterialTheme.typography.bodySmall,
-                        color = RoseError
+                        color = MaterialTheme.colorScheme.tertiary
                     )
                 }
             }
@@ -656,7 +645,7 @@ fun ResetStreakStep1Dialog(
         },
         confirmButton = {
             TextButton(onClick = onProceedStep2) {
-                Text(stringResource(R.string.reset_step1_continue), color = RoseError)
+                Text(stringResource(R.string.reset_step1_continue), color = MaterialTheme.colorScheme.tertiary)
             }
         },
         dismissButton = {
@@ -665,7 +654,7 @@ fun ResetStreakStep1Dialog(
                     Text(stringResource(R.string.action_cancel))
                 }
                 TextButton(onClick = onOpenCalmMode) {
-                    Text(stringResource(R.string.reset_step1_back_calm), color = SkyPrimary)
+                    Text(stringResource(R.string.reset_step1_back_calm), color = MaterialTheme.colorScheme.primary)
                 }
             }
         }
@@ -712,7 +701,7 @@ fun ResetStreakStep2Dialog(
                 Text(
                     text = stringResource(R.string.reset_step2_time_label),
                     style = MaterialTheme.typography.labelLarge,
-                    color = TextSecondary
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -720,12 +709,14 @@ fun ResetStreakStep2Dialog(
                 ) {
                     OutlinedButton(
                         onClick = { showDatePicker = true },
+                        shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.weight(1f)
                     ) {
                         Text(TimeFormatters.formatDateFull(resetDate))
                     }
                     OutlinedButton(
                         onClick = { showTimePicker = true },
+                        shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.weight(0.8f)
                     ) {
                         Text(TimeFormatters.formatClock(resetHour, resetMinute))
@@ -736,14 +727,14 @@ fun ResetStreakStep2Dialog(
                     Text(
                         text = stringResource(R.string.reset_invalid_time),
                         style = MaterialTheme.typography.bodySmall,
-                        color = RoseError
+                        color = MaterialTheme.colorScheme.tertiary
                     )
                 }
 
                 Text(
                     text = stringResource(R.string.reset_step2_triggers_label),
                     style = MaterialTheme.typography.labelLarge,
-                    color = TextSecondary
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -780,7 +771,7 @@ fun ResetStreakStep2Dialog(
                 enabled = isValid,
                 onClick = { onConfirmReset(resetMillis, note) }
             ) {
-                Text(stringResource(R.string.reset_step2_confirm), color = RoseError)
+                Text(stringResource(R.string.reset_step2_confirm), color = MaterialTheme.colorScheme.tertiary)
             }
         },
         dismissButton = {
@@ -880,16 +871,16 @@ fun DisciplineStreakEditorDialog(
                 Text(
                     text = stringResource(R.string.discipline_streak_start_label),
                     style = MaterialTheme.typography.labelLarge,
-                    color = TextSecondary
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    OutlinedButton(onClick = { showStartDate = true }, modifier = Modifier.weight(1f)) {
+                    OutlinedButton(onClick = { showStartDate = true }, shape = RoundedCornerShape(14.dp), modifier = Modifier.weight(1f)) {
                         Text(TimeFormatters.formatDateFull(startDate))
                     }
-                    OutlinedButton(onClick = { showStartTime = true }, modifier = Modifier.weight(0.8f)) {
+                    OutlinedButton(onClick = { showStartTime = true }, shape = RoundedCornerShape(14.dp), modifier = Modifier.weight(0.8f)) {
                         Text(TimeFormatters.formatClock(startHour, startMinute))
                     }
                 }
@@ -897,16 +888,16 @@ fun DisciplineStreakEditorDialog(
                 Text(
                     text = stringResource(R.string.discipline_streak_end_label),
                     style = MaterialTheme.typography.labelLarge,
-                    color = TextSecondary
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    OutlinedButton(onClick = { showEndDate = true }, modifier = Modifier.weight(1f)) {
+                    OutlinedButton(onClick = { showEndDate = true }, shape = RoundedCornerShape(14.dp), modifier = Modifier.weight(1f)) {
                         Text(TimeFormatters.formatDateFull(endDate))
                     }
-                    OutlinedButton(onClick = { showEndTime = true }, modifier = Modifier.weight(0.8f)) {
+                    OutlinedButton(onClick = { showEndTime = true }, shape = RoundedCornerShape(14.dp), modifier = Modifier.weight(0.8f)) {
                         Text(TimeFormatters.formatClock(endHour, endMinute))
                     }
                 }
@@ -915,7 +906,7 @@ fun DisciplineStreakEditorDialog(
                     Text(
                         text = stringResource(R.string.discipline_streak_invalid_range),
                         style = MaterialTheme.typography.bodySmall,
-                        color = RoseError
+                        color = MaterialTheme.colorScheme.tertiary
                     )
                 }
 

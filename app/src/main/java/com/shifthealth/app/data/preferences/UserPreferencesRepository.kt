@@ -13,6 +13,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.shifthealth.app.model.BedtimeConfig
 import com.shifthealth.app.model.ShiftType
 import com.shifthealth.app.model.StepSensorState
+import com.shifthealth.app.model.ThemeMode
 import com.shifthealth.app.model.UserSettings
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -61,6 +62,7 @@ class UserPreferencesRepository(private val context: Context) {
         val CURRENT_STREAK_START_TIME = longPreferencesKey("current_streak_start_time")
         val JOURNEY_START_DATE = stringPreferencesKey("journey_start_date")
         val DISCIPLINE_SEED_CHECKED = booleanPreferencesKey("discipline_seed_checked")
+        val THEME_MODE = stringPreferencesKey("theme_mode")
     }
 
     val userSettingsFlow: Flow<UserSettings> = context.shiftHealthDataStore.data.map { prefs ->
@@ -92,7 +94,8 @@ class UserPreferencesRepository(private val context: Context) {
                 minute = prefs[Keys.OFF_BEDTIME_MINUTE] ?: 0
             ),
             currentStreakStartTimeMillis = prefs[Keys.CURRENT_STREAK_START_TIME] ?: -1L,
-            journeyStartDate = prefs[Keys.JOURNEY_START_DATE] ?: "2023-04-18"
+            journeyStartDate = prefs[Keys.JOURNEY_START_DATE] ?: "2023-04-18",
+            themeMode = ThemeMode.fromCode(prefs[Keys.THEME_MODE])
         )
     }
 
@@ -160,6 +163,12 @@ class UserPreferencesRepository(private val context: Context) {
     suspend fun updateJourneyStartDate(dateIso: String) {
         context.shiftHealthDataStore.edit { prefs ->
             prefs[Keys.JOURNEY_START_DATE] = dateIso
+        }
+    }
+
+    suspend fun updateThemeMode(themeMode: ThemeMode) {
+        context.shiftHealthDataStore.edit { prefs ->
+            prefs[Keys.THEME_MODE] = themeMode.code
         }
     }
 

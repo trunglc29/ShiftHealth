@@ -20,15 +20,19 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.DirectionsWalk
+import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -44,14 +48,9 @@ import androidx.compose.ui.unit.dp
 import com.shifthealth.app.R
 import com.shifthealth.app.model.ShiftType
 import com.shifthealth.app.ui.ShiftHealthUiState
+import com.shifthealth.app.ui.components.OverviewBotanicalAccent
 import com.shifthealth.app.ui.components.StepProgressRing
-import com.shifthealth.app.ui.theme.AmberWarning
-import com.shifthealth.app.ui.theme.IndigoSleep
-import com.shifthealth.app.ui.theme.OutlineDark
-import com.shifthealth.app.ui.theme.SkyPrimary
-import com.shifthealth.app.ui.theme.SurfaceDark
-import com.shifthealth.app.ui.theme.SurfaceElevated
-import com.shifthealth.app.ui.theme.TextSecondary
+import com.shifthealth.app.ui.theme.LocalGardenColors
 import com.shifthealth.app.ui.theme.shiftColor
 import com.shifthealth.app.util.TimeFormatters
 import java.time.LocalDate
@@ -60,12 +59,15 @@ import java.util.Locale
 @Composable
 fun OverviewScreen(
     uiState: ShiftHealthUiState,
+    isDarkTheme: Boolean,
+    onQuickToggleTheme: () -> Unit,
     onSelectShift: (LocalDate, ShiftType) -> Unit,
     onOpenSettingsPermissions: () -> Unit,
     onOpenStatistics: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val gardenColors = LocalGardenColors.current
     val today = uiState.todayDate
     val tomorrow = today.plusDays(1)
     val estimatedKm = String.format(Locale.US, "%.2f", uiState.todaySteps * 0.00075)
@@ -76,29 +78,64 @@ fun OverviewScreen(
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
+        // Botanical Welcome Header + 1-Tap Light/Dark Toggle
         item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+            Card(
+                colors = CardDefaults.cardColors(containerColor = gardenColors.softGreenSurface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                shape = RoundedCornerShape(20.dp)
             ) {
-                Column {
-                    Text(
-                        text = stringResource(R.string.app_name),
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = MaterialTheme.colorScheme.onBackground
-                    )
-                    Text(
-                        text = stringResource(
-                            R.string.overview_today_header,
-                            TimeFormatters.shortDayOfWeek(context, today),
-                            TimeFormatters.formatDateFull(today)
-                        ),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = TextSecondary
-                    )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        OverviewBotanicalAccent()
+                        Column {
+                            Text(
+                                text = stringResource(R.string.app_name),
+                                style = MaterialTheme.typography.headlineMedium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = stringResource(
+                                    R.string.overview_today_header,
+                                    TimeFormatters.shortDayOfWeek(context, today),
+                                    TimeFormatters.formatDateFull(today)
+                                ),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        ShiftBadgePill(shift = uiState.todayShift)
+                        FilledTonalIconButton(
+                            onClick = onQuickToggleTheme,
+                            colors = IconButtonDefaults.filledTonalIconButtonColors(
+                                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                            )
+                        ) {
+                            Icon(
+                                imageVector = if (isDarkTheme) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
+                                contentDescription = stringResource(R.string.theme_quick_toggle_desc),
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                    }
                 }
-                ShiftBadgePill(shift = uiState.todayShift)
             }
         }
 
@@ -106,10 +143,10 @@ fun OverviewScreen(
             item {
                 Card(
                     colors = CardDefaults.cardColors(
-                        containerColor = AmberWarning.copy(alpha = 0.12f)
+                        containerColor = MaterialTheme.colorScheme.tertiaryContainer
                     ),
-                    border = BorderStroke(1.dp, AmberWarning.copy(alpha = 0.45f)),
-                    shape = RoundedCornerShape(16.dp)
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.5f)),
+                    shape = RoundedCornerShape(20.dp)
                 ) {
                     Row(
                         modifier = Modifier
@@ -120,7 +157,7 @@ fun OverviewScreen(
                         Icon(
                             imageVector = Icons.Rounded.WarningAmber,
                             contentDescription = null,
-                            tint = AmberWarning,
+                            tint = MaterialTheme.colorScheme.tertiary,
                             modifier = Modifier.size(26.dp)
                         )
                         Spacer(modifier = Modifier.width(12.dp))
@@ -128,16 +165,19 @@ fun OverviewScreen(
                             Text(
                                 text = stringResource(R.string.overview_perm_banner_title),
                                 style = MaterialTheme.typography.titleSmall,
-                                color = AmberWarning
+                                color = MaterialTheme.colorScheme.onTertiaryContainer
                             )
                             Text(
                                 text = stringResource(R.string.overview_perm_banner_body),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurface
+                                color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.85f)
                             )
                         }
                         TextButton(onClick = onOpenSettingsPermissions) {
-                            Text(stringResource(R.string.action_check), color = AmberWarning)
+                            Text(
+                                stringResource(R.string.action_check),
+                                color = MaterialTheme.colorScheme.tertiary
+                            )
                         }
                     }
                 }
@@ -146,9 +186,9 @@ fun OverviewScreen(
 
         item {
             Card(
-                colors = CardDefaults.cardColors(containerColor = SurfaceDark),
-                border = BorderStroke(1.dp, OutlineDark.copy(alpha = 0.7f)),
-                shape = RoundedCornerShape(22.dp)
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                shape = RoundedCornerShape(20.dp)
             ) {
                 Column(
                     modifier = Modifier
@@ -163,7 +203,7 @@ fun OverviewScreen(
                         Icon(
                             imageVector = Icons.Rounded.DirectionsWalk,
                             contentDescription = null,
-                            tint = SkyPrimary,
+                            tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(18.dp)
                         )
                         Text(
@@ -201,7 +241,7 @@ fun OverviewScreen(
                         Text(
                             text = stringResource(R.string.overview_no_step_sensor),
                             style = MaterialTheme.typography.bodySmall,
-                            color = AmberWarning
+                            color = gardenColors.warning
                         )
                     }
                 }
@@ -210,8 +250,8 @@ fun OverviewScreen(
 
         item {
             Card(
-                colors = CardDefaults.cardColors(containerColor = SurfaceDark),
-                border = BorderStroke(1.dp, OutlineDark.copy(alpha = 0.7f)),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                 shape = RoundedCornerShape(20.dp)
             ) {
                 Column(
@@ -237,12 +277,13 @@ fun OverviewScreen(
                             )
                             Text(
                                 text = stringResource(R.string.overview_quick_shift_title),
-                                style = MaterialTheme.typography.titleMedium
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                         }
                         Surface(
-                            color = SurfaceElevated,
-                            shape = RoundedCornerShape(8.dp)
+                            color = gardenColors.softGreenSurface,
+                            shape = RoundedCornerShape(10.dp)
                         ) {
                             Text(
                                 text = stringResource(
@@ -250,7 +291,7 @@ fun OverviewScreen(
                                     else R.string.overview_mode_manual
                                 ),
                                 style = MaterialTheme.typography.labelSmall,
-                                color = TextSecondary,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                             )
                         }
@@ -274,8 +315,8 @@ fun OverviewScreen(
         item {
             val latestSleep = uiState.latestSleep
             Card(
-                colors = CardDefaults.cardColors(containerColor = SurfaceDark),
-                border = BorderStroke(1.dp, OutlineDark.copy(alpha = 0.7f)),
+                colors = CardDefaults.cardColors(containerColor = gardenColors.softPinkSurface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.4f)),
                 shape = RoundedCornerShape(20.dp)
             ) {
                 Column(
@@ -296,12 +337,13 @@ fun OverviewScreen(
                             Icon(
                                 imageVector = Icons.Rounded.Bedtime,
                                 contentDescription = null,
-                                tint = IndigoSleep,
+                                tint = MaterialTheme.colorScheme.secondary,
                                 modifier = Modifier.size(20.dp)
                             )
                             Text(
                                 text = stringResource(R.string.overview_latest_sleep_title),
-                                style = MaterialTheme.typography.titleMedium
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                         }
                         TextButton(onClick = onOpenStatistics) {
@@ -320,14 +362,14 @@ fun OverviewScreen(
                                 Text(
                                     text = TimeFormatters.formatDuration(context, latestSleep.durationMinutes),
                                     style = MaterialTheme.typography.headlineMedium,
-                                    color = IndigoSleep
+                                    color = MaterialTheme.colorScheme.secondary
                                 )
                                 Text(
                                     text = "${TimeFormatters.formatTimeMillis(latestSleep.startTimeMillis)} - " +
                                         "${TimeFormatters.formatTimeMillis(latestSleep.endTimeMillis)} • " +
                                         TimeFormatters.formatDateMillis(latestSleep.endTimeMillis),
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = TextSecondary
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                             ShiftBadgePill(shift = shiftCtx)
@@ -339,7 +381,7 @@ fun OverviewScreen(
                                 TimeFormatters.formatDuration(context, uiState.settings.sleepThresholdMinutes)
                             ),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = TextSecondary
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -349,8 +391,8 @@ fun OverviewScreen(
         item {
             val nextBedtime = uiState.nextBedtime
             Card(
-                colors = CardDefaults.cardColors(containerColor = SurfaceDark),
-                border = BorderStroke(1.dp, OutlineDark.copy(alpha = 0.7f)),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                 shape = RoundedCornerShape(20.dp)
             ) {
                 Row(
@@ -363,13 +405,13 @@ fun OverviewScreen(
                         modifier = Modifier
                             .size(44.dp)
                             .clip(CircleShape)
-                            .background(SkyPrimary.copy(alpha = 0.16f)),
+                            .background(MaterialTheme.colorScheme.primaryContainer),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Alarm,
                             contentDescription = null,
-                            tint = SkyPrimary,
+                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
                             modifier = Modifier.size(24.dp)
                         )
                     }
@@ -378,7 +420,7 @@ fun OverviewScreen(
                         Text(
                             text = stringResource(R.string.overview_next_bedtime_title),
                             style = MaterialTheme.typography.labelLarge,
-                            color = TextSecondary
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         if (nextBedtime != null) {
                             Text(
@@ -395,12 +437,13 @@ fun OverviewScreen(
                             Text(
                                 text = stringResource(R.string.overview_all_reminders_off),
                                 style = MaterialTheme.typography.titleMedium,
-                                color = TextSecondary
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
                     FilledTonalButton(
                         onClick = onOpenSettingsPermissions,
+                        shape = RoundedCornerShape(14.dp),
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                     ) {
                         Text(
@@ -428,7 +471,7 @@ private fun MiniMetric(label: String, value: String) {
         Text(
             text = label,
             style = MaterialTheme.typography.bodySmall,
-            color = TextSecondary
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }
@@ -478,15 +521,15 @@ private fun ShiftQuickPickerRow(
                         }
                     },
                     colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = accent.copy(alpha = 0.22f),
+                        selectedContainerColor = accent.copy(alpha = 0.18f),
                         selectedLabelColor = accent,
-                        containerColor = SurfaceElevated,
-                        labelColor = TextSecondary
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                        labelColor = MaterialTheme.colorScheme.onSurfaceVariant
                     ),
                     border = FilterChipDefaults.filterChipBorder(
                         enabled = true,
                         selected = isSelected,
-                        borderColor = OutlineDark,
+                        borderColor = MaterialTheme.colorScheme.outline,
                         selectedBorderColor = accent,
                         selectedBorderWidth = 1.dp
                     ),
@@ -504,7 +547,7 @@ fun ShiftBadgePill(
 ) {
     val accent = shiftColor(shift)
     Surface(
-        color = accent.copy(alpha = 0.16f),
+        color = accent.copy(alpha = 0.15f),
         border = BorderStroke(1.dp, accent.copy(alpha = 0.55f)),
         shape = RoundedCornerShape(10.dp),
         modifier = modifier

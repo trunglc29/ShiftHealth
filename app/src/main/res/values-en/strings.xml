@@ -260,4 +260,26 @@
     <string name="hyperos_guide_body">• Autostart: Enable for ShiftHealth so steps &amp; alarms recover after reboot.\n• Lock in Recents: Open Recents → long-press ShiftHealth → tap the Lock icon so HyperOS won\'t clear it.\n• Battery Saver: Open App Info → Battery saver → select \"No restrictions\".</string>
     <string name="hyperos_open_autostart">Open Autostart</string>
     <string name="hyperos_open_app_info">App Info</string>
+
+    <!-- Theme & Garden Growth Stages -->
+    <string name="settings_theme_title">Theme</string>
+    <string name="settings_theme_subtitle">Morning Garden (Light) or Moonlit Forest (Dark) for night shifts</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_system">System</string>
+    <string name="theme_quick_toggle_desc">Quick toggle Light / Dark theme</string>
+    <string name="theme_garden_day_tag">Morning Garden</string>
+    <string name="theme_garden_night_tag">Moonlit Garden</string>
+    <string name="plant_stage_0_title">Tender Sprout</string>
+    <string name="plant_stage_0_desc">Two tiny leaves emerging with fresh resolve (0–2 days)</string>
+    <string name="plant_stage_1_title">Rising Shoot</string>
+    <string name="plant_stage_1_desc">Growing taller with a soft pink flower bud (3–6 days)</string>
+    <string name="plant_stage_2_title">Blooming Sapling</string>
+    <string name="plant_stage_2_desc">Lush green leaves crowned with pastel pink blossoms (7–20 days)</string>
+    <string name="plant_stage_3_title">Flourishing Canopy</string>
+    <string name="plant_stage_3_desc">Full rounded canopy glowing with blooms and coral buds (21–59 days)</string>
+    <string name="plant_stage_4_title">Lush Mini Garden</string>
+    <string name="plant_stage_4_desc">Thriving side branches with petals drifting gently (60–89 days)</string>
+    <string name="plant_stage_5_title">Radiant Great Tree</string>
+    <string name="plant_stage_5_desc">Full blossom sanctuary shining with serene mastery (90+ days)</string>
 </resources>

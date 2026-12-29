@@ -55,6 +55,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
@@ -72,21 +73,13 @@ import com.shifthealth.app.model.IronWillImportResult
 import com.shifthealth.app.ui.ShiftHealthUiState
 import com.shifthealth.app.ui.components.BulkImportDialog
 import com.shifthealth.app.ui.components.CalmModeDialog
+import com.shifthealth.app.ui.components.DisciplineGardenCard
 import com.shifthealth.app.ui.components.DisciplineStreakEditorDialog
 import com.shifthealth.app.ui.components.EditStartTimeDialog
 import com.shifthealth.app.ui.components.QuoteLibraryDialog
 import com.shifthealth.app.ui.components.ResetStreakStep1Dialog
 import com.shifthealth.app.ui.components.ResetStreakStep2Dialog
-import com.shifthealth.app.ui.theme.AmberWarning
-import com.shifthealth.app.ui.theme.EmeraldSuccess
-import com.shifthealth.app.ui.theme.IndigoSleep
-import com.shifthealth.app.ui.theme.OutlineDark
-import com.shifthealth.app.ui.theme.RoseError
-import com.shifthealth.app.ui.theme.ShiftK1Color
-import com.shifthealth.app.ui.theme.SkyPrimary
-import com.shifthealth.app.ui.theme.SurfaceDark
-import com.shifthealth.app.ui.theme.SurfaceElevated
-import com.shifthealth.app.ui.theme.TextSecondary
+import com.shifthealth.app.ui.theme.LocalGardenColors
 import com.shifthealth.app.util.LocaleHelper
 import com.shifthealth.app.util.TimeFormatters
 import kotlinx.coroutines.delay
@@ -107,10 +100,10 @@ fun DisciplineScreen(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val gardenColors = LocalGardenColors.current
     val language = LocaleHelper.getCurrentLanguage(context)
     val zone = remember { ZoneId.systemDefault() }
 
-    // Live 1-second ticker for real-time counter
     var nowMillis by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) {
         while (true) {
@@ -193,11 +186,11 @@ fun DisciplineScreen(
             )
         }
 
-        // 1. Quote of the Day Card
+        // 1. Quote of the Day Card (Soft Pink Blossom Accent)
         item {
             Card(
-                colors = CardDefaults.cardColors(containerColor = SurfaceDark),
-                border = BorderStroke(1.dp, IndigoSleep.copy(alpha = 0.45f)),
+                colors = CardDefaults.cardColors(containerColor = gardenColors.softPinkSurface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.45f)),
                 shape = RoundedCornerShape(20.dp)
             ) {
                 Column(
@@ -218,13 +211,13 @@ fun DisciplineScreen(
                             Icon(
                                 imageVector = Icons.Rounded.AutoAwesome,
                                 contentDescription = null,
-                                tint = ShiftK1Color,
+                                tint = MaterialTheme.colorScheme.secondary,
                                 modifier = Modifier.size(18.dp)
                             )
                             Text(
                                 text = stringResource(R.string.discipline_quote_today),
                                 style = MaterialTheme.typography.titleSmall,
-                                color = ShiftK1Color
+                                color = MaterialTheme.colorScheme.secondary
                             )
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -258,7 +251,7 @@ fun DisciplineScreen(
                     Text(
                         text = "— ${currentQuote.source(language)}",
                         style = MaterialTheme.typography.labelMedium,
-                        color = SkyPrimary,
+                        color = MaterialTheme.colorScheme.primary,
                         textAlign = TextAlign.End,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -266,12 +259,17 @@ fun DisciplineScreen(
             }
         }
 
-        // 2. Real-time Streak Counter Card
+        // 2. Cute Animated Growing Plant Garden Card
+        item {
+            DisciplineGardenCard(completeDays = currentCompleteDays)
+        }
+
+        // 3. Real-time Streak Counter Card
         item {
             Card(
-                colors = CardDefaults.cardColors(containerColor = SurfaceDark),
-                border = BorderStroke(1.dp, SkyPrimary.copy(alpha = 0.45f)),
-                shape = RoundedCornerShape(22.dp)
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)),
+                shape = RoundedCornerShape(20.dp)
             ) {
                 Column(
                     modifier = Modifier
@@ -288,7 +286,7 @@ fun DisciplineScreen(
                             Text(
                                 text = stringResource(R.string.discipline_current_streak_title),
                                 style = MaterialTheme.typography.titleMedium,
-                                color = SkyPrimary
+                                color = MaterialTheme.colorScheme.primary
                             )
                             Text(
                                 text = stringResource(
@@ -296,7 +294,7 @@ fun DisciplineScreen(
                                     TimeFormatters.formatDateTimeDisplay(startMillis, zone)
                                 ),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = TextSecondary
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                         TextButton(
@@ -312,7 +310,6 @@ fun DisciplineScreen(
                         }
                     }
 
-                    // DD : HH : MM : SS live blocks
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -340,7 +337,6 @@ fun DisciplineScreen(
                         )
                     }
 
-                    // Progress to next milestone
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(
                             text = if (nextMilestone != null) {
@@ -354,7 +350,7 @@ fun DisciplineScreen(
                                 stringResource(R.string.discipline_all_milestones_reached)
                             },
                             style = MaterialTheme.typography.labelMedium,
-                            color = TextSecondary
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         LinearProgressIndicator(
                             progress = { milestoneProgress },
@@ -362,21 +358,21 @@ fun DisciplineScreen(
                                 .fillMaxWidth()
                                 .height(8.dp)
                                 .clip(RoundedCornerShape(4.dp)),
-                            color = EmeraldSuccess,
-                            trackColor = OutlineDark
+                            color = MaterialTheme.colorScheme.primary,
+                            trackColor = MaterialTheme.colorScheme.primaryContainer
                         )
                     }
 
-                    // Action buttons: Calm Mode + Reset/Record
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Button(
                             onClick = { showCalmMode = true },
+                            shape = RoundedCornerShape(14.dp),
                             modifier = Modifier.weight(1f),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = SkyPrimary,
+                                containerColor = MaterialTheme.colorScheme.primary,
                                 contentColor = MaterialTheme.colorScheme.onPrimary
                             )
                         ) {
@@ -387,9 +383,10 @@ fun DisciplineScreen(
 
                         OutlinedButton(
                             onClick = { showResetStep1 = true },
+                            shape = RoundedCornerShape(14.dp),
                             modifier = Modifier.weight(1f),
-                            border = BorderStroke(1.dp, RoseError.copy(alpha = 0.65f)),
-                            colors = ButtonDefaults.outlinedButtonColors(contentColor = RoseError)
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.7f)),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.tertiary)
                         ) {
                             Icon(Icons.Rounded.RestartAlt, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(6.dp))
@@ -400,11 +397,11 @@ fun DisciplineScreen(
             }
         }
 
-        // 3. Summary Statistics Card
+        // 4. Summary Statistics Card
         item {
             Card(
-                colors = CardDefaults.cardColors(containerColor = SurfaceDark),
-                border = BorderStroke(1.dp, OutlineDark.copy(alpha = 0.7f)),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                 shape = RoundedCornerShape(20.dp)
             ) {
                 Column(
@@ -415,7 +412,8 @@ fun DisciplineScreen(
                 ) {
                     Text(
                         text = stringResource(R.string.discipline_stats_title),
-                        style = MaterialTheme.typography.titleMedium
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -424,7 +422,7 @@ fun DisciplineScreen(
                         StatTile(
                             label = stringResource(R.string.discipline_stat_best_streak),
                             value = TimeFormatters.formatDurationMillisShort(context, bestOverallMillis),
-                            accent = EmeraldSuccess,
+                            accent = MaterialTheme.colorScheme.tertiary,
                             modifier = Modifier.weight(1f)
                         )
                         StatTile(
@@ -433,7 +431,7 @@ fun DisciplineScreen(
                                 context,
                                 uiState.averageHistoricalStreakMillis
                             ),
-                            accent = SkyPrimary,
+                            accent = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.weight(1f)
                         )
                     }
@@ -444,13 +442,13 @@ fun DisciplineScreen(
                         StatTile(
                             label = stringResource(R.string.discipline_stat_total_records),
                             value = uiState.disciplineStreaks.size.toString(),
-                            accent = IndigoSleep,
+                            accent = MaterialTheme.colorScheme.secondary,
                             modifier = Modifier.weight(1f)
                         )
                         StatTile(
                             label = stringResource(R.string.discipline_stat_journey_start),
                             value = journeyDisplay,
-                            accent = ShiftK1Color,
+                            accent = gardenColors.gold,
                             modifier = Modifier.weight(1f)
                         )
                     }
@@ -458,11 +456,11 @@ fun DisciplineScreen(
             }
         }
 
-        // 4. Milestones Grid Card (12 Badges)
+        // 5. Milestones Grid Card (12 Badges)
         item {
             Card(
-                colors = CardDefaults.cardColors(containerColor = SurfaceDark),
-                border = BorderStroke(1.dp, OutlineDark.copy(alpha = 0.7f)),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                 shape = RoundedCornerShape(20.dp)
             ) {
                 Column(
@@ -478,19 +476,25 @@ fun DisciplineScreen(
                         Icon(
                             imageVector = Icons.Rounded.EmojiEvents,
                             contentDescription = null,
-                            tint = ShiftK1Color,
+                            tint = MaterialTheme.colorScheme.tertiary,
                             modifier = Modifier.size(20.dp)
                         )
                         Text(
                             text = stringResource(R.string.discipline_milestones_title),
-                            style = MaterialTheme.typography.titleMedium
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                     }
 
-                    // Legend
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        LegendDot(color = EmeraldSuccess, label = stringResource(R.string.discipline_milestone_current))
-                        LegendDot(color = AmberWarning, label = stringResource(R.string.discipline_milestone_past))
+                        LegendDot(
+                            color = MaterialTheme.colorScheme.primary,
+                            label = stringResource(R.string.discipline_milestone_current)
+                        )
+                        LegendDot(
+                            color = MaterialTheme.colorScheme.tertiary,
+                            label = stringResource(R.string.discipline_milestone_past)
+                        )
                     }
 
                     val rows = DisciplineMilestones.all.chunked(3)
@@ -519,7 +523,7 @@ fun DisciplineScreen(
             }
         }
 
-        // 5. History Header + Bulk Import + Manual Add + Filter
+        // 6. History Header + Bulk Import + Manual Add + Filter
         item {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(
@@ -529,11 +533,13 @@ fun DisciplineScreen(
                 ) {
                     Text(
                         text = stringResource(R.string.discipline_history_title, filteredHistory.size),
-                        style = MaterialTheme.typography.titleLarge
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onBackground
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         FilledTonalButton(
                             onClick = { showBulkImport = true },
+                            shape = RoundedCornerShape(14.dp),
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
                         ) {
                             Icon(Icons.Rounded.UploadFile, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -542,6 +548,7 @@ fun DisciplineScreen(
                         }
                         OutlinedButton(
                             onClick = { showAddStreakDialog = true },
+                            shape = RoundedCornerShape(14.dp),
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
                         ) {
                             Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -584,14 +591,14 @@ fun DisciplineScreen(
         if (filteredHistory.isEmpty()) {
             item {
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = SurfaceDark),
-                    border = BorderStroke(1.dp, OutlineDark.copy(alpha = 0.6f)),
-                    shape = RoundedCornerShape(16.dp)
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                    shape = RoundedCornerShape(20.dp)
                 ) {
                     Text(
                         text = stringResource(R.string.discipline_no_history),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = TextSecondary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(18.dp)
                     )
                 }
@@ -703,7 +710,7 @@ fun DisciplineScreen(
                     onDeleteStreak(target)
                     deletingStreak = null
                 }) {
-                    Text(stringResource(R.string.action_delete), color = RoseError)
+                    Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.tertiary)
                 }
             },
             dismissButton = {
@@ -723,10 +730,10 @@ private fun CounterBlock(
     highlight: Boolean = false
 ) {
     Surface(
-        color = if (highlight) SkyPrimary.copy(alpha = 0.14f) else SurfaceElevated,
+        color = if (highlight) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
         border = BorderStroke(
             width = 1.dp,
-            color = if (highlight) SkyPrimary.copy(alpha = 0.6f) else OutlineDark
+            color = if (highlight) MaterialTheme.colorScheme.primary.copy(alpha = 0.6f) else MaterialTheme.colorScheme.outline
         ),
         shape = RoundedCornerShape(14.dp),
         modifier = modifier
@@ -738,13 +745,14 @@ private fun CounterBlock(
             Text(
                 text = value,
                 style = MaterialTheme.typography.headlineMedium,
-                color = if (highlight) SkyPrimary else MaterialTheme.colorScheme.onSurface,
+                color = if (highlight) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
                 fontWeight = FontWeight.Bold
             )
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelSmall,
-                color = TextSecondary
+                color = if (highlight) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
+                else MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
@@ -754,12 +762,12 @@ private fun CounterBlock(
 private fun StatTile(
     label: String,
     value: String,
-    accent: androidx.compose.ui.graphics.Color,
+    accent: Color,
     modifier: Modifier = Modifier
 ) {
     Surface(
-        color = SurfaceElevated,
-        border = BorderStroke(1.dp, OutlineDark.copy(alpha = 0.7f)),
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         shape = RoundedCornerShape(14.dp),
         modifier = modifier
     ) {
@@ -770,7 +778,7 @@ private fun StatTile(
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelSmall,
-                color = TextSecondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -785,7 +793,7 @@ private fun StatTile(
 }
 
 @Composable
-private fun LegendDot(color: androidx.compose.ui.graphics.Color, label: String) {
+private fun LegendDot(color: Color, label: String) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(5.dp)
@@ -795,7 +803,11 @@ private fun LegendDot(color: androidx.compose.ui.graphics.Color, label: String) 
             shape = RoundedCornerShape(50),
             modifier = Modifier.size(8.dp)
         ) {}
-        Text(text = label, style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 
@@ -805,27 +817,32 @@ private fun MilestoneBadgeCard(
     status: MilestoneStatus,
     modifier: Modifier = Modifier
 ) {
-    val activeAccent = if (milestone.isGold) ShiftK1Color else EmeraldSuccess
+    val gardenColors = LocalGardenColors.current
+    val activeAccent = if (milestone.isGold) gardenColors.gold else MaterialTheme.colorScheme.primary
     val containerColor = when (status) {
-        MilestoneStatus.ACHIEVED_CURRENT -> activeAccent.copy(alpha = 0.18f)
-        MilestoneStatus.ACHIEVED_HISTORICAL -> AmberWarning.copy(alpha = 0.08f)
-        MilestoneStatus.LOCKED -> SurfaceElevated.copy(alpha = 0.65f)
+        MilestoneStatus.ACHIEVED_CURRENT -> if (milestone.isGold) {
+            gardenColors.gold.copy(alpha = 0.16f)
+        } else {
+            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.75f)
+        }
+        MilestoneStatus.ACHIEVED_HISTORICAL -> MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.55f)
+        MilestoneStatus.LOCKED -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f)
     }
     val borderColor = when (status) {
         MilestoneStatus.ACHIEVED_CURRENT -> activeAccent
-        MilestoneStatus.ACHIEVED_HISTORICAL -> AmberWarning.copy(alpha = 0.7f)
-        MilestoneStatus.LOCKED -> OutlineDark.copy(alpha = 0.55f)
+        MilestoneStatus.ACHIEVED_HISTORICAL -> MaterialTheme.colorScheme.tertiary.copy(alpha = 0.75f)
+        MilestoneStatus.LOCKED -> MaterialTheme.colorScheme.outline
     }
     val dayColor = when (status) {
         MilestoneStatus.ACHIEVED_CURRENT -> activeAccent
-        MilestoneStatus.ACHIEVED_HISTORICAL -> AmberWarning
-        MilestoneStatus.LOCKED -> TextSecondary
+        MilestoneStatus.ACHIEVED_HISTORICAL -> MaterialTheme.colorScheme.tertiary
+        MilestoneStatus.LOCKED -> MaterialTheme.colorScheme.onSurfaceVariant
     }
 
     Surface(
         color = containerColor,
         border = BorderStroke(1.dp, borderColor),
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(14.dp),
         modifier = modifier
     ) {
         Column(
@@ -843,7 +860,8 @@ private fun MilestoneBadgeCard(
             Text(
                 text = stringResource(milestone.titleRes),
                 style = MaterialTheme.typography.labelSmall,
-                color = if (status == MilestoneStatus.LOCKED) TextSecondary else MaterialTheme.colorScheme.onSurface,
+                color = if (status == MilestoneStatus.LOCKED) MaterialTheme.colorScheme.onSurfaceVariant
+                else MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -863,8 +881,8 @@ private fun MilestoneBadgeCard(
                 style = MaterialTheme.typography.labelSmall,
                 color = when (status) {
                     MilestoneStatus.ACHIEVED_CURRENT -> activeAccent
-                    MilestoneStatus.ACHIEVED_HISTORICAL -> AmberWarning
-                    MilestoneStatus.LOCKED -> if (milestone.isGold) ShiftK1Color.copy(alpha = 0.75f) else TextSecondary.copy(alpha = 0.7f)
+                    MilestoneStatus.ACHIEVED_HISTORICAL -> MaterialTheme.colorScheme.tertiary
+                    MilestoneStatus.LOCKED -> if (milestone.isGold) gardenColors.gold else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
                 },
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -885,9 +903,9 @@ private fun DisciplineHistoryRow(
     val detailDuration = TimeFormatters.formatDurationMillisShort(context, streak.durationMillis)
 
     Card(
-        colors = CardDefaults.cardColors(containerColor = SurfaceDark),
-        border = BorderStroke(1.dp, OutlineDark.copy(alpha = 0.65f)),
-        shape = RoundedCornerShape(14.dp)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        shape = RoundedCornerShape(18.dp)
     ) {
         Row(
             modifier = Modifier
@@ -906,17 +924,17 @@ private fun DisciplineHistoryRow(
                     Text(
                         text = stringResource(R.string.discipline_days_value, completeDays),
                         style = MaterialTheme.typography.titleMedium,
-                        color = if (completeDays >= 7) EmeraldSuccess else SkyPrimary,
+                        color = if (completeDays >= 7) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary,
                         fontWeight = FontWeight.Bold
                     )
                     Surface(
-                        color = SurfaceElevated,
-                        shape = RoundedCornerShape(6.dp)
+                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        shape = RoundedCornerShape(8.dp)
                     ) {
                         Text(
                             text = detailDuration,
                             style = MaterialTheme.typography.labelSmall,
-                            color = TextSecondary,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                         )
                     }
@@ -933,7 +951,7 @@ private fun DisciplineHistoryRow(
                     Text(
                         text = streak.note,
                         style = MaterialTheme.typography.bodySmall,
-                        color = TextSecondary
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -942,14 +960,14 @@ private fun DisciplineHistoryRow(
                 Icon(
                     imageVector = Icons.Rounded.Edit,
                     contentDescription = stringResource(R.string.action_edit),
-                    tint = SkyPrimary
+                    tint = MaterialTheme.colorScheme.primary
                 )
             }
             IconButton(onClick = onDelete) {
                 Icon(
                     imageVector = Icons.Rounded.DeleteOutline,
                     contentDescription = stringResource(R.string.action_delete),
-                    tint = RoseError
+                    tint = MaterialTheme.colorScheme.tertiary
                 )
             }
         }

@@ -260,4 +260,26 @@
     <string name="hyperos_guide_body">• Tự khởi chạy (Autostart): Bật cho ShiftHealth để tự khôi phục số bước và lịch nhắc sau khi khởi động lại máy.\n• Khóa đa nhiệm: Mở màn hình Ứng dụng gần đây → nhấn giữ thẻ ShiftHealth → chọn biểu tượng Ổ khóa để HyperOS không dọn khỏi bộ nhớ.\n• Tiết kiệm pin HyperOS: Vào Thông tin ứng dụng → Tiết kiệm pin → chọn \"Không hạn chế\".</string>
     <string name="hyperos_open_autostart">Mở Tự khởi chạy</string>
     <string name="hyperos_open_app_info">Thông tin ứng dụng</string>
+
+    <!-- Theme & Garden Growth Stages -->
+    <string name="settings_theme_title">Giao diện</string>
+    <string name="settings_theme_subtitle">Khu vườn ban mai (Sáng) hoặc Khu vườn đêm trăng dịu mắt cho ca đêm</string>
+    <string name="theme_light">Sáng</string>
+    <string name="theme_dark">Tối</string>
+    <string name="theme_system">Hệ thống</string>
+    <string name="theme_quick_toggle_desc">Chuyển nhanh giao diện Sáng / Tối</string>
+    <string name="theme_garden_day_tag">Khu vườn ban mai</string>
+    <string name="theme_garden_night_tag">Khu vườn đêm trăng</string>
+    <string name="plant_stage_0_title">Mầm non mới nhú</string>
+    <string name="plant_stage_0_desc">Hạt giống thiện tâm bắt đầu nảy mầm (0–2 ngày)</string>
+    <string name="plant_stage_1_title">Chồi non vươn mình</string>
+    <string name="plant_stage_1_desc">Thân non vững chãi, nụ hồng chúm chím (3–6 ngày)</string>
+    <string name="plant_stage_2_title">Cây xanh nở hoa</string>
+    <string name="plant_stage_2_desc">Lá xanh mướt đã nở những bông hoa hồng đầu tiên (7–20 ngày)</string>
+    <string name="plant_stage_3_title">Tán cây rực rỡ</string>
+    <string name="plant_stage_3_desc">Tán tròn đầy đặn, hoa hồng và nụ đỏ tươi tắn (21–59 ngày)</string>
+    <string name="plant_stage_4_title">Khu vườn xanh mướt</string>
+    <string name="plant_stage_4_desc">Cành nhánh sum suê, hương hoa lan tỏa bình an (60–89 ngày)</string>
+    <string name="plant_stage_5_title">Đại thụ nở hoa</string>
+    <string name="plant_stage_5_desc">Rừng cây vững bền, rực sáng hào quang tự chủ (90+ ngày)</string>
 </resources>

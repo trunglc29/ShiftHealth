@@ -12,6 +12,7 @@ import com.shifthealth.app.data.preferences.UserPreferencesRepository
 import com.shifthealth.app.domain.ShiftRotationCalculator
 import com.shifthealth.app.model.BedtimeConfig
 import com.shifthealth.app.model.ShiftType
+import com.shifthealth.app.model.ThemeMode
 import com.shifthealth.app.model.UserSettings
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -179,6 +180,10 @@ class ShiftHealthRepository(
 
     suspend fun updateBedtime(shift: ShiftType, config: BedtimeConfig) {
         preferences.updateBedtime(shift, config)
+    }
+
+    suspend fun updateThemeMode(themeMode: ThemeMode) {
+        preferences.updateThemeMode(themeMode)
     }
 
     suspend fun replaceAllDataFromBackup(

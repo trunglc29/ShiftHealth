@@ -48,14 +48,7 @@ import com.shifthealth.app.ui.ShiftHealthUiState
 import com.shifthealth.app.ui.components.BarChartEntry
 import com.shifthealth.app.ui.components.SleepEditorDialog
 import com.shifthealth.app.ui.components.WeeklyBarChart
-import com.shifthealth.app.ui.theme.EmeraldSuccess
-import com.shifthealth.app.ui.theme.IndigoSleep
-import com.shifthealth.app.ui.theme.OutlineDark
-import com.shifthealth.app.ui.theme.RoseError
-import com.shifthealth.app.ui.theme.SkyPrimary
-import com.shifthealth.app.ui.theme.SurfaceDark
-import com.shifthealth.app.ui.theme.SurfaceElevated
-import com.shifthealth.app.ui.theme.TextSecondary
+import com.shifthealth.app.ui.theme.LocalGardenColors
 import com.shifthealth.app.util.TimeFormatters
 import java.util.Locale
 
@@ -67,6 +60,7 @@ fun StatisticsScreen(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val gardenColors = LocalGardenColors.current
     var showAddDialog by remember { mutableStateOf(false) }
     var editingSession by remember { mutableStateOf<SleepSessionEntity?>(null) }
     var deletingSession by remember { mutableStateOf<SleepSessionEntity?>(null) }
@@ -123,8 +117,8 @@ fun StatisticsScreen(
 
         item {
             Card(
-                colors = CardDefaults.cardColors(containerColor = SurfaceDark),
-                border = BorderStroke(1.dp, OutlineDark.copy(alpha = 0.7f)),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                 shape = RoundedCornerShape(20.dp)
             ) {
                 Column(
@@ -145,25 +139,26 @@ fun StatisticsScreen(
                             Icon(
                                 imageVector = Icons.Rounded.DirectionsWalk,
                                 contentDescription = null,
-                                tint = SkyPrimary,
+                                tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(20.dp)
                             )
                             Text(
                                 text = stringResource(R.string.stats_steps_title),
-                                style = MaterialTheme.typography.titleMedium
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                         }
                         Text(
                             text = stringResource(R.string.stats_steps_avg, TimeFormatters.formatNumber(avgSteps)),
                             style = MaterialTheme.typography.labelMedium,
-                            color = SkyPrimary
+                            color = MaterialTheme.colorScheme.primary
                         )
                     }
 
                     WeeklyBarChart(
                         entries = stepEntries,
                         targetValue = uiState.settings.stepGoal.toFloat(),
-                        barColor = SkyPrimary,
+                        barColor = MaterialTheme.colorScheme.primary,
                         targetLabel = stringResource(
                             R.string.stats_steps_target_label,
                             TimeFormatters.formatNumber(uiState.settings.stepGoal)
@@ -173,7 +168,7 @@ fun StatisticsScreen(
                     Text(
                         text = stringResource(R.string.stats_steps_days_met, daysMetGoal),
                         style = MaterialTheme.typography.bodySmall,
-                        color = if (daysMetGoal >= 4) EmeraldSuccess else TextSecondary
+                        color = if (daysMetGoal >= 4) gardenColors.success else MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -181,8 +176,8 @@ fun StatisticsScreen(
 
         item {
             Card(
-                colors = CardDefaults.cardColors(containerColor = SurfaceDark),
-                border = BorderStroke(1.dp, OutlineDark.copy(alpha = 0.7f)),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                 shape = RoundedCornerShape(20.dp)
             ) {
                 Column(
@@ -203,12 +198,13 @@ fun StatisticsScreen(
                             Icon(
                                 imageVector = Icons.Rounded.Bedtime,
                                 contentDescription = null,
-                                tint = IndigoSleep,
+                                tint = MaterialTheme.colorScheme.secondary,
                                 modifier = Modifier.size(20.dp)
                             )
                             Text(
                                 text = stringResource(R.string.stats_sleep_title),
-                                style = MaterialTheme.typography.titleMedium
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                         }
                         Text(
@@ -221,15 +217,16 @@ fun StatisticsScreen(
                                 stringResource(R.string.stats_no_data)
                             },
                             style = MaterialTheme.typography.labelMedium,
-                            color = IndigoSleep
+                            color = MaterialTheme.colorScheme.secondary
                         )
                     }
 
                     WeeklyBarChart(
                         entries = sleepEntries,
                         targetValue = 7f,
-                        barColor = IndigoSleep,
-                        targetLabel = stringResource(R.string.stats_sleep_target_label)
+                        barColor = MaterialTheme.colorScheme.secondary,
+                        targetLabel = stringResource(R.string.stats_sleep_target_label),
+                        reachedColor = MaterialTheme.colorScheme.primary
                     )
                 }
             }
@@ -244,15 +241,19 @@ fun StatisticsScreen(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = stringResource(R.string.stats_sleep_history_title),
-                        style = MaterialTheme.typography.titleLarge
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onBackground
                     )
                     Text(
                         text = stringResource(R.string.stats_sleep_history_subtitle),
                         style = MaterialTheme.typography.bodySmall,
-                        color = TextSecondary
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                FilledTonalButton(onClick = { showAddDialog = true }) {
+                FilledTonalButton(
+                    onClick = { showAddDialog = true },
+                    shape = RoundedCornerShape(14.dp)
+                ) {
                     Icon(
                         imageVector = Icons.Rounded.Add,
                         contentDescription = null,
@@ -267,9 +268,9 @@ fun StatisticsScreen(
         if (uiState.sleepHistory.isEmpty()) {
             item {
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = SurfaceDark),
-                    border = BorderStroke(1.dp, OutlineDark.copy(alpha = 0.6f)),
-                    shape = RoundedCornerShape(16.dp)
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                    shape = RoundedCornerShape(20.dp)
                 ) {
                     Column(
                         modifier = Modifier
@@ -280,7 +281,8 @@ fun StatisticsScreen(
                     ) {
                         Text(
                             text = stringResource(R.string.stats_no_sleep_sessions_title),
-                            style = MaterialTheme.typography.titleMedium
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
                             text = stringResource(
@@ -288,7 +290,7 @@ fun StatisticsScreen(
                                 TimeFormatters.formatDuration(context, uiState.settings.sleepThresholdMinutes)
                             ),
                             style = MaterialTheme.typography.bodySmall,
-                            color = TextSecondary
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -352,7 +354,7 @@ fun StatisticsScreen(
                     onDeleteSleepSession(target)
                     deletingSession = null
                 }) {
-                    Text(stringResource(R.string.action_delete), color = RoseError)
+                    Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.tertiary)
                 }
             },
             dismissButton = {
@@ -377,9 +379,9 @@ private fun SleepSessionItemCard(
     val dateDisplay = if (startDate == endDate) endDate else "$startDate → $endDate"
 
     Card(
-        colors = CardDefaults.cardColors(containerColor = SurfaceDark),
-        border = BorderStroke(1.dp, OutlineDark.copy(alpha = 0.65f)),
-        shape = RoundedCornerShape(16.dp)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        shape = RoundedCornerShape(20.dp)
     ) {
         Row(
             modifier = Modifier
@@ -398,11 +400,11 @@ private fun SleepSessionItemCard(
                     Text(
                         text = TimeFormatters.formatDuration(context, session.durationMinutes),
                         style = MaterialTheme.typography.titleLarge,
-                        color = IndigoSleep
+                        color = MaterialTheme.colorScheme.secondary
                     )
                     Surface(
-                        color = SurfaceElevated,
-                        shape = RoundedCornerShape(6.dp)
+                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        shape = RoundedCornerShape(8.dp)
                     ) {
                         Text(
                             text = stringResource(
@@ -410,7 +412,7 @@ private fun SleepSessionItemCard(
                                 else R.string.stats_source_auto
                             ),
                             style = MaterialTheme.typography.labelSmall,
-                            color = TextSecondary,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
                         )
                     }
@@ -428,7 +430,7 @@ private fun SleepSessionItemCard(
                     Text(
                         text = session.note,
                         style = MaterialTheme.typography.bodySmall,
-                        color = TextSecondary
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -437,14 +439,14 @@ private fun SleepSessionItemCard(
                 Icon(
                     imageVector = Icons.Rounded.Edit,
                     contentDescription = stringResource(R.string.action_edit),
-                    tint = SkyPrimary
+                    tint = MaterialTheme.colorScheme.primary
                 )
             }
             IconButton(onClick = onDelete) {
                 Icon(
                     imageVector = Icons.Rounded.DeleteOutline,
                     contentDescription = stringResource(R.string.action_delete),
-                    tint = RoseError
+                    tint = MaterialTheme.colorScheme.tertiary
                 )
             }
         }

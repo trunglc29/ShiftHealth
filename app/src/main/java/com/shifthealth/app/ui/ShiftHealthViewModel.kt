@@ -20,6 +20,7 @@ import com.shifthealth.app.model.IronWillImportResult
 import com.shifthealth.app.model.NextBedtimeInfo
 import com.shifthealth.app.model.PermissionCheckState
 import com.shifthealth.app.model.ShiftType
+import com.shifthealth.app.model.ThemeMode
 import com.shifthealth.app.model.UserSettings
 import com.shifthealth.app.service.ShiftMonitorService
 import com.shifthealth.app.util.NotificationHelper
@@ -228,6 +229,12 @@ class ShiftHealthViewModel(
             repository.updateBedtime(shift, config)
             bedtimeScheduler.scheduleNextBedtimeAlarm()
             refreshTickFlow.value = System.currentTimeMillis()
+        }
+    }
+
+    fun updateThemeMode(themeMode: ThemeMode) {
+        viewModelScope.launch {
+            repository.updateThemeMode(themeMode)
         }
     }
 

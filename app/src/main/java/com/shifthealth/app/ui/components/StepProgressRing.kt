@@ -24,11 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.shifthealth.app.R
-import com.shifthealth.app.ui.theme.EmeraldSuccess
-import com.shifthealth.app.ui.theme.IndigoSleep
-import com.shifthealth.app.ui.theme.OutlineDark
-import com.shifthealth.app.ui.theme.SkyPrimary
-import com.shifthealth.app.ui.theme.TextSecondary
+import com.shifthealth.app.ui.theme.LocalGardenColors
 import com.shifthealth.app.util.TimeFormatters
 
 @Composable
@@ -49,6 +45,11 @@ fun StepProgressRing(
     val percent = ((steps.toFloat() / safeGoal.toFloat()) * 100f).toInt().coerceAtLeast(0)
     val goalReached = steps >= safeGoal
 
+    val primary = MaterialTheme.colorScheme.primary
+    val secondary = MaterialTheme.colorScheme.secondary
+    val trackColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.75f)
+    val successColor = LocalGardenColors.current.success
+
     Box(
         modifier = modifier.size(ringSize),
         contentAlignment = Alignment.Center
@@ -59,7 +60,7 @@ fun StepProgressRing(
             val topLeft = Offset(strokePx / 2f, strokePx / 2f)
 
             drawArc(
-                color = OutlineDark.copy(alpha = 0.65f),
+                color = trackColor,
                 startAngle = 135f,
                 sweepAngle = 270f,
                 useCenter = false,
@@ -68,10 +69,11 @@ fun StepProgressRing(
                 style = Stroke(width = strokePx, cap = StrokeCap.Round)
             )
 
+            // Soft botanical green -> pastel pink gradient
             val activeBrush = if (goalReached) {
-                Brush.sweepGradient(listOf(EmeraldSuccess, SkyPrimary, EmeraldSuccess))
+                Brush.sweepGradient(listOf(primary, successColor, secondary, primary))
             } else {
-                Brush.sweepGradient(listOf(SkyPrimary, IndigoSleep, SkyPrimary))
+                Brush.sweepGradient(listOf(primary, secondary, primary))
             }
 
             if (animatedFraction > 0.005f) {
@@ -100,7 +102,7 @@ fun StepProgressRing(
             Text(
                 text = stringResource(R.string.overview_steps_of_goal, TimeFormatters.formatNumber(safeGoal)),
                 style = MaterialTheme.typography.bodySmall,
-                color = TextSecondary
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
                 text = if (goalReached) {
@@ -109,7 +111,7 @@ fun StepProgressRing(
                     stringResource(R.string.overview_steps_percent, percent)
                 },
                 style = MaterialTheme.typography.labelMedium,
-                color = if (goalReached) EmeraldSuccess else SkyPrimary
+                color = if (goalReached) successColor else primary
             )
         }
     }

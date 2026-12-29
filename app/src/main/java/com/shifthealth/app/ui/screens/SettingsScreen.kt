@@ -31,10 +31,12 @@ import androidx.compose.material.icons.rounded.DirectionsWalk
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Upload
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -42,6 +44,9 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -62,17 +67,10 @@ import com.shifthealth.app.R
 import com.shifthealth.app.model.BackupRestoreSummary
 import com.shifthealth.app.model.BedtimeConfig
 import com.shifthealth.app.model.ShiftType
+import com.shifthealth.app.model.ThemeMode
 import com.shifthealth.app.ui.ShiftHealthUiState
 import com.shifthealth.app.ui.components.SimpleTimePickerDialog
-import com.shifthealth.app.ui.theme.AmberWarning
-import com.shifthealth.app.ui.theme.EmeraldSuccess
-import com.shifthealth.app.ui.theme.IndigoSleep
-import com.shifthealth.app.ui.theme.OutlineDark
-import com.shifthealth.app.ui.theme.RoseError
-import com.shifthealth.app.ui.theme.SkyPrimary
-import com.shifthealth.app.ui.theme.SurfaceDark
-import com.shifthealth.app.ui.theme.SurfaceElevated
-import com.shifthealth.app.ui.theme.TextSecondary
+import com.shifthealth.app.ui.theme.LocalGardenColors
 import com.shifthealth.app.ui.theme.shiftColor
 import com.shifthealth.app.util.AppLanguage
 import com.shifthealth.app.util.LocaleHelper
@@ -83,10 +81,11 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import kotlin.math.roundToInt
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
     uiState: ShiftHealthUiState,
+    onUpdateThemeMode: (ThemeMode) -> Unit,
     onUpdateStepGoal: (Int) -> Unit,
     onUpdateSleepThreshold: (Int) -> Unit,
     onUpdateAutoRotation: (enabled: Boolean, anchorDate: LocalDate, anchorShift: ShiftType) -> Unit,
@@ -97,6 +96,7 @@ fun SettingsScreen(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val gardenColors = LocalGardenColors.current
     val settings = uiState.settings
     val permissions = uiState.permissions
     val currentLanguage = LocaleHelper.getCurrentLanguage(context)
@@ -207,11 +207,83 @@ fun SettingsScreen(
             )
         }
 
-        // 0. Language Selector Card (VI / EN / ZH)
+        // 0A. Theme Mode Selector Card (Light / Dark / System Segmented Buttons)
+        item {
+            val themeOptions = listOf(
+                ThemeMode.LIGHT to R.string.theme_light,
+                ThemeMode.DARK to R.string.theme_dark,
+                ThemeMode.SYSTEM to R.string.theme_system
+            )
+            Card(
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                shape = RoundedCornerShape(20.dp)
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Palette,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.secondary,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Column {
+                            Text(
+                                text = stringResource(R.string.settings_theme_title),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = stringResource(R.string.settings_theme_subtitle),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+
+                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                        themeOptions.forEachIndexed { index, (mode, labelRes) ->
+                            SegmentedButton(
+                                selected = settings.themeMode == mode,
+                                onClick = { onUpdateThemeMode(mode) },
+                                shape = SegmentedButtonDefaults.itemShape(
+                                    index = index,
+                                    count = themeOptions.size
+                                ),
+                                colors = SegmentedButtonDefaults.colors(
+                                    activeContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                    activeContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    inactiveContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                                    inactiveContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    activeBorderColor = MaterialTheme.colorScheme.primary,
+                                    inactiveBorderColor = MaterialTheme.colorScheme.outline
+                                )
+                            ) {
+                                Text(
+                                    text = stringResource(labelRes),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    maxLines = 1
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // 0B. Language Selector Card (VI / EN / ZH)
         item {
             Card(
-                colors = CardDefaults.cardColors(containerColor = SurfaceDark),
-                border = BorderStroke(1.dp, OutlineDark.copy(alpha = 0.7f)),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                 shape = RoundedCornerShape(20.dp)
             ) {
                 Column(
@@ -227,18 +299,19 @@ fun SettingsScreen(
                         Icon(
                             imageVector = Icons.Rounded.Language,
                             contentDescription = null,
-                            tint = SkyPrimary,
+                            tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(20.dp)
                         )
                         Column {
                             Text(
                                 text = stringResource(R.string.settings_language_title),
-                                style = MaterialTheme.typography.titleMedium
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
                                 text = stringResource(R.string.settings_language_subtitle),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = TextSecondary
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
@@ -267,8 +340,8 @@ fun SettingsScreen(
         // 1. Step Goal Card
         item {
             Card(
-                colors = CardDefaults.cardColors(containerColor = SurfaceDark),
-                border = BorderStroke(1.dp, OutlineDark.copy(alpha = 0.7f)),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                 shape = RoundedCornerShape(20.dp)
             ) {
                 Column(
@@ -289,12 +362,13 @@ fun SettingsScreen(
                             Icon(
                                 imageVector = Icons.Rounded.DirectionsWalk,
                                 contentDescription = null,
-                                tint = SkyPrimary,
+                                tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(20.dp)
                             )
                             Text(
                                 stringResource(R.string.settings_step_goal_title),
-                                style = MaterialTheme.typography.titleMedium
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                         }
                         Text(
@@ -303,7 +377,7 @@ fun SettingsScreen(
                                 TimeFormatters.formatNumber(stepSliderValue.roundToInt())
                             ),
                             style = MaterialTheme.typography.titleSmall,
-                            color = SkyPrimary
+                            color = MaterialTheme.colorScheme.primary
                         )
                     }
 
@@ -343,8 +417,8 @@ fun SettingsScreen(
         item {
             val thresholdOptions = listOf(120, 150, 180, 210, 240, 270, 300)
             Card(
-                colors = CardDefaults.cardColors(containerColor = SurfaceDark),
-                border = BorderStroke(1.dp, OutlineDark.copy(alpha = 0.7f)),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                 shape = RoundedCornerShape(20.dp)
             ) {
                 Column(
@@ -360,18 +434,19 @@ fun SettingsScreen(
                         Icon(
                             imageVector = Icons.Rounded.Bedtime,
                             contentDescription = null,
-                            tint = IndigoSleep,
+                            tint = MaterialTheme.colorScheme.secondary,
                             modifier = Modifier.size(20.dp)
                         )
                         Text(
                             stringResource(R.string.settings_sleep_threshold_title),
-                            style = MaterialTheme.typography.titleMedium
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                     }
                     Text(
                         text = stringResource(R.string.settings_sleep_threshold_desc),
                         style = MaterialTheme.typography.bodySmall,
-                        color = TextSecondary
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -392,8 +467,8 @@ fun SettingsScreen(
         // 3. Auto Shift Rotation Card
         item {
             Card(
-                colors = CardDefaults.cardColors(containerColor = SurfaceDark),
-                border = BorderStroke(1.dp, OutlineDark.copy(alpha = 0.7f)),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                 shape = RoundedCornerShape(20.dp)
             ) {
                 Column(
@@ -415,18 +490,19 @@ fun SettingsScreen(
                             Icon(
                                 imageVector = Icons.Rounded.Autorenew,
                                 contentDescription = null,
-                                tint = SkyPrimary,
+                                tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(20.dp)
                             )
                             Column {
                                 Text(
                                     stringResource(R.string.settings_auto_rotate_title),
-                                    style = MaterialTheme.typography.titleMedium
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
                                     text = stringResource(R.string.settings_auto_rotate_subtitle),
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = TextSecondary
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }
@@ -447,7 +523,7 @@ fun SettingsScreen(
                         Text(
                             text = stringResource(R.string.settings_auto_rotate_start_label),
                             style = MaterialTheme.typography.bodySmall,
-                            color = TextSecondary
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -474,7 +550,7 @@ fun SettingsScreen(
                         Text(
                             text = stringResource(R.string.settings_auto_rotate_preview),
                             style = MaterialTheme.typography.labelSmall,
-                            color = TextSecondary
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -483,9 +559,9 @@ fun SettingsScreen(
                             uiState.upcoming7DayShifts.forEach { (date, shift) ->
                                 val accent = shiftColor(shift)
                                 Surface(
-                                    color = SurfaceElevated,
+                                    color = MaterialTheme.colorScheme.surfaceVariant,
                                     border = BorderStroke(1.dp, accent.copy(alpha = 0.45f)),
-                                    shape = RoundedCornerShape(8.dp),
+                                    shape = RoundedCornerShape(10.dp),
                                     modifier = Modifier.weight(1f)
                                 ) {
                                     Column(
@@ -495,7 +571,7 @@ fun SettingsScreen(
                                         Text(
                                             text = TimeFormatters.shortDayOfWeek(context, date),
                                             style = MaterialTheme.typography.labelSmall,
-                                            color = TextSecondary
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                         Text(
                                             text = stringResource(shift.shortLabelRes),
@@ -514,8 +590,8 @@ fun SettingsScreen(
         // 4. Bedtime Reminders Per Shift
         item {
             Card(
-                colors = CardDefaults.cardColors(containerColor = SurfaceDark),
-                border = BorderStroke(1.dp, OutlineDark.copy(alpha = 0.7f)),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                 shape = RoundedCornerShape(20.dp)
             ) {
                 Column(
@@ -531,19 +607,20 @@ fun SettingsScreen(
                         Icon(
                             imageVector = Icons.Rounded.Alarm,
                             contentDescription = null,
-                            tint = SkyPrimary,
+                            tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(20.dp)
                         )
                         Text(
                             stringResource(R.string.settings_bedtime_title),
-                            style = MaterialTheme.typography.titleMedium
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                     }
 
                     ShiftType.entries.forEachIndexed { index, shift ->
                         val config = settings.bedtimeFor(shift)
                         if (index > 0) {
-                            HorizontalDivider(color = OutlineDark.copy(alpha = 0.45f))
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.6f))
                         }
                         BedtimeShiftRow(
                             shift = shift,
@@ -561,8 +638,8 @@ fun SettingsScreen(
         // 5. Full JSON Backup & Restore Card
         item {
             Card(
-                colors = CardDefaults.cardColors(containerColor = SurfaceDark),
-                border = BorderStroke(1.dp, OutlineDark.copy(alpha = 0.7f)),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                 shape = RoundedCornerShape(20.dp)
             ) {
                 Column(
@@ -578,19 +655,20 @@ fun SettingsScreen(
                         Icon(
                             imageVector = Icons.Rounded.Backup,
                             contentDescription = null,
-                            tint = EmeraldSuccess,
+                            tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(20.dp)
                         )
                         Text(
                             text = stringResource(R.string.settings_backup_title),
-                            style = MaterialTheme.typography.titleMedium
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                     }
 
                     Text(
                         text = stringResource(R.string.settings_backup_desc),
                         style = MaterialTheme.typography.bodySmall,
-                        color = TextSecondary
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
 
                     Row(
@@ -603,6 +681,7 @@ fun SettingsScreen(
                                     .format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmm"))
                                 exportBackupLauncher.launch("ShiftHealth_Backup_$stamp.json")
                             },
+                            shape = RoundedCornerShape(14.dp),
                             modifier = Modifier.weight(1f)
                         ) {
                             Icon(Icons.Rounded.Download, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -617,6 +696,7 @@ fun SettingsScreen(
                             onClick = {
                                 importBackupLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
                             },
+                            shape = RoundedCornerShape(14.dp),
                             modifier = Modifier.weight(1f)
                         ) {
                             Icon(Icons.Rounded.Upload, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -629,17 +709,25 @@ fun SettingsScreen(
                     }
 
                     backupStatusText?.let { msg ->
-                        val color = if (backupStatusIsError) RoseError else EmeraldSuccess
+                        val bgColor = if (backupStatusIsError) {
+                            MaterialTheme.colorScheme.tertiaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.primaryContainer
+                        }
+                        val fgColor = if (backupStatusIsError) {
+                            MaterialTheme.colorScheme.onTertiaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.onPrimaryContainer
+                        }
                         Surface(
-                            color = color.copy(alpha = 0.12f),
-                            border = BorderStroke(1.dp, color.copy(alpha = 0.5f)),
-                            shape = RoundedCornerShape(10.dp),
+                            color = bgColor,
+                            shape = RoundedCornerShape(12.dp),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(
                                 text = msg,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = color,
+                                color = fgColor,
                                 modifier = Modifier.padding(10.dp)
                             )
                         }
@@ -651,8 +739,8 @@ fun SettingsScreen(
         // 6. Permission Checklist & Xiaomi/HyperOS Optimization Guide
         item {
             Card(
-                colors = CardDefaults.cardColors(containerColor = SurfaceDark),
-                border = BorderStroke(1.dp, OutlineDark.copy(alpha = 0.7f)),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                 shape = RoundedCornerShape(20.dp)
             ) {
                 Column(
@@ -668,18 +756,19 @@ fun SettingsScreen(
                         Icon(
                             imageVector = Icons.Rounded.Security,
                             contentDescription = null,
-                            tint = if (permissions.allCorePermissionsGranted) EmeraldSuccess else AmberWarning,
+                            tint = if (permissions.allCorePermissionsGranted) gardenColors.success else gardenColors.warning,
                             modifier = Modifier.size(22.dp)
                         )
                         Column {
                             Text(
                                 stringResource(R.string.settings_permissions_title),
-                                style = MaterialTheme.typography.titleMedium
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
                                 text = stringResource(R.string.settings_permissions_subtitle),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = TextSecondary
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
@@ -697,7 +786,7 @@ fun SettingsScreen(
                         }
                     )
 
-                    HorizontalDivider(color = OutlineDark.copy(alpha = 0.4f))
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.6f))
 
                     PermissionStatusRow(
                         title = stringResource(R.string.perm_notif_title),
@@ -712,7 +801,7 @@ fun SettingsScreen(
                         }
                     )
 
-                    HorizontalDivider(color = OutlineDark.copy(alpha = 0.4f))
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.6f))
 
                     PermissionStatusRow(
                         title = stringResource(R.string.perm_exact_alarm_title),
@@ -721,7 +810,7 @@ fun SettingsScreen(
                         onFix = { PermissionHelper.openExactAlarmSettings(context) }
                     )
 
-                    HorizontalDivider(color = OutlineDark.copy(alpha = 0.4f))
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.6f))
 
                     PermissionStatusRow(
                         title = stringResource(R.string.perm_battery_title),
@@ -731,9 +820,9 @@ fun SettingsScreen(
                     )
 
                     Surface(
-                        color = SkyPrimary.copy(alpha = 0.08f),
-                        border = BorderStroke(1.dp, SkyPrimary.copy(alpha = 0.35f)),
-                        shape = RoundedCornerShape(14.dp)
+                        color = gardenColors.softGreenSurface,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)),
+                        shape = RoundedCornerShape(16.dp)
                     ) {
                         Column(
                             modifier = Modifier
@@ -748,13 +837,13 @@ fun SettingsScreen(
                                 Icon(
                                     imageVector = Icons.Rounded.BatteryChargingFull,
                                     contentDescription = null,
-                                    tint = SkyPrimary,
+                                    tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(20.dp)
                                 )
                                 Text(
                                     text = stringResource(R.string.hyperos_guide_title),
                                     style = MaterialTheme.typography.titleSmall,
-                                    color = SkyPrimary
+                                    color = MaterialTheme.colorScheme.primary
                                 )
                             }
 
@@ -770,6 +859,7 @@ fun SettingsScreen(
                             ) {
                                 FilledTonalButton(
                                     onClick = { PermissionHelper.openXiaomiAutostartSettings(context) },
+                                    shape = RoundedCornerShape(14.dp),
                                     modifier = Modifier.weight(1f),
                                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp)
                                 ) {
@@ -780,6 +870,7 @@ fun SettingsScreen(
                                 }
                                 OutlinedButton(
                                     onClick = { PermissionHelper.openAppDetailsSettings(context) },
+                                    shape = RoundedCornerShape(14.dp),
                                     modifier = Modifier.weight(1f),
                                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp)
                                 ) {
@@ -836,14 +927,14 @@ private fun BedtimeShiftRow(
             Text(
                 text = stringResource(shift.bedtimeDescRes),
                 style = MaterialTheme.typography.bodySmall,
-                color = TextSecondary
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
         OutlinedButton(
             onClick = onClickTime,
             enabled = config.enabled,
             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
-            shape = RoundedCornerShape(10.dp)
+            shape = RoundedCornerShape(14.dp)
         ) {
             Text(
                 text = TimeFormatters.formatClock(config.hour, config.minute),
@@ -865,6 +956,9 @@ private fun PermissionStatusRow(
     granted: Boolean,
     onFix: () -> Unit
 ) {
+    val gardenColors = LocalGardenColors.current
+    val statusColor = if (granted) gardenColors.success else gardenColors.warning
+
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
@@ -872,7 +966,7 @@ private fun PermissionStatusRow(
         Icon(
             imageVector = if (granted) Icons.Rounded.CheckCircle else Icons.Rounded.ErrorOutline,
             contentDescription = null,
-            tint = if (granted) EmeraldSuccess else AmberWarning,
+            tint = statusColor,
             modifier = Modifier.size(22.dp)
         )
         Spacer(modifier = Modifier.width(10.dp))
@@ -883,18 +977,19 @@ private fun PermissionStatusRow(
             ) {
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.titleSmall
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Surface(
-                    color = (if (granted) EmeraldSuccess else AmberWarning).copy(alpha = 0.16f),
-                    shape = RoundedCornerShape(6.dp)
+                    color = statusColor.copy(alpha = 0.16f),
+                    shape = RoundedCornerShape(8.dp)
                 ) {
                     Text(
                         text = stringResource(
                             if (granted) R.string.perm_status_granted else R.string.perm_status_missing
                         ),
                         style = MaterialTheme.typography.labelSmall,
-                        color = if (granted) EmeraldSuccess else AmberWarning,
+                        color = statusColor,
                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                     )
                 }
@@ -902,16 +997,16 @@ private fun PermissionStatusRow(
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.bodySmall,
-                color = TextSecondary
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
         if (!granted) {
             TextButton(onClick = onFix) {
-                Text(stringResource(R.string.perm_action_grant), color = SkyPrimary)
+                Text(stringResource(R.string.perm_action_grant), color = MaterialTheme.colorScheme.primary)
             }
         } else {
             TextButton(onClick = onFix) {
-                Text(stringResource(R.string.action_open), color = TextSecondary)
+                Text(stringResource(R.string.action_open), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
