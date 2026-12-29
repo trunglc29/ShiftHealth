@@ -13,6 +13,7 @@ import com.shifthealth.app.domain.BedtimeScheduler
 import com.shifthealth.app.domain.IronWillParser
 import com.shifthealth.app.domain.ShiftRotationCalculator
 import com.shifthealth.app.model.BackupRestoreSummary
+import com.shifthealth.app.model.BedtimeAntiDisturbMode
 import com.shifthealth.app.model.BedtimeConfig
 import com.shifthealth.app.model.DaySleepStat
 import com.shifthealth.app.model.DayStepStat
@@ -235,6 +236,33 @@ class ShiftHealthViewModel(
     fun updateThemeMode(themeMode: ThemeMode) {
         viewModelScope.launch {
             repository.updateThemeMode(themeMode)
+        }
+    }
+
+    fun updateBedtimeAntiDisturbMode(mode: BedtimeAntiDisturbMode) {
+        viewModelScope.launch {
+            repository.updateBedtimeAntiDisturbMode(mode)
+        }
+    }
+
+    fun updateBedtimeIdleThresholdMinutes(minutes: Int) {
+        viewModelScope.launch {
+            repository.updateBedtimeIdleThresholdMinutes(minutes)
+        }
+    }
+
+    fun updateBedtimeRespectDnd(respect: Boolean) {
+        viewModelScope.launch {
+            repository.updateBedtimeRespectDnd(respect)
+        }
+    }
+
+    fun skipNextBedtimeFor6Hours() {
+        viewModelScope.launch {
+            val untilMillis = System.currentTimeMillis() + 6L * 3_600_000L
+            repository.updateSkipNextBedtimeReminderUntil(untilMillis)
+            bedtimeScheduler.scheduleNextBedtimeAlarm()
+            refreshTickFlow.value = System.currentTimeMillis()
         }
     }
 

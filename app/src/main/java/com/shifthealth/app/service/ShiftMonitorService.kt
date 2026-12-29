@@ -16,6 +16,7 @@ import android.os.IBinder
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import com.shifthealth.app.ShiftHealthApplication
+import com.shifthealth.app.data.preferences.ScreenStateStore
 import com.shifthealth.app.domain.ShiftRotationCalculator
 import com.shifthealth.app.model.ShiftType
 import com.shifthealth.app.util.NotificationHelper
@@ -49,11 +50,16 @@ class ShiftMonitorService : Service(), SensorEventListener {
             when (intent.action) {
                 Intent.ACTION_SCREEN_OFF -> {
                     val offTime = System.currentTimeMillis()
+                    ScreenStateStore.recordScreenOff(context, offTime)
                     serviceScope.launch {
                         appContainer.preferencesRepository.setScreenOffTimestamp(offTime)
                     }
                 }
+                Intent.ACTION_SCREEN_ON -> {
+                    ScreenStateStore.recordScreenActive(context)
+                }
                 Intent.ACTION_USER_PRESENT -> {
+                    ScreenStateStore.recordScreenActive(context)
                     val unlockTime = System.currentTimeMillis()
                     serviceScope.launch {
                         val screenOffTime = appContainer.preferencesRepository.getScreenOffTimestamp()
@@ -219,6 +225,7 @@ class ShiftMonitorService : Service(), SensorEventListener {
         if (isReceiverRegistered) return
         val filter = IntentFilter().apply {
             addAction(Intent.ACTION_SCREEN_OFF)
+            addAction(Intent.ACTION_SCREEN_ON)
             addAction(Intent.ACTION_USER_PRESENT)
             addAction(Intent.ACTION_DATE_CHANGED)
             addAction(Intent.ACTION_TIME_CHANGED)

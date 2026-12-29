@@ -13,14 +13,21 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.launch
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -49,7 +56,10 @@ fun ShiftHealthNavHost(
     viewModel: ShiftHealthViewModel,
     isDarkTheme: Boolean
 ) {
+    val context = LocalContext.current
     val navController = rememberNavController()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val coroutineScope = rememberCoroutineScope()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
@@ -66,6 +76,7 @@ fun ShiftHealthNavHost(
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         bottomBar = {
             NavigationBar(
                 containerColor = MaterialTheme.colorScheme.surface,
@@ -124,6 +135,17 @@ fun ShiftHealthNavHost(
                     },
                     onOpenStatistics = {
                         navigateToTab(ShiftHealthTab.STATISTICS)
+                    },
+                    onSkipNextBedtime = {
+                        viewModel.skipNextBedtimeFor6Hours()
+                        val msg = context.getString(R.string.bedtime_sleep_now_snackbar)
+                        coroutineScope.launch {
+                            snackbarHostState.currentSnackbarData?.dismiss()
+                            snackbarHostState.showSnackbar(
+                                message = msg,
+                                duration = SnackbarDuration.Short
+                            )
+                        }
                     }
                 )
             }
@@ -178,6 +200,15 @@ fun ShiftHealthNavHost(
                     },
                     onUpdateBedtime = { shift, config ->
                         viewModel.updateBedtime(shift, config)
+                    },
+                    onUpdateBedtimeAntiDisturbMode = { mode ->
+                        viewModel.updateBedtimeAntiDisturbMode(mode)
+                    },
+                    onUpdateBedtimeIdleThreshold = { minutes ->
+                        viewModel.updateBedtimeIdleThresholdMinutes(minutes)
+                    },
+                    onUpdateBedtimeRespectDnd = { respect ->
+                        viewModel.updateBedtimeRespectDnd(respect)
                     },
                     onPermissionsChanged = {
                         viewModel.refreshPermissionsAndSchedule()

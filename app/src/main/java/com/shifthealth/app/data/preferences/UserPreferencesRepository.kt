@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.shifthealth.app.model.BedtimeAntiDisturbMode
 import com.shifthealth.app.model.BedtimeConfig
 import com.shifthealth.app.model.ShiftType
 import com.shifthealth.app.model.StepSensorState
@@ -63,6 +64,11 @@ class UserPreferencesRepository(private val context: Context) {
         val JOURNEY_START_DATE = stringPreferencesKey("journey_start_date")
         val DISCIPLINE_SEED_CHECKED = booleanPreferencesKey("discipline_seed_checked")
         val THEME_MODE = stringPreferencesKey("theme_mode")
+
+        val BEDTIME_ANTI_DISTURB_MODE = stringPreferencesKey("bedtime_anti_disturb_mode")
+        val BEDTIME_IDLE_THRESHOLD_MINUTES = intPreferencesKey("bedtime_idle_threshold_minutes")
+        val BEDTIME_RESPECT_DND = booleanPreferencesKey("bedtime_respect_dnd")
+        val SKIP_NEXT_BEDTIME_UNTIL = longPreferencesKey("skip_next_bedtime_reminder_until")
     }
 
     val userSettingsFlow: Flow<UserSettings> = context.shiftHealthDataStore.data.map { prefs ->
@@ -95,7 +101,11 @@ class UserPreferencesRepository(private val context: Context) {
             ),
             currentStreakStartTimeMillis = prefs[Keys.CURRENT_STREAK_START_TIME] ?: -1L,
             journeyStartDate = prefs[Keys.JOURNEY_START_DATE] ?: "2023-04-18",
-            themeMode = ThemeMode.fromCode(prefs[Keys.THEME_MODE])
+            themeMode = ThemeMode.fromCode(prefs[Keys.THEME_MODE]),
+            bedtimeAntiDisturbMode = BedtimeAntiDisturbMode.fromCode(prefs[Keys.BEDTIME_ANTI_DISTURB_MODE]),
+            bedtimeIdleThresholdMinutes = prefs[Keys.BEDTIME_IDLE_THRESHOLD_MINUTES] ?: 15,
+            bedtimeRespectDnd = prefs[Keys.BEDTIME_RESPECT_DND] ?: true,
+            skipNextBedtimeReminderUntil = prefs[Keys.SKIP_NEXT_BEDTIME_UNTIL] ?: 0L
         )
     }
 
@@ -169,6 +179,30 @@ class UserPreferencesRepository(private val context: Context) {
     suspend fun updateThemeMode(themeMode: ThemeMode) {
         context.shiftHealthDataStore.edit { prefs ->
             prefs[Keys.THEME_MODE] = themeMode.code
+        }
+    }
+
+    suspend fun updateBedtimeAntiDisturbMode(mode: BedtimeAntiDisturbMode) {
+        context.shiftHealthDataStore.edit { prefs ->
+            prefs[Keys.BEDTIME_ANTI_DISTURB_MODE] = mode.code
+        }
+    }
+
+    suspend fun updateBedtimeIdleThresholdMinutes(minutes: Int) {
+        context.shiftHealthDataStore.edit { prefs ->
+            prefs[Keys.BEDTIME_IDLE_THRESHOLD_MINUTES] = minutes.coerceIn(5, 120)
+        }
+    }
+
+    suspend fun updateBedtimeRespectDnd(respect: Boolean) {
+        context.shiftHealthDataStore.edit { prefs ->
+            prefs[Keys.BEDTIME_RESPECT_DND] = respect
+        }
+    }
+
+    suspend fun updateSkipNextBedtimeReminderUntil(untilMillis: Long) {
+        context.shiftHealthDataStore.edit { prefs ->
+            prefs[Keys.SKIP_NEXT_BEDTIME_UNTIL] = untilMillis.coerceAtLeast(0L)
         }
     }
 

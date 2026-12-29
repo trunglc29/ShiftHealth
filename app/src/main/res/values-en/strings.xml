@@ -282,4 +282,20 @@
     <string name="plant_stage_4_desc">Thriving side branches with petals drifting gently (60–89 days)</string>
     <string name="plant_stage_5_title">Radiant Great Tree</string>
     <string name="plant_stage_5_desc">Full blossom sanctuary shining with serene mastery (90+ days)</string>
+
+    <!-- Smart Bedtime Anti-Disturb -->
+    <string name="bedtime_anti_disturb_title">Anti-Disturb Mode When Already Asleep</string>
+    <string name="bedtime_anti_disturb_smart_title">Smart Idle (Recommended)</string>
+    <string name="bedtime_anti_disturb_smart_desc">Auto-skip if screen has been off for %1$d minutes or more</string>
+    <string name="bedtime_anti_disturb_screen_on_title">Only when screen is on</string>
+    <string name="bedtime_anti_disturb_screen_on_desc">Never alert or vibrate while the screen is off</string>
+    <string name="bedtime_anti_disturb_always_title">Always remind on time</string>
+    <string name="bedtime_anti_disturb_always_desc">Always fire the bedtime reminder notification</string>
+    <string name="bedtime_idle_minutes_label">Screen-off threshold:</string>
+    <string name="bedtime_minutes_chip">%1$d min</string>
+    <string name="bedtime_respect_dnd_title">Stay silent during Do Not Disturb (DND)</string>
+    <string name="bedtime_respect_dnd_desc">Skip bedtime reminder while phone DND mode is active</string>
+    <string name="bedtime_sleep_now_btn">Sleep now</string>
+    <string name="bedtime_sleep_now_snackbar">Bedtime reminder skipped for now. Have a restful sleep!</string>
+    <string name="bedtime_skipped_until_badge">Reminder muted until %1$s</string>
 </resources>

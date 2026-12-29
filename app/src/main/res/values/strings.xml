@@ -282,4 +282,20 @@
     <string name="plant_stage_4_desc">Cành nhánh sum suê, hương hoa lan tỏa bình an (60–89 ngày)</string>
     <string name="plant_stage_5_title">Đại thụ nở hoa</string>
     <string name="plant_stage_5_desc">Rừng cây vững bền, rực sáng hào quang tự chủ (90+ ngày)</string>
+
+    <!-- Smart Bedtime Anti-Disturb -->
+    <string name="bedtime_anti_disturb_title">Chế độ chống làm phiền khi đã ngủ</string>
+    <string name="bedtime_anti_disturb_smart_title">Thông minh (khuyên dùng)</string>
+    <string name="bedtime_anti_disturb_smart_desc">Tự hủy nhắc nếu màn hình đã tắt từ %1$d phút trở lên</string>
+    <string name="bedtime_anti_disturb_screen_on_title">Chỉ nhắc khi đang mở màn hình</string>
+    <string name="bedtime_anti_disturb_screen_on_desc">Tuyệt đối không kêu, không rung khi màn hình đang tắt</string>
+    <string name="bedtime_anti_disturb_always_title">Luôn nhắc đúng giờ</string>
+    <string name="bedtime_anti_disturb_always_desc">Phát thông báo nhắc ngủ như bình thường</string>
+    <string name="bedtime_idle_minutes_label">Ngưỡng tắt màn hình:</string>
+    <string name="bedtime_minutes_chip">%1$d phút</string>
+    <string name="bedtime_respect_dnd_title">Tự động im lặng khi máy bật Không làm phiền (DND)</string>
+    <string name="bedtime_respect_dnd_desc">Bỏ qua nhắc ngủ nếu điện thoại đang ở chế độ Không làm phiền</string>
+    <string name="bedtime_sleep_now_btn">Đi ngủ ngay</string>
+    <string name="bedtime_sleep_now_snackbar">Đã tắt nhắc ngủ lần này. Chúc bạn ngủ ngon!</string>
+    <string name="bedtime_skipped_until_badge">Đã tạm tắt nhắc đến %1$s</string>
 </resources>

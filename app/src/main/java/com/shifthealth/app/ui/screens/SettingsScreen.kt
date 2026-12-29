@@ -5,6 +5,7 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -44,6 +45,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -65,6 +67,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.shifthealth.app.R
 import com.shifthealth.app.model.BackupRestoreSummary
+import com.shifthealth.app.model.BedtimeAntiDisturbMode
 import com.shifthealth.app.model.BedtimeConfig
 import com.shifthealth.app.model.ShiftType
 import com.shifthealth.app.model.ThemeMode
@@ -90,6 +93,9 @@ fun SettingsScreen(
     onUpdateSleepThreshold: (Int) -> Unit,
     onUpdateAutoRotation: (enabled: Boolean, anchorDate: LocalDate, anchorShift: ShiftType) -> Unit,
     onUpdateBedtime: (ShiftType, BedtimeConfig) -> Unit,
+    onUpdateBedtimeAntiDisturbMode: (BedtimeAntiDisturbMode) -> Unit,
+    onUpdateBedtimeIdleThreshold: (Int) -> Unit,
+    onUpdateBedtimeRespectDnd: (Boolean) -> Unit,
     onPermissionsChanged: () -> Unit,
     onExportBackup: ((Result<String>) -> Unit) -> Unit,
     onImportBackup: (String, (Result<BackupRestoreSummary>) -> Unit) -> Unit,
@@ -631,6 +637,89 @@ fun SettingsScreen(
                             onClickTime = { editingBedtimeShift = shift }
                         )
                     }
+
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.7f))
+
+                    // Smart Anti-Disturb Mode selector
+                    Text(
+                        text = stringResource(R.string.bedtime_anti_disturb_title),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+
+                    AntiDisturbOptionRow(
+                        title = stringResource(R.string.bedtime_anti_disturb_smart_title),
+                        subtitle = stringResource(
+                            R.string.bedtime_anti_disturb_smart_desc,
+                            settings.bedtimeIdleThresholdMinutes
+                        ),
+                        selected = settings.bedtimeAntiDisturbMode == BedtimeAntiDisturbMode.SMART_IDLE,
+                        onClick = { onUpdateBedtimeAntiDisturbMode(BedtimeAntiDisturbMode.SMART_IDLE) }
+                    )
+
+                    if (settings.bedtimeAntiDisturbMode == BedtimeAntiDisturbMode.SMART_IDLE) {
+                        Column(
+                            modifier = Modifier.padding(start = 36.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Text(
+                                text = stringResource(R.string.bedtime_idle_minutes_label),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                listOf(10, 15, 20, 30).forEach { mins ->
+                                    FilterChip(
+                                        selected = settings.bedtimeIdleThresholdMinutes == mins,
+                                        onClick = { onUpdateBedtimeIdleThreshold(mins) },
+                                        label = { Text(stringResource(R.string.bedtime_minutes_chip, mins)) }
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    AntiDisturbOptionRow(
+                        title = stringResource(R.string.bedtime_anti_disturb_screen_on_title),
+                        subtitle = stringResource(R.string.bedtime_anti_disturb_screen_on_desc),
+                        selected = settings.bedtimeAntiDisturbMode == BedtimeAntiDisturbMode.ONLY_WHEN_SCREEN_ON,
+                        onClick = { onUpdateBedtimeAntiDisturbMode(BedtimeAntiDisturbMode.ONLY_WHEN_SCREEN_ON) }
+                    )
+
+                    AntiDisturbOptionRow(
+                        title = stringResource(R.string.bedtime_anti_disturb_always_title),
+                        subtitle = stringResource(R.string.bedtime_anti_disturb_always_desc),
+                        selected = settings.bedtimeAntiDisturbMode == BedtimeAntiDisturbMode.ALWAYS,
+                        onClick = { onUpdateBedtimeAntiDisturbMode(BedtimeAntiDisturbMode.ALWAYS) }
+                    )
+
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.6f))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.bedtime_respect_dnd_title),
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = stringResource(R.string.bedtime_respect_dnd_desc),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Switch(
+                            checked = settings.bedtimeRespectDnd,
+                            onCheckedChange = onUpdateBedtimeRespectDnd
+                        )
+                    }
                 }
             }
         }
@@ -901,6 +990,40 @@ fun SettingsScreen(
                 editingBedtimeShift = null
             }
         )
+    }
+}
+
+@Composable
+private fun AntiDisturbOptionRow(
+    title: String,
+    subtitle: String,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        RadioButton(
+            selected = selected,
+            onClick = onClick
+        )
+        Spacer(modifier = Modifier.width(4.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
     }
 }
 

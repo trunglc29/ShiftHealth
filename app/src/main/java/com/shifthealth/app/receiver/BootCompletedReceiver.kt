@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import com.shifthealth.app.ShiftHealthApplication
+import com.shifthealth.app.data.preferences.ScreenStateStore
 import com.shifthealth.app.service.ShiftMonitorService
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -30,6 +31,7 @@ class BootCompletedReceiver : BroadcastReceiver() {
                         // Lock pre-reboot steps safely into carryOver before hardware counter resets to 0
                         container.stepCounterEngine.onDeviceRebooted()
                         container.preferencesRepository.clearScreenOffTimestamp()
+                        ScreenStateStore.recordScreenActive(context)
                     }
                     Intent.ACTION_MY_PACKAGE_REPLACED,
                     Intent.ACTION_TIME_CHANGED,

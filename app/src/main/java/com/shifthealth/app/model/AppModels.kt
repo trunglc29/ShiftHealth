@@ -15,6 +15,18 @@ enum class ThemeMode(val code: String) {
     }
 }
 
+enum class BedtimeAntiDisturbMode(val code: String) {
+    SMART_IDLE("SMART_IDLE"),
+    ONLY_WHEN_SCREEN_ON("ONLY_WHEN_SCREEN_ON"),
+    ALWAYS("ALWAYS");
+
+    companion object {
+        fun fromCode(code: String?): BedtimeAntiDisturbMode {
+            return entries.firstOrNull { it.code.equals(code, ignoreCase = true) } ?: SMART_IDLE
+        }
+    }
+}
+
 data class BedtimeConfig(
     val enabled: Boolean,
     val hour: Int,
@@ -34,7 +46,11 @@ data class UserSettings(
     val offBedtime: BedtimeConfig = BedtimeConfig(enabled = true, hour = 23, minute = 0),
     val currentStreakStartTimeMillis: Long = -1L,
     val journeyStartDate: String = "2023-04-18",
-    val themeMode: ThemeMode = ThemeMode.SYSTEM
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val bedtimeAntiDisturbMode: BedtimeAntiDisturbMode = BedtimeAntiDisturbMode.SMART_IDLE,
+    val bedtimeIdleThresholdMinutes: Int = 15,
+    val bedtimeRespectDnd: Boolean = true,
+    val skipNextBedtimeReminderUntil: Long = 0L
 ) {
     fun bedtimeFor(shift: ShiftType): BedtimeConfig = when (shift) {
         ShiftType.K1 -> k1Bedtime

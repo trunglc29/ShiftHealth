@@ -282,4 +282,20 @@
     <string name="plant_stage_4_desc">枝叶扶疏，花瓣轻舞生机盎然（60–89 天）</string>
     <string name="plant_stage_5_title">大树繁花</string>
     <string name="plant_stage_5_desc">参天繁花盛放，沐浴柔和清辉（90+ 天）</string>
+
+    <!-- Smart Bedtime Anti-Disturb -->
+    <string name="bedtime_anti_disturb_title">已入睡防打扰模式</string>
+    <string name="bedtime_anti_disturb_smart_title">智能防打扰（推荐）</string>
+    <string name="bedtime_anti_disturb_smart_desc">若息屏已达 %1$d 分钟及以上，自动跳过本次提醒</string>
+    <string name="bedtime_anti_disturb_screen_on_title">仅在亮屏使用时提醒</string>
+    <string name="bedtime_anti_disturb_screen_on_desc">息屏状态下绝不发声、不震动、不亮屏</string>
+    <string name="bedtime_anti_disturb_always_title">始终准时提醒</string>
+    <string name="bedtime_anti_disturb_always_desc">按设定时间照常发送就寝提醒</string>
+    <string name="bedtime_idle_minutes_label">息屏判定时长：</string>
+    <string name="bedtime_minutes_chip">%1$d 分钟</string>
+    <string name="bedtime_respect_dnd_title">开启勿扰模式（DND）时自动静音</string>
+    <string name="bedtime_respect_dnd_desc">若手机处于勿扰模式，跳过本次就寝提醒</string>
+    <string name="bedtime_sleep_now_btn">马上睡觉</string>
+    <string name="bedtime_sleep_now_snackbar">已取消本次就寝提醒，祝您安眠好梦！</string>
+    <string name="bedtime_skipped_until_badge">已暂停提醒至 %1$s</string>
 </resources>

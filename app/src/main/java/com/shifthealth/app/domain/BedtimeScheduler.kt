@@ -63,7 +63,11 @@ class BedtimeScheduler(
                 }
             }
 
-            if (triggerDateTime != null && triggerDateTime.isAfter(now.plusSeconds(15))) {
+            val minAllowedMillis = maxOf(
+                now.plusSeconds(15).toInstant().toEpochMilli(),
+                settings.skipNextBedtimeReminderUntil
+            )
+            if (triggerDateTime != null && triggerDateTime.toInstant().toEpochMilli() > minAllowedMillis) {
                 candidates.add(
                     NextBedtimeInfo(
                         triggerAt = triggerDateTime,
@@ -190,7 +194,11 @@ class BedtimeScheduler(
                     }
                 }
 
-                if (triggerDateTime != null && triggerDateTime.isAfter(now.plusSeconds(15))) {
+                val minAllowedMillis = maxOf(
+                    now.plusSeconds(15).toInstant().toEpochMilli(),
+                    settings.skipNextBedtimeReminderUntil
+                )
+                if (triggerDateTime != null && triggerDateTime.toInstant().toEpochMilli() > minAllowedMillis) {
                     candidates.add(
                         NextBedtimeInfo(
                             triggerAt = triggerDateTime,

@@ -10,6 +10,7 @@ import com.shifthealth.app.data.local.SleepSessionDao
 import com.shifthealth.app.data.local.SleepSessionEntity
 import com.shifthealth.app.data.preferences.UserPreferencesRepository
 import com.shifthealth.app.domain.ShiftRotationCalculator
+import com.shifthealth.app.model.BedtimeAntiDisturbMode
 import com.shifthealth.app.model.BedtimeConfig
 import com.shifthealth.app.model.ShiftType
 import com.shifthealth.app.model.ThemeMode
@@ -184,6 +185,22 @@ class ShiftHealthRepository(
 
     suspend fun updateThemeMode(themeMode: ThemeMode) {
         preferences.updateThemeMode(themeMode)
+    }
+
+    suspend fun updateBedtimeAntiDisturbMode(mode: BedtimeAntiDisturbMode) {
+        preferences.updateBedtimeAntiDisturbMode(mode)
+    }
+
+    suspend fun updateBedtimeIdleThresholdMinutes(minutes: Int) {
+        preferences.updateBedtimeIdleThresholdMinutes(minutes)
+    }
+
+    suspend fun updateBedtimeRespectDnd(respect: Boolean) {
+        preferences.updateBedtimeRespectDnd(respect)
+    }
+
+    suspend fun updateSkipNextBedtimeReminderUntil(untilMillis: Long) {
+        preferences.updateSkipNextBedtimeReminderUntil(untilMillis)
     }
 
     suspend fun replaceAllDataFromBackup(
