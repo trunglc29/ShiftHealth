@@ -8,9 +8,12 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.shifthealth.app.model.BedtimeAntiDisturbMode
 import com.shifthealth.app.model.BedtimeConfig
+import com.shifthealth.app.model.QuoteLanguageMode
+import com.shifthealth.app.model.RecoveryQuestState
 import com.shifthealth.app.model.ShiftType
 import com.shifthealth.app.model.StepSensorState
 import com.shifthealth.app.model.ThemeMode
@@ -65,6 +68,16 @@ class UserPreferencesRepository(private val context: Context) {
         val BEDTIME_IDLE_THRESHOLD_MINUTES = intPreferencesKey("bedtime_idle_threshold_minutes")
         val BEDTIME_RESPECT_DND = booleanPreferencesKey("bedtime_respect_dnd")
         val SKIP_NEXT_BEDTIME_UNTIL = longPreferencesKey("skip_next_bedtime_reminder_until")
+
+        val QUOTE_LANGUAGE = stringPreferencesKey("quote_language")
+        val SHOW_QUOTE_TRANSLATION = booleanPreferencesKey("show_quote_translation")
+        val FAVORITE_QUOTE_IDS = stringSetPreferencesKey("favorite_quote_ids")
+
+        val RECOVERY_QUEST_ACTIVE = booleanPreferencesKey("recovery_quest_active")
+        val RECOVERY_QUEST_STEP1 = booleanPreferencesKey("recovery_quest_step1")
+        val RECOVERY_QUEST_STEP2 = booleanPreferencesKey("recovery_quest_step2")
+        val RECOVERY_QUEST_STEP3 = booleanPreferencesKey("recovery_quest_step3")
+        val RECOVERY_QUEST_TRIGGERED_AT = longPreferencesKey("recovery_quest_triggered_at")
     }
 
     val userSettingsFlow: Flow<UserSettings> = context.shiftHealthDataStore.data.map { prefs ->
@@ -101,7 +114,17 @@ class UserPreferencesRepository(private val context: Context) {
             bedtimeAntiDisturbMode = BedtimeAntiDisturbMode.fromCode(prefs[Keys.BEDTIME_ANTI_DISTURB_MODE]),
             bedtimeIdleThresholdMinutes = prefs[Keys.BEDTIME_IDLE_THRESHOLD_MINUTES] ?: 15,
             bedtimeRespectDnd = prefs[Keys.BEDTIME_RESPECT_DND] ?: true,
-            skipNextBedtimeReminderUntil = prefs[Keys.SKIP_NEXT_BEDTIME_UNTIL] ?: 0L
+            skipNextBedtimeReminderUntil = prefs[Keys.SKIP_NEXT_BEDTIME_UNTIL] ?: 0L,
+            quoteLanguage = QuoteLanguageMode.fromCode(prefs[Keys.QUOTE_LANGUAGE]),
+            showQuoteTranslation = prefs[Keys.SHOW_QUOTE_TRANSLATION] ?: true,
+            favoriteQuoteIds = prefs[Keys.FAVORITE_QUOTE_IDS] ?: emptySet(),
+            recoveryQuest = RecoveryQuestState(
+                isActive = prefs[Keys.RECOVERY_QUEST_ACTIVE] ?: false,
+                step1BodyDone = prefs[Keys.RECOVERY_QUEST_STEP1] ?: false,
+                step2EnvDone = prefs[Keys.RECOVERY_QUEST_STEP2] ?: false,
+                step3EnergyDone = prefs[Keys.RECOVERY_QUEST_STEP3] ?: false,
+                triggeredAtMillis = prefs[Keys.RECOVERY_QUEST_TRIGGERED_AT] ?: 0L
+            )
         )
     }
 
@@ -202,6 +225,55 @@ class UserPreferencesRepository(private val context: Context) {
         }
     }
 
+    suspend fun updateQuoteLanguage(mode: QuoteLanguageMode) {
+        context.shiftHealthDataStore.edit { prefs ->
+            prefs[Keys.QUOTE_LANGUAGE] = mode.code
+        }
+    }
+
+    suspend fun updateShowQuoteTranslation(show: Boolean) {
+        context.shiftHealthDataStore.edit { prefs ->
+            prefs[Keys.SHOW_QUOTE_TRANSLATION] = show
+        }
+    }
+
+    suspend fun toggleFavoriteQuote(quoteId: String) {
+        context.shiftHealthDataStore.edit { prefs ->
+            val current = prefs[Keys.FAVORITE_QUOTE_IDS] ?: emptySet()
+            prefs[Keys.FAVORITE_QUOTE_IDS] = if (quoteId in current) {
+                current - quoteId
+            } else {
+                current + quoteId
+            }
+        }
+    }
+
+    suspend fun activateRecoveryQuest(triggeredAtMillis: Long) {
+        context.shiftHealthDataStore.edit { prefs ->
+            prefs[Keys.RECOVERY_QUEST_ACTIVE] = true
+            prefs[Keys.RECOVERY_QUEST_STEP1] = false
+            prefs[Keys.RECOVERY_QUEST_STEP2] = false
+            prefs[Keys.RECOVERY_QUEST_STEP3] = false
+            prefs[Keys.RECOVERY_QUEST_TRIGGERED_AT] = triggeredAtMillis
+        }
+    }
+
+    suspend fun updateRecoveryQuestStep(stepIndex: Int, done: Boolean) {
+        context.shiftHealthDataStore.edit { prefs ->
+            when (stepIndex) {
+                1 -> prefs[Keys.RECOVERY_QUEST_STEP1] = done
+                2 -> prefs[Keys.RECOVERY_QUEST_STEP2] = done
+                3 -> prefs[Keys.RECOVERY_QUEST_STEP3] = done
+            }
+        }
+    }
+
+    suspend fun dismissRecoveryQuest() {
+        context.shiftHealthDataStore.edit { prefs ->
+            prefs[Keys.RECOVERY_QUEST_ACTIVE] = false
+        }
+    }
+
     suspend fun isDisciplineSeedChecked(): Boolean {
         val prefs = context.shiftHealthDataStore.data.first()
         return prefs[Keys.DISCIPLINE_SEED_CHECKED] ?: false
@@ -242,6 +314,15 @@ class UserPreferencesRepository(private val context: Context) {
                 prefs[Keys.CURRENT_STREAK_START_TIME] = settings.currentStreakStartTimeMillis
             }
             prefs[Keys.JOURNEY_START_DATE] = settings.journeyStartDate
+
+            prefs[Keys.QUOTE_LANGUAGE] = settings.quoteLanguage.code
+            prefs[Keys.SHOW_QUOTE_TRANSLATION] = settings.showQuoteTranslation
+            prefs[Keys.FAVORITE_QUOTE_IDS] = settings.favoriteQuoteIds
+            prefs[Keys.RECOVERY_QUEST_ACTIVE] = settings.recoveryQuest.isActive
+            prefs[Keys.RECOVERY_QUEST_STEP1] = settings.recoveryQuest.step1BodyDone
+            prefs[Keys.RECOVERY_QUEST_STEP2] = settings.recoveryQuest.step2EnvDone
+            prefs[Keys.RECOVERY_QUEST_STEP3] = settings.recoveryQuest.step3EnergyDone
+            prefs[Keys.RECOVERY_QUEST_TRIGGERED_AT] = settings.recoveryQuest.triggeredAtMillis
 
             // Reset hardware step anchor on backup restore so cumulative sensor steps are never added
             prefs[Keys.LAST_RAW_SENSOR_STEPS] = -1L

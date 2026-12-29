@@ -7,6 +7,8 @@ import com.shifthealth.app.data.local.SleepSessionEntity
 import com.shifthealth.app.data.repository.ShiftHealthRepository
 import com.shifthealth.app.model.BackupRestoreSummary
 import com.shifthealth.app.model.BedtimeConfig
+import com.shifthealth.app.model.QuoteLanguageMode
+import com.shifthealth.app.model.RecoveryQuestState
 import com.shifthealth.app.model.ShiftType
 import com.shifthealth.app.model.UserSettings
 import org.json.JSONArray
@@ -45,6 +47,18 @@ class BackupManager(
                 put("offBedtime", bedtimeToJson(settings.offBedtime))
                 put("currentStreakStartTimeMillis", settings.currentStreakStartTimeMillis)
                 put("journeyStartDate", settings.journeyStartDate)
+                put("quoteLanguage", settings.quoteLanguage.code)
+                put("showQuoteTranslation", settings.showQuoteTranslation)
+                put("favoriteQuoteIds", JSONArray().apply {
+                    settings.favoriteQuoteIds.sorted().forEach { put(it) }
+                })
+                put("recoveryQuest", JSONObject().apply {
+                    put("isActive", settings.recoveryQuest.isActive)
+                    put("step1BodyDone", settings.recoveryQuest.step1BodyDone)
+                    put("step2EnvDone", settings.recoveryQuest.step2EnvDone)
+                    put("step3EnergyDone", settings.recoveryQuest.step3EnergyDone)
+                    put("triggeredAtMillis", settings.recoveryQuest.triggeredAtMillis)
+                })
             })
 
             put("dailySteps", JSONArray().apply {
@@ -119,7 +133,13 @@ class BackupManager(
                 k3Bedtime = jsonToBedtime(settingsObj.optJSONObject("k3Bedtime"), currentDefaults.k3Bedtime),
                 offBedtime = jsonToBedtime(settingsObj.optJSONObject("offBedtime"), currentDefaults.offBedtime),
                 currentStreakStartTimeMillis = settingsObj.optLong("currentStreakStartTimeMillis", -1L),
-                journeyStartDate = settingsObj.optString("journeyStartDate", "2023-04-18")
+                journeyStartDate = settingsObj.optString("journeyStartDate", "2023-04-18"),
+                quoteLanguage = QuoteLanguageMode.fromCode(
+                    settingsObj.optString("quoteLanguage", QuoteLanguageMode.FOLLOW_APP.code)
+                ),
+                showQuoteTranslation = settingsObj.optBoolean("showQuoteTranslation", true),
+                favoriteQuoteIds = jsonToStringSet(settingsObj.optJSONArray("favoriteQuoteIds")),
+                recoveryQuest = jsonToRecoveryQuest(settingsObj.optJSONObject("recoveryQuest"))
             )
         } else {
             currentDefaults
@@ -233,6 +253,27 @@ class BackupManager(
             enabled = obj.optBoolean("enabled", fallback.enabled),
             hour = obj.optInt("hour", fallback.hour),
             minute = obj.optInt("minute", fallback.minute)
+        )
+    }
+
+    private fun jsonToStringSet(array: JSONArray?): Set<String> {
+        if (array == null) return emptySet()
+        val result = mutableSetOf<String>()
+        for (i in 0 until array.length()) {
+            val value = array.optString(i, "").trim()
+            if (value.isNotEmpty()) result.add(value)
+        }
+        return result
+    }
+
+    private fun jsonToRecoveryQuest(obj: JSONObject?): RecoveryQuestState {
+        if (obj == null) return RecoveryQuestState()
+        return RecoveryQuestState(
+            isActive = obj.optBoolean("isActive", false),
+            step1BodyDone = obj.optBoolean("step1BodyDone", false),
+            step2EnvDone = obj.optBoolean("step2EnvDone", false),
+            step3EnergyDone = obj.optBoolean("step3EnergyDone", false),
+            triggeredAtMillis = obj.optLong("triggeredAtMillis", 0L)
         )
     }
 }

@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.SelfImprovement
+import androidx.compose.material.icons.rounded.Park
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -48,7 +48,7 @@ private enum class ShiftHealthTab(
 ) {
     OVERVIEW("overview", R.string.nav_overview, Icons.Rounded.Home),
     STATISTICS("statistics", R.string.nav_statistics, Icons.Rounded.BarChart),
-    DISCIPLINE("discipline", R.string.nav_discipline, Icons.Rounded.SelfImprovement),
+    DISCIPLINE("discipline", R.string.nav_discipline, Icons.Rounded.Park),
     SETTINGS("settings", R.string.nav_settings, Icons.Rounded.Settings)
 }
 
@@ -194,6 +194,27 @@ fun ShiftHealthNavHost(
                     },
                     onBulkImport = { rawText, onResult ->
                         viewModel.bulkImportIronWill(rawText, onResult)
+                    },
+                    onUpdateQuoteLanguage = { mode ->
+                        viewModel.updateQuoteLanguage(mode)
+                    },
+                    onToggleFavoriteQuote = { quoteId ->
+                        viewModel.toggleFavoriteQuote(quoteId)
+                    },
+                    onUpdateRecoveryQuestStep = { step, done ->
+                        viewModel.updateRecoveryQuestStep(step, done)
+                    },
+                    onDismissRecoveryQuest = {
+                        viewModel.dismissRecoveryQuest()
+                    },
+                    onShowMessage = { msg ->
+                        coroutineScope.launch {
+                            snackbarHostState.currentSnackbarData?.dismiss()
+                            snackbarHostState.showSnackbar(
+                                message = msg,
+                                duration = SnackbarDuration.Short
+                            )
+                        }
                     }
                 )
             }
@@ -203,6 +224,12 @@ fun ShiftHealthNavHost(
                     uiState = uiState,
                     onUpdateThemeMode = { mode ->
                         viewModel.updateThemeMode(mode)
+                    },
+                    onUpdateQuoteLanguage = { mode ->
+                        viewModel.updateQuoteLanguage(mode)
+                    },
+                    onUpdateShowQuoteTranslation = { show ->
+                        viewModel.updateShowQuoteTranslation(show)
                     },
                     onUpdateStepGoal = { goal ->
                         viewModel.updateStepGoal(goal)

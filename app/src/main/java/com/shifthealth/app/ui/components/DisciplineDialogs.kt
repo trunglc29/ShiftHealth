@@ -6,6 +6,7 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,13 +22,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.UploadFile
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -68,8 +73,9 @@ import com.shifthealth.app.R
 import com.shifthealth.app.data.local.DisciplineStreakEntity
 import com.shifthealth.app.domain.DisciplineQuote
 import com.shifthealth.app.domain.DisciplineQuoteRepository
-import com.shifthealth.app.domain.QuoteCategory
+import com.shifthealth.app.domain.QuoteSource
 import com.shifthealth.app.model.IronWillImportResult
+import com.shifthealth.app.model.QuoteLanguageMode
 import com.shifthealth.app.ui.theme.LocalGardenColors
 import com.shifthealth.app.util.AppLanguage
 import com.shifthealth.app.util.TimeFormatters
@@ -80,8 +86,126 @@ import java.time.ZoneId
 import java.time.ZoneOffset
 
 @Composable
+fun QuoteLanguagePillBar(
+    selectedMode: QuoteLanguageMode,
+    onSelectMode: (QuoteLanguageMode) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        QuoteLanguageMode.entries.forEach { mode ->
+            val selected = mode == selectedMode
+            Surface(
+                color = if (selected) {
+                    MaterialTheme.colorScheme.primaryContainer
+                } else {
+                    MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f)
+                },
+                border = BorderStroke(
+                    width = 1.dp,
+                    color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
+                ),
+                shape = RoundedCornerShape(10.dp),
+                modifier = Modifier.clickable { onSelectMode(mode) }
+            ) {
+                Text(
+                    text = mode.pillLabel,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                    color = if (selected) {
+                        MaterialTheme.colorScheme.onPrimaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun QuoteDisplayBody(
+    quote: DisciplineQuote,
+    appLanguage: AppLanguage,
+    quoteLanguageMode: QuoteLanguageMode,
+    defaultShowTranslation: Boolean,
+    textAlign: TextAlign = TextAlign.Start,
+    modifier: Modifier = Modifier
+) {
+    val effectiveLang = DisciplineQuoteRepository.resolveEffectiveLanguage(quoteLanguageMode, appLanguage)
+    val hasCompanionTranslation = effectiveLang != appLanguage
+    var expandedTranslation by remember(quote.id, defaultShowTranslation, effectiveLang) {
+        mutableStateOf(defaultShowTranslation)
+    }
+
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Text(
+            text = "“${quote.text(effectiveLang)}”",
+            style = if (effectiveLang == AppLanguage.ZH) {
+                MaterialTheme.typography.titleMedium
+            } else {
+                MaterialTheme.typography.bodyLarge
+            },
+            color = MaterialTheme.colorScheme.onSurface,
+            fontStyle = if (effectiveLang == AppLanguage.ZH) FontStyle.Normal else FontStyle.Italic,
+            textAlign = textAlign,
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        if (hasCompanionTranslation) {
+            if (expandedTranslation) {
+                Text(
+                    text = quote.text(appLanguage),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = textAlign,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = stringResource(
+                        if (expandedTranslation) R.string.quote_hide_translation
+                        else R.string.quote_show_translation
+                    ),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.secondary,
+                    modifier = Modifier.clickable { expandedTranslation = !expandedTranslation }
+                )
+                Text(
+                    text = "— ${quote.source(effectiveLang)}",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+        } else {
+            Text(
+                text = "— ${quote.source(effectiveLang)}",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary,
+                textAlign = TextAlign.End,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+    }
+}
+
+@Composable
 fun CalmModeDialog(
-    language: AppLanguage,
+    appLanguage: AppLanguage,
+    quoteLanguageMode: QuoteLanguageMode,
+    showQuoteTranslation: Boolean,
     onDismiss: () -> Unit
 ) {
     var sessionKey by remember { mutableIntStateOf(0) }
@@ -161,8 +285,10 @@ fun CalmModeDialog(
 
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(18.dp),
-                    modifier = Modifier.weight(1f)
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .verticalScroll(rememberScrollState())
                 ) {
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
@@ -173,7 +299,7 @@ fun CalmModeDialog(
                     )
 
                     Box(
-                        modifier = Modifier.size(230.dp),
+                        modifier = Modifier.size(220.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         CalmLotusBreathingCanvas(
@@ -211,26 +337,14 @@ fun CalmModeDialog(
                         shape = RoundedCornerShape(20.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Column(
-                            modifier = Modifier.padding(18.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Text(
-                                text = "“${quote.text(language)}”",
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                fontStyle = FontStyle.Italic,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                            Text(
-                                text = "— ${quote.source(language)}",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.primary,
-                                textAlign = TextAlign.End,
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                        }
+                        QuoteDisplayBody(
+                            quote = quote,
+                            appLanguage = appLanguage,
+                            quoteLanguageMode = quoteLanguageMode,
+                            defaultShowTranslation = showQuoteTranslation,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.padding(18.dp)
+                        )
                     }
                 }
 
@@ -263,15 +377,27 @@ fun CalmModeDialog(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun QuoteLibraryDialog(
-    language: AppLanguage,
+    appLanguage: AppLanguage,
+    quoteLanguageMode: QuoteLanguageMode,
+    showQuoteTranslation: Boolean,
+    favoriteQuoteIds: Set<String>,
+    onSelectQuoteLanguage: (QuoteLanguageMode) -> Unit,
+    onToggleFavorite: (String) -> Unit,
     onDismiss: () -> Unit
 ) {
-    var selectedCategory by remember { mutableStateOf<QuoteCategory?>(null) }
-    val filteredQuotes = remember(selectedCategory) {
-        DisciplineQuoteRepository.byCategory(selectedCategory)
+    var selectedSource by remember { mutableStateOf<QuoteSource?>(null) }
+    var favoritesOnly by remember { mutableStateOf(false) }
+    var searchQuery by remember { mutableStateOf("") }
+
+    val filteredQuotes = remember(selectedSource, favoritesOnly, favoriteQuoteIds, searchQuery) {
+        DisciplineQuoteRepository.filterQuotes(
+            source = selectedSource,
+            favoritesOnly = favoritesOnly,
+            favoriteIds = favoriteQuoteIds,
+            query = searchQuery
+        )
     }
 
     Dialog(
@@ -285,7 +411,8 @@ fun QuoteLibraryDialog(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = 16.dp, vertical = 14.dp)
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -295,7 +422,8 @@ fun QuoteLibraryDialog(
                     Text(
                         text = "${stringResource(R.string.discipline_quote_library)} (${filteredQuotes.size})",
                         style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.onBackground
+                        color = MaterialTheme.colorScheme.onBackground,
+                        modifier = Modifier.weight(1f)
                     )
                     IconButton(onClick = onDismiss) {
                         Icon(
@@ -305,32 +433,99 @@ fun QuoteLibraryDialog(
                     }
                 }
 
-                FlowRow(
+                // Quick Quote Language switcher pills
+                QuoteLanguagePillBar(
+                    selectedMode = quoteLanguageMode,
+                    onSelectMode = onSelectQuoteLanguage
+                )
+
+                // Keyword search box
+                OutlinedTextField(
+                    value = searchQuery,
+                    onValueChange = { searchQuery = it },
+                    placeholder = { Text(stringResource(R.string.quote_search_hint)) },
+                    leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+                    singleLine = true,
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                // Horizontal scrollable book & favorites filter bar
+                LazyRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                    modifier = Modifier.padding(vertical = 8.dp)
+                    contentPadding = PaddingValues(vertical = 2.dp)
                 ) {
-                    FilterChip(
-                        selected = selectedCategory == null,
-                        onClick = { selectedCategory = null },
-                        label = { Text(stringResource(R.string.action_all)) }
-                    )
-                    QuoteCategory.entries.forEach { cat ->
+                    item {
                         FilterChip(
-                            selected = selectedCategory == cat,
-                            onClick = { selectedCategory = cat },
-                            label = { Text(stringResource(cat.labelRes)) }
+                            selected = selectedSource == null && !favoritesOnly,
+                            onClick = {
+                                selectedSource = null
+                                favoritesOnly = false
+                            },
+                            label = { Text(stringResource(R.string.action_all)) }
+                        )
+                    }
+                    item {
+                        FilterChip(
+                            selected = favoritesOnly,
+                            onClick = {
+                                favoritesOnly = !favoritesOnly
+                                if (favoritesOnly) selectedSource = null
+                            },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Icons.Rounded.Favorite,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.tertiary,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            },
+                            label = {
+                                Text(stringResource(R.string.quote_filter_favorites, favoriteQuoteIds.size))
+                            }
+                        )
+                    }
+                    items(QuoteSource.entries) { source ->
+                        FilterChip(
+                            selected = selectedSource == source && !favoritesOnly,
+                            onClick = {
+                                favoritesOnly = false
+                                selectedSource = if (selectedSource == source) null else source
+                            },
+                            label = { Text(stringResource(source.labelRes)) }
                         )
                     }
                 }
 
-                LazyColumn(
-                    modifier = Modifier.weight(1f),
-                    contentPadding = PaddingValues(vertical = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    items(filteredQuotes, key = { it.id }) { item ->
-                        QuoteCardItem(quote = item, language = language)
+                if (filteredQuotes.isEmpty()) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = stringResource(R.string.quote_no_results),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                } else {
+                    LazyColumn(
+                        modifier = Modifier.weight(1f),
+                        contentPadding = PaddingValues(vertical = 6.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        items(filteredQuotes, key = { it.id }) { item ->
+                            QuoteLibraryCardItem(
+                                quote = item,
+                                appLanguage = appLanguage,
+                                quoteLanguageMode = quoteLanguageMode,
+                                showQuoteTranslation = showQuoteTranslation,
+                                isFavorite = item.id in favoriteQuoteIds,
+                                onToggleFavorite = { onToggleFavorite(item.id) }
+                            )
+                        }
                     }
                 }
             }
@@ -339,28 +534,49 @@ fun QuoteLibraryDialog(
 }
 
 @Composable
-private fun QuoteCardItem(quote: DisciplineQuote, language: AppLanguage) {
+private fun QuoteLibraryCardItem(
+    quote: DisciplineQuote,
+    appLanguage: AppLanguage,
+    quoteLanguageMode: QuoteLanguageMode,
+    showQuoteTranslation: Boolean,
+    isFavorite: Boolean,
+    onToggleFavorite: () -> Unit
+) {
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        border = BorderStroke(
+            width = 1.dp,
+            color = if (isFavorite) MaterialTheme.colorScheme.secondary.copy(alpha = 0.65f)
+            else MaterialTheme.colorScheme.outline
+        ),
         shape = RoundedCornerShape(18.dp)
     ) {
-        Column(
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+                .padding(start = 14.dp, top = 12.dp, bottom = 12.dp, end = 6.dp),
+            verticalAlignment = Alignment.Top
         ) {
-            Text(
-                text = "“${quote.text(language)}”",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface
+            QuoteDisplayBody(
+                quote = quote,
+                appLanguage = appLanguage,
+                quoteLanguageMode = quoteLanguageMode,
+                defaultShowTranslation = showQuoteTranslation,
+                modifier = Modifier.weight(1f)
             )
-            Text(
-                text = "— ${quote.source(language)}",
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary
-            )
+            IconButton(
+                onClick = onToggleFavorite,
+                modifier = Modifier.size(36.dp)
+            ) {
+                Icon(
+                    imageVector = if (isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                    contentDescription = stringResource(
+                        if (isFavorite) R.string.quote_favorite_remove else R.string.quote_favorite_add
+                    ),
+                    tint = if (isFavorite) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
         }
     }
 }
@@ -679,8 +895,8 @@ fun ResetStreakStep2Dialog(
     var showTimePicker by remember { mutableStateOf(false) }
 
     val triggerOptions = listOf(
-        stringResource(R.string.trigger_stress),
         stringResource(R.string.trigger_night_shift),
+        stringResource(R.string.trigger_stress),
         stringResource(R.string.trigger_scrolling),
         stringResource(R.string.trigger_fatigue),
         stringResource(R.string.trigger_boredom)

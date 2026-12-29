@@ -32,6 +32,7 @@ import androidx.compose.material.icons.rounded.DirectionsWalk
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Upload
@@ -69,6 +70,7 @@ import com.shifthealth.app.R
 import com.shifthealth.app.model.BackupRestoreSummary
 import com.shifthealth.app.model.BedtimeAntiDisturbMode
 import com.shifthealth.app.model.BedtimeConfig
+import com.shifthealth.app.model.QuoteLanguageMode
 import com.shifthealth.app.model.ShiftType
 import com.shifthealth.app.model.ThemeMode
 import com.shifthealth.app.ui.ShiftHealthUiState
@@ -89,6 +91,8 @@ import kotlin.math.roundToInt
 fun SettingsScreen(
     uiState: ShiftHealthUiState,
     onUpdateThemeMode: (ThemeMode) -> Unit,
+    onUpdateQuoteLanguage: (QuoteLanguageMode) -> Unit,
+    onUpdateShowQuoteTranslation: (Boolean) -> Unit,
     onUpdateStepGoal: (Int) -> Unit,
     onUpdateSleepThreshold: (Int) -> Unit,
     onUpdateAutoRotation: (enabled: Boolean, anchorDate: LocalDate, anchorShift: ShiftType) -> Unit,
@@ -338,6 +342,90 @@ fun SettingsScreen(
                                 modifier = Modifier.weight(1f)
                             )
                         }
+                    }
+                }
+            }
+        }
+
+        // 0C. Independent Quote Language Card
+        item {
+            val quoteLangOptions = listOf(
+                QuoteLanguageMode.FOLLOW_APP to stringResource(R.string.quote_lang_follow_app),
+                QuoteLanguageMode.VI to "Tiếng Việt",
+                QuoteLanguageMode.EN to "English",
+                QuoteLanguageMode.ZH to "中文"
+            )
+            Card(
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                shape = RoundedCornerShape(20.dp)
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.MenuBook,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.secondary,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Column {
+                            Text(
+                                text = stringResource(R.string.settings_quote_lang_title),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = stringResource(R.string.settings_quote_lang_subtitle),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        quoteLangOptions.forEach { (mode, label) ->
+                            FilterChip(
+                                selected = settings.quoteLanguage == mode,
+                                onClick = { onUpdateQuoteLanguage(mode) },
+                                label = { Text(label) }
+                            )
+                        }
+                    }
+
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.6f))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.settings_quote_translation_title),
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = stringResource(R.string.settings_quote_translation_desc),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Switch(
+                            checked = settings.showQuoteTranslation,
+                            onCheckedChange = onUpdateShowQuoteTranslation
+                        )
                     }
                 }
             }

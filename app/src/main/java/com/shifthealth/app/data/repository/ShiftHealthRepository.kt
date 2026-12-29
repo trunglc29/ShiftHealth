@@ -12,6 +12,7 @@ import com.shifthealth.app.data.preferences.UserPreferencesRepository
 import com.shifthealth.app.domain.ShiftRotationCalculator
 import com.shifthealth.app.model.BedtimeAntiDisturbMode
 import com.shifthealth.app.model.BedtimeConfig
+import com.shifthealth.app.model.QuoteLanguageMode
 import com.shifthealth.app.model.ShiftType
 import com.shifthealth.app.model.ThemeMode
 import com.shifthealth.app.model.UserSettings
@@ -201,6 +202,30 @@ class ShiftHealthRepository(
 
     suspend fun updateSkipNextBedtimeReminderUntil(untilMillis: Long) {
         preferences.updateSkipNextBedtimeReminderUntil(untilMillis)
+    }
+
+    suspend fun updateQuoteLanguage(mode: QuoteLanguageMode) {
+        preferences.updateQuoteLanguage(mode)
+    }
+
+    suspend fun updateShowQuoteTranslation(show: Boolean) {
+        preferences.updateShowQuoteTranslation(show)
+    }
+
+    suspend fun toggleFavoriteQuote(quoteId: String) {
+        preferences.toggleFavoriteQuote(quoteId)
+    }
+
+    suspend fun activateRecoveryQuest(triggeredAtMillis: Long) {
+        preferences.activateRecoveryQuest(triggeredAtMillis)
+    }
+
+    suspend fun updateRecoveryQuestStep(stepIndex: Int, done: Boolean) {
+        preferences.updateRecoveryQuestStep(stepIndex, done)
+    }
+
+    suspend fun dismissRecoveryQuest() {
+        preferences.dismissRecoveryQuest()
     }
 
     suspend fun replaceAllDataFromBackup(

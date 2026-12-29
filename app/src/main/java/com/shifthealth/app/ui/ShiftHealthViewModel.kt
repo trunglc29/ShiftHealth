@@ -15,11 +15,13 @@ import com.shifthealth.app.domain.ShiftRotationCalculator
 import com.shifthealth.app.model.BackupRestoreSummary
 import com.shifthealth.app.model.BedtimeAntiDisturbMode
 import com.shifthealth.app.model.BedtimeConfig
+import com.shifthealth.app.model.CleanRateStats
 import com.shifthealth.app.model.DaySleepStat
 import com.shifthealth.app.model.DayStepStat
 import com.shifthealth.app.model.IronWillImportResult
 import com.shifthealth.app.model.NextBedtimeInfo
 import com.shifthealth.app.model.PermissionCheckState
+import com.shifthealth.app.model.QuoteLanguageMode
 import com.shifthealth.app.model.ShiftType
 import com.shifthealth.app.model.ThemeMode
 import com.shifthealth.app.model.UserSettings
@@ -38,6 +40,8 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
+import java.time.temporal.ChronoUnit
+import kotlin.math.roundToInt
 
 data class ShiftHealthUiState(
     val todayDate: LocalDate = LocalDate.now(),
@@ -57,6 +61,8 @@ data class ShiftHealthUiState(
     val currentStreakStartMillis: Long = System.currentTimeMillis(),
     val bestHistoricalStreakMillis: Long = 0L,
     val averageHistoricalStreakMillis: Long = 0L,
+    val latestResetEndMillis: Long? = null,
+    val cleanRateStats: CleanRateStats = CleanRateStats(),
     val permissions: PermissionCheckState = PermissionCheckState()
 )
 
@@ -147,6 +153,14 @@ class ShiftHealthViewModel(
             System.currentTimeMillis()
         }
 
+        val latestResetEndMillis = disciplineStreaks.maxOfOrNull { it.endTimeMillis }
+        val cleanRateStats = computeCleanRateStats(
+            streaks = disciplineStreaks,
+            journeyStartIso = settings.journeyStartDate,
+            today = today,
+            zone = zone
+        )
+
         ShiftHealthUiState(
             todayDate = today,
             todaySteps = todaySteps,
@@ -165,6 +179,8 @@ class ShiftHealthViewModel(
             currentStreakStartMillis = activeStart,
             bestHistoricalStreakMillis = bestHistoricalMillis,
             averageHistoricalStreakMillis = avgHistoricalMillis,
+            latestResetEndMillis = latestResetEndMillis,
+            cleanRateStats = cleanRateStats,
             permissions = permissions
         )
     }.stateIn(
@@ -328,8 +344,75 @@ class ShiftHealthViewModel(
                 )
             }
             repository.updateCurrentStreakStartTime(resetTimeMillis)
+            repository.activateRecoveryQuest(resetTimeMillis)
             refreshTickFlow.value = System.currentTimeMillis()
         }
+    }
+
+    fun updateQuoteLanguage(mode: QuoteLanguageMode) {
+        viewModelScope.launch {
+            repository.updateQuoteLanguage(mode)
+        }
+    }
+
+    fun updateShowQuoteTranslation(show: Boolean) {
+        viewModelScope.launch {
+            repository.updateShowQuoteTranslation(show)
+        }
+    }
+
+    fun toggleFavoriteQuote(quoteId: String) {
+        viewModelScope.launch {
+            repository.toggleFavoriteQuote(quoteId)
+        }
+    }
+
+    fun updateRecoveryQuestStep(stepIndex: Int, done: Boolean) {
+        viewModelScope.launch {
+            repository.updateRecoveryQuestStep(stepIndex, done)
+        }
+    }
+
+    fun dismissRecoveryQuest() {
+        viewModelScope.launch {
+            repository.dismissRecoveryQuest()
+        }
+    }
+
+    private fun computeCleanRateStats(
+        streaks: List<DisciplineStreakEntity>,
+        journeyStartIso: String,
+        today: LocalDate,
+        zone: ZoneId
+    ): CleanRateStats {
+        val resetDates = streaks.map { streak ->
+            Instant.ofEpochMilli(streak.endTimeMillis).atZone(zone).toLocalDate()
+        }.toSet()
+
+        val total30 = 30
+        val resetsIn30 = (0L until total30.toLong()).count { offset ->
+            today.minusDays(offset) in resetDates
+        }
+        val clean30 = (total30 - resetsIn30).coerceIn(0, total30)
+        val pct30 = ((clean30 * 100.0) / total30.toDouble()).roundToInt().coerceIn(0, 100)
+
+        val journeyStart = runCatching { LocalDate.parse(journeyStartIso) }.getOrElse {
+            LocalDate.of(2023, 4, 18)
+        }
+        val effectiveStart = if (journeyStart.isAfter(today)) today else journeyStart
+        val totalAll = (ChronoUnit.DAYS.between(effectiveStart, today) + 1L).coerceAtLeast(1L)
+        val resetsAll = resetDates.count { !it.isBefore(effectiveStart) && !it.isAfter(today) }.toLong()
+        val cleanAll = (totalAll - resetsAll).coerceAtLeast(0L)
+        val pctAll = ((cleanAll * 100.0) / totalAll.toDouble()).roundToInt().coerceIn(0, 100)
+
+        return CleanRateStats(
+            cleanDays30 = clean30,
+            totalDays30 = total30,
+            cleanRate30Percent = pct30,
+            cleanDaysAllTime = cleanAll,
+            totalDaysAllTime = totalAll,
+            cleanRateAllTimePercent = pctAll
+        )
     }
 
     fun editCurrentStreakStartTime(newStartMillis: Long) {

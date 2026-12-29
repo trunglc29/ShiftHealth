@@ -5,7 +5,7 @@
     <!-- Bottom Navigation -->
     <string name="nav_overview">总览</string>
     <string name="nav_statistics">统计</string>
-    <string name="nav_discipline">自律</string>
+    <string name="nav_discipline">种树</string>
     <string name="nav_settings">设置</string>
 
     <!-- Common Actions & Units -->
@@ -125,8 +125,8 @@
     <string name="sleep_editor_pick_start_time">选择入睡时间</string>
     <string name="sleep_editor_pick_end_time">选择醒来时间</string>
 
-    <!-- Discipline Tab (自律) -->
-    <string name="discipline_title">自律</string>
+    <!-- Discipline Tab (种树) -->
+    <string name="discipline_title">种树</string>
     <string name="discipline_quote_today">今日箴言</string>
     <string name="discipline_quote_shuffle">换一句</string>
     <string name="discipline_quote_library">箴言宝库</string>
@@ -186,11 +186,11 @@
     <string name="reset_step2_title">记录并开启新周期</string>
     <string name="reset_step2_time_label">重置时间点</string>
     <string name="reset_step2_triggers_label">诱因 / 备注（可快捷选择或输入）</string>
-    <string name="trigger_stress">压力大</string>
-    <string name="trigger_night_shift">夜班k3熬夜</string>
-    <string name="trigger_scrolling">刷手机</string>
-    <string name="trigger_fatigue">身心疲惫</string>
-    <string name="trigger_boredom">闲暇无聊</string>
+    <string name="trigger_stress">压力大 / 情绪低落</string>
+    <string name="trigger_night_shift">熬夜 / 夜班k3疲惫</string>
+    <string name="trigger_scrolling">刷手机 / 好奇心</string>
+    <string name="trigger_fatigue">闲暇 / 独处无聊</string>
+    <string name="trigger_boredom">其他</string>
     <string name="reset_step2_note_label">复盘反思备注</string>
     <string name="reset_step2_note_placeholder">例如：夜班后刷手机熬夜...</string>
     <string name="reset_step2_confirm">确认重置</string>
@@ -307,4 +307,46 @@
     <string name="steps_edit_invalid">请输入有效整数（0 – 200,000）。</string>
     <string name="steps_edit_saved_snackbar">已将今日步数更新为 %1$s 步。</string>
     <string name="steps_edit_content_desc">修改今日步数</string>
+
+    <!-- Clean Rate, Recovery Quest & Anti-Chaser 24h Shield -->
+    <string name="clean_rate_30d_label">近30天清净率</string>
+    <string name="clean_rate_30d_value">%1$d/%2$d 天 — %3$d%%</string>
+    <string name="clean_rate_all_time_sub">历史累计：%1$d%%（%2$d/%3$d 天）</string>
+    <string name="shield_24h_title">24小时防连环滑坡护盾</string>
+    <string name="shield_24h_countdown">敏感期还剩 %1$d 小时 %2$d 分 — 稳住呼吸！</string>
+    <string name="shield_24h_calm_btn">立即静心（4-7-8呼吸）</string>
+    <string name="recovery_quest_title">浇灌新芽任务</string>
+    <string name="recovery_quest_progress">已完成 %1$d / 3 项补救</string>
+    <string name="recovery_quest_hide">收起</string>
+    <string name="recovery_quest_step1_title">打断生理冲动</string>
+    <string name="recovery_quest_step1_desc">冷水洗脸、出门步行 10–15 分钟，或做一组俯卧撑 / 深蹲。</string>
+    <string name="recovery_quest_step2_title">修补环境漏洞</string>
+    <string name="recovery_quest_step2_desc">关闭诱因来源、屏蔽分心内容，或将手机放到远离床铺的位置。</string>
+    <string name="recovery_quest_step3_title">转化内在能量</string>
+    <string name="recovery_quest_step3_desc">专注完成 25 分钟学习、阅读，或整理清扫居住空间。</string>
+    <string name="recovery_quest_done_msg">新芽已得甘露滋养，稳步前行！</string>
+
+    <!-- 10 Classical Quote Sources & Quote Language -->
+    <string name="quote_source_tho_khang">寿康宝鉴</string>
+    <string name="quote_source_duc_hai">欲海回狂</string>
+    <string name="quote_source_phap_cu">法句经</string>
+    <string name="quote_source_dao_duc">道德经</string>
+    <string name="quote_source_nam_hoa">南华经</string>
+    <string name="quote_source_tinh_menh">性命圭旨</string>
+    <string name="quote_source_lieu_pham">了凡四训</string>
+    <string name="quote_source_bat_nha">般若心经</string>
+    <string name="quote_source_cam_ung">太上感应篇</string>
+    <string name="quote_source_noi_kinh">黄帝内经与中医</string>
+    <string name="quote_filter_favorites">已收藏 (%1$d)</string>
+    <string name="quote_search_hint">搜索关键词或典籍名称...</string>
+    <string name="quote_no_results">未找到匹配的箴言。</string>
+    <string name="quote_favorite_add">收藏箴言</string>
+    <string name="quote_favorite_remove">取消收藏</string>
+    <string name="quote_show_translation">查看译文</string>
+    <string name="quote_hide_translation">隐藏译文</string>
+    <string name="settings_quote_lang_title">箴言语言 / Quote Language / Ngôn ngữ châm ngôn</string>
+    <string name="settings_quote_lang_subtitle">独立于界面语言，自由切换中文古文原典、英文或越南文阅读</string>
+    <string name="quote_lang_follow_app">跟随界面</string>
+    <string name="settings_quote_translation_title">附带对照译文</string>
+    <string name="settings_quote_translation_desc">当箴言语言与界面语言不同时，在下方柔和显示对应译文</string>
 </resources>

@@ -5,7 +5,7 @@
     <!-- Bottom Navigation -->
     <string name="nav_overview">Tổng quan</string>
     <string name="nav_statistics">Thống kê</string>
-    <string name="nav_discipline">Tự chủ</string>
+    <string name="nav_discipline">Trồng cây</string>
     <string name="nav_settings">Cài đặt</string>
 
     <!-- Common Actions & Units -->
@@ -125,8 +125,8 @@
     <string name="sleep_editor_pick_start_time">Chọn giờ bắt đầu ngủ</string>
     <string name="sleep_editor_pick_end_time">Chọn giờ thức dậy</string>
 
-    <!-- Discipline Tab (Tự chủ) -->
-    <string name="discipline_title">Tự chủ</string>
+    <!-- Discipline Tab (Trồng cây) -->
+    <string name="discipline_title">Trồng cây</string>
     <string name="discipline_quote_today">Châm ngôn hôm nay</string>
     <string name="discipline_quote_shuffle">Đổi câu</string>
     <string name="discipline_quote_library">Thư viện châm ngôn</string>
@@ -186,11 +186,11 @@
     <string name="reset_step2_title">Ghi nhận &amp; bắt đầu chuỗi mới</string>
     <string name="reset_step2_time_label">Thời điểm đặt lại</string>
     <string name="reset_step2_triggers_label">Tác nhân / Lý do (chọn nhanh hoặc tự nhập)</string>
-    <string name="trigger_stress">Căng thẳng</string>
-    <string name="trigger_night_shift">Thức khuya ca k3</string>
-    <string name="trigger_scrolling">Lướt mạng</string>
-    <string name="trigger_fatigue">Mệt mỏi</string>
-    <string name="trigger_boredom">Nhàn rỗi</string>
+    <string name="trigger_stress">Căng thẳng / Tụt cảm xúc</string>
+    <string name="trigger_night_shift">Thức khuya / Mệt ca k3</string>
+    <string name="trigger_scrolling">Lướt mạng / Tò mò</string>
+    <string name="trigger_fatigue">Rảnh rỗi / Ở một mình</string>
+    <string name="trigger_boredom">Khác</string>
     <string name="reset_step2_note_label">Ghi chú rút kinh nghiệm</string>
     <string name="reset_step2_note_placeholder">Ví dụ: Thức khuya sau ca k3, lướt điện thoại...</string>
     <string name="reset_step2_confirm">Xác nhận đặt lại</string>
@@ -307,4 +307,46 @@
     <string name="steps_edit_invalid">Vui lòng nhập số nguyên hợp lệ (0 – 200.000).</string>
     <string name="steps_edit_saved_snackbar">Đã cập nhật bước chân hôm nay thành %1$s bước.</string>
     <string name="steps_edit_content_desc">Chỉnh sửa bước chân hôm nay</string>
+
+    <!-- Clean Rate, Recovery Quest & Anti-Chaser 24h Shield -->
+    <string name="clean_rate_30d_label">Tỷ lệ sạch 30 ngày</string>
+    <string name="clean_rate_30d_value">%1$d/%2$d ngày — %3$d%%</string>
+    <string name="clean_rate_all_time_sub">Toàn thời gian: %1$d%% (%2$d/%3$d ngày)</string>
+    <string name="shield_24h_title">Lá chắn 24h chống trượt kép</string>
+    <string name="shield_24h_countdown">Vùng nhạy cảm còn %1$d giờ %2$d phút — giữ vững nhịp thở!</string>
+    <string name="shield_24h_calm_btn">Định tâm ngay (Thở 4-7-8)</string>
+    <string name="recovery_quest_title">Nhiệm vụ Tưới mầm</string>
+    <string name="recovery_quest_progress">%1$d / 3 bước bồi hoàn</string>
+    <string name="recovery_quest_hide">Ẩn</string>
+    <string name="recovery_quest_step1_title">Ngắt mạch sinh lý</string>
+    <string name="recovery_quest_step1_desc">Rửa mặt nước lạnh, đi bộ 10–15 phút hoặc tập 1 hiệp hít đất/squat.</string>
+    <string name="recovery_quest_step2_title">Vá lỗ hổng môi trường</string>
+    <string name="recovery_quest_step2_desc">Tắt nguồn kích thích, xóa/chặn nội dung xao nhãng hoặc để điện thoại xa giường.</string>
+    <string name="recovery_quest_step3_title">Chuyển hóa năng lượng</string>
+    <string name="recovery_quest_step3_desc">Hoàn thành 25 phút học tập, đọc sách hoặc dọn gọn không gian sống.</string>
+    <string name="recovery_quest_done_msg">Mầm mới đã được tưới nước, tiếp tục vững bước!</string>
+
+    <!-- 10 Classical Quote Sources & Quote Language -->
+    <string name="quote_source_tho_khang">Thọ Khang Bảo Giám</string>
+    <string name="quote_source_duc_hai">Dục Hải Hồi Cuồng</string>
+    <string name="quote_source_phap_cu">Kinh Pháp Cú</string>
+    <string name="quote_source_dao_duc">Đạo Đức Kinh</string>
+    <string name="quote_source_nam_hoa">Nam Hoa Kinh</string>
+    <string name="quote_source_tinh_menh">Tính Mệnh Khuê Chỉ</string>
+    <string name="quote_source_lieu_pham">Liễu Phàm Tứ Huấn</string>
+    <string name="quote_source_bat_nha">Bát Nhã Tâm Kinh</string>
+    <string name="quote_source_cam_ung">Cảm Ứng Thiên</string>
+    <string name="quote_source_noi_kinh">Nội Kinh &amp; YHCT</string>
+    <string name="quote_filter_favorites">Yêu thích (%1$d)</string>
+    <string name="quote_search_hint">Tìm theo từ khóa hoặc tên sách...</string>
+    <string name="quote_no_results">Không tìm thấy câu châm ngôn nào phù hợp.</string>
+    <string name="quote_favorite_add">Lưu yêu thích</string>
+    <string name="quote_favorite_remove">Bỏ yêu thích</string>
+    <string name="quote_show_translation">Xem dịch nghĩa</string>
+    <string name="quote_hide_translation">Ẩn dịch nghĩa</string>
+    <string name="settings_quote_lang_title">Ngôn ngữ châm ngôn / Quote Language / 箴言语言</string>
+    <string name="settings_quote_lang_subtitle">Đọc nguyên văn Hán cổ, Tiếng Anh hoặc Tiếng Việt độc lập với ngôn ngữ giao diện</string>
+    <string name="quote_lang_follow_app">Theo giao diện</string>
+    <string name="settings_quote_translation_title">Hiển thị kèm bản dịch nghĩa</string>
+    <string name="settings_quote_translation_desc">Hiện dòng dịch nhỏ gọn bên dưới khi ngôn ngữ châm ngôn khác ngôn ngữ giao diện</string>
 </resources>

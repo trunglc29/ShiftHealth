@@ -1,6 +1,7 @@
 package com.shifthealth.app.ui.screens
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -23,17 +24,22 @@ import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.EmojiEvents
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SelfImprovement
+import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.Spa
 import androidx.compose.material.icons.rounded.UploadFile
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -58,9 +64,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shifthealth.app.R
@@ -70,12 +76,16 @@ import com.shifthealth.app.domain.DisciplineMilestones
 import com.shifthealth.app.domain.DisciplineQuoteRepository
 import com.shifthealth.app.domain.MilestoneStatus
 import com.shifthealth.app.model.IronWillImportResult
+import com.shifthealth.app.model.QuoteLanguageMode
+import com.shifthealth.app.model.RecoveryQuestState
 import com.shifthealth.app.ui.ShiftHealthUiState
 import com.shifthealth.app.ui.components.BulkImportDialog
 import com.shifthealth.app.ui.components.CalmModeDialog
 import com.shifthealth.app.ui.components.DisciplineGardenCard
 import com.shifthealth.app.ui.components.DisciplineStreakEditorDialog
 import com.shifthealth.app.ui.components.EditStartTimeDialog
+import com.shifthealth.app.ui.components.QuoteDisplayBody
+import com.shifthealth.app.ui.components.QuoteLanguagePillBar
 import com.shifthealth.app.ui.components.QuoteLibraryDialog
 import com.shifthealth.app.ui.components.ResetStreakStep1Dialog
 import com.shifthealth.app.ui.components.ResetStreakStep2Dialog
@@ -97,12 +107,18 @@ fun DisciplineScreen(
     onSaveStreak: (existingId: Long?, startMillis: Long, endMillis: Long, note: String) -> Unit,
     onDeleteStreak: (DisciplineStreakEntity) -> Unit,
     onBulkImport: (rawText: String, onResult: (IronWillImportResult) -> Unit) -> Unit,
+    onUpdateQuoteLanguage: (QuoteLanguageMode) -> Unit,
+    onToggleFavoriteQuote: (String) -> Unit,
+    onUpdateRecoveryQuestStep: (stepIndex: Int, done: Boolean) -> Unit,
+    onDismissRecoveryQuest: () -> Unit,
+    onShowMessage: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
     val gardenColors = LocalGardenColors.current
-    val language = LocaleHelper.getCurrentLanguage(context)
+    val appLanguage = LocaleHelper.getCurrentLanguage(context)
     val zone = remember { ZoneId.systemDefault() }
+    val settings = uiState.settings
 
     var nowMillis by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) {
@@ -114,6 +130,16 @@ fun DisciplineScreen(
 
     var currentQuote by remember(uiState.todayDate) {
         mutableStateOf(DisciplineQuoteRepository.quoteOfTheDay(uiState.todayDate))
+    }
+
+    // Auto-collapse Recovery Quest with gentle message once all 3 checkboxes are completed
+    val recoveryQuest = settings.recoveryQuest
+    LaunchedEffect(recoveryQuest.isActive, recoveryQuest.isAllCompleted) {
+        if (recoveryQuest.isActive && recoveryQuest.isAllCompleted) {
+            onShowMessage(context.getString(R.string.recovery_quest_done_msg))
+            delay(2200L)
+            onDismissRecoveryQuest()
+        }
     }
 
     var showCalmMode by remember { mutableStateOf(false) }
@@ -136,6 +162,16 @@ fun DisciplineScreen(
     val currentMinutes = (elapsedMillis % 3_600_000L) / 60_000L
     val currentSeconds = (elapsedMillis % 60_000L) / 1000L
 
+    // 24-hour Anti-Chaser Shield activation rule
+    val dayMillis = 24L * 3_600_000L
+    val latestResetEnd = uiState.latestResetEndMillis
+    val showAntiChaserShield = elapsedMillis < dayMillis &&
+        latestResetEnd != null &&
+        (nowMillis - latestResetEnd) in 0L until dayMillis
+    val shieldRemainingMillis = (dayMillis - elapsedMillis).coerceAtLeast(0L)
+    val shieldRemHours = (shieldRemainingMillis / 3_600_000L).toInt()
+    val shieldRemMinutes = ((shieldRemainingMillis % 3_600_000L) / 60_000L).toInt()
+
     val bestOverallMillis = maxOf(uiState.bestHistoricalStreakMillis, elapsedMillis)
     val bestHistoricalCompleteDays = uiState.bestHistoricalStreakMillis / 86_400_000L
     val nextMilestone = DisciplineMilestones.nextMilestone(currentCompleteDays)
@@ -145,9 +181,9 @@ fun DisciplineScreen(
         1f
     }
 
-    val journeyDisplay = remember(uiState.settings.journeyStartDate) {
+    val journeyDisplay = remember(settings.journeyStartDate) {
         runCatching {
-            TimeFormatters.formatDateFull(LocalDate.parse(uiState.settings.journeyStartDate))
+            TimeFormatters.formatDateFull(LocalDate.parse(settings.journeyStartDate))
         }.getOrElse { "18/04/2023" }
     }
 
@@ -173,6 +209,8 @@ fun DisciplineScreen(
         }
     }
 
+    val isCurrentQuoteFav = currentQuote.id in settings.favoriteQuoteIds
+
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
@@ -186,7 +224,7 @@ fun DisciplineScreen(
             )
         }
 
-        // 1. Quote of the Day Card (Soft Pink Blossom Accent)
+        // 1. Quote of the Day Card + 1-tap Quote Language Pill + Favorite + Library
         item {
             Card(
                 colors = CardDefaults.cardColors(containerColor = gardenColors.softPinkSurface),
@@ -220,6 +258,38 @@ fun DisciplineScreen(
                                 color = MaterialTheme.colorScheme.secondary
                             )
                         }
+                        QuoteLanguagePillBar(
+                            selectedMode = settings.quoteLanguage,
+                            onSelectMode = onUpdateQuoteLanguage
+                        )
+                    }
+
+                    QuoteDisplayBody(
+                        quote = currentQuote,
+                        appLanguage = appLanguage,
+                        quoteLanguageMode = settings.quoteLanguage,
+                        defaultShowTranslation = settings.showQuoteTranslation
+                    )
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        IconButton(
+                            onClick = { onToggleFavoriteQuote(currentQuote.id) },
+                            modifier = Modifier.size(34.dp)
+                        ) {
+                            Icon(
+                                imageVector = if (isCurrentQuoteFav) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                                contentDescription = stringResource(
+                                    if (isCurrentQuoteFav) R.string.quote_favorite_remove
+                                    else R.string.quote_favorite_add
+                                ),
+                                tint = if (isCurrentQuoteFav) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
                         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                             TextButton(
                                 onClick = {
@@ -241,20 +311,6 @@ fun DisciplineScreen(
                             }
                         }
                     }
-
-                    Text(
-                        text = "“${currentQuote.text(language)}”",
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        fontStyle = FontStyle.Italic
-                    )
-                    Text(
-                        text = "— ${currentQuote.source(language)}",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                        textAlign = TextAlign.End,
-                        modifier = Modifier.fillMaxWidth()
-                    )
                 }
             }
         }
@@ -264,7 +320,72 @@ fun DisciplineScreen(
             DisciplineGardenCard(completeDays = currentCompleteDays)
         }
 
-        // 3. Real-time Streak Counter Card
+        // 3A. Recovery Quest Card ("Nhiệm vụ Tưới mầm") when active after a reset
+        if (recoveryQuest.isActive) {
+            item {
+                RecoveryQuestCard(
+                    quest = recoveryQuest,
+                    onToggleStep = onUpdateRecoveryQuestStep,
+                    onDismiss = onDismissRecoveryQuest
+                )
+            }
+        }
+
+        // 3B. 24-Hour Anti-Chaser Shield right above the real-time counter
+        if (showAntiChaserShield) {
+            item {
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.65f)),
+                    shape = RoundedCornerShape(20.dp)
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Shield,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.tertiary,
+                                modifier = Modifier.size(22.dp)
+                            )
+                            Text(
+                                text = stringResource(R.string.shield_24h_title),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onTertiaryContainer,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                        Text(
+                            text = stringResource(R.string.shield_24h_countdown, shieldRemHours, shieldRemMinutes),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.9f)
+                        )
+                        Button(
+                            onClick = { showCalmMode = true },
+                            shape = RoundedCornerShape(14.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.tertiary,
+                                contentColor = MaterialTheme.colorScheme.onTertiary
+                            ),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Icon(Icons.Rounded.SelfImprovement, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(stringResource(R.string.shield_24h_calm_btn))
+                        }
+                    }
+                }
+            }
+        }
+
+        // 4. Real-time Streak Counter Card
         item {
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -397,8 +518,9 @@ fun DisciplineScreen(
             }
         }
 
-        // 4. Summary Statistics Card
+        // 5. Summary Statistics Card (with 30-Day & All-Time Clean Rate %)
         item {
+            val cleanStats = uiState.cleanRateStats
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
@@ -415,6 +537,47 @@ fun DisciplineScreen(
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
+
+                    // Highlighted Clean Rate tile (30 days + all-time)
+                    Surface(
+                        color = gardenColors.softGreenSurface,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)),
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Text(
+                                text = stringResource(R.string.clean_rate_30d_label),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Text(
+                                text = stringResource(
+                                    R.string.clean_rate_30d_value,
+                                    cleanStats.cleanDays30,
+                                    cleanStats.totalDays30,
+                                    cleanStats.cleanRate30Percent
+                                ),
+                                style = MaterialTheme.typography.titleLarge,
+                                color = MaterialTheme.colorScheme.primary,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = stringResource(
+                                    R.string.clean_rate_all_time_sub,
+                                    cleanStats.cleanRateAllTimePercent,
+                                    cleanStats.cleanDaysAllTime.toInt(),
+                                    cleanStats.totalDaysAllTime.toInt()
+                                ),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -456,7 +619,7 @@ fun DisciplineScreen(
             }
         }
 
-        // 5. Milestones Grid Card (12 Badges)
+        // 6. Milestones Grid Card (12 Badges)
         item {
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -523,7 +686,7 @@ fun DisciplineScreen(
             }
         }
 
-        // 6. History Header + Bulk Import + Manual Add + Filter
+        // 7. History Header + Bulk Import + Manual Add + Filter
         item {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(
@@ -618,11 +781,24 @@ fun DisciplineScreen(
     }
 
     if (showCalmMode) {
-        CalmModeDialog(language = language, onDismiss = { showCalmMode = false })
+        CalmModeDialog(
+            appLanguage = appLanguage,
+            quoteLanguageMode = settings.quoteLanguage,
+            showQuoteTranslation = settings.showQuoteTranslation,
+            onDismiss = { showCalmMode = false }
+        )
     }
 
     if (showQuoteLibrary) {
-        QuoteLibraryDialog(language = language, onDismiss = { showQuoteLibrary = false })
+        QuoteLibraryDialog(
+            appLanguage = appLanguage,
+            quoteLanguageMode = settings.quoteLanguage,
+            showQuoteTranslation = settings.showQuoteTranslation,
+            favoriteQuoteIds = settings.favoriteQuoteIds,
+            onSelectQuoteLanguage = onUpdateQuoteLanguage,
+            onToggleFavorite = onToggleFavoriteQuote,
+            onDismiss = { showQuoteLibrary = false }
+        )
     }
 
     if (showBulkImport) {
@@ -719,6 +895,141 @@ fun DisciplineScreen(
                 }
             }
         )
+    }
+}
+
+@Composable
+private fun RecoveryQuestCard(
+    quest: RecoveryQuestState,
+    onToggleStep: (Int, Boolean) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val gardenColors = LocalGardenColors.current
+    Card(
+        colors = CardDefaults.cardColors(containerColor = gardenColors.softGreenSurface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)),
+        shape = RoundedCornerShape(20.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Spa,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Column {
+                        Text(
+                            text = stringResource(R.string.recovery_quest_title),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = stringResource(R.string.recovery_quest_progress, quest.completedCount),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+                TextButton(
+                    onClick = onDismiss,
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.recovery_quest_hide),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            RecoveryStepRow(
+                checked = quest.step1BodyDone,
+                title = stringResource(R.string.recovery_quest_step1_title),
+                description = stringResource(R.string.recovery_quest_step1_desc),
+                onCheckedChange = { onToggleStep(1, it) }
+            )
+            RecoveryStepRow(
+                checked = quest.step2EnvDone,
+                title = stringResource(R.string.recovery_quest_step2_title),
+                description = stringResource(R.string.recovery_quest_step2_desc),
+                onCheckedChange = { onToggleStep(2, it) }
+            )
+            RecoveryStepRow(
+                checked = quest.step3EnergyDone,
+                title = stringResource(R.string.recovery_quest_step3_title),
+                description = stringResource(R.string.recovery_quest_step3_desc),
+                onCheckedChange = { onToggleStep(3, it) }
+            )
+
+            if (quest.isAllCompleted) {
+                Surface(
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = stringResource(R.string.recovery_quest_done_msg),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.padding(10.dp)
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun RecoveryStepRow(
+    checked: Boolean,
+    title: String,
+    description: String,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onCheckedChange(!checked) }
+            .padding(vertical = 2.dp),
+        verticalAlignment = Alignment.Top
+    ) {
+        Checkbox(
+            checked = checked,
+            onCheckedChange = onCheckedChange
+        )
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .padding(top = 10.dp, end = 4.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleSmall,
+                color = if (checked) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+                textDecoration = if (checked) TextDecoration.LineThrough else TextDecoration.None
+            )
+            Text(
+                text = description,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
     }
 }
 

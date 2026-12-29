@@ -5,7 +5,7 @@
     <!-- Bottom Navigation -->
     <string name="nav_overview">Overview</string>
     <string name="nav_statistics">Statistics</string>
-    <string name="nav_discipline">Discipline</string>
+    <string name="nav_discipline">Garden</string>
     <string name="nav_settings">Settings</string>
 
     <!-- Common Actions & Units -->
@@ -125,8 +125,8 @@
     <string name="sleep_editor_pick_start_time">Select sleep start time</string>
     <string name="sleep_editor_pick_end_time">Select wake-up time</string>
 
-    <!-- Discipline Tab -->
-    <string name="discipline_title">Discipline</string>
+    <!-- Discipline Tab (Garden) -->
+    <string name="discipline_title">Garden</string>
     <string name="discipline_quote_today">Quote of the Day</string>
     <string name="discipline_quote_shuffle">Shuffle</string>
     <string name="discipline_quote_library">Quote Library</string>
@@ -186,11 +186,11 @@
     <string name="reset_step2_title">Log &amp; Start New Streak</string>
     <string name="reset_step2_time_label">Reset timestamp</string>
     <string name="reset_step2_triggers_label">Triggers / Notes (quick pick or type)</string>
-    <string name="trigger_stress">Stress</string>
-    <string name="trigger_night_shift">Late night k3</string>
-    <string name="trigger_scrolling">Mindless scrolling</string>
-    <string name="trigger_fatigue">Fatigue</string>
-    <string name="trigger_boredom">Boredom</string>
+    <string name="trigger_stress">Stress / Low mood</string>
+    <string name="trigger_night_shift">Late night / k3 fatigue</string>
+    <string name="trigger_scrolling">Scrolling / Curiosity</string>
+    <string name="trigger_fatigue">Idle / Being alone</string>
+    <string name="trigger_boredom">Other</string>
     <string name="reset_step2_note_label">Reflection note</string>
     <string name="reset_step2_note_placeholder">e.g. Stayed up late after k3 shift...</string>
     <string name="reset_step2_confirm">Confirm Reset</string>
@@ -307,4 +307,46 @@
     <string name="steps_edit_invalid">Please enter a valid integer (0 – 200,000).</string>
     <string name="steps_edit_saved_snackbar">Today\'s steps updated to %1$s.</string>
     <string name="steps_edit_content_desc">Edit today\'s steps</string>
+
+    <!-- Clean Rate, Recovery Quest & Anti-Chaser 24h Shield -->
+    <string name="clean_rate_30d_label">30-Day Clean Rate</string>
+    <string name="clean_rate_30d_value">%1$d/%2$d days — %3$d%%</string>
+    <string name="clean_rate_all_time_sub">All-time: %1$d%% (%2$d/%3$d days)</string>
+    <string name="shield_24h_title">24h Anti-Chaser Shield</string>
+    <string name="shield_24h_countdown">%1$dh %2$dm left in the sensitive window — stay grounded!</string>
+    <string name="shield_24h_calm_btn">Calm Now (4-7-8 Breath)</string>
+    <string name="recovery_quest_title">Sprout Watering Quest</string>
+    <string name="recovery_quest_progress">%1$d / 3 recovery steps</string>
+    <string name="recovery_quest_hide">Hide</string>
+    <string name="recovery_quest_step1_title">Reset the body</string>
+    <string name="recovery_quest_step1_desc">Splash cold water on your face, walk 10–15 minutes, or do a set of push-ups/squats.</string>
+    <string name="recovery_quest_step2_title">Patch the environment</string>
+    <string name="recovery_quest_step2_desc">Close triggers, mute distracting feeds, or place your phone away from the bed.</string>
+    <string name="recovery_quest_step3_title">Channel your energy</string>
+    <string name="recovery_quest_step3_desc">Complete 25 minutes of studying, reading, or tidying up your living space.</string>
+    <string name="recovery_quest_done_msg">Your new sprout is watered — keep walking steady!</string>
+
+    <!-- 10 Classical Quote Sources & Quote Language -->
+    <string name="quote_source_tho_khang">Shoukang Baojian</string>
+    <string name="quote_source_duc_hai">Yuhai Huikuang</string>
+    <string name="quote_source_phap_cu">Dhammapada</string>
+    <string name="quote_source_dao_duc">Tao Te Ching</string>
+    <string name="quote_source_nam_hoa">Zhuangzi</string>
+    <string name="quote_source_tinh_menh">Xingming Guizhi</string>
+    <string name="quote_source_lieu_pham">Liao-Fan\'s Four Lessons</string>
+    <string name="quote_source_bat_nha">Heart Sutra</string>
+    <string name="quote_source_cam_ung">Response &amp; Retribution</string>
+    <string name="quote_source_noi_kinh">Huangdi Neijing &amp; TCM</string>
+    <string name="quote_filter_favorites">Favorites (%1$d)</string>
+    <string name="quote_search_hint">Search keywords or classics...</string>
+    <string name="quote_no_results">No matching quotes found.</string>
+    <string name="quote_favorite_add">Bookmark quote</string>
+    <string name="quote_favorite_remove">Remove bookmark</string>
+    <string name="quote_show_translation">Show translation</string>
+    <string name="quote_hide_translation">Hide translation</string>
+    <string name="settings_quote_lang_title">Quote Language / Ngôn ngữ châm ngôn / 箴言语言</string>
+    <string name="settings_quote_lang_subtitle">Read original Classical Chinese, English, or Vietnamese independently of app language</string>
+    <string name="quote_lang_follow_app">Follow App</string>
+    <string name="settings_quote_translation_title">Show companion translation</string>
+    <string name="settings_quote_translation_desc">Display a subtle translation below when quote language differs from app UI language</string>
 </resources>

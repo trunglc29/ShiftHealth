@@ -27,6 +27,44 @@ enum class BedtimeAntiDisturbMode(val code: String) {
     }
 }
 
+enum class QuoteLanguageMode(val code: String, val pillLabel: String) {
+    FOLLOW_APP("FOLLOW_APP", "Auto"),
+    VI("VI", "VI"),
+    EN("EN", "EN"),
+    ZH("ZH", "中文");
+
+    companion object {
+        fun fromCode(code: String?): QuoteLanguageMode {
+            return entries.firstOrNull { it.code.equals(code, ignoreCase = true) } ?: FOLLOW_APP
+        }
+    }
+}
+
+data class RecoveryQuestState(
+    val isActive: Boolean = false,
+    val step1BodyDone: Boolean = false,
+    val step2EnvDone: Boolean = false,
+    val step3EnergyDone: Boolean = false,
+    val triggeredAtMillis: Long = 0L
+) {
+    val completedCount: Int
+        get() = (if (step1BodyDone) 1 else 0) +
+            (if (step2EnvDone) 1 else 0) +
+            (if (step3EnergyDone) 1 else 0)
+
+    val isAllCompleted: Boolean
+        get() = step1BodyDone && step2EnvDone && step3EnergyDone
+}
+
+data class CleanRateStats(
+    val cleanDays30: Int = 30,
+    val totalDays30: Int = 30,
+    val cleanRate30Percent: Int = 100,
+    val cleanDaysAllTime: Long = 1L,
+    val totalDaysAllTime: Long = 1L,
+    val cleanRateAllTimePercent: Int = 100
+)
+
 data class BedtimeConfig(
     val enabled: Boolean,
     val hour: Int,
@@ -50,7 +88,11 @@ data class UserSettings(
     val bedtimeAntiDisturbMode: BedtimeAntiDisturbMode = BedtimeAntiDisturbMode.SMART_IDLE,
     val bedtimeIdleThresholdMinutes: Int = 15,
     val bedtimeRespectDnd: Boolean = true,
-    val skipNextBedtimeReminderUntil: Long = 0L
+    val skipNextBedtimeReminderUntil: Long = 0L,
+    val quoteLanguage: QuoteLanguageMode = QuoteLanguageMode.FOLLOW_APP,
+    val showQuoteTranslation: Boolean = true,
+    val favoriteQuoteIds: Set<String> = emptySet(),
+    val recoveryQuest: RecoveryQuestState = RecoveryQuestState()
 ) {
     fun bedtimeFor(shift: ShiftType): BedtimeConfig = when (shift) {
         ShiftType.K1 -> k1Bedtime
