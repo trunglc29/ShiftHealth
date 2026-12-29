@@ -1,0 +1,185 @@
+package com.shifthealth.app.data.preferences
+
+import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.floatPreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import com.shifthealth.app.model.BedtimeConfig
+import com.shifthealth.app.model.ShiftType
+import com.shifthealth.app.model.StepSensorState
+import com.shifthealth.app.model.UserSettings
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import java.time.LocalDate
+
+private val Context.shiftHealthDataStore: DataStore<Preferences> by preferencesDataStore(
+    name = "shifthealth_preferences"
+)
+
+class UserPreferencesRepository(private val context: Context) {
+
+    private object Keys {
+        val STEP_GOAL = intPreferencesKey("step_goal")
+        val SLEEP_THRESHOLD_MINUTES = intPreferencesKey("sleep_threshold_minutes")
+
+        val AUTO_ROTATE_ENABLED = booleanPreferencesKey("auto_rotate_enabled")
+        val ROTATION_ANCHOR_DATE = stringPreferencesKey("rotation_anchor_date")
+        val ROTATION_ANCHOR_SHIFT = stringPreferencesKey("rotation_anchor_shift")
+        val ROTATION_DAYS_PER_SHIFT = intPreferencesKey("rotation_days_per_shift")
+
+        val K1_BEDTIME_ENABLED = booleanPreferencesKey("k1_bedtime_enabled")
+        val K1_BEDTIME_HOUR = intPreferencesKey("k1_bedtime_hour")
+        val K1_BEDTIME_MINUTE = intPreferencesKey("k1_bedtime_minute")
+
+        val K2_BEDTIME_ENABLED = booleanPreferencesKey("k2_bedtime_enabled")
+        val K2_BEDTIME_HOUR = intPreferencesKey("k2_bedtime_hour")
+        val K2_BEDTIME_MINUTE = intPreferencesKey("k2_bedtime_minute")
+
+        val K3_BEDTIME_ENABLED = booleanPreferencesKey("k3_bedtime_enabled")
+        val K3_BEDTIME_HOUR = intPreferencesKey("k3_bedtime_hour")
+        val K3_BEDTIME_MINUTE = intPreferencesKey("k3_bedtime_minute")
+
+        val OFF_BEDTIME_ENABLED = booleanPreferencesKey("off_bedtime_enabled")
+        val OFF_BEDTIME_HOUR = intPreferencesKey("off_bedtime_hour")
+        val OFF_BEDTIME_MINUTE = intPreferencesKey("off_bedtime_minute")
+
+        val STEP_TRACKED_DATE = stringPreferencesKey("step_tracked_date")
+        val STEP_BASELINE = floatPreferencesKey("step_baseline")
+        val STEP_CARRY_OVER = intPreferencesKey("step_carry_over")
+        val STEP_LAST_RAW = floatPreferencesKey("step_last_raw")
+        val STEP_REBOOT_PENDING = booleanPreferencesKey("step_reboot_pending")
+
+        val SCREEN_OFF_TIMESTAMP = longPreferencesKey("screen_off_timestamp")
+    }
+
+    val userSettingsFlow: Flow<UserSettings> = context.shiftHealthDataStore.data.map { prefs ->
+        UserSettings(
+            stepGoal = prefs[Keys.STEP_GOAL] ?: 8000,
+            sleepThresholdMinutes = prefs[Keys.SLEEP_THRESHOLD_MINUTES] ?: 180,
+            autoRotateEnabled = prefs[Keys.AUTO_ROTATE_ENABLED] ?: false,
+            rotationAnchorDate = prefs[Keys.ROTATION_ANCHOR_DATE] ?: LocalDate.now().toString(),
+            rotationAnchorShift = ShiftType.fromCode(prefs[Keys.ROTATION_ANCHOR_SHIFT]),
+            rotationDaysPerShift = prefs[Keys.ROTATION_DAYS_PER_SHIFT] ?: 3,
+            k1Bedtime = BedtimeConfig(
+                enabled = prefs[Keys.K1_BEDTIME_ENABLED] ?: true,
+                hour = prefs[Keys.K1_BEDTIME_HOUR] ?: 22,
+                minute = prefs[Keys.K1_BEDTIME_MINUTE] ?: 30
+            ),
+            k2Bedtime = BedtimeConfig(
+                enabled = prefs[Keys.K2_BEDTIME_ENABLED] ?: true,
+                hour = prefs[Keys.K2_BEDTIME_HOUR] ?: 0,
+                minute = prefs[Keys.K2_BEDTIME_MINUTE] ?: 30
+            ),
+            k3Bedtime = BedtimeConfig(
+                enabled = prefs[Keys.K3_BEDTIME_ENABLED] ?: true,
+                hour = prefs[Keys.K3_BEDTIME_HOUR] ?: 8,
+                minute = prefs[Keys.K3_BEDTIME_MINUTE] ?: 45
+            ),
+            offBedtime = BedtimeConfig(
+                enabled = prefs[Keys.OFF_BEDTIME_ENABLED] ?: true,
+                hour = prefs[Keys.OFF_BEDTIME_HOUR] ?: 23,
+                minute = prefs[Keys.OFF_BEDTIME_MINUTE] ?: 0
+            )
+        )
+    }
+
+    suspend fun getUserSettings(): UserSettings = userSettingsFlow.first()
+
+    suspend fun updateStepGoal(goal: Int) {
+        context.shiftHealthDataStore.edit { prefs ->
+            prefs[Keys.STEP_GOAL] = goal.coerceIn(1000, 50000)
+        }
+    }
+
+    suspend fun updateSleepThresholdMinutes(minutes: Int) {
+        context.shiftHealthDataStore.edit { prefs ->
+            prefs[Keys.SLEEP_THRESHOLD_MINUTES] = minutes.coerceIn(120, 300)
+        }
+    }
+
+    suspend fun updateAutoRotation(
+        enabled: Boolean,
+        anchorDate: String,
+        anchorShift: ShiftType,
+        daysPerShift: Int = 3
+    ) {
+        context.shiftHealthDataStore.edit { prefs ->
+            prefs[Keys.AUTO_ROTATE_ENABLED] = enabled
+            prefs[Keys.ROTATION_ANCHOR_DATE] = anchorDate
+            prefs[Keys.ROTATION_ANCHOR_SHIFT] = anchorShift.code
+            prefs[Keys.ROTATION_DAYS_PER_SHIFT] = daysPerShift.coerceIn(1, 14)
+        }
+    }
+
+    suspend fun updateBedtime(shift: ShiftType, config: BedtimeConfig) {
+        context.shiftHealthDataStore.edit { prefs ->
+            when (shift) {
+                ShiftType.K1 -> {
+                    prefs[Keys.K1_BEDTIME_ENABLED] = config.enabled
+                    prefs[Keys.K1_BEDTIME_HOUR] = config.hour.coerceIn(0, 23)
+                    prefs[Keys.K1_BEDTIME_MINUTE] = config.minute.coerceIn(0, 59)
+                }
+                ShiftType.K2 -> {
+                    prefs[Keys.K2_BEDTIME_ENABLED] = config.enabled
+                    prefs[Keys.K2_BEDTIME_HOUR] = config.hour.coerceIn(0, 23)
+                    prefs[Keys.K2_BEDTIME_MINUTE] = config.minute.coerceIn(0, 59)
+                }
+                ShiftType.K3 -> {
+                    prefs[Keys.K3_BEDTIME_ENABLED] = config.enabled
+                    prefs[Keys.K3_BEDTIME_HOUR] = config.hour.coerceIn(0, 23)
+                    prefs[Keys.K3_BEDTIME_MINUTE] = config.minute.coerceIn(0, 59)
+                }
+                ShiftType.OFF -> {
+                    prefs[Keys.OFF_BEDTIME_ENABLED] = config.enabled
+                    prefs[Keys.OFF_BEDTIME_HOUR] = config.hour.coerceIn(0, 23)
+                    prefs[Keys.OFF_BEDTIME_MINUTE] = config.minute.coerceIn(0, 59)
+                }
+            }
+        }
+    }
+
+    suspend fun getStepSensorState(): StepSensorState {
+        val prefs = context.shiftHealthDataStore.data.first()
+        return StepSensorState(
+            trackedDate = prefs[Keys.STEP_TRACKED_DATE] ?: "",
+            baseline = prefs[Keys.STEP_BASELINE] ?: -1f,
+            carryOver = prefs[Keys.STEP_CARRY_OVER] ?: 0,
+            lastRawValue = prefs[Keys.STEP_LAST_RAW] ?: -1f,
+            rebootPending = prefs[Keys.STEP_REBOOT_PENDING] ?: false
+        )
+    }
+
+    suspend fun saveStepSensorState(state: StepSensorState) {
+        context.shiftHealthDataStore.edit { prefs ->
+            prefs[Keys.STEP_TRACKED_DATE] = state.trackedDate
+            prefs[Keys.STEP_BASELINE] = state.baseline
+            prefs[Keys.STEP_CARRY_OVER] = state.carryOver.coerceAtLeast(0)
+            prefs[Keys.STEP_LAST_RAW] = state.lastRawValue
+            prefs[Keys.STEP_REBOOT_PENDING] = state.rebootPending
+        }
+    }
+
+    suspend fun getScreenOffTimestamp(): Long {
+        val prefs = context.shiftHealthDataStore.data.first()
+        return prefs[Keys.SCREEN_OFF_TIMESTAMP] ?: -1L
+    }
+
+    suspend fun setScreenOffTimestamp(timestampMillis: Long) {
+        context.shiftHealthDataStore.edit { prefs ->
+            prefs[Keys.SCREEN_OFF_TIMESTAMP] = timestampMillis
+        }
+    }
+
+    suspend fun clearScreenOffTimestamp() {
+        context.shiftHealthDataStore.edit { prefs ->
+            prefs[Keys.SCREEN_OFF_TIMESTAMP] = -1L
+        }
+    }
+}

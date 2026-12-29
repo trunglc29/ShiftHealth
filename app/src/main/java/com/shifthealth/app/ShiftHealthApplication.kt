@@ -1,0 +1,37 @@
+package com.shifthealth.app
+
+import android.app.Application
+import com.shifthealth.app.data.local.ShiftHealthDatabase
+import com.shifthealth.app.data.preferences.UserPreferencesRepository
+import com.shifthealth.app.data.repository.ShiftHealthRepository
+import com.shifthealth.app.domain.BedtimeScheduler
+import com.shifthealth.app.domain.SleepAnalyzer
+import com.shifthealth.app.domain.StepCounterEngine
+import com.shifthealth.app.util.NotificationHelper
+
+class AppContainer(application: Application) {
+    private val database: ShiftHealthDatabase = ShiftHealthDatabase.getInstance(application)
+    val preferencesRepository: UserPreferencesRepository = UserPreferencesRepository(application)
+
+    val repository: ShiftHealthRepository = ShiftHealthRepository(
+        dailyStepsDao = database.dailyStepsDao(),
+        sleepSessionDao = database.sleepSessionDao(),
+        shiftScheduleDao = database.shiftScheduleDao(),
+        preferences = preferencesRepository
+    )
+
+    val stepCounterEngine: StepCounterEngine = StepCounterEngine(repository)
+    val sleepAnalyzer: SleepAnalyzer = SleepAnalyzer(repository)
+    val bedtimeScheduler: BedtimeScheduler = BedtimeScheduler(application, repository)
+}
+
+class ShiftHealthApplication : Application() {
+    lateinit var container: AppContainer
+        private set
+
+    override fun onCreate() {
+        super.onCreate()
+        NotificationHelper.createChannels(this)
+        container = AppContainer(this)
+    }
+}

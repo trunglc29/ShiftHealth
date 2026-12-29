@@ -1,0 +1,14 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Crescent moon representing shift sleep -->
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M62,32C50.4,32 41,41.4 41,53C41,64.6 50.4,74 62,74C65.7,74 69.2,73 72.2,71.3C64.4,70.5 58.3,63.9 58.3,55.9C58.3,47.4 65.2,40.5 73.7,40.5C74.2,40.5 74.7,40.5 75.2,40.6C71.7,35.4 67.2,32 62,32Z" />
+    <!-- Pulse / step spark -->
+    <path
+        android:fillColor="#F59E0B"
+        android:pathData="M34,56L42,56L46,45L52,65L57,52L63,56L72,56L72,60L61.5,60L58.5,58L52,73L46,53L44,60L34,60Z" />
+</vector>
