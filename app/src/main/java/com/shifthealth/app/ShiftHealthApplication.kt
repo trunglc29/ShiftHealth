@@ -4,6 +4,7 @@ import android.app.Application
 import com.shifthealth.app.data.local.ShiftHealthDatabase
 import com.shifthealth.app.data.preferences.UserPreferencesRepository
 import com.shifthealth.app.data.repository.ShiftHealthRepository
+import com.shifthealth.app.domain.BackupManager
 import com.shifthealth.app.domain.BedtimeScheduler
 import com.shifthealth.app.domain.SleepAnalyzer
 import com.shifthealth.app.domain.StepCounterEngine
@@ -17,12 +18,14 @@ class AppContainer(application: Application) {
         dailyStepsDao = database.dailyStepsDao(),
         sleepSessionDao = database.sleepSessionDao(),
         shiftScheduleDao = database.shiftScheduleDao(),
+        disciplineStreakDao = database.disciplineStreakDao(),
         preferences = preferencesRepository
     )
 
     val stepCounterEngine: StepCounterEngine = StepCounterEngine(repository)
     val sleepAnalyzer: SleepAnalyzer = SleepAnalyzer(repository)
     val bedtimeScheduler: BedtimeScheduler = BedtimeScheduler(application, repository)
+    val backupManager: BackupManager = BackupManager(repository)
 }
 
 class ShiftHealthApplication : Application() {

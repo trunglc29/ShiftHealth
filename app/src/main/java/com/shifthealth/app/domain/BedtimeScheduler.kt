@@ -68,7 +68,7 @@ class BedtimeScheduler(
                     NextBedtimeInfo(
                         triggerAt = triggerDateTime,
                         shiftType = shift,
-                        reason = shift.bedtimeDescription
+                        reason = shift.code
                     )
                 )
             }
@@ -81,7 +81,7 @@ class BedtimeScheduler(
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val next = computeNextBedtime()
 
-        val existingIntent = createPendingIntent(ShiftType.K1, "", PendingIntent.FLAG_NO_CREATE)
+        val existingIntent = createPendingIntent(ShiftType.K1, PendingIntent.FLAG_NO_CREATE)
         if (existingIntent != null) {
             alarmManager.cancel(existingIntent)
             existingIntent.cancel()
@@ -94,7 +94,6 @@ class BedtimeScheduler(
         val triggerMillis = next.triggerAt.toInstant().toEpochMilli()
         val pendingIntent = createPendingIntent(
             shift = next.shiftType,
-            reason = next.reason,
             extraFlags = PendingIntent.FLAG_UPDATE_CURRENT
         ) ?: return next
 
@@ -131,12 +130,10 @@ class BedtimeScheduler(
 
     private fun createPendingIntent(
         shift: ShiftType,
-        reason: String,
         extraFlags: Int
     ): PendingIntent? {
         val intent = Intent(context, BedtimeAlarmReceiver::class.java).apply {
             putExtra(EXTRA_SHIFT_CODE, shift.code)
-            putExtra(EXTRA_REASON, reason)
         }
         return PendingIntent.getBroadcast(
             context,
@@ -149,7 +146,6 @@ class BedtimeScheduler(
     companion object {
         private const val REQUEST_CODE_BEDTIME = 2001
         const val EXTRA_SHIFT_CODE = "extra_shift_code"
-        const val EXTRA_REASON = "extra_reason"
 
         fun computeNextFromSnapshot(
             now: ZonedDateTime,
@@ -199,7 +195,7 @@ class BedtimeScheduler(
                         NextBedtimeInfo(
                             triggerAt = triggerDateTime,
                             shiftType = shift,
-                            reason = shift.bedtimeDescription
+                            reason = shift.code
                         )
                     )
                 }

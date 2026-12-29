@@ -17,8 +17,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.shifthealth.app.R
 import com.shifthealth.app.ui.theme.EmeraldSuccess
 import com.shifthealth.app.ui.theme.OutlineDark
 import com.shifthealth.app.ui.theme.TextSecondary
@@ -45,7 +47,6 @@ fun WeeklyBarChart(
     val maxScale = maxOf(maxData, targetValue * 1.15f, 1f)
 
     Column(modifier = modifier.fillMaxWidth()) {
-        // Value labels above bars
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
@@ -64,7 +65,6 @@ fun WeeklyBarChart(
 
         Spacer(modifier = Modifier.height(6.dp))
 
-        // Bars + dashed target line
         Canvas(
             modifier = Modifier
                 .fillMaxWidth()
@@ -75,7 +75,6 @@ fun WeeklyBarChart(
             val barWidth = (slotWidth * 0.48f).coerceIn(14f, 44f)
             val corner = CornerRadius(10f, 10f)
 
-            // Target dashed line
             if (targetValue > 0f) {
                 val targetRatio = (targetValue / maxScale).coerceIn(0f, 1f)
                 val targetY = size.height * (1f - targetRatio)
@@ -88,7 +87,6 @@ fun WeeklyBarChart(
                 )
             }
 
-            // Baseline
             drawLine(
                 color = OutlineDark.copy(alpha = 0.6f),
                 start = Offset(0f, size.height),
@@ -120,7 +118,6 @@ fun WeeklyBarChart(
 
         Spacer(modifier = Modifier.height(6.dp))
 
-        // Day labels below bars
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
@@ -144,7 +141,7 @@ fun WeeklyBarChart(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "Đường nét đứt: $targetLabel",
+                text = stringResource(R.string.stats_dashed_line_note, targetLabel),
                 style = MaterialTheme.typography.labelSmall,
                 color = TextSecondary
             )

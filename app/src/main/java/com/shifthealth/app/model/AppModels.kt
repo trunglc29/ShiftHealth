@@ -19,7 +19,9 @@ data class UserSettings(
     val k1Bedtime: BedtimeConfig = BedtimeConfig(enabled = true, hour = 22, minute = 30),
     val k2Bedtime: BedtimeConfig = BedtimeConfig(enabled = true, hour = 0, minute = 30),
     val k3Bedtime: BedtimeConfig = BedtimeConfig(enabled = true, hour = 8, minute = 45),
-    val offBedtime: BedtimeConfig = BedtimeConfig(enabled = true, hour = 23, minute = 0)
+    val offBedtime: BedtimeConfig = BedtimeConfig(enabled = true, hour = 23, minute = 0),
+    val currentStreakStartTimeMillis: Long = -1L,
+    val journeyStartDate: String = "2023-04-18"
 ) {
     fun bedtimeFor(shift: ShiftType): BedtimeConfig = when (shift) {
         ShiftType.K1 -> k1Bedtime
@@ -67,3 +69,16 @@ data class PermissionCheckState(
             exactAlarmGranted &&
             ignoringBatteryOptimizations
 }
+
+data class IronWillImportResult(
+    val importedCount: Int,
+    val skippedDuplicates: Int,
+    val invalidLines: Int,
+    val updatedActiveStartMillis: Long?
+)
+
+data class BackupRestoreSummary(
+    val stepDaysCount: Int,
+    val sleepSessionsCount: Int,
+    val disciplineStreaksCount: Int
+)

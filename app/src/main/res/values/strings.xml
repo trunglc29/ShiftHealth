@@ -1,3 +1,263 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">ShiftHealth</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_overview">Tổng quan</string>
+    <string name="nav_statistics">Thống kê</string>
+    <string name="nav_discipline">Tự chủ</string>
+    <string name="nav_settings">Cài đặt</string>
+
+    <!-- Common Actions & Units -->
+    <string name="action_save">Lưu</string>
+    <string name="action_cancel">Hủy</string>
+    <string name="action_confirm">Đồng ý</string>
+    <string name="action_select">Chọn</string>
+    <string name="action_delete">Xóa</string>
+    <string name="action_edit">Chỉnh sửa</string>
+    <string name="action_add">Thêm</string>
+    <string name="action_close">Đóng</string>
+    <string name="action_check">Kiểm tra</string>
+    <string name="action_detail">Chi tiết</string>
+    <string name="action_open">Mở</string>
+    <string name="action_all">Tất cả</string>
+    <string name="unit_hour_short">g</string>
+    <string name="unit_minute_short">p</string>
+    <string name="unit_steps">bước</string>
+    <string name="unit_days">ngày</string>
+    <string name="unit_day_short">Ngày</string>
+    <string name="unit_hour_label">Giờ</string>
+    <string name="unit_minute_label">Phút</string>
+    <string name="unit_second_label">Giây</string>
+    <string name="day_mon">T2</string>
+    <string name="day_tue">T3</string>
+    <string name="day_wed">T4</string>
+    <string name="day_thu">T5</string>
+    <string name="day_fri">T6</string>
+    <string name="day_sat">T7</string>
+    <string name="day_sun">CN</string>
+    <string name="relative_today_at">Hôm nay lúc %1$s</string>
+    <string name="relative_tomorrow_at">Ngày mai lúc %1$s</string>
+    <string name="relative_yesterday_at">Hôm qua lúc %1$s</string>
+    <string name="relative_date_at">%1$s %2$s lúc %3$s</string>
+
+    <!-- Shifts -->
+    <string name="shift_k1_short">k1</string>
+    <string name="shift_k1_full">Ca 1 (k1)</string>
+    <string name="shift_k1_range">07:30 - 15:30</string>
+    <string name="shift_k1_bedtime_desc">Chuẩn bị đi làm ca k1</string>
+    <string name="shift_k2_short">k2</string>
+    <string name="shift_k2_full">Ca 2 (k2)</string>
+    <string name="shift_k2_range">15:30 - 23:30</string>
+    <string name="shift_k2_bedtime_desc">Nghỉ ngơi sau ca k2</string>
+    <string name="shift_k3_short">k3</string>
+    <string name="shift_k3_full">Ca 3 (k3)</string>
+    <string name="shift_k3_range">23:30 - 07:30</string>
+    <string name="shift_k3_bedtime_desc">Ngủ bù sau ca đêm k3</string>
+    <string name="shift_off_short">Nghỉ</string>
+    <string name="shift_off_full">Ngày nghỉ</string>
+    <string name="shift_off_range">Cả ngày</string>
+    <string name="shift_off_bedtime_desc">Đi ngủ ngày nghỉ</string>
+
+    <!-- Notifications -->
+    <string name="notif_monitor_channel_name">Theo dõi bước chân &amp; giấc ngủ</string>
+    <string name="notif_monitor_channel_desc">Thông báo cố định hiển thị số bước hôm nay và ca làm việc (không đổ chuông)</string>
+    <string name="notif_bedtime_channel_name">Nhắc nhở đi ngủ theo ca</string>
+    <string name="notif_bedtime_channel_desc">Nhắc nhở đi ngủ đúng giờ tương ứng với từng ca k1, k2, k3 và ngày nghỉ</string>
+    <string name="notif_monitor_steps">%1$s / %2$s bước hôm nay</string>
+    <string name="notif_bedtime_title">Đã đến giờ đi ngủ • %1$s</string>
+    <string name="notif_bedtime_body_k1">%1$s. Đi ngủ sớm để đủ sức cho ca sáng 07:30 ngày mai.</string>
+    <string name="notif_bedtime_body_k2">%1$s. Thư giãn, tránh dùng điện thoại và nghỉ ngơi sớm.</string>
+    <string name="notif_bedtime_body_k3">%1$s. Kéo rèm tối, tắt chuông điện thoại và ngủ bù sâu giấc.</string>
+    <string name="notif_bedtime_body_off">%1$s. Ngủ đủ giấc để cơ thể phục hồi nhịp sinh học.</string>
+
+    <!-- Overview Tab -->
+    <string name="overview_today_header">Hôm nay, %1$s %2$s</string>
+    <string name="overview_perm_banner_title">Chưa cấp đủ quyền chạy nền</string>
+    <string name="overview_perm_banner_body">Cấp quyền cảm biến, báo thức &amp; pin để chạy ổn định trên HyperOS.</string>
+    <string name="overview_steps_title">Bước chân hôm nay</string>
+    <string name="overview_steps_of_goal">/ %1$s bước</string>
+    <string name="overview_steps_completed">Hoàn thành (%1$d%%)</string>
+    <string name="overview_steps_percent">%1$d%% mục tiêu</string>
+    <string name="overview_est_distance">Quãng đường ước tính</string>
+    <string name="overview_est_calories">Tiêu hao ước tính</string>
+    <string name="overview_no_step_sensor">Thiết bị này không có cảm biến đếm bước phần cứng.</string>
+    <string name="overview_quick_shift_title">Lịch làm việc nhanh</string>
+    <string name="overview_mode_auto">Tự xoay 3 ngày/ca</string>
+    <string name="overview_mode_manual">Chọn thủ công</string>
+    <string name="overview_shift_today">Hôm nay (%1$s)</string>
+    <string name="overview_shift_tomorrow">Ngày mai (%1$s)</string>
+    <string name="overview_latest_sleep_title">Giấc ngủ gần nhất</string>
+    <string name="overview_no_sleep_yet">Chưa ghi nhận giấc ngủ nào. Khi bạn tắt màn hình từ %1$s trở lên ngoài giờ làm việc, ứng dụng sẽ tự động ghi nhận.</string>
+    <string name="overview_next_bedtime_title">Nhắc đi ngủ kế tiếp</string>
+    <string name="overview_all_reminders_off">Đang tắt tất cả lịch nhắc</string>
+    <string name="overview_adjust_time">Chỉnh giờ</string>
+
+    <!-- Statistics Tab -->
+    <string name="stats_title">Thống kê 7 ngày</string>
+    <string name="stats_steps_title">Bước chân</string>
+    <string name="stats_steps_avg">TB: %1$s bước/ngày</string>
+    <string name="stats_steps_target_label">Mục tiêu %1$s bước</string>
+    <string name="stats_steps_days_met">Đạt mục tiêu: %1$d / 7 ngày gần nhất</string>
+    <string name="stats_sleep_title">Giấc ngủ</string>
+    <string name="stats_sleep_avg">TB: %1$s</string>
+    <string name="stats_no_data">Chưa có dữ liệu</string>
+    <string name="stats_sleep_target_label">Khuyến nghị 7 giờ</string>
+    <string name="stats_dashed_line_note">Đường nét đứt: %1$s</string>
+    <string name="stats_sleep_history_title">Lịch sử giấc ngủ</string>
+    <string name="stats_sleep_history_subtitle">Hỗ trợ ngủ ngày sau ca đêm k3</string>
+    <string name="stats_add_manual">Thêm thủ công</string>
+    <string name="stats_no_sleep_sessions_title">Chưa có phiên ngủ nào</string>
+    <string name="stats_no_sleep_sessions_body">Hệ thống sẽ tự động lưu giấc ngủ khi điện thoại tắt màn hình liên tục từ %1$s trở lên ngoài khung giờ ca làm việc. Bạn cũng có thể bấm \"Thêm thủ công\" nếu quên mang máy.</string>
+    <string name="stats_source_manual">Thủ công</string>
+    <string name="stats_source_auto">Tự động</string>
+    <string name="stats_delete_sleep_title">Xóa phiên ngủ này?</string>
+    <string name="stats_delete_sleep_body">Phiên ngủ %1$s - %2$s (%3$s) sẽ bị xóa khỏi lịch sử.</string>
+    <string name="sleep_editor_add_title">Thêm giấc ngủ thủ công</string>
+    <string name="sleep_editor_edit_title">Chỉnh sửa giấc ngủ</string>
+    <string name="sleep_editor_start_label">Thời điểm bắt đầu ngủ</string>
+    <string name="sleep_editor_end_label">Thời điểm thức dậy</string>
+    <string name="sleep_editor_total_duration">Tổng thời gian ngủ: %1$s</string>
+    <string name="sleep_editor_invalid_range">Thời điểm thức dậy phải sau thời điểm bắt đầu (từ 15 phút đến 24 giờ).</string>
+    <string name="sleep_editor_shift_context">Ngữ cảnh ca làm</string>
+    <string name="sleep_editor_note_label">Ghi chú (tùy chọn)</string>
+    <string name="sleep_editor_note_placeholder">Ví dụ: Ngủ bù sau ca đêm</string>
+    <string name="sleep_editor_pick_start_time">Chọn giờ bắt đầu ngủ</string>
+    <string name="sleep_editor_pick_end_time">Chọn giờ thức dậy</string>
+
+    <!-- Discipline Tab (Tự chủ) -->
+    <string name="discipline_title">Tự chủ</string>
+    <string name="discipline_quote_today">Châm ngôn hôm nay</string>
+    <string name="discipline_quote_shuffle">Đổi câu</string>
+    <string name="discipline_quote_library">Thư viện châm ngôn</string>
+    <string name="discipline_quote_book_tho_khang">Thọ Khang Bảo Giám</string>
+    <string name="discipline_quote_book_duc_hai">Dục Hải Hồi Cuồng</string>
+    <string name="discipline_quote_book_noi_kinh">Hoàng Đế Nội Kinh</string>
+    <string name="discipline_quote_book_duong_sinh">Thiên Kim &amp; Cổ nhân</string>
+    <string name="discipline_current_streak_title">Chuỗi hiện tại</string>
+    <string name="discipline_started_at">Bắt đầu: %1$s</string>
+    <string name="discipline_edit_start_time">Sửa ngày giờ bắt đầu</string>
+    <string name="discipline_edit_start_dialog_title">Chỉnh mốc bắt đầu chuỗi hiện tại</string>
+    <string name="discipline_edit_start_future_error">Mốc bắt đầu không thể ở trong tương lai.</string>
+    <string name="discipline_next_milestone_progress">Tiến tới mốc %1$d ngày — %2$s (%3$d%%)</string>
+    <string name="discipline_all_milestones_reached">Đã chinh phục toàn bộ mốc thành tích!</string>
+    <string name="discipline_calm_mode">Định tâm</string>
+    <string name="discipline_reset_record">Đặt lại / Ghi nhận</string>
+    <string name="discipline_stats_title">Thống kê hành trình</string>
+    <string name="discipline_stat_best_streak">Kỷ lục dài nhất</string>
+    <string name="discipline_stat_avg_streak">Chuỗi trung bình</string>
+    <string name="discipline_stat_total_records">Tổng số mốc ghi nhận</string>
+    <string name="discipline_stat_journey_start">Bắt đầu hành trình</string>
+    <string name="discipline_days_value">%1$d ngày</string>
+    <string name="discipline_days_hours_value">%1$d ngày %2$dg</string>
+    <string name="discipline_milestones_title">Mốc thành tích</string>
+    <string name="discipline_milestone_current">Đạt hiện tại</string>
+    <string name="discipline_milestone_past">Đã từng đạt</string>
+    <string name="discipline_milestone_locked">Chưa đạt</string>
+    <string name="discipline_milestone_gold">Mốc vàng</string>
+    <string name="milestone_1">Khởi tâm</string>
+    <string name="milestone_3">Vượt ngưỡng</string>
+    <string name="milestone_7">Nhất tuần vững vàng</string>
+    <string name="milestone_14">Tâm trí thanh minh</string>
+    <string name="milestone_21">Định hình nề nếp</string>
+    <string name="milestone_30">Nhất nguyệt thanh tâm</string>
+    <string name="milestone_60">Khí huyết sung mãn</string>
+    <string name="milestone_90">Bách nhật trúc cơ</string>
+    <string name="milestone_180">Bán niên tự tại</string>
+    <string name="milestone_365">Nhất niên bất động tâm</string>
+    <string name="milestone_500">Ngũ bách đại thành</string>
+    <string name="milestone_1000">Đại thành</string>
+
+    <!-- Calm Mode (4-7-8 Breathing) -->
+    <string name="calm_title">Định tâm • Thở 4-7-8</string>
+    <string name="calm_subtitle">Hít thở chậm để làm dịu tâm trí và giữ vững chính niệm</string>
+    <string name="calm_phase_inhale">Hít vào chậm (4 giây)</string>
+    <string name="calm_phase_hold">Giữ hơi nhẹ nhàng (7 giây)</string>
+    <string name="calm_phase_exhale">Thở ra hết chậm rãi (8 giây)</string>
+    <string name="calm_remaining_seconds">Còn %1$d giây</string>
+    <string name="calm_completed">Hoàn thành 60 giây định tâm. Tâm đã lắng, vững bước tiếp!</string>
+    <string name="calm_restart">Lặp lại 60 giây</string>
+
+    <!-- Reset 2-Step Confirmation -->
+    <string name="reset_step1_title">Tạm dừng một nhịp</string>
+    <string name="reset_step1_body">Bạn đã đi được %1$s ở chuỗi hiện tại. Bạn có chắc chắn muốn ghi nhận kết thúc chuỗi này và đặt lại từ đầu không?</string>
+    <string name="reset_step1_back_calm">Về Định tâm</string>
+    <string name="reset_step1_continue">Tiếp tục ghi nhận</string>
+    <string name="reset_step2_title">Ghi nhận &amp; bắt đầu chuỗi mới</string>
+    <string name="reset_step2_time_label">Thời điểm đặt lại</string>
+    <string name="reset_step2_triggers_label">Tác nhân / Lý do (chọn nhanh hoặc tự nhập)</string>
+    <string name="trigger_stress">Căng thẳng</string>
+    <string name="trigger_night_shift">Thức khuya ca k3</string>
+    <string name="trigger_scrolling">Lướt mạng</string>
+    <string name="trigger_fatigue">Mệt mỏi</string>
+    <string name="trigger_boredom">Nhàn rỗi</string>
+    <string name="reset_step2_note_label">Ghi chú rút kinh nghiệm</string>
+    <string name="reset_step2_note_placeholder">Ví dụ: Thức khuya sau ca k3, lướt điện thoại...</string>
+    <string name="reset_step2_confirm">Xác nhận đặt lại</string>
+    <string name="reset_invalid_time">Thời điểm đặt lại phải sau thời điểm bắt đầu chuỗi hiện tại.</string>
+
+    <!-- Discipline History & Bulk Import -->
+    <string name="discipline_history_title">Lịch sử chuỗi (%1$d)</string>
+    <string name="discipline_bulk_import">Nhập nhanh</string>
+    <string name="discipline_search_hint">Tìm ghi chú hoặc ngày (vd: 2024-05)...</string>
+    <string name="discipline_no_history">Chưa có bản ghi lịch sử nào. Bạn có thể bấm \"Nhập nhanh\" để dán lịch sử từ Iron Will hoặc thêm thủ công.</string>
+    <string name="discipline_streak_add_title">Thêm bản ghi chuỗi</string>
+    <string name="discipline_streak_edit_title">Chỉnh sửa bản ghi chuỗi</string>
+    <string name="discipline_streak_start_label">Bắt đầu chuỗi</string>
+    <string name="discipline_streak_end_label">Kết thúc chuỗi</string>
+    <string name="discipline_streak_invalid_range">Thời điểm kết thúc phải sau thời điểm bắt đầu.</string>
+    <string name="discipline_delete_title">Xóa bản ghi này?</string>
+    <string name="discipline_delete_body">Bản ghi %1$s → %2$s (%3$d ngày) sẽ bị xóa khỏi lịch sử.</string>
+    <string name="bulk_import_title">Nhập lịch sử nhanh</string>
+    <string name="bulk_import_instructions">Mỗi dòng 1 mốc theo định dạng:\n• Đã kết thúc: YYYY-MM-DD HH:mm -&gt; YYYY-MM-DD HH:mm | ghi chú\n• Chuỗi đang chạy: YYYY-MM-DD HH:mm (tự cập nhật bộ đếm hiện tại)</string>
+    <string name="bulk_import_pick_file">Chọn file .txt</string>
+    <string name="bulk_import_paste_hint">Dán danh sách lịch sử Iron Will vào đây...</string>
+    <string name="bulk_import_action">Phân tích &amp; Nhập</string>
+    <string name="bulk_import_result">Đã nhập %1$d chuỗi mới, bỏ qua %2$d bản ghi trùng, %3$d dòng lỗi.</string>
+    <string name="bulk_import_active_updated">Đã cập nhật chuỗi hiện tại bắt đầu từ %1$s.</string>
+    <string name="bulk_import_file_error">Không thể đọc nội dung tệp đã chọn.</string>
+
+    <!-- Settings Tab -->
+    <string name="settings_title">Cài đặt</string>
+    <string name="settings_language_title">Ngôn ngữ / Language / 语言</string>
+    <string name="settings_language_subtitle">Chuyển đổi tức thì toàn bộ giao diện, thông báo và châm ngôn</string>
+    <string name="settings_step_goal_title">Mục tiêu bước chân / ngày</string>
+    <string name="settings_step_goal_value">%1$s bước</string>
+    <string name="settings_sleep_threshold_title">Ngưỡng nhận diện giấc ngủ</string>
+    <string name="settings_sleep_threshold_desc">Tắt màn hình liên tục tối thiểu bao lâu (ngoài giờ ca làm việc) sẽ được tính là một giấc ngủ:</string>
+    <string name="settings_auto_rotate_title">Tự động xoay vòng ca</string>
+    <string name="settings_auto_rotate_subtitle">Xoay 3 ngày/ca (k1 → k2 → k3)</string>
+    <string name="settings_auto_rotate_start_label">Bắt đầu chu kỳ 3 ngày từ hôm nay với ca:</string>
+    <string name="settings_auto_rotate_preview">Dự kiến 7 ngày tới (vẫn có thể đổi tay ngày Nghỉ ở Tổng quan):</string>
+    <string name="settings_bedtime_title">Giờ nhắc đi ngủ theo từng ca</string>
+    <string name="settings_bedtime_dialog_title">Giờ nhắc ngủ • %1$s</string>
+
+    <!-- Backup & Restore -->
+    <string name="settings_backup_title">Sao lưu &amp; Khôi phục (JSON)</string>
+    <string name="settings_backup_desc">Lưu toàn bộ bước chân, giấc ngủ, lịch 3 ca và lịch sử Tự chủ thành 1 tệp JSON để chuyển máy hoặc cập nhật APK an toàn.</string>
+    <string name="settings_export_json">Xuất sao lưu</string>
+    <string name="settings_import_json">Khôi phục sao lưu</string>
+    <string name="backup_export_success">Đã xuất sao lưu thành công!</string>
+    <string name="backup_export_error">Lỗi khi xuất sao lưu: %1$s</string>
+    <string name="backup_import_success">Khôi phục thành công: %1$d ngày bước chân, %2$d giấc ngủ, %3$d chuỗi Tự chủ.</string>
+    <string name="backup_import_error">Tệp sao lưu không hợp lệ hoặc không thể đọc: %1$s</string>
+
+    <!-- Permissions & HyperOS -->
+    <string name="settings_permissions_title">Kiểm tra quyền hoạt động</string>
+    <string name="settings_permissions_subtitle">Bắt buộc để đếm bước &amp; nhắc ngủ chuẩn xác trên Android 14 / HyperOS</string>
+    <string name="perm_status_granted">Đã cấp</string>
+    <string name="perm_status_missing">Chưa cấp</string>
+    <string name="perm_action_grant">Cấp ngay</string>
+    <string name="perm_activity_title">Hoạt động thể chất</string>
+    <string name="perm_activity_desc">Đọc cảm biến đếm bước chân phần cứng (không dùng GPS)</string>
+    <string name="perm_notif_title">Quyền Thông báo</string>
+    <string name="perm_notif_desc">Hiển thị thanh bước chân cố định &amp; chuông nhắc đi ngủ</string>
+    <string name="perm_exact_alarm_title">Báo thức chính xác</string>
+    <string name="perm_exact_alarm_desc">Nhắc đi ngủ đúng phút kể cả khi máy ở chế độ ngủ sâu (Doze)</string>
+    <string name="perm_battery_title">Bỏ tối ưu hóa pin</string>
+    <string name="perm_battery_desc">Ngăn hệ thống đóng dịch vụ đếm bước và nhận diện giấc ngủ</string>
+    <string name="hyperos_guide_title">Thiết lập riêng cho Xiaomi / Redmi (HyperOS)</string>
+    <string name="hyperos_guide_body">• Tự khởi chạy (Autostart): Bật cho ShiftHealth để tự khôi phục số bước và lịch nhắc sau khi khởi động lại máy.\n• Khóa đa nhiệm: Mở màn hình Ứng dụng gần đây → nhấn giữ thẻ ShiftHealth → chọn biểu tượng Ổ khóa để HyperOS không dọn khỏi bộ nhớ.\n• Tiết kiệm pin HyperOS: Vào Thông tin ứng dụng → Tiết kiệm pin → chọn \"Không hạn chế\".</string>
+    <string name="hyperos_open_autostart">Mở Tự khởi chạy</string>
+    <string name="hyperos_open_app_info">Thông tin ứng dụng</string>
 </resources>

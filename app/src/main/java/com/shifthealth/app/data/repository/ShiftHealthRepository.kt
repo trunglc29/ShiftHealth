@@ -2,6 +2,8 @@ package com.shifthealth.app.data.repository
 
 import com.shifthealth.app.data.local.DailyStepsDao
 import com.shifthealth.app.data.local.DailyStepsEntity
+import com.shifthealth.app.data.local.DisciplineStreakDao
+import com.shifthealth.app.data.local.DisciplineStreakEntity
 import com.shifthealth.app.data.local.ShiftScheduleDao
 import com.shifthealth.app.data.local.ShiftScheduleEntity
 import com.shifthealth.app.data.local.SleepSessionDao
@@ -19,6 +21,7 @@ class ShiftHealthRepository(
     private val dailyStepsDao: DailyStepsDao,
     private val sleepSessionDao: SleepSessionDao,
     private val shiftScheduleDao: ShiftScheduleDao,
+    private val disciplineStreakDao: DisciplineStreakDao,
     val preferences: UserPreferencesRepository
 ) {
 
@@ -32,6 +35,8 @@ class ShiftHealthRepository(
 
     val latestSleepSessionFlow: Flow<SleepSessionEntity?> = sleepSessionDao.observeLatest()
 
+    val allDisciplineStreaksFlow: Flow<List<DisciplineStreakEntity>> = disciplineStreakDao.observeAll()
+
     fun observeStepsForDate(date: LocalDate): Flow<DailyStepsEntity?> {
         return dailyStepsDao.observeByDate(date.toString())
     }
@@ -43,6 +48,16 @@ class ShiftHealthRepository(
     suspend fun getStepsForDate(date: LocalDate): DailyStepsEntity? {
         return dailyStepsDao.getByDate(date.toString())
     }
+
+    suspend fun getAllSteps(): List<DailyStepsEntity> = dailyStepsDao.getAll()
+
+    suspend fun getAllSleepSessions(): List<SleepSessionEntity> = sleepSessionDao.getAll()
+
+    suspend fun getAllShiftSchedules(): List<ShiftScheduleEntity> = shiftScheduleDao.getAll()
+
+    suspend fun getAllDisciplineStreaks(): List<DisciplineStreakEntity> = disciplineStreakDao.getAll()
+
+    suspend fun getDisciplineStreakCount(): Int = disciplineStreakDao.count()
 
     suspend fun saveStepsForDate(date: LocalDate, steps: Int, goal: Int) {
         val safeSteps = steps.coerceAtLeast(0)
@@ -76,10 +91,6 @@ class ShiftHealthRepository(
         )
     }
 
-    suspend fun clearManualShiftsFrom(fromDate: LocalDate) {
-        shiftScheduleDao.deleteFromDate(fromDate.toString())
-    }
-
     suspend fun addSleepSession(session: SleepSessionEntity): Long {
         return sleepSessionDao.insert(session)
     }
@@ -94,6 +105,46 @@ class ShiftHealthRepository(
 
     suspend fun hasOverlappingSleep(startMillis: Long, endMillis: Long): Boolean {
         return sleepSessionDao.findOverlapping(startMillis, endMillis).isNotEmpty()
+    }
+
+    // Discipline streaks CRUD
+    suspend fun addDisciplineStreak(streak: DisciplineStreakEntity): Long {
+        return disciplineStreakDao.insert(streak)
+    }
+
+    suspend fun addDisciplineStreaksIfNotDuplicate(
+        streaks: List<DisciplineStreakEntity>
+    ): Pair<Int, Int> {
+        val existingKeys = disciplineStreakDao.getAll()
+            .map { it.startTimeMillis to it.endTimeMillis }
+            .toMutableSet()
+
+        val toInsert = mutableListOf<DisciplineStreakEntity>()
+        var skipped = 0
+        for (item in streaks) {
+            val key = item.startTimeMillis to item.endTimeMillis
+            if (existingKeys.add(key)) {
+                toInsert.add(item)
+            } else {
+                skipped++
+            }
+        }
+        if (toInsert.isNotEmpty()) {
+            disciplineStreakDao.insertAll(toInsert)
+        }
+        return toInsert.size to skipped
+    }
+
+    suspend fun updateDisciplineStreak(streak: DisciplineStreakEntity) {
+        disciplineStreakDao.update(streak)
+    }
+
+    suspend fun deleteDisciplineStreak(streak: DisciplineStreakEntity) {
+        disciplineStreakDao.delete(streak)
+    }
+
+    suspend fun updateCurrentStreakStartTime(startTimeMillis: Long) {
+        preferences.updateCurrentStreakStartTime(startTimeMillis)
     }
 
     suspend fun updateStepGoal(goal: Int) {
@@ -122,12 +173,31 @@ class ShiftHealthRepository(
             daysPerShift = daysPerShift
         )
         if (enabled) {
-            // Clear future manual overrides from anchorDate onward so auto-rotation applies cleanly
             shiftScheduleDao.deleteFromDate(anchorDate.toString())
         }
     }
 
     suspend fun updateBedtime(shift: ShiftType, config: BedtimeConfig) {
         preferences.updateBedtime(shift, config)
+    }
+
+    suspend fun replaceAllDataFromBackup(
+        settings: UserSettings,
+        steps: List<DailyStepsEntity>,
+        sleeps: List<SleepSessionEntity>,
+        shifts: List<ShiftScheduleEntity>,
+        streaks: List<DisciplineStreakEntity>
+    ) {
+        dailyStepsDao.deleteAll()
+        sleepSessionDao.deleteAll()
+        shiftScheduleDao.deleteAll()
+        disciplineStreakDao.deleteAll()
+
+        if (steps.isNotEmpty()) dailyStepsDao.insertAll(steps)
+        if (sleeps.isNotEmpty()) sleepSessionDao.insertAll(sleeps)
+        if (shifts.isNotEmpty()) shiftScheduleDao.insertAll(shifts)
+        if (streaks.isNotEmpty()) disciplineStreakDao.insertAll(streaks)
+
+        preferences.restoreAllSettings(settings)
     }
 }

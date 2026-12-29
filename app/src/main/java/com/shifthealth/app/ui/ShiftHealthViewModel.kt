@@ -7,24 +7,31 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.shifthealth.app.AppContainer
 import com.shifthealth.app.ShiftHealthApplication
+import com.shifthealth.app.data.local.DisciplineStreakEntity
 import com.shifthealth.app.data.local.SleepSessionEntity
 import com.shifthealth.app.domain.BedtimeScheduler
+import com.shifthealth.app.domain.IronWillParser
 import com.shifthealth.app.domain.ShiftRotationCalculator
+import com.shifthealth.app.model.BackupRestoreSummary
 import com.shifthealth.app.model.BedtimeConfig
 import com.shifthealth.app.model.DaySleepStat
 import com.shifthealth.app.model.DayStepStat
+import com.shifthealth.app.model.IronWillImportResult
 import com.shifthealth.app.model.NextBedtimeInfo
 import com.shifthealth.app.model.PermissionCheckState
 import com.shifthealth.app.model.ShiftType
 import com.shifthealth.app.model.UserSettings
 import com.shifthealth.app.service.ShiftMonitorService
+import com.shifthealth.app.util.NotificationHelper
 import com.shifthealth.app.util.PermissionHelper
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -44,6 +51,10 @@ data class ShiftHealthUiState(
     val last7DaySteps: List<DayStepStat> = emptyList(),
     val last7DaySleep: List<DaySleepStat> = emptyList(),
     val sleepHistory: List<SleepSessionEntity> = emptyList(),
+    val disciplineStreaks: List<DisciplineStreakEntity> = emptyList(),
+    val currentStreakStartMillis: Long = System.currentTimeMillis(),
+    val bestHistoricalStreakMillis: Long = 0L,
+    val averageHistoricalStreakMillis: Long = 0L,
     val permissions: PermissionCheckState = PermissionCheckState()
 )
 
@@ -54,6 +65,7 @@ class ShiftHealthViewModel(
 
     private val repository = container.repository
     private val bedtimeScheduler = container.bedtimeScheduler
+    private val backupManager = container.backupManager
 
     private val permissionFlow = MutableStateFlow(PermissionHelper.checkAll(application))
     private val refreshTickFlow = MutableStateFlow(0L)
@@ -71,17 +83,17 @@ class ShiftHealthViewModel(
 
     private val auxDataFlow = combine(
         repository.allSleepSessionsFlow,
+        repository.allDisciplineStreaksFlow,
         permissionFlow,
         refreshTickFlow
-    ) { sleepSessions, permissions, _ ->
-        Pair(sleepSessions, permissions)
+    ) { sleepSessions, disciplineStreaks, permissions, _ ->
+        Triple(sleepSessions, disciplineStreaks, permissions)
     }
 
     val uiState: StateFlow<ShiftHealthUiState> = combine(
         coreDataFlow,
         auxDataFlow
-    ) { (settings, manualShifts, stepEntities), (sleepSessions, permissions) ->
-
+    ) { (settings, manualShifts, stepEntities), (sleepSessions, disciplineStreaks, permissions) ->
         val today = LocalDate.now()
         val tomorrow = today.plusDays(1)
         val zone = ZoneId.systemDefault()
@@ -102,7 +114,6 @@ class ShiftHealthViewModel(
             )
         }
 
-        // Group sleep minutes by wake-up date (endTimeMillis local date)
         val sleepByWakeDate = sleepSessions.groupBy { session ->
             Instant.ofEpochMilli(session.endTimeMillis).atZone(zone).toLocalDate()
         }
@@ -122,6 +133,18 @@ class ShiftHealthViewModel(
             manualShifts = manualShifts
         )
 
+        val bestHistoricalMillis = disciplineStreaks.maxOfOrNull { it.durationMillis } ?: 0L
+        val avgHistoricalMillis = if (disciplineStreaks.isNotEmpty()) {
+            disciplineStreaks.sumOf { it.durationMillis } / disciplineStreaks.size
+        } else {
+            0L
+        }
+        val activeStart = if (settings.currentStreakStartTimeMillis > 0L) {
+            settings.currentStreakStartTimeMillis
+        } else {
+            System.currentTimeMillis()
+        }
+
         ShiftHealthUiState(
             todayDate = today,
             todaySteps = todaySteps,
@@ -136,6 +159,10 @@ class ShiftHealthViewModel(
             last7DaySteps = stepStats,
             last7DaySleep = sleepStats,
             sleepHistory = sleepSessions,
+            disciplineStreaks = disciplineStreaks,
+            currentStreakStartMillis = activeStart,
+            bestHistoricalStreakMillis = bestHistoricalMillis,
+            averageHistoricalStreakMillis = avgHistoricalMillis,
             permissions = permissions
         )
     }.stateIn(
@@ -145,14 +172,16 @@ class ShiftHealthViewModel(
     )
 
     init {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             container.stepCounterEngine.ensureTodayInitialized()
+            IronWillParser.seedFromAssetsIfEmpty(getApplication(), repository)
             bedtimeScheduler.scheduleNextBedtimeAlarm()
         }
     }
 
     fun refreshPermissionsAndSchedule() {
         val context = getApplication<Application>()
+        NotificationHelper.createChannels(context)
         permissionFlow.value = PermissionHelper.checkAll(context)
         refreshTickFlow.value = System.currentTimeMillis()
         ShiftMonitorService.startOrRefresh(context)
@@ -232,6 +261,109 @@ class ShiftHealthViewModel(
     fun deleteSleepSession(session: SleepSessionEntity) {
         viewModelScope.launch {
             repository.deleteSleepSession(session)
+        }
+    }
+
+    // ==================== Discipline Actions ====================
+
+    fun resetCurrentStreak(resetTimeMillis: Long, note: String) {
+        viewModelScope.launch {
+            val currentStart = repository.preferences.getUserSettings().currentStreakStartTimeMillis
+            val validStart = if (currentStart > 0L && currentStart < resetTimeMillis) {
+                currentStart
+            } else {
+                resetTimeMillis
+            }
+            if (resetTimeMillis > validStart) {
+                repository.addDisciplineStreak(
+                    DisciplineStreakEntity(
+                        id = 0L,
+                        startTimeMillis = validStart,
+                        endTimeMillis = resetTimeMillis,
+                        durationMillis = resetTimeMillis - validStart,
+                        note = note.trim()
+                    )
+                )
+            }
+            repository.updateCurrentStreakStartTime(resetTimeMillis)
+            refreshTickFlow.value = System.currentTimeMillis()
+        }
+    }
+
+    fun editCurrentStreakStartTime(newStartMillis: Long) {
+        viewModelScope.launch {
+            repository.updateCurrentStreakStartTime(newStartMillis)
+            refreshTickFlow.value = System.currentTimeMillis()
+        }
+    }
+
+    fun saveDisciplineStreak(
+        existingId: Long?,
+        startMillis: Long,
+        endMillis: Long,
+        note: String
+    ) {
+        if (endMillis <= startMillis) return
+        viewModelScope.launch {
+            val entity = DisciplineStreakEntity(
+                id = existingId ?: 0L,
+                startTimeMillis = startMillis,
+                endTimeMillis = endMillis,
+                durationMillis = endMillis - startMillis,
+                note = note.trim()
+            )
+            if (existingId != null && existingId > 0L) {
+                repository.updateDisciplineStreak(entity)
+            } else {
+                repository.addDisciplineStreak(entity)
+            }
+        }
+    }
+
+    fun deleteDisciplineStreak(streak: DisciplineStreakEntity) {
+        viewModelScope.launch {
+            repository.deleteDisciplineStreak(streak)
+        }
+    }
+
+    fun bulkImportIronWill(
+        rawText: String,
+        onComplete: (IronWillImportResult) -> Unit
+    ) {
+        viewModelScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                IronWillParser.importFromText(rawText, repository)
+            }
+            refreshTickFlow.value = System.currentTimeMillis()
+            onComplete(result)
+        }
+    }
+
+    // ==================== Backup & Restore JSON ====================
+
+    fun exportBackupJson(onResult: (Result<String>) -> Unit) {
+        viewModelScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                runCatching { backupManager.exportToJsonString() }
+            }
+            onResult(result)
+        }
+    }
+
+    fun importBackupJson(
+        jsonText: String,
+        onResult: (Result<BackupRestoreSummary>) -> Unit
+    ) {
+        viewModelScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                runCatching { backupManager.importFromJsonString(jsonText) }
+            }
+            if (result.isSuccess) {
+                bedtimeScheduler.scheduleNextBedtimeAlarm()
+                ShiftMonitorService.startOrRefresh(getApplication())
+                refreshTickFlow.value = System.currentTimeMillis()
+            }
+            onResult(result)
         }
     }
 

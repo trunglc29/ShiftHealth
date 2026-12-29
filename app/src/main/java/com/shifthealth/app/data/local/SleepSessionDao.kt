@@ -14,6 +14,9 @@ interface SleepSessionDao {
     @Query("SELECT * FROM sleep_sessions ORDER BY endTimeMillis DESC")
     fun observeAll(): Flow<List<SleepSessionEntity>>
 
+    @Query("SELECT * FROM sleep_sessions ORDER BY endTimeMillis DESC")
+    suspend fun getAll(): List<SleepSessionEntity>
+
     @Query("SELECT * FROM sleep_sessions ORDER BY endTimeMillis DESC LIMIT 1")
     fun observeLatest(): Flow<SleepSessionEntity?>
 
@@ -26,6 +29,9 @@ interface SleepSessionDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(session: SleepSessionEntity): Long
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAll(sessions: List<SleepSessionEntity>)
+
     @Update
     suspend fun update(session: SleepSessionEntity)
 
@@ -34,4 +40,7 @@ interface SleepSessionDao {
 
     @Query("DELETE FROM sleep_sessions WHERE id = :id")
     suspend fun deleteById(id: Long)
+
+    @Query("DELETE FROM sleep_sessions")
+    suspend fun deleteAll()
 }

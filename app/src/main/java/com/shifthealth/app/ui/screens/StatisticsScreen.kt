@@ -38,7 +38,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.shifthealth.app.R
 import com.shifthealth.app.data.local.SleepSessionEntity
 import com.shifthealth.app.model.ShiftType
 import com.shifthealth.app.ui.ShiftHealthUiState
@@ -63,9 +66,12 @@ fun StatisticsScreen(
     onDeleteSleepSession: (SleepSessionEntity) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
     var showAddDialog by remember { mutableStateOf(false) }
     var editingSession by remember { mutableStateOf<SleepSessionEntity?>(null) }
     var deletingSession by remember { mutableStateOf<SleepSessionEntity?>(null) }
+
+    val hourUnit = stringResource(R.string.unit_hour_short)
 
     val stepEntries = uiState.last7DaySteps.map { stat ->
         val shortText = when {
@@ -74,7 +80,7 @@ fun StatisticsScreen(
             else -> stat.steps.toString()
         }
         BarChartEntry(
-            label = TimeFormatters.shortDayOfWeek(stat.date),
+            label = TimeFormatters.shortDayOfWeek(context, stat.date),
             value = stat.steps.toFloat(),
             valueText = shortText,
             highlight = stat.date == uiState.todayDate
@@ -83,9 +89,9 @@ fun StatisticsScreen(
 
     val sleepEntries = uiState.last7DaySleep.map { stat ->
         val hours = stat.totalMinutes / 60f
-        val text = if (stat.totalMinutes <= 0) "0g" else String.format(Locale.US, "%.1fg", hours)
+        val text = if (stat.totalMinutes <= 0) "0$hourUnit" else "${String.format(Locale.US, "%.1f", hours)}$hourUnit"
         BarChartEntry(
-            label = TimeFormatters.shortDayOfWeek(stat.date),
+            label = TimeFormatters.shortDayOfWeek(context, stat.date),
             value = hours,
             valueText = text,
             highlight = stat.date == uiState.todayDate
@@ -109,13 +115,12 @@ fun StatisticsScreen(
     ) {
         item {
             Text(
-                text = "Thống kê 7 ngày",
+                text = stringResource(R.string.stats_title),
                 style = MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.colorScheme.onBackground
             )
         }
 
-        // 7-day Steps Bar Chart Card
         item {
             Card(
                 colors = CardDefaults.cardColors(containerColor = SurfaceDark),
@@ -144,12 +149,12 @@ fun StatisticsScreen(
                                 modifier = Modifier.size(20.dp)
                             )
                             Text(
-                                text = "Bước chân",
+                                text = stringResource(R.string.stats_steps_title),
                                 style = MaterialTheme.typography.titleMedium
                             )
                         }
                         Text(
-                            text = "TB: ${TimeFormatters.formatNumber(avgSteps)} bước/ngày",
+                            text = stringResource(R.string.stats_steps_avg, TimeFormatters.formatNumber(avgSteps)),
                             style = MaterialTheme.typography.labelMedium,
                             color = SkyPrimary
                         )
@@ -159,11 +164,14 @@ fun StatisticsScreen(
                         entries = stepEntries,
                         targetValue = uiState.settings.stepGoal.toFloat(),
                         barColor = SkyPrimary,
-                        targetLabel = "Mục tiêu ${TimeFormatters.formatNumber(uiState.settings.stepGoal)} bước"
+                        targetLabel = stringResource(
+                            R.string.stats_steps_target_label,
+                            TimeFormatters.formatNumber(uiState.settings.stepGoal)
+                        )
                     )
 
                     Text(
-                        text = "Đạt mục tiêu: $daysMetGoal / 7 ngày gần nhất",
+                        text = stringResource(R.string.stats_steps_days_met, daysMetGoal),
                         style = MaterialTheme.typography.bodySmall,
                         color = if (daysMetGoal >= 4) EmeraldSuccess else TextSecondary
                     )
@@ -171,7 +179,6 @@ fun StatisticsScreen(
             }
         }
 
-        // 7-day Sleep Bar Chart Card
         item {
             Card(
                 colors = CardDefaults.cardColors(containerColor = SurfaceDark),
@@ -200,15 +207,18 @@ fun StatisticsScreen(
                                 modifier = Modifier.size(20.dp)
                             )
                             Text(
-                                text = "Giấc ngủ",
+                                text = stringResource(R.string.stats_sleep_title),
                                 style = MaterialTheme.typography.titleMedium
                             )
                         }
                         Text(
                             text = if (avgSleepMinutes > 0) {
-                                "TB: ${TimeFormatters.formatDuration(avgSleepMinutes)}"
+                                stringResource(
+                                    R.string.stats_sleep_avg,
+                                    TimeFormatters.formatDuration(context, avgSleepMinutes)
+                                )
                             } else {
-                                "Chưa có dữ liệu"
+                                stringResource(R.string.stats_no_data)
                             },
                             style = MaterialTheme.typography.labelMedium,
                             color = IndigoSleep
@@ -219,26 +229,25 @@ fun StatisticsScreen(
                         entries = sleepEntries,
                         targetValue = 7f,
                         barColor = IndigoSleep,
-                        targetLabel = "Khuyến nghị 7 giờ"
+                        targetLabel = stringResource(R.string.stats_sleep_target_label)
                     )
                 }
             }
         }
 
-        // Sleep History Section Header
         item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Lịch sử giấc ngủ",
+                        text = stringResource(R.string.stats_sleep_history_title),
                         style = MaterialTheme.typography.titleLarge
                     )
                     Text(
-                        text = "Hỗ trợ ngủ ngày sau ca đêm k3",
+                        text = stringResource(R.string.stats_sleep_history_subtitle),
                         style = MaterialTheme.typography.bodySmall,
                         color = TextSecondary
                     )
@@ -250,7 +259,7 @@ fun StatisticsScreen(
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Thêm thủ công")
+                    Text(stringResource(R.string.stats_add_manual))
                 }
             }
         }
@@ -270,12 +279,14 @@ fun StatisticsScreen(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text(
-                            text = "Chưa có phiên ngủ nào",
+                            text = stringResource(R.string.stats_no_sleep_sessions_title),
                             style = MaterialTheme.typography.titleMedium
                         )
                         Text(
-                            text = "Hệ thống sẽ tự động lưu giấc ngủ khi điện thoại tắt màn hình liên tục từ " +
-                                "${TimeFormatters.formatDuration(uiState.settings.sleepThresholdMinutes)} trở lên ngoài khung giờ ca làm việc. Bạn cũng có thể bấm \"Thêm thủ công\" nếu quên mang máy.",
+                            text = stringResource(
+                                R.string.stats_no_sleep_sessions_body,
+                                TimeFormatters.formatDuration(context, uiState.settings.sleepThresholdMinutes)
+                            ),
                             style = MaterialTheme.typography.bodySmall,
                             color = TextSecondary
                         )
@@ -325,12 +336,15 @@ fun StatisticsScreen(
     deletingSession?.let { target ->
         AlertDialog(
             onDismissRequest = { deletingSession = null },
-            title = { Text("Xóa phiên ngủ này?") },
+            title = { Text(stringResource(R.string.stats_delete_sleep_title)) },
             text = {
                 Text(
-                    "Phiên ngủ ${TimeFormatters.formatTimeMillis(target.startTimeMillis)} - " +
-                        "${TimeFormatters.formatTimeMillis(target.endTimeMillis)} " +
-                        "(${TimeFormatters.formatDuration(target.durationMinutes)}) sẽ bị xóa khỏi lịch sử."
+                    stringResource(
+                        R.string.stats_delete_sleep_body,
+                        TimeFormatters.formatTimeMillis(target.startTimeMillis),
+                        TimeFormatters.formatTimeMillis(target.endTimeMillis),
+                        TimeFormatters.formatDuration(context, target.durationMinutes)
+                    )
                 )
             },
             confirmButton = {
@@ -338,12 +352,12 @@ fun StatisticsScreen(
                     onDeleteSleepSession(target)
                     deletingSession = null
                 }) {
-                    Text("Xóa", color = RoseError)
+                    Text(stringResource(R.string.action_delete), color = RoseError)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { deletingSession = null }) {
-                    Text("Hủy")
+                    Text(stringResource(R.string.action_cancel))
                 }
             }
         )
@@ -356,6 +370,7 @@ private fun SleepSessionItemCard(
     onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
+    val context = LocalContext.current
     val shift = ShiftType.fromCode(session.shiftContext)
     val startDate = TimeFormatters.formatDateMillis(session.startTimeMillis)
     val endDate = TimeFormatters.formatDateMillis(session.endTimeMillis)
@@ -381,7 +396,7 @@ private fun SleepSessionItemCard(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
-                        text = TimeFormatters.formatDuration(session.durationMinutes),
+                        text = TimeFormatters.formatDuration(context, session.durationMinutes),
                         style = MaterialTheme.typography.titleLarge,
                         color = IndigoSleep
                     )
@@ -390,7 +405,10 @@ private fun SleepSessionItemCard(
                         shape = RoundedCornerShape(6.dp)
                     ) {
                         Text(
-                            text = if (session.isManual) "Thủ công" else "Tự động",
+                            text = stringResource(
+                                if (session.isManual) R.string.stats_source_manual
+                                else R.string.stats_source_auto
+                            ),
                             style = MaterialTheme.typography.labelSmall,
                             color = TextSecondary,
                             modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
@@ -418,14 +436,14 @@ private fun SleepSessionItemCard(
             IconButton(onClick = onEdit) {
                 Icon(
                     imageVector = Icons.Rounded.Edit,
-                    contentDescription = "Chỉnh sửa",
+                    contentDescription = stringResource(R.string.action_edit),
                     tint = SkyPrimary
                 )
             }
             IconButton(onClick = onDelete) {
                 Icon(
                     imageVector = Icons.Rounded.DeleteOutline,
-                    contentDescription = "Xóa",
+                    contentDescription = stringResource(R.string.action_delete),
                     tint = RoseError
                 )
             }

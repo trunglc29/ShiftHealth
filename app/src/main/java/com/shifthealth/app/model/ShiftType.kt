@@ -1,39 +1,42 @@
 package com.shifthealth.app.model
 
+import androidx.annotation.StringRes
+import com.shifthealth.app.R
+
 enum class ShiftType(
     val code: String,
-    val shortLabel: String,
-    val fullLabel: String,
-    val timeRange: String,
-    val bedtimeDescription: String
+    @StringRes val shortLabelRes: Int,
+    @StringRes val fullLabelRes: Int,
+    @StringRes val timeRangeRes: Int,
+    @StringRes val bedtimeDescRes: Int
 ) {
     K1(
         code = "K1",
-        shortLabel = "k1",
-        fullLabel = "Ca 1 (k1)",
-        timeRange = "07:30 - 15:30",
-        bedtimeDescription = "Chuẩn bị đi làm ca k1"
+        shortLabelRes = R.string.shift_k1_short,
+        fullLabelRes = R.string.shift_k1_full,
+        timeRangeRes = R.string.shift_k1_range,
+        bedtimeDescRes = R.string.shift_k1_bedtime_desc
     ),
     K2(
         code = "K2",
-        shortLabel = "k2",
-        fullLabel = "Ca 2 (k2)",
-        timeRange = "15:30 - 23:30",
-        bedtimeDescription = "Nghỉ ngơi sau ca k2"
+        shortLabelRes = R.string.shift_k2_short,
+        fullLabelRes = R.string.shift_k2_full,
+        timeRangeRes = R.string.shift_k2_range,
+        bedtimeDescRes = R.string.shift_k2_bedtime_desc
     ),
     K3(
         code = "K3",
-        shortLabel = "k3",
-        fullLabel = "Ca 3 (k3)",
-        timeRange = "23:30 - 07:30",
-        bedtimeDescription = "Ngủ bù sau ca đêm k3"
+        shortLabelRes = R.string.shift_k3_short,
+        fullLabelRes = R.string.shift_k3_full,
+        timeRangeRes = R.string.shift_k3_range,
+        bedtimeDescRes = R.string.shift_k3_bedtime_desc
     ),
     OFF(
         code = "OFF",
-        shortLabel = "Nghỉ",
-        fullLabel = "Ngày nghỉ",
-        timeRange = "Cả ngày",
-        bedtimeDescription = "Đi ngủ ngày nghỉ"
+        shortLabelRes = R.string.shift_off_short,
+        fullLabelRes = R.string.shift_off_full,
+        timeRangeRes = R.string.shift_off_range,
+        bedtimeDescRes = R.string.shift_off_bedtime_desc
     );
 
     companion object {

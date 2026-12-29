@@ -1,0 +1,263 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ShiftHealth</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_overview">总览</string>
+    <string name="nav_statistics">统计</string>
+    <string name="nav_discipline">自律</string>
+    <string name="nav_settings">设置</string>
+
+    <!-- Common Actions & Units -->
+    <string name="action_save">保存</string>
+    <string name="action_cancel">取消</string>
+    <string name="action_confirm">确定</string>
+    <string name="action_select">选择</string>
+    <string name="action_delete">删除</string>
+    <string name="action_edit">编辑</string>
+    <string name="action_add">添加</string>
+    <string name="action_close">关闭</string>
+    <string name="action_check">检查</string>
+    <string name="action_detail">详情</string>
+    <string name="action_open">打开</string>
+    <string name="action_all">全部</string>
+    <string name="unit_hour_short">时</string>
+    <string name="unit_minute_short">分</string>
+    <string name="unit_steps">步</string>
+    <string name="unit_days">天</string>
+    <string name="unit_day_short">天</string>
+    <string name="unit_hour_label">时</string>
+    <string name="unit_minute_label">分</string>
+    <string name="unit_second_label">秒</string>
+    <string name="day_mon">周一</string>
+    <string name="day_tue">周二</string>
+    <string name="day_wed">周三</string>
+    <string name="day_thu">周四</string>
+    <string name="day_fri">周五</string>
+    <string name="day_sat">周六</string>
+    <string name="day_sun">周日</string>
+    <string name="relative_today_at">今天 %1$s</string>
+    <string name="relative_tomorrow_at">明天 %1$s</string>
+    <string name="relative_yesterday_at">昨天 %1$s</string>
+    <string name="relative_date_at">%1$s %2$s %3$s</string>
+
+    <!-- Shifts -->
+    <string name="shift_k1_short">k1</string>
+    <string name="shift_k1_full">白班 (k1)</string>
+    <string name="shift_k1_range">07:30 - 15:30</string>
+    <string name="shift_k1_bedtime_desc">准备早班 k1</string>
+    <string name="shift_k2_short">k2</string>
+    <string name="shift_k2_full">中班 (k2)</string>
+    <string name="shift_k2_range">15:30 - 23:30</string>
+    <string name="shift_k2_bedtime_desc">中班 k2 下班后休息</string>
+    <string name="shift_k3_short">k3</string>
+    <string name="shift_k3_full">夜班 (k3)</string>
+    <string name="shift_k3_range">23:30 - 07:30</string>
+    <string name="shift_k3_bedtime_desc">夜班 k3 下班后补觉</string>
+    <string name="shift_off_short">休</string>
+    <string name="shift_off_full">休息日</string>
+    <string name="shift_off_range">全天</string>
+    <string name="shift_off_bedtime_desc">休息日就寝</string>
+
+    <!-- Notifications -->
+    <string name="notif_monitor_channel_name">计步与睡眠监测</string>
+    <string name="notif_monitor_channel_desc">静音常驻通知，实时显示今日步数与当前班次</string>
+    <string name="notif_bedtime_channel_name">按班次就寝提醒</string>
+    <string name="notif_bedtime_channel_desc">根据 k1、k2、k3 及休息日准时提醒入睡</string>
+    <string name="notif_monitor_steps">今日 %1$s / %2$s 步</string>
+    <string name="notif_bedtime_title">该休息了 • %1$s</string>
+    <string name="notif_bedtime_body_k1">%1$s。早点入睡，以充沛精力迎接明天 07:30 的早班。</string>
+    <string name="notif_bedtime_body_k2">%1$s。放下手机，放松身心早点入眠。</string>
+    <string name="notif_bedtime_body_k3">%1$s。拉好遮光窗帘，开启静音，安心补觉养神。</string>
+    <string name="notif_bedtime_body_off">%1$s。保持充足睡眠，修复生物钟与元气。</string>
+
+    <!-- Overview Tab -->
+    <string name="overview_today_header">今天，%1$s %2$s</string>
+    <string name="overview_perm_banner_title">后台运行权限未完整开启</string>
+    <string name="overview_perm_banner_body">请授予计步、精准闹钟与电池白名单权限，确保在澎湃OS稳定运行。</string>
+    <string name="overview_steps_title">今日步数</string>
+    <string name="overview_steps_of_goal">/ %1$s 步</string>
+    <string name="overview_steps_completed">已达标 (%1$d%%)</string>
+    <string name="overview_steps_percent">目标 %1$d%%</string>
+    <string name="overview_est_distance">预估距离</string>
+    <string name="overview_est_calories">预估消耗</string>
+    <string name="overview_no_step_sensor">当前设备未检测到硬件计步传感器。</string>
+    <string name="overview_quick_shift_title">快捷排班</string>
+    <string name="overview_mode_auto">自动3天轮班</string>
+    <string name="overview_mode_manual">手动选择</string>
+    <string name="overview_shift_today">今天 (%1$s)</string>
+    <string name="overview_shift_tomorrow">明天 (%1$s)</string>
+    <string name="overview_latest_sleep_title">最近一次睡眠</string>
+    <string name="overview_no_sleep_yet">暂无睡眠记录。在非上班时段连续息屏满 %1$s 及以上时，系统将自动记录。</string>
+    <string name="overview_next_bedtime_title">下次就寝提醒</string>
+    <string name="overview_all_reminders_off">所有就寝提醒均已关闭</string>
+    <string name="overview_adjust_time">调整时间</string>
+
+    <!-- Statistics Tab -->
+    <string name="stats_title">近7天统计</string>
+    <string name="stats_steps_title">步数</string>
+    <string name="stats_steps_avg">日均：%1$s 步</string>
+    <string name="stats_steps_target_label">目标 %1$s 步</string>
+    <string name="stats_steps_days_met">达标天数：近7天中 %1$d 天</string>
+    <string name="stats_sleep_title">睡眠</string>
+    <string name="stats_sleep_avg">日均：%1$s</string>
+    <string name="stats_no_data">暂无数据</string>
+    <string name="stats_sleep_target_label">建议 7 小时</string>
+    <string name="stats_dashed_line_note">虚线参考：%1$s</string>
+    <string name="stats_sleep_history_title">睡眠历史</string>
+    <string name="stats_sleep_history_subtitle">支持夜班 k3 后的白天补觉记录</string>
+    <string name="stats_add_manual">手动添加</string>
+    <string name="stats_no_sleep_sessions_title">暂无睡眠记录</string>
+    <string name="stats_no_sleep_sessions_body">在非工作时段连续息屏满 %1$s 及以上时将自动记录睡眠。忘带手机时也可点击“手动添加”。</string>
+    <string name="stats_source_manual">手动</string>
+    <string name="stats_source_auto">自动</string>
+    <string name="stats_delete_sleep_title">删除此睡眠记录？</string>
+    <string name="stats_delete_sleep_body">将从历史中删除 %1$s - %2$s（%3$s）的睡眠记录。</string>
+    <string name="sleep_editor_add_title">手动添加睡眠</string>
+    <string name="sleep_editor_edit_title">编辑睡眠记录</string>
+    <string name="sleep_editor_start_label">入睡时间</string>
+    <string name="sleep_editor_end_label">醒来时间</string>
+    <string name="sleep_editor_total_duration">总睡眠时长：%1$s</string>
+    <string name="sleep_editor_invalid_range">醒来时间必须晚于入睡时间（15分钟至24小时内）。</string>
+    <string name="sleep_editor_shift_context">对应班次</string>
+    <string name="sleep_editor_note_label">备注（可选）</string>
+    <string name="sleep_editor_note_placeholder">例如：夜班后白天补觉</string>
+    <string name="sleep_editor_pick_start_time">选择入睡时间</string>
+    <string name="sleep_editor_pick_end_time">选择醒来时间</string>
+
+    <!-- Discipline Tab (自律) -->
+    <string name="discipline_title">自律</string>
+    <string name="discipline_quote_today">今日箴言</string>
+    <string name="discipline_quote_shuffle">换一句</string>
+    <string name="discipline_quote_library">箴言宝库</string>
+    <string name="discipline_quote_book_tho_khang">寿康宝鉴</string>
+    <string name="discipline_quote_book_duc_hai">欲海回狂</string>
+    <string name="discipline_quote_book_noi_kinh">黄帝内经</string>
+    <string name="discipline_quote_book_duong_sinh">千金与古贤</string>
+    <string name="discipline_current_streak_title">当前坚持</string>
+    <string name="discipline_started_at">起始：%1$s</string>
+    <string name="discipline_edit_start_time">修改起始时间</string>
+    <string name="discipline_edit_start_dialog_title">修改当前记录起始时间</string>
+    <string name="discipline_edit_start_future_error">起始时间不能晚于当前时刻。</string>
+    <string name="discipline_next_milestone_progress">迈向 %1$d 天 — %2$s (%3$d%%)</string>
+    <string name="discipline_all_milestones_reached">已达成全部里程碑！</string>
+    <string name="discipline_calm_mode">静心模式</string>
+    <string name="discipline_reset_record">重置 / 记录</string>
+    <string name="discipline_stats_title">历程总览</string>
+    <string name="discipline_stat_best_streak">最长纪录</string>
+    <string name="discipline_stat_avg_streak">平均周期</string>
+    <string name="discipline_stat_total_records">累计记录数</string>
+    <string name="discipline_stat_journey_start">启程日期</string>
+    <string name="discipline_days_value">%1$d 天</string>
+    <string name="discipline_days_hours_value">%1$d天 %2$d时</string>
+    <string name="discipline_milestones_title">成就里程碑</string>
+    <string name="discipline_milestone_current">当前已达</string>
+    <string name="discipline_milestone_past">历史曾达</string>
+    <string name="discipline_milestone_locked">未达成</string>
+    <string name="discipline_milestone_gold">黄金里程碑</string>
+    <string name="milestone_1">初立志</string>
+    <string name="milestone_3">破惯性</string>
+    <string name="milestone_7">七日筑基</string>
+    <string name="milestone_14">十四日清明</string>
+    <string name="milestone_21">廿一日成习</string>
+    <string name="milestone_30">三十日清心</string>
+    <string name="milestone_60">六十日气足</string>
+    <string name="milestone_90">九十日固本</string>
+    <string name="milestone_180">半年自在</string>
+    <string name="milestone_365">一年不动心</string>
+    <string name="milestone_500">五百日大成</string>
+    <string name="milestone_1000">千日大成</string>
+
+    <!-- Calm Mode (4-7-8 Breathing) -->
+    <string name="calm_title">静心模式 • 4-7-8呼吸</string>
+    <string name="calm_subtitle">放慢呼吸，澄心定虑，守住正念</string>
+    <string name="calm_phase_inhale">缓慢吸气（4秒）</string>
+    <string name="calm_phase_hold">轻柔屏息（7秒）</string>
+    <string name="calm_phase_exhale">绵长呼气（8秒）</string>
+    <string name="calm_remaining_seconds">剩余 %1$d 秒</string>
+    <string name="calm_completed">已完成60秒静心。心定神清，继续前行！</string>
+    <string name="calm_restart">再来60秒</string>
+
+    <!-- Reset 2-Step Confirmation -->
+    <string name="reset_step1_title">先停顿片刻</string>
+    <string name="reset_step1_body">当前已坚持 %1$s。确定要记录本次结束并重新开始计时吗？</string>
+    <string name="reset_step1_back_calm">先去静心</string>
+    <string name="reset_step1_continue">继续记录</string>
+    <string name="reset_step2_title">记录并开启新周期</string>
+    <string name="reset_step2_time_label">重置时间点</string>
+    <string name="reset_step2_triggers_label">诱因 / 备注（可快捷选择或输入）</string>
+    <string name="trigger_stress">压力大</string>
+    <string name="trigger_night_shift">夜班k3熬夜</string>
+    <string name="trigger_scrolling">刷手机</string>
+    <string name="trigger_fatigue">身心疲惫</string>
+    <string name="trigger_boredom">闲暇无聊</string>
+    <string name="reset_step2_note_label">复盘反思备注</string>
+    <string name="reset_step2_note_placeholder">例如：夜班后刷手机熬夜...</string>
+    <string name="reset_step2_confirm">确认重置</string>
+    <string name="reset_invalid_time">重置时间必须晚于当前周期的起始时间。</string>
+
+    <!-- Discipline History & Bulk Import -->
+    <string name="discipline_history_title">历史记录 (%1$d)</string>
+    <string name="discipline_bulk_import">批量导入</string>
+    <string name="discipline_search_hint">搜索备注或日期（如 2024-05）...</string>
+    <string name="discipline_no_history">暂无历史记录。可点击“批量导入”粘贴 Iron Will 历史或手动添加。</string>
+    <string name="discipline_streak_add_title">添加历史记录</string>
+    <string name="discipline_streak_edit_title">编辑历史记录</string>
+    <string name="discipline_streak_start_label">开始时间</string>
+    <string name="discipline_streak_end_label">结束时间</string>
+    <string name="discipline_streak_invalid_range">结束时间必须晚于开始时间。</string>
+    <string name="discipline_delete_title">删除这条记录？</string>
+    <string name="discipline_delete_body">将永久删除 %1$s → %2$s（%3$d 天）的记录。</string>
+    <string name="bulk_import_title">快速批量导入</string>
+    <string name="bulk_import_instructions">每行一条记录，支持格式：\n• 已结束：YYYY-MM-DD HH:mm -&gt; YYYY-MM-DD HH:mm | 备注\n• 进行中：YYYY-MM-DD HH:mm（自动更新当前实时计时）</string>
+    <string name="bulk_import_pick_file">选择 .txt 文件</string>
+    <string name="bulk_import_paste_hint">在此粘贴 Iron Will 多行历史文本...</string>
+    <string name="bulk_import_action">解析并导入</string>
+    <string name="bulk_import_result">成功导入 %1$d 条新记录，跳过 %2$d 条重复，%3$d 行无效。</string>
+    <string name="bulk_import_active_updated">已将当前计时起点更新为 %1$s。</string>
+    <string name="bulk_import_file_error">无法读取所选文件内容。</string>
+
+    <!-- Settings Tab -->
+    <string name="settings_title">设置</string>
+    <string name="settings_language_title">语言 / Language / Ngôn ngữ</string>
+    <string name="settings_language_subtitle">即时切换全局界面、提醒通知与经典箴言语言</string>
+    <string name="settings_step_goal_title">每日步数目标</string>
+    <string name="settings_step_goal_value">%1$s 步</string>
+    <string name="settings_sleep_threshold_title">睡眠识别时长阈值</string>
+    <string name="settings_sleep_threshold_desc">非工作时段连续息屏至少多长时间记为一次睡眠：</string>
+    <string name="settings_auto_rotate_title">自动三班倒轮班</string>
+    <string name="settings_auto_rotate_subtitle">每 3 天自动轮换（k1 → k2 → k3）</string>
+    <string name="settings_auto_rotate_start_label">从今天开始 3 天周期，首班设为：</string>
+    <string name="settings_auto_rotate_preview">未来 7 天排班预览（仍可在总览页手动改为休息日）：</string>
+    <string name="settings_bedtime_title">各班次就寝提醒时间</string>
+    <string name="settings_bedtime_dialog_title">就寝提醒 • %1$s</string>
+
+    <!-- Backup & Restore -->
+    <string name="settings_backup_title">数据备份与恢复 (JSON)</string>
+    <string name="settings_backup_desc">将全部步数、睡眠记录、排班设置和自律历史导出为单个 JSON 文件，换机或覆盖安装新版 APK 永不丢数据。</string>
+    <string name="settings_export_json">导出备份</string>
+    <string name="settings_import_json">恢复备份</string>
+    <string name="backup_export_success">数据备份导出成功！</string>
+    <string name="backup_export_error">导出失败：%1$s</string>
+    <string name="backup_import_success">恢复成功：%1$d 天步数、%2$d 条睡眠、%3$d 条自律记录。</string>
+    <string name="backup_import_error">备份文件无效或无法读取：%1$s</string>
+
+    <!-- Permissions & HyperOS -->
+    <string name="settings_permissions_title">后台权限体检</string>
+    <string name="settings_permissions_subtitle">确保 Android 14 与小米澎湃OS下精准计步和准时提醒</string>
+    <string name="perm_status_granted">已授权</string>
+    <string name="perm_status_missing">未授权</string>
+    <string name="perm_action_grant">去开启</string>
+    <string name="perm_activity_title">健身运动权限</string>
+    <string name="perm_activity_desc">读取硬件计步传感器（不使用 GPS 省电）</string>
+    <string name="perm_notif_title">通知权限</string>
+    <string name="perm_notif_desc">显示常驻计步状态栏与就寝提醒通知</string>
+    <string name="perm_exact_alarm_title">精准闹钟权限</string>
+    <string name="perm_exact_alarm_desc">在深度休眠（Doze）模式下也能准时提醒就寝</string>
+    <string name="perm_battery_title">忽略电池优化</string>
+    <string name="perm_battery_desc">防止系统清理计步与睡眠监测后台服务</string>
+    <string name="hyperos_guide_title">小米 / 红米（澎湃OS）专项设置</string>
+    <string name="hyperos_guide_body">• 自启动（Autostart）：为 ShiftHealth 开启自启动，重启后自动恢复计步与闹钟。\n• 多任务锁定：打开最近任务界面 → 长按 ShiftHealth 卡片 → 点击锁头图标，防止澎湃OS后台清理。\n• 省电策略：进入应用信息 → 省电策略 → 选择“无限制”。</string>
+    <string name="hyperos_open_autostart">打开自启动设置</string>
+    <string name="hyperos_open_app_info">应用信息</string>
+</resources>

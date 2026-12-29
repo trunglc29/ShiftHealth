@@ -1,0 +1,957 @@
+package com.shifthealth.app.ui.screens
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.EmojiEvents
+import androidx.compose.material.icons.rounded.MenuBook
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.RestartAlt
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.SelfImprovement
+import androidx.compose.material.icons.rounded.UploadFile
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.shifthealth.app.R
+import com.shifthealth.app.data.local.DisciplineStreakEntity
+import com.shifthealth.app.domain.DisciplineMilestone
+import com.shifthealth.app.domain.DisciplineMilestones
+import com.shifthealth.app.domain.DisciplineQuoteRepository
+import com.shifthealth.app.domain.MilestoneStatus
+import com.shifthealth.app.model.IronWillImportResult
+import com.shifthealth.app.ui.ShiftHealthUiState
+import com.shifthealth.app.ui.components.BulkImportDialog
+import com.shifthealth.app.ui.components.CalmModeDialog
+import com.shifthealth.app.ui.components.DisciplineStreakEditorDialog
+import com.shifthealth.app.ui.components.EditStartTimeDialog
+import com.shifthealth.app.ui.components.QuoteLibraryDialog
+import com.shifthealth.app.ui.components.ResetStreakStep1Dialog
+import com.shifthealth.app.ui.components.ResetStreakStep2Dialog
+import com.shifthealth.app.ui.theme.AmberWarning
+import com.shifthealth.app.ui.theme.EmeraldSuccess
+import com.shifthealth.app.ui.theme.IndigoSleep
+import com.shifthealth.app.ui.theme.OutlineDark
+import com.shifthealth.app.ui.theme.RoseError
+import com.shifthealth.app.ui.theme.ShiftK1Color
+import com.shifthealth.app.ui.theme.SkyPrimary
+import com.shifthealth.app.ui.theme.SurfaceDark
+import com.shifthealth.app.ui.theme.SurfaceElevated
+import com.shifthealth.app.ui.theme.TextSecondary
+import com.shifthealth.app.util.LocaleHelper
+import com.shifthealth.app.util.TimeFormatters
+import kotlinx.coroutines.delay
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.util.Locale
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun DisciplineScreen(
+    uiState: ShiftHealthUiState,
+    onResetCurrentStreak: (resetTimeMillis: Long, note: String) -> Unit,
+    onEditCurrentStartTime: (newStartMillis: Long) -> Unit,
+    onSaveStreak: (existingId: Long?, startMillis: Long, endMillis: Long, note: String) -> Unit,
+    onDeleteStreak: (DisciplineStreakEntity) -> Unit,
+    onBulkImport: (rawText: String, onResult: (IronWillImportResult) -> Unit) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+    val language = LocaleHelper.getCurrentLanguage(context)
+    val zone = remember { ZoneId.systemDefault() }
+
+    // Live 1-second ticker for real-time counter
+    var nowMillis by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            nowMillis = System.currentTimeMillis()
+            delay(1000L)
+        }
+    }
+
+    var currentQuote by remember(uiState.todayDate) {
+        mutableStateOf(DisciplineQuoteRepository.quoteOfTheDay(uiState.todayDate))
+    }
+
+    var showCalmMode by remember { mutableStateOf(false) }
+    var showQuoteLibrary by remember { mutableStateOf(false) }
+    var showBulkImport by remember { mutableStateOf(false) }
+    var showEditStartDialog by remember { mutableStateOf(false) }
+    var showResetStep1 by remember { mutableStateOf(false) }
+    var showResetStep2 by remember { mutableStateOf(false) }
+    var showAddStreakDialog by remember { mutableStateOf(false) }
+    var editingStreak by remember { mutableStateOf<DisciplineStreakEntity?>(null) }
+    var deletingStreak by remember { mutableStateOf<DisciplineStreakEntity?>(null) }
+
+    var searchQuery by remember { mutableStateOf("") }
+    var selectedYear by remember { mutableStateOf<Int?>(null) }
+
+    val startMillis = uiState.currentStreakStartMillis
+    val elapsedMillis = (nowMillis - startMillis).coerceAtLeast(0L)
+    val currentCompleteDays = elapsedMillis / 86_400_000L
+    val currentHours = (elapsedMillis % 86_400_000L) / 3_600_000L
+    val currentMinutes = (elapsedMillis % 3_600_000L) / 60_000L
+    val currentSeconds = (elapsedMillis % 60_000L) / 1000L
+
+    val bestOverallMillis = maxOf(uiState.bestHistoricalStreakMillis, elapsedMillis)
+    val bestHistoricalCompleteDays = uiState.bestHistoricalStreakMillis / 86_400_000L
+    val nextMilestone = DisciplineMilestones.nextMilestone(currentCompleteDays)
+    val milestoneProgress = if (nextMilestone != null) {
+        (elapsedMillis.toDouble() / (nextMilestone.days * 86_400_000.0)).toFloat().coerceIn(0f, 1f)
+    } else {
+        1f
+    }
+
+    val journeyDisplay = remember(uiState.settings.journeyStartDate) {
+        runCatching {
+            TimeFormatters.formatDateFull(LocalDate.parse(uiState.settings.journeyStartDate))
+        }.getOrElse { "18/04/2023" }
+    }
+
+    val availableYears = remember(uiState.disciplineStreaks) {
+        val baseYears = setOf(2023, 2024, 2025, 2026)
+        val dataYears = uiState.disciplineStreaks.map {
+            Instant.ofEpochMilli(it.startTimeMillis).atZone(zone).year
+        }.toSet()
+        (baseYears + dataYears).sortedDescending()
+    }
+
+    val filteredHistory = remember(uiState.disciplineStreaks, selectedYear, searchQuery) {
+        val query = searchQuery.trim().lowercase(Locale.ROOT)
+        uiState.disciplineStreaks.filter { item ->
+            val startYear = Instant.ofEpochMilli(item.startTimeMillis).atZone(zone).year
+            val endYear = Instant.ofEpochMilli(item.endTimeMillis).atZone(zone).year
+            val yearMatch = selectedYear == null || startYear == selectedYear || endYear == selectedYear
+            val textMatch = query.isEmpty() ||
+                item.note.lowercase(Locale.ROOT).contains(query) ||
+                TimeFormatters.formatDateTimeIso(item.startTimeMillis, zone).contains(query) ||
+                TimeFormatters.formatDateTimeIso(item.endTimeMillis, zone).contains(query)
+            yearMatch && textMatch
+        }
+    }
+
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        item {
+            Text(
+                text = stringResource(R.string.discipline_title),
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.onBackground
+            )
+        }
+
+        // 1. Quote of the Day Card
+        item {
+            Card(
+                colors = CardDefaults.cardColors(containerColor = SurfaceDark),
+                border = BorderStroke(1.dp, IndigoSleep.copy(alpha = 0.45f)),
+                shape = RoundedCornerShape(20.dp)
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.AutoAwesome,
+                                contentDescription = null,
+                                tint = ShiftK1Color,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Text(
+                                text = stringResource(R.string.discipline_quote_today),
+                                style = MaterialTheme.typography.titleSmall,
+                                color = ShiftK1Color
+                            )
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            TextButton(
+                                onClick = {
+                                    currentQuote = DisciplineQuoteRepository.randomQuote(currentQuote.id)
+                                },
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
+                            ) {
+                                Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(stringResource(R.string.discipline_quote_shuffle), style = MaterialTheme.typography.labelMedium)
+                            }
+                            TextButton(
+                                onClick = { showQuoteLibrary = true },
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
+                            ) {
+                                Icon(Icons.Rounded.MenuBook, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(stringResource(R.string.discipline_quote_library), style = MaterialTheme.typography.labelMedium)
+                            }
+                        }
+                    }
+
+                    Text(
+                        text = "“${currentQuote.text(language)}”",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontStyle = FontStyle.Italic
+                    )
+                    Text(
+                        text = "— ${currentQuote.source(language)}",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = SkyPrimary,
+                        textAlign = TextAlign.End,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            }
+        }
+
+        // 2. Real-time Streak Counter Card
+        item {
+            Card(
+                colors = CardDefaults.cardColors(containerColor = SurfaceDark),
+                border = BorderStroke(1.dp, SkyPrimary.copy(alpha = 0.45f)),
+                shape = RoundedCornerShape(22.dp)
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.discipline_current_streak_title),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = SkyPrimary
+                            )
+                            Text(
+                                text = stringResource(
+                                    R.string.discipline_started_at,
+                                    TimeFormatters.formatDateTimeDisplay(startMillis, zone)
+                                ),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = TextSecondary
+                            )
+                        }
+                        TextButton(
+                            onClick = { showEditStartDialog = true },
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
+                        ) {
+                            Icon(Icons.Rounded.Edit, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                text = stringResource(R.string.discipline_edit_start_time),
+                                style = MaterialTheme.typography.labelMedium
+                            )
+                        }
+                    }
+
+                    // DD : HH : MM : SS live blocks
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        CounterBlock(
+                            value = currentCompleteDays.toString(),
+                            label = stringResource(R.string.unit_day_short),
+                            highlight = true,
+                            modifier = Modifier.weight(1.15f)
+                        )
+                        CounterBlock(
+                            value = String.format(Locale.US, "%02d", currentHours),
+                            label = stringResource(R.string.unit_hour_label),
+                            modifier = Modifier.weight(1f)
+                        )
+                        CounterBlock(
+                            value = String.format(Locale.US, "%02d", currentMinutes),
+                            label = stringResource(R.string.unit_minute_label),
+                            modifier = Modifier.weight(1f)
+                        )
+                        CounterBlock(
+                            value = String.format(Locale.US, "%02d", currentSeconds),
+                            label = stringResource(R.string.unit_second_label),
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+
+                    // Progress to next milestone
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(
+                            text = if (nextMilestone != null) {
+                                stringResource(
+                                    R.string.discipline_next_milestone_progress,
+                                    nextMilestone.days,
+                                    stringResource(nextMilestone.titleRes),
+                                    (milestoneProgress * 100f).toInt()
+                                )
+                            } else {
+                                stringResource(R.string.discipline_all_milestones_reached)
+                            },
+                            style = MaterialTheme.typography.labelMedium,
+                            color = TextSecondary
+                        )
+                        LinearProgressIndicator(
+                            progress = { milestoneProgress },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(8.dp)
+                                .clip(RoundedCornerShape(4.dp)),
+                            color = EmeraldSuccess,
+                            trackColor = OutlineDark
+                        )
+                    }
+
+                    // Action buttons: Calm Mode + Reset/Record
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Button(
+                            onClick = { showCalmMode = true },
+                            modifier = Modifier.weight(1f),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = SkyPrimary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary
+                            )
+                        ) {
+                            Icon(Icons.Rounded.SelfImprovement, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(stringResource(R.string.discipline_calm_mode))
+                        }
+
+                        OutlinedButton(
+                            onClick = { showResetStep1 = true },
+                            modifier = Modifier.weight(1f),
+                            border = BorderStroke(1.dp, RoseError.copy(alpha = 0.65f)),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = RoseError)
+                        ) {
+                            Icon(Icons.Rounded.RestartAlt, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(stringResource(R.string.discipline_reset_record))
+                        }
+                    }
+                }
+            }
+        }
+
+        // 3. Summary Statistics Card
+        item {
+            Card(
+                colors = CardDefaults.cardColors(containerColor = SurfaceDark),
+                border = BorderStroke(1.dp, OutlineDark.copy(alpha = 0.7f)),
+                shape = RoundedCornerShape(20.dp)
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.discipline_stats_title),
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        StatTile(
+                            label = stringResource(R.string.discipline_stat_best_streak),
+                            value = TimeFormatters.formatDurationMillisShort(context, bestOverallMillis),
+                            accent = EmeraldSuccess,
+                            modifier = Modifier.weight(1f)
+                        )
+                        StatTile(
+                            label = stringResource(R.string.discipline_stat_avg_streak),
+                            value = TimeFormatters.formatDurationMillisShort(
+                                context,
+                                uiState.averageHistoricalStreakMillis
+                            ),
+                            accent = SkyPrimary,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        StatTile(
+                            label = stringResource(R.string.discipline_stat_total_records),
+                            value = uiState.disciplineStreaks.size.toString(),
+                            accent = IndigoSleep,
+                            modifier = Modifier.weight(1f)
+                        )
+                        StatTile(
+                            label = stringResource(R.string.discipline_stat_journey_start),
+                            value = journeyDisplay,
+                            accent = ShiftK1Color,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
+            }
+        }
+
+        // 4. Milestones Grid Card (12 Badges)
+        item {
+            Card(
+                colors = CardDefaults.cardColors(containerColor = SurfaceDark),
+                border = BorderStroke(1.dp, OutlineDark.copy(alpha = 0.7f)),
+                shape = RoundedCornerShape(20.dp)
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.EmojiEvents,
+                            contentDescription = null,
+                            tint = ShiftK1Color,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Text(
+                            text = stringResource(R.string.discipline_milestones_title),
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                    }
+
+                    // Legend
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        LegendDot(color = EmeraldSuccess, label = stringResource(R.string.discipline_milestone_current))
+                        LegendDot(color = AmberWarning, label = stringResource(R.string.discipline_milestone_past))
+                    }
+
+                    val rows = DisciplineMilestones.all.chunked(3)
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        rows.forEach { rowItems ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                rowItems.forEach { milestone ->
+                                    val status = DisciplineMilestones.evaluateStatus(
+                                        milestone = milestone,
+                                        currentCompleteDays = currentCompleteDays,
+                                        bestHistoricalCompleteDays = bestHistoricalCompleteDays
+                                    )
+                                    MilestoneBadgeCard(
+                                        milestone = milestone,
+                                        status = status,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // 5. History Header + Bulk Import + Manual Add + Filter
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = stringResource(R.string.discipline_history_title, filteredHistory.size),
+                        style = MaterialTheme.typography.titleLarge
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        FilledTonalButton(
+                            onClick = { showBulkImport = true },
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
+                        ) {
+                            Icon(Icons.Rounded.UploadFile, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(stringResource(R.string.discipline_bulk_import), style = MaterialTheme.typography.labelMedium)
+                        }
+                        OutlinedButton(
+                            onClick = { showAddStreakDialog = true },
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
+                        ) {
+                            Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(stringResource(R.string.action_add), style = MaterialTheme.typography.labelMedium)
+                        }
+                    }
+                }
+
+                OutlinedTextField(
+                    value = searchQuery,
+                    onValueChange = { searchQuery = it },
+                    placeholder = { Text(stringResource(R.string.discipline_search_hint)) },
+                    leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+                    singleLine = true,
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    FilterChip(
+                        selected = selectedYear == null,
+                        onClick = { selectedYear = null },
+                        label = { Text(stringResource(R.string.action_all)) }
+                    )
+                    availableYears.forEach { year ->
+                        FilterChip(
+                            selected = selectedYear == year,
+                            onClick = { selectedYear = if (selectedYear == year) null else year },
+                            label = { Text(year.toString()) }
+                        )
+                    }
+                }
+            }
+        }
+
+        if (filteredHistory.isEmpty()) {
+            item {
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = SurfaceDark),
+                    border = BorderStroke(1.dp, OutlineDark.copy(alpha = 0.6f)),
+                    shape = RoundedCornerShape(16.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.discipline_no_history),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = TextSecondary,
+                        modifier = Modifier.padding(18.dp)
+                    )
+                }
+            }
+        } else {
+            items(filteredHistory, key = { it.id }) { streak ->
+                DisciplineHistoryRow(
+                    streak = streak,
+                    zone = zone,
+                    onEdit = { editingStreak = streak },
+                    onDelete = { deletingStreak = streak }
+                )
+            }
+        }
+
+        item { Spacer(modifier = Modifier.height(8.dp)) }
+    }
+
+    if (showCalmMode) {
+        CalmModeDialog(language = language, onDismiss = { showCalmMode = false })
+    }
+
+    if (showQuoteLibrary) {
+        QuoteLibraryDialog(language = language, onDismiss = { showQuoteLibrary = false })
+    }
+
+    if (showBulkImport) {
+        BulkImportDialog(
+            onDismiss = { showBulkImport = false },
+            onImport = onBulkImport
+        )
+    }
+
+    if (showEditStartDialog) {
+        EditStartTimeDialog(
+            initialMillis = startMillis,
+            onDismiss = { showEditStartDialog = false },
+            onSave = { newStart ->
+                onEditCurrentStartTime(newStart)
+                showEditStartDialog = false
+            }
+        )
+    }
+
+    if (showResetStep1) {
+        ResetStreakStep1Dialog(
+            elapsedText = TimeFormatters.formatDurationMillisShort(context, elapsedMillis),
+            onDismiss = { showResetStep1 = false },
+            onOpenCalmMode = {
+                showResetStep1 = false
+                showCalmMode = true
+            },
+            onProceedStep2 = {
+                showResetStep1 = false
+                showResetStep2 = true
+            }
+        )
+    }
+
+    if (showResetStep2) {
+        ResetStreakStep2Dialog(
+            currentStartMillis = startMillis,
+            onDismiss = { showResetStep2 = false },
+            onConfirmReset = { resetTimeMillis, note ->
+                onResetCurrentStreak(resetTimeMillis, note)
+                showResetStep2 = false
+            }
+        )
+    }
+
+    if (showAddStreakDialog) {
+        DisciplineStreakEditorDialog(
+            initialStreak = null,
+            onDismiss = { showAddStreakDialog = false },
+            onSave = { start, end, note ->
+                onSaveStreak(null, start, end, note)
+                showAddStreakDialog = false
+            }
+        )
+    }
+
+    editingStreak?.let { target ->
+        DisciplineStreakEditorDialog(
+            initialStreak = target,
+            onDismiss = { editingStreak = null },
+            onSave = { start, end, note ->
+                onSaveStreak(target.id, start, end, note)
+                editingStreak = null
+            }
+        )
+    }
+
+    deletingStreak?.let { target ->
+        AlertDialog(
+            onDismissRequest = { deletingStreak = null },
+            title = { Text(stringResource(R.string.discipline_delete_title)) },
+            text = {
+                Text(
+                    stringResource(
+                        R.string.discipline_delete_body,
+                        TimeFormatters.formatDateTimeDisplay(target.startTimeMillis, zone),
+                        TimeFormatters.formatDateTimeDisplay(target.endTimeMillis, zone),
+                        target.completeDays.toInt()
+                    )
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    onDeleteStreak(target)
+                    deletingStreak = null
+                }) {
+                    Text(stringResource(R.string.action_delete), color = RoseError)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { deletingStreak = null }) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+            }
+        )
+    }
+}
+
+@Composable
+private fun CounterBlock(
+    value: String,
+    label: String,
+    modifier: Modifier = Modifier,
+    highlight: Boolean = false
+) {
+    Surface(
+        color = if (highlight) SkyPrimary.copy(alpha = 0.14f) else SurfaceElevated,
+        border = BorderStroke(
+            width = 1.dp,
+            color = if (highlight) SkyPrimary.copy(alpha = 0.6f) else OutlineDark
+        ),
+        shape = RoundedCornerShape(14.dp),
+        modifier = modifier
+    ) {
+        Column(
+            modifier = Modifier.padding(vertical = 10.dp, horizontal = 4.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = value,
+                style = MaterialTheme.typography.headlineMedium,
+                color = if (highlight) SkyPrimary else MaterialTheme.colorScheme.onSurface,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = TextSecondary
+            )
+        }
+    }
+}
+
+@Composable
+private fun StatTile(
+    label: String,
+    value: String,
+    accent: androidx.compose.ui.graphics.Color,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        color = SurfaceElevated,
+        border = BorderStroke(1.dp, OutlineDark.copy(alpha = 0.7f)),
+        shape = RoundedCornerShape(14.dp),
+        modifier = modifier
+    ) {
+        Column(
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = TextSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = value,
+                style = MaterialTheme.typography.titleMedium,
+                color = accent,
+                fontWeight = FontWeight.Bold
+            )
+        }
+    }
+}
+
+@Composable
+private fun LegendDot(color: androidx.compose.ui.graphics.Color, label: String) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(5.dp)
+    ) {
+        Surface(
+            color = color,
+            shape = RoundedCornerShape(50),
+            modifier = Modifier.size(8.dp)
+        ) {}
+        Text(text = label, style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+    }
+}
+
+@Composable
+private fun MilestoneBadgeCard(
+    milestone: DisciplineMilestone,
+    status: MilestoneStatus,
+    modifier: Modifier = Modifier
+) {
+    val activeAccent = if (milestone.isGold) ShiftK1Color else EmeraldSuccess
+    val containerColor = when (status) {
+        MilestoneStatus.ACHIEVED_CURRENT -> activeAccent.copy(alpha = 0.18f)
+        MilestoneStatus.ACHIEVED_HISTORICAL -> AmberWarning.copy(alpha = 0.08f)
+        MilestoneStatus.LOCKED -> SurfaceElevated.copy(alpha = 0.65f)
+    }
+    val borderColor = when (status) {
+        MilestoneStatus.ACHIEVED_CURRENT -> activeAccent
+        MilestoneStatus.ACHIEVED_HISTORICAL -> AmberWarning.copy(alpha = 0.7f)
+        MilestoneStatus.LOCKED -> OutlineDark.copy(alpha = 0.55f)
+    }
+    val dayColor = when (status) {
+        MilestoneStatus.ACHIEVED_CURRENT -> activeAccent
+        MilestoneStatus.ACHIEVED_HISTORICAL -> AmberWarning
+        MilestoneStatus.LOCKED -> TextSecondary
+    }
+
+    Surface(
+        color = containerColor,
+        border = BorderStroke(1.dp, borderColor),
+        shape = RoundedCornerShape(12.dp),
+        modifier = modifier
+    ) {
+        Column(
+            modifier = Modifier.padding(vertical = 10.dp, horizontal = 6.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(3.dp)
+        ) {
+            Text(
+                text = stringResource(R.string.discipline_days_value, milestone.days),
+                style = MaterialTheme.typography.titleSmall,
+                color = dayColor,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1
+            )
+            Text(
+                text = stringResource(milestone.titleRes),
+                style = MaterialTheme.typography.labelSmall,
+                color = if (status == MilestoneStatus.LOCKED) TextSecondary else MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                minLines = 2
+            )
+            val statusLabel = when (status) {
+                MilestoneStatus.ACHIEVED_CURRENT -> "✓ ${stringResource(R.string.discipline_milestone_current)}"
+                MilestoneStatus.ACHIEVED_HISTORICAL -> stringResource(R.string.discipline_milestone_past)
+                MilestoneStatus.LOCKED -> if (milestone.isGold) {
+                    "★ ${stringResource(R.string.discipline_milestone_gold)}"
+                } else {
+                    stringResource(R.string.discipline_milestone_locked)
+                }
+            }
+            Text(
+                text = statusLabel,
+                style = MaterialTheme.typography.labelSmall,
+                color = when (status) {
+                    MilestoneStatus.ACHIEVED_CURRENT -> activeAccent
+                    MilestoneStatus.ACHIEVED_HISTORICAL -> AmberWarning
+                    MilestoneStatus.LOCKED -> if (milestone.isGold) ShiftK1Color.copy(alpha = 0.75f) else TextSecondary.copy(alpha = 0.7f)
+                },
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+@Composable
+private fun DisciplineHistoryRow(
+    streak: DisciplineStreakEntity,
+    zone: ZoneId,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit
+) {
+    val context = LocalContext.current
+    val completeDays = streak.completeDays.toInt()
+    val detailDuration = TimeFormatters.formatDurationMillisShort(context, streak.durationMillis)
+
+    Card(
+        colors = CardDefaults.cardColors(containerColor = SurfaceDark),
+        border = BorderStroke(1.dp, OutlineDark.copy(alpha = 0.65f)),
+        shape = RoundedCornerShape(14.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.discipline_days_value, completeDays),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = if (completeDays >= 7) EmeraldSuccess else SkyPrimary,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Surface(
+                        color = SurfaceElevated,
+                        shape = RoundedCornerShape(6.dp)
+                    ) {
+                        Text(
+                            text = detailDuration,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = TextSecondary,
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                        )
+                    }
+                }
+
+                Text(
+                    text = "${TimeFormatters.formatDateTimeIso(streak.startTimeMillis, zone)} → " +
+                        TimeFormatters.formatDateTimeIso(streak.endTimeMillis, zone),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+
+                if (streak.note.isNotBlank()) {
+                    Text(
+                        text = streak.note,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = TextSecondary
+                    )
+                }
+            }
+
+            IconButton(onClick = onEdit) {
+                Icon(
+                    imageVector = Icons.Rounded.Edit,
+                    contentDescription = stringResource(R.string.action_edit),
+                    tint = SkyPrimary
+                )
+            }
+            IconButton(onClick = onDelete) {
+                Icon(
+                    imageVector = Icons.Rounded.DeleteOutline,
+                    contentDescription = stringResource(R.string.action_delete),
+                    tint = RoseError
+                )
+            }
+        }
+    }
+}

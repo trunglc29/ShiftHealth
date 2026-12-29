@@ -57,6 +57,10 @@ class UserPreferencesRepository(private val context: Context) {
         val STEP_REBOOT_PENDING = booleanPreferencesKey("step_reboot_pending")
 
         val SCREEN_OFF_TIMESTAMP = longPreferencesKey("screen_off_timestamp")
+
+        val CURRENT_STREAK_START_TIME = longPreferencesKey("current_streak_start_time")
+        val JOURNEY_START_DATE = stringPreferencesKey("journey_start_date")
+        val DISCIPLINE_SEED_CHECKED = booleanPreferencesKey("discipline_seed_checked")
     }
 
     val userSettingsFlow: Flow<UserSettings> = context.shiftHealthDataStore.data.map { prefs ->
@@ -86,7 +90,9 @@ class UserPreferencesRepository(private val context: Context) {
                 enabled = prefs[Keys.OFF_BEDTIME_ENABLED] ?: true,
                 hour = prefs[Keys.OFF_BEDTIME_HOUR] ?: 23,
                 minute = prefs[Keys.OFF_BEDTIME_MINUTE] ?: 0
-            )
+            ),
+            currentStreakStartTimeMillis = prefs[Keys.CURRENT_STREAK_START_TIME] ?: -1L,
+            journeyStartDate = prefs[Keys.JOURNEY_START_DATE] ?: "2023-04-18"
         )
     }
 
@@ -142,6 +148,61 @@ class UserPreferencesRepository(private val context: Context) {
                     prefs[Keys.OFF_BEDTIME_MINUTE] = config.minute.coerceIn(0, 59)
                 }
             }
+        }
+    }
+
+    suspend fun updateCurrentStreakStartTime(startTimeMillis: Long) {
+        context.shiftHealthDataStore.edit { prefs ->
+            prefs[Keys.CURRENT_STREAK_START_TIME] = startTimeMillis
+        }
+    }
+
+    suspend fun updateJourneyStartDate(dateIso: String) {
+        context.shiftHealthDataStore.edit { prefs ->
+            prefs[Keys.JOURNEY_START_DATE] = dateIso
+        }
+    }
+
+    suspend fun isDisciplineSeedChecked(): Boolean {
+        val prefs = context.shiftHealthDataStore.data.first()
+        return prefs[Keys.DISCIPLINE_SEED_CHECKED] ?: false
+    }
+
+    suspend fun markDisciplineSeedChecked() {
+        context.shiftHealthDataStore.edit { prefs ->
+            prefs[Keys.DISCIPLINE_SEED_CHECKED] = true
+        }
+    }
+
+    suspend fun restoreAllSettings(settings: UserSettings) {
+        context.shiftHealthDataStore.edit { prefs ->
+            prefs[Keys.STEP_GOAL] = settings.stepGoal.coerceIn(1000, 50000)
+            prefs[Keys.SLEEP_THRESHOLD_MINUTES] = settings.sleepThresholdMinutes.coerceIn(120, 300)
+            prefs[Keys.AUTO_ROTATE_ENABLED] = settings.autoRotateEnabled
+            prefs[Keys.ROTATION_ANCHOR_DATE] = settings.rotationAnchorDate
+            prefs[Keys.ROTATION_ANCHOR_SHIFT] = settings.rotationAnchorShift.code
+            prefs[Keys.ROTATION_DAYS_PER_SHIFT] = settings.rotationDaysPerShift.coerceIn(1, 14)
+
+            prefs[Keys.K1_BEDTIME_ENABLED] = settings.k1Bedtime.enabled
+            prefs[Keys.K1_BEDTIME_HOUR] = settings.k1Bedtime.hour.coerceIn(0, 23)
+            prefs[Keys.K1_BEDTIME_MINUTE] = settings.k1Bedtime.minute.coerceIn(0, 59)
+
+            prefs[Keys.K2_BEDTIME_ENABLED] = settings.k2Bedtime.enabled
+            prefs[Keys.K2_BEDTIME_HOUR] = settings.k2Bedtime.hour.coerceIn(0, 23)
+            prefs[Keys.K2_BEDTIME_MINUTE] = settings.k2Bedtime.minute.coerceIn(0, 59)
+
+            prefs[Keys.K3_BEDTIME_ENABLED] = settings.k3Bedtime.enabled
+            prefs[Keys.K3_BEDTIME_HOUR] = settings.k3Bedtime.hour.coerceIn(0, 23)
+            prefs[Keys.K3_BEDTIME_MINUTE] = settings.k3Bedtime.minute.coerceIn(0, 59)
+
+            prefs[Keys.OFF_BEDTIME_ENABLED] = settings.offBedtime.enabled
+            prefs[Keys.OFF_BEDTIME_HOUR] = settings.offBedtime.hour.coerceIn(0, 23)
+            prefs[Keys.OFF_BEDTIME_MINUTE] = settings.offBedtime.minute.coerceIn(0, 59)
+
+            if (settings.currentStreakStartTimeMillis > 0L) {
+                prefs[Keys.CURRENT_STREAK_START_TIME] = settings.currentStreakStartTimeMillis
+            }
+            prefs[Keys.JOURNEY_START_DATE] = settings.journeyStartDate
         }
     }
 

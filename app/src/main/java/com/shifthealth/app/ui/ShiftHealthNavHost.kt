@@ -1,9 +1,11 @@
 package com.shifthealth.app.ui
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.SelfImprovement
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -16,12 +18,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.shifthealth.app.R
+import com.shifthealth.app.ui.screens.DisciplineScreen
 import com.shifthealth.app.ui.screens.OverviewScreen
 import com.shifthealth.app.ui.screens.SettingsScreen
 import com.shifthealth.app.ui.screens.StatisticsScreen
@@ -33,12 +38,13 @@ import com.shifthealth.app.ui.theme.TextSecondary
 
 private enum class ShiftHealthTab(
     val route: String,
-    val label: String,
+    @StringRes val labelRes: Int,
     val icon: ImageVector
 ) {
-    OVERVIEW("overview", "Tổng quan", Icons.Rounded.Home),
-    STATISTICS("statistics", "Thống kê", Icons.Rounded.BarChart),
-    SETTINGS("settings", "Cài đặt", Icons.Rounded.Settings)
+    OVERVIEW("overview", R.string.nav_overview, Icons.Rounded.Home),
+    STATISTICS("statistics", R.string.nav_statistics, Icons.Rounded.BarChart),
+    DISCIPLINE("discipline", R.string.nav_discipline, Icons.Rounded.SelfImprovement),
+    SETTINGS("settings", R.string.nav_settings, Icons.Rounded.Settings)
 }
 
 @Composable
@@ -68,19 +74,21 @@ fun ShiftHealthNavHost(
             ) {
                 ShiftHealthTab.entries.forEach { tab ->
                     val selected = currentRoute == tab.route
+                    val label = stringResource(tab.labelRes)
                     NavigationBarItem(
                         selected = selected,
                         onClick = { navigateToTab(tab) },
                         icon = {
                             Icon(
                                 imageVector = tab.icon,
-                                contentDescription = tab.label
+                                contentDescription = label
                             )
                         },
                         label = {
                             Text(
-                                text = tab.label,
-                                style = MaterialTheme.typography.labelMedium
+                                text = label,
+                                style = MaterialTheme.typography.labelMedium,
+                                maxLines = 1
                             )
                         },
                         colors = NavigationBarItemDefaults.colors(
@@ -127,6 +135,27 @@ fun ShiftHealthNavHost(
                 )
             }
 
+            composable(ShiftHealthTab.DISCIPLINE.route) {
+                DisciplineScreen(
+                    uiState = uiState,
+                    onResetCurrentStreak = { resetMillis, note ->
+                        viewModel.resetCurrentStreak(resetMillis, note)
+                    },
+                    onEditCurrentStartTime = { newStartMillis ->
+                        viewModel.editCurrentStreakStartTime(newStartMillis)
+                    },
+                    onSaveStreak = { existingId, startMillis, endMillis, note ->
+                        viewModel.saveDisciplineStreak(existingId, startMillis, endMillis, note)
+                    },
+                    onDeleteStreak = { streak ->
+                        viewModel.deleteDisciplineStreak(streak)
+                    },
+                    onBulkImport = { rawText, onResult ->
+                        viewModel.bulkImportIronWill(rawText, onResult)
+                    }
+                )
+            }
+
             composable(ShiftHealthTab.SETTINGS.route) {
                 SettingsScreen(
                     uiState = uiState,
@@ -144,6 +173,12 @@ fun ShiftHealthNavHost(
                     },
                     onPermissionsChanged = {
                         viewModel.refreshPermissionsAndSchedule()
+                    },
+                    onExportBackup = { onResult ->
+                        viewModel.exportBackupJson(onResult)
+                    },
+                    onImportBackup = { jsonText, onResult ->
+                        viewModel.importBackupJson(jsonText, onResult)
                     }
                 )
             }

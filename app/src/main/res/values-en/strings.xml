@@ -1,0 +1,263 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ShiftHealth</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_overview">Overview</string>
+    <string name="nav_statistics">Statistics</string>
+    <string name="nav_discipline">Discipline</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Common Actions & Units -->
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_confirm">Confirm</string>
+    <string name="action_select">Select</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_add">Add</string>
+    <string name="action_close">Close</string>
+    <string name="action_check">Check</string>
+    <string name="action_detail">Details</string>
+    <string name="action_open">Open</string>
+    <string name="action_all">All</string>
+    <string name="unit_hour_short">h</string>
+    <string name="unit_minute_short">m</string>
+    <string name="unit_steps">steps</string>
+    <string name="unit_days">days</string>
+    <string name="unit_day_short">Days</string>
+    <string name="unit_hour_label">Hrs</string>
+    <string name="unit_minute_label">Min</string>
+    <string name="unit_second_label">Sec</string>
+    <string name="day_mon">Mon</string>
+    <string name="day_tue">Tue</string>
+    <string name="day_wed">Wed</string>
+    <string name="day_thu">Thu</string>
+    <string name="day_fri">Fri</string>
+    <string name="day_sat">Sat</string>
+    <string name="day_sun">Sun</string>
+    <string name="relative_today_at">Today at %1$s</string>
+    <string name="relative_tomorrow_at">Tomorrow at %1$s</string>
+    <string name="relative_yesterday_at">Yesterday at %1$s</string>
+    <string name="relative_date_at">%1$s %2$s at %3$s</string>
+
+    <!-- Shifts -->
+    <string name="shift_k1_short">k1</string>
+    <string name="shift_k1_full">Shift 1 (k1)</string>
+    <string name="shift_k1_range">07:30 - 15:30</string>
+    <string name="shift_k1_bedtime_desc">Prepare for Shift k1</string>
+    <string name="shift_k2_short">k2</string>
+    <string name="shift_k2_full">Shift 2 (k2)</string>
+    <string name="shift_k2_range">15:30 - 23:30</string>
+    <string name="shift_k2_bedtime_desc">Wind down after Shift k2</string>
+    <string name="shift_k3_short">k3</string>
+    <string name="shift_k3_full">Shift 3 (k3)</string>
+    <string name="shift_k3_range">23:30 - 07:30</string>
+    <string name="shift_k3_bedtime_desc">Recovery sleep after Shift k3</string>
+    <string name="shift_off_short">Off</string>
+    <string name="shift_off_full">Day Off</string>
+    <string name="shift_off_range">All day</string>
+    <string name="shift_off_bedtime_desc">Day off bedtime</string>
+
+    <!-- Notifications -->
+    <string name="notif_monitor_channel_name">Step &amp; Sleep Monitor</string>
+    <string name="notif_monitor_channel_desc">Silent persistent notification showing daily steps and current shift</string>
+    <string name="notif_bedtime_channel_name">Shift Bedtime Reminders</string>
+    <string name="notif_bedtime_channel_desc">Exact bedtime reminders tailored for k1, k2, k3 and off days</string>
+    <string name="notif_monitor_steps">%1$s / %2$s steps today</string>
+    <string name="notif_bedtime_title">Time for Bed • %1$s</string>
+    <string name="notif_bedtime_body_k1">%1$s. Sleep early to stay refreshed for tomorrow\'s 07:30 shift.</string>
+    <string name="notif_bedtime_body_k2">%1$s. Put away screens and get restful sleep soon.</string>
+    <string name="notif_bedtime_body_k3">%1$s. Draw the curtains, silence alerts, and take a deep daytime recovery sleep.</string>
+    <string name="notif_bedtime_body_off">%1$s. Enjoy restorative rest to recharge your circadian rhythm.</string>
+
+    <!-- Overview Tab -->
+    <string name="overview_today_header">Today, %1$s %2$s</string>
+    <string name="overview_perm_banner_title">Background permissions incomplete</string>
+    <string name="overview_perm_banner_body">Grant sensor, exact alarm &amp; battery permissions for reliable HyperOS operation.</string>
+    <string name="overview_steps_title">Today\'s Steps</string>
+    <string name="overview_steps_of_goal">/ %1$s steps</string>
+    <string name="overview_steps_completed">Goal reached (%1$d%%)</string>
+    <string name="overview_steps_percent">%1$d%% of goal</string>
+    <string name="overview_est_distance">Est. Distance</string>
+    <string name="overview_est_calories">Est. Calories</string>
+    <string name="overview_no_step_sensor">This device does not have a hardware step counter sensor.</string>
+    <string name="overview_quick_shift_title">Quick Shift Schedule</string>
+    <string name="overview_mode_auto">Auto 3-day cycle</string>
+    <string name="overview_mode_manual">Manual selection</string>
+    <string name="overview_shift_today">Today (%1$s)</string>
+    <string name="overview_shift_tomorrow">Tomorrow (%1$s)</string>
+    <string name="overview_latest_sleep_title">Latest Sleep</string>
+    <string name="overview_no_sleep_yet">No sleep recorded yet. Continuous screen-off periods of %1$s or longer outside work hours are logged automatically.</string>
+    <string name="overview_next_bedtime_title">Next Bedtime Reminder</string>
+    <string name="overview_all_reminders_off">All bedtime reminders are off</string>
+    <string name="overview_adjust_time">Adjust</string>
+
+    <!-- Statistics Tab -->
+    <string name="stats_title">7-Day Statistics</string>
+    <string name="stats_steps_title">Steps</string>
+    <string name="stats_steps_avg">Avg: %1$s steps/day</string>
+    <string name="stats_steps_target_label">Goal %1$s steps</string>
+    <string name="stats_steps_days_met">Goal met: %1$d / 7 recent days</string>
+    <string name="stats_sleep_title">Sleep</string>
+    <string name="stats_sleep_avg">Avg: %1$s</string>
+    <string name="stats_no_data">No data yet</string>
+    <string name="stats_sleep_target_label">Target 7 hours</string>
+    <string name="stats_dashed_line_note">Dashed line: %1$s</string>
+    <string name="stats_sleep_history_title">Sleep History</string>
+    <string name="stats_sleep_history_subtitle">Supports daytime recovery sleep after k3</string>
+    <string name="stats_add_manual">Add Manual</string>
+    <string name="stats_no_sleep_sessions_title">No sleep sessions yet</string>
+    <string name="stats_no_sleep_sessions_body">Continuous screen-off sessions of %1$s or more outside shift hours are detected automatically. You can also tap \"Add Manual\" anytime.</string>
+    <string name="stats_source_manual">Manual</string>
+    <string name="stats_source_auto">Auto</string>
+    <string name="stats_delete_sleep_title">Delete this sleep session?</string>
+    <string name="stats_delete_sleep_body">Sleep session %1$s - %2$s (%3$s) will be removed from history.</string>
+    <string name="sleep_editor_add_title">Add Manual Sleep</string>
+    <string name="sleep_editor_edit_title">Edit Sleep Session</string>
+    <string name="sleep_editor_start_label">Sleep start time</string>
+    <string name="sleep_editor_end_label">Wake-up time</string>
+    <string name="sleep_editor_total_duration">Total sleep duration: %1$s</string>
+    <string name="sleep_editor_invalid_range">Wake-up time must be after start time (between 15 minutes and 24 hours).</string>
+    <string name="sleep_editor_shift_context">Shift context</string>
+    <string name="sleep_editor_note_label">Note (optional)</string>
+    <string name="sleep_editor_note_placeholder">e.g. Daytime sleep after night shift</string>
+    <string name="sleep_editor_pick_start_time">Select sleep start time</string>
+    <string name="sleep_editor_pick_end_time">Select wake-up time</string>
+
+    <!-- Discipline Tab -->
+    <string name="discipline_title">Discipline</string>
+    <string name="discipline_quote_today">Quote of the Day</string>
+    <string name="discipline_quote_shuffle">Shuffle</string>
+    <string name="discipline_quote_library">Quote Library</string>
+    <string name="discipline_quote_book_tho_khang">Shoukang Baojian</string>
+    <string name="discipline_quote_book_duc_hai">Yuhai Huikuang</string>
+    <string name="discipline_quote_book_noi_kinh">Huangdi Neijing</string>
+    <string name="discipline_quote_book_duong_sinh">Qianjin &amp; Classics</string>
+    <string name="discipline_current_streak_title">Current Streak</string>
+    <string name="discipline_started_at">Started: %1$s</string>
+    <string name="discipline_edit_start_time">Edit start date &amp; time</string>
+    <string name="discipline_edit_start_dialog_title">Edit Current Streak Start</string>
+    <string name="discipline_edit_start_future_error">Start time cannot be in the future.</string>
+    <string name="discipline_next_milestone_progress">Next: %1$d days — %2$s (%3$d%%)</string>
+    <string name="discipline_all_milestones_reached">All milestones conquered!</string>
+    <string name="discipline_calm_mode">Calm Mode</string>
+    <string name="discipline_reset_record">Reset / Log</string>
+    <string name="discipline_stats_title">Journey Statistics</string>
+    <string name="discipline_stat_best_streak">Best Streak</string>
+    <string name="discipline_stat_avg_streak">Average Streak</string>
+    <string name="discipline_stat_total_records">Total Records</string>
+    <string name="discipline_stat_journey_start">Journey Started</string>
+    <string name="discipline_days_value">%1$d days</string>
+    <string name="discipline_days_hours_value">%1$dd %2$dh</string>
+    <string name="discipline_milestones_title">Milestones</string>
+    <string name="discipline_milestone_current">Current</string>
+    <string name="discipline_milestone_past">Past record</string>
+    <string name="discipline_milestone_locked">Locked</string>
+    <string name="discipline_milestone_gold">Gold</string>
+    <string name="milestone_1">First Step</string>
+    <string name="milestone_3">Breaking Friction</string>
+    <string name="milestone_7">One Week Strong</string>
+    <string name="milestone_14">Mind Clarity</string>
+    <string name="milestone_21">Habit Forged</string>
+    <string name="milestone_30">30-Day Mastery</string>
+    <string name="milestone_60">Vital Energy</string>
+    <string name="milestone_90">90-Day Reboot</string>
+    <string name="milestone_180">Half-Year Sovereign</string>
+    <string name="milestone_365">One-Year Iron Will</string>
+    <string name="milestone_500">500-Day Mastery</string>
+    <string name="milestone_1000">Legendary</string>
+
+    <!-- Calm Mode (4-7-8 Breathing) -->
+    <string name="calm_title">Calm Mode • 4-7-8 Breath</string>
+    <string name="calm_subtitle">Breathe slowly to settle the mind and restore stillness</string>
+    <string name="calm_phase_inhale">Inhale slowly (4s)</string>
+    <string name="calm_phase_hold">Hold gently (7s)</string>
+    <string name="calm_phase_exhale">Exhale completely (8s)</string>
+    <string name="calm_remaining_seconds">%1$ds remaining</string>
+    <string name="calm_completed">60 seconds completed. Your mind is steady — stay the course!</string>
+    <string name="calm_restart">Repeat 60s</string>
+
+    <!-- Reset 2-Step Confirmation -->
+    <string name="reset_step1_title">Pause &amp; Reflect</string>
+    <string name="reset_step1_body">Your current streak is %1$s. Are you sure you want to log this streak as ended and start a new one?</string>
+    <string name="reset_step1_back_calm">Open Calm Mode</string>
+    <string name="reset_step1_continue">Continue to Log</string>
+    <string name="reset_step2_title">Log &amp; Start New Streak</string>
+    <string name="reset_step2_time_label">Reset timestamp</string>
+    <string name="reset_step2_triggers_label">Triggers / Notes (quick pick or type)</string>
+    <string name="trigger_stress">Stress</string>
+    <string name="trigger_night_shift">Late night k3</string>
+    <string name="trigger_scrolling">Mindless scrolling</string>
+    <string name="trigger_fatigue">Fatigue</string>
+    <string name="trigger_boredom">Boredom</string>
+    <string name="reset_step2_note_label">Reflection note</string>
+    <string name="reset_step2_note_placeholder">e.g. Stayed up late after k3 shift...</string>
+    <string name="reset_step2_confirm">Confirm Reset</string>
+    <string name="reset_invalid_time">Reset time must be after the current streak start time.</string>
+
+    <!-- Discipline History & Bulk Import -->
+    <string name="discipline_history_title">Streak History (%1$d)</string>
+    <string name="discipline_bulk_import">Bulk Import</string>
+    <string name="discipline_search_hint">Search notes or dates (e.g. 2024-05)...</string>
+    <string name="discipline_no_history">No history records yet. Tap \"Bulk Import\" to paste Iron Will records or add one manually.</string>
+    <string name="discipline_streak_add_title">Add Streak Record</string>
+    <string name="discipline_streak_edit_title">Edit Streak Record</string>
+    <string name="discipline_streak_start_label">Streak start</string>
+    <string name="discipline_streak_end_label">Streak end</string>
+    <string name="discipline_streak_invalid_range">End time must be after start time.</string>
+    <string name="discipline_delete_title">Delete this record?</string>
+    <string name="discipline_delete_body">Record %1$s → %2$s (%3$d days) will be removed permanently.</string>
+    <string name="bulk_import_title">Quick Bulk Import</string>
+    <string name="bulk_import_instructions">One entry per line:\n• Ended: YYYY-MM-DD HH:mm -&gt; YYYY-MM-DD HH:mm | note\n• Active: YYYY-MM-DD HH:mm (updates live counter immediately)</string>
+    <string name="bulk_import_pick_file">Pick .txt File</string>
+    <string name="bulk_import_paste_hint">Paste your Iron Will history lines here...</string>
+    <string name="bulk_import_action">Parse &amp; Import</string>
+    <string name="bulk_import_result">Imported %1$d new streaks, skipped %2$d duplicates, %3$d invalid lines.</string>
+    <string name="bulk_import_active_updated">Updated active streak start to %1$s.</string>
+    <string name="bulk_import_file_error">Could not read the selected file.</string>
+
+    <!-- Settings Tab -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_language_title">Language / Ngôn ngữ / 语言</string>
+    <string name="settings_language_subtitle">Instantly switches UI, notifications, and classical quotes</string>
+    <string name="settings_step_goal_title">Daily Step Goal</string>
+    <string name="settings_step_goal_value">%1$s steps</string>
+    <string name="settings_sleep_threshold_title">Sleep Detection Threshold</string>
+    <string name="settings_sleep_threshold_desc">Minimum continuous screen-off duration (outside shift hours) counted as sleep:</string>
+    <string name="settings_auto_rotate_title">Auto-Rotate Shifts</string>
+    <string name="settings_auto_rotate_subtitle">Rotate every 3 days (k1 → k2 → k3)</string>
+    <string name="settings_auto_rotate_start_label">Start 3-day cycle from today with:</string>
+    <string name="settings_auto_rotate_preview">Next 7 days preview (you can still override Day Off on Overview):</string>
+    <string name="settings_bedtime_title">Bedtime Reminders by Shift</string>
+    <string name="settings_bedtime_dialog_title">Bedtime • %1$s</string>
+
+    <!-- Backup & Restore -->
+    <string name="settings_backup_title">Backup &amp; Restore (JSON)</string>
+    <string name="settings_backup_desc">Export all steps, sleep logs, shift schedules, and Discipline history into a single JSON file before switching phones or updating APKs.</string>
+    <string name="settings_export_json">Export Backup</string>
+    <string name="settings_import_json">Restore Backup</string>
+    <string name="backup_export_success">Backup exported successfully!</string>
+    <string name="backup_export_error">Export failed: %1$s</string>
+    <string name="backup_import_success">Restored: %1$d step days, %2$d sleep sessions, %3$d discipline records.</string>
+    <string name="backup_import_error">Invalid or unreadable backup file: %1$s</string>
+
+    <!-- Permissions & HyperOS -->
+    <string name="settings_permissions_title">Permission Health Check</string>
+    <string name="settings_permissions_subtitle">Required for accurate step tracking &amp; alarms on Android 14 / HyperOS</string>
+    <string name="perm_status_granted">Granted</string>
+    <string name="perm_status_missing">Missing</string>
+    <string name="perm_action_grant">Grant</string>
+    <string name="perm_activity_title">Physical Activity</string>
+    <string name="perm_activity_desc">Reads hardware step counter sensor (no GPS used)</string>
+    <string name="perm_notif_title">Notifications</string>
+    <string name="perm_notif_desc">Shows persistent step monitor &amp; bedtime reminder alerts</string>
+    <string name="perm_exact_alarm_title">Exact Alarms</string>
+    <string name="perm_exact_alarm_desc">Fires bedtime reminders on time even in Doze mode</string>
+    <string name="perm_battery_title">Ignore Battery Optimizations</string>
+    <string name="perm_battery_desc">Prevents Android from stopping step &amp; sleep monitoring</string>
+    <string name="hyperos_guide_title">Xiaomi / Redmi (HyperOS) Checklist</string>
+    <string name="hyperos_guide_body">• Autostart: Enable for ShiftHealth so steps &amp; alarms recover after reboot.\n• Lock in Recents: Open Recents → long-press ShiftHealth → tap the Lock icon so HyperOS won\'t clear it.\n• Battery Saver: Open App Info → Battery saver → select \"No restrictions\".</string>
+    <string name="hyperos_open_autostart">Open Autostart</string>
+    <string name="hyperos_open_app_info">App Info</string>
+</resources>

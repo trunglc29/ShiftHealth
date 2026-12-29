@@ -21,14 +21,15 @@ object NotificationHelper {
     const val NOTIFICATION_BEDTIME_ID = 1002
 
     fun createChannels(context: Context) {
+        val loc = LocaleHelper.localizedContext(context)
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
         val monitorChannel = NotificationChannel(
             CHANNEL_MONITOR_ID,
-            "Theo dõi bước chân & giấc ngủ",
+            loc.getString(R.string.notif_monitor_channel_name),
             NotificationManager.IMPORTANCE_LOW
         ).apply {
-            description = "Thông báo cố định hiển thị số bước hôm nay và ca làm việc (không đổ chuông)"
+            description = loc.getString(R.string.notif_monitor_channel_desc)
             setShowBadge(false)
             enableVibration(false)
             setSound(null, null)
@@ -36,10 +37,10 @@ object NotificationHelper {
 
         val bedtimeChannel = NotificationChannel(
             CHANNEL_BEDTIME_ID,
-            "Nhắc nhở đi ngủ theo ca",
+            loc.getString(R.string.notif_bedtime_channel_name),
             NotificationManager.IMPORTANCE_HIGH
         ).apply {
-            description = "Nhắc nhở đi ngủ đúng giờ tương ứng với từng ca k1, k2, k3 và ngày nghỉ"
+            description = loc.getString(R.string.notif_bedtime_channel_desc)
             enableVibration(true)
             vibrationPattern = longArrayOf(0L, 400L, 250L, 400L)
         }
@@ -54,6 +55,7 @@ object NotificationHelper {
         stepGoal: Int,
         todayShift: ShiftType
     ): Notification {
+        val loc = LocaleHelper.localizedContext(context)
         val launchIntent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
@@ -66,11 +68,12 @@ object NotificationHelper {
 
         val stepsFormatted = TimeFormatters.formatNumber(stepsToday)
         val goalFormatted = TimeFormatters.formatNumber(stepGoal)
+        val shiftTitle = "${loc.getString(todayShift.fullLabelRes)} (${loc.getString(todayShift.timeRangeRes)})"
 
         return NotificationCompat.Builder(context, CHANNEL_MONITOR_ID)
             .setSmallIcon(R.drawable.ic_stat_shifthealth)
-            .setContentTitle("${todayShift.fullLabel} (${todayShift.timeRange})")
-            .setContentText("$stepsFormatted / $goalFormatted bước hôm nay")
+            .setContentTitle(shiftTitle)
+            .setContentText(loc.getString(R.string.notif_monitor_steps, stepsFormatted, goalFormatted))
             .setOngoing(true)
             .setSilent(true)
             .setOnlyAlertOnce(true)
@@ -82,13 +85,13 @@ object NotificationHelper {
 
     fun showBedtimeReminderNotification(
         context: Context,
-        shiftType: ShiftType,
-        reason: String
+        shiftType: ShiftType
     ) {
         if (!PermissionHelper.isPostNotificationsGranted(context)) {
             return
         }
 
+        val loc = LocaleHelper.localizedContext(context)
         val launchIntent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
@@ -99,16 +102,19 @@ object NotificationHelper {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
+        val reason = loc.getString(shiftType.bedtimeDescRes)
         val bodyText = when (shiftType) {
-            ShiftType.K1 -> "$reason. Đi ngủ sớm để đủ sức cho ca sáng 07:30 ngày mai."
-            ShiftType.K2 -> "$reason. Thư giãn, tránh dùng điện thoại và nghỉ ngơi sớm."
-            ShiftType.K3 -> "$reason. Kéo rèm tối, tắt chuông điện thoại và ngủ bù sâu giấc."
-            ShiftType.OFF -> "$reason. Ngủ đủ giấc để cơ thể phục hồi nhịp sinh học."
+            ShiftType.K1 -> loc.getString(R.string.notif_bedtime_body_k1, reason)
+            ShiftType.K2 -> loc.getString(R.string.notif_bedtime_body_k2, reason)
+            ShiftType.K3 -> loc.getString(R.string.notif_bedtime_body_k3, reason)
+            ShiftType.OFF -> loc.getString(R.string.notif_bedtime_body_off, reason)
         }
 
         val notification = NotificationCompat.Builder(context, CHANNEL_BEDTIME_ID)
             .setSmallIcon(R.drawable.ic_stat_shifthealth)
-            .setContentTitle("Đã đến giờ đi ngủ • ${shiftType.shortLabel}")
+            .setContentTitle(
+                loc.getString(R.string.notif_bedtime_title, loc.getString(shiftType.shortLabelRes))
+            )
             .setContentText(bodyText)
             .setStyle(NotificationCompat.BigTextStyle().bigText(bodyText))
             .setPriority(NotificationCompat.PRIORITY_HIGH)

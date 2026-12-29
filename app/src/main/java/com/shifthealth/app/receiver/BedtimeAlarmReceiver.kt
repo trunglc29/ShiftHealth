@@ -17,15 +17,11 @@ class BedtimeAlarmReceiver : BroadcastReceiver() {
         val pendingResult = goAsync()
         val shiftCode = intent.getStringExtra(BedtimeScheduler.EXTRA_SHIFT_CODE)
         val shift = ShiftType.fromCode(shiftCode)
-        val reason = intent.getStringExtra(BedtimeScheduler.EXTRA_REASON)
-            ?.takeIf { it.isNotBlank() }
-            ?: shift.bedtimeDescription
 
         NotificationHelper.createChannels(context)
         NotificationHelper.showBedtimeReminderNotification(
             context = context,
-            shiftType = shift,
-            reason = reason
+            shiftType = shift
         )
 
         val app = context.applicationContext as? ShiftHealthApplication
@@ -36,7 +32,6 @@ class BedtimeAlarmReceiver : BroadcastReceiver() {
 
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                // Schedule the next shift's bedtime reminder right after firing
                 app.container.bedtimeScheduler.scheduleNextBedtimeAlarm()
             } finally {
                 pendingResult.finish()

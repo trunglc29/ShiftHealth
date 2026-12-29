@@ -1,0 +1,236 @@
+package com.shifthealth.app.domain
+
+import com.shifthealth.app.data.local.DailyStepsEntity
+import com.shifthealth.app.data.local.DisciplineStreakEntity
+import com.shifthealth.app.data.local.ShiftScheduleEntity
+import com.shifthealth.app.data.local.SleepSessionEntity
+import com.shifthealth.app.data.repository.ShiftHealthRepository
+import com.shifthealth.app.model.BackupRestoreSummary
+import com.shifthealth.app.model.BedtimeConfig
+import com.shifthealth.app.model.ShiftType
+import com.shifthealth.app.model.UserSettings
+import org.json.JSONArray
+import org.json.JSONObject
+import java.time.LocalDate
+
+class BackupManager(
+    private val repository: ShiftHealthRepository
+) {
+    companion object {
+        private const val SCHEMA_VERSION = 1
+    }
+
+    suspend fun exportToJsonString(): String {
+        val settings = repository.preferences.getUserSettings()
+        val steps = repository.getAllSteps()
+        val sleeps = repository.getAllSleepSessions()
+        val shifts = repository.getAllShiftSchedules()
+        val streaks = repository.getAllDisciplineStreaks()
+
+        val root = JSONObject().apply {
+            put("app", "ShiftHealth")
+            put("schemaVersion", SCHEMA_VERSION)
+            put("exportedAtMillis", System.currentTimeMillis())
+
+            put("settings", JSONObject().apply {
+                put("stepGoal", settings.stepGoal)
+                put("sleepThresholdMinutes", settings.sleepThresholdMinutes)
+                put("autoRotateEnabled", settings.autoRotateEnabled)
+                put("rotationAnchorDate", settings.rotationAnchorDate)
+                put("rotationAnchorShift", settings.rotationAnchorShift.code)
+                put("rotationDaysPerShift", settings.rotationDaysPerShift)
+                put("k1Bedtime", bedtimeToJson(settings.k1Bedtime))
+                put("k2Bedtime", bedtimeToJson(settings.k2Bedtime))
+                put("k3Bedtime", bedtimeToJson(settings.k3Bedtime))
+                put("offBedtime", bedtimeToJson(settings.offBedtime))
+                put("currentStreakStartTimeMillis", settings.currentStreakStartTimeMillis)
+                put("journeyStartDate", settings.journeyStartDate)
+            })
+
+            put("dailySteps", JSONArray().apply {
+                steps.forEach { item ->
+                    put(JSONObject().apply {
+                        put("date", item.date)
+                        put("steps", item.steps)
+                        put("goal", item.goal)
+                        put("lastUpdatedMillis", item.lastUpdatedMillis)
+                    })
+                }
+            })
+
+            put("sleepSessions", JSONArray().apply {
+                sleeps.forEach { item ->
+                    put(JSONObject().apply {
+                        put("startTimeMillis", item.startTimeMillis)
+                        put("endTimeMillis", item.endTimeMillis)
+                        put("durationMinutes", item.durationMinutes)
+                        put("isManual", item.isManual)
+                        put("shiftContext", item.shiftContext)
+                        put("note", item.note)
+                    })
+                }
+            })
+
+            put("shiftSchedules", JSONArray().apply {
+                shifts.forEach { item ->
+                    put(JSONObject().apply {
+                        put("date", item.date)
+                        put("shiftType", item.shiftType)
+                    })
+                }
+            })
+
+            put("disciplineStreaks", JSONArray().apply {
+                streaks.forEach { item ->
+                    put(JSONObject().apply {
+                        put("startTimeMillis", item.startTimeMillis)
+                        put("endTimeMillis", item.endTimeMillis)
+                        put("durationMillis", item.durationMillis)
+                        put("note", item.note)
+                    })
+                }
+            })
+        }
+
+        return root.toString(2)
+    }
+
+    suspend fun importFromJsonString(jsonText: String): BackupRestoreSummary {
+        val root = JSONObject(jsonText)
+        if (root.optString("app") != "ShiftHealth") {
+            throw IllegalArgumentException("Not a valid ShiftHealth backup file")
+        }
+
+        val currentDefaults = UserSettings()
+        val settingsObj = root.optJSONObject("settings")
+        val restoredSettings = if (settingsObj != null) {
+            UserSettings(
+                stepGoal = settingsObj.optInt("stepGoal", currentDefaults.stepGoal),
+                sleepThresholdMinutes = settingsObj.optInt(
+                    "sleepThresholdMinutes",
+                    currentDefaults.sleepThresholdMinutes
+                ),
+                autoRotateEnabled = settingsObj.optBoolean("autoRotateEnabled", false),
+                rotationAnchorDate = settingsObj.optString("rotationAnchorDate", LocalDate.now().toString()),
+                rotationAnchorShift = ShiftType.fromCode(settingsObj.optString("rotationAnchorShift", "K1")),
+                rotationDaysPerShift = settingsObj.optInt("rotationDaysPerShift", 3),
+                k1Bedtime = jsonToBedtime(settingsObj.optJSONObject("k1Bedtime"), currentDefaults.k1Bedtime),
+                k2Bedtime = jsonToBedtime(settingsObj.optJSONObject("k2Bedtime"), currentDefaults.k2Bedtime),
+                k3Bedtime = jsonToBedtime(settingsObj.optJSONObject("k3Bedtime"), currentDefaults.k3Bedtime),
+                offBedtime = jsonToBedtime(settingsObj.optJSONObject("offBedtime"), currentDefaults.offBedtime),
+                currentStreakStartTimeMillis = settingsObj.optLong("currentStreakStartTimeMillis", -1L),
+                journeyStartDate = settingsObj.optString("journeyStartDate", "2023-04-18")
+            )
+        } else {
+            currentDefaults
+        }
+
+        val stepsList = mutableListOf<DailyStepsEntity>()
+        val stepsArray = root.optJSONArray("dailySteps")
+        if (stepsArray != null) {
+            for (i in 0 until stepsArray.length()) {
+                val obj = stepsArray.getJSONObject(i)
+                stepsList.add(
+                    DailyStepsEntity(
+                        date = obj.getString("date"),
+                        steps = obj.optInt("steps", 0).coerceAtLeast(0),
+                        goal = obj.optInt("goal", restoredSettings.stepGoal),
+                        lastUpdatedMillis = obj.optLong("lastUpdatedMillis", System.currentTimeMillis())
+                    )
+                )
+            }
+        }
+
+        val sleepsList = mutableListOf<SleepSessionEntity>()
+        val sleepsArray = root.optJSONArray("sleepSessions")
+        if (sleepsArray != null) {
+            for (i in 0 until sleepsArray.length()) {
+                val obj = sleepsArray.getJSONObject(i)
+                val start = obj.getLong("startTimeMillis")
+                val end = obj.getLong("endTimeMillis")
+                if (end > start) {
+                    sleepsList.add(
+                        SleepSessionEntity(
+                            id = 0L,
+                            startTimeMillis = start,
+                            endTimeMillis = end,
+                            durationMinutes = obj.optInt(
+                                "durationMinutes",
+                                ((end - start) / 60_000L).toInt().coerceAtLeast(1)
+                            ),
+                            isManual = obj.optBoolean("isManual", false),
+                            shiftContext = obj.optString("shiftContext", "K1"),
+                            note = obj.optString("note", "")
+                        )
+                    )
+                }
+            }
+        }
+
+        val shiftsList = mutableListOf<ShiftScheduleEntity>()
+        val shiftsArray = root.optJSONArray("shiftSchedules")
+        if (shiftsArray != null) {
+            for (i in 0 until shiftsArray.length()) {
+                val obj = shiftsArray.getJSONObject(i)
+                shiftsList.add(
+                    ShiftScheduleEntity(
+                        date = obj.getString("date"),
+                        shiftType = ShiftType.fromCode(obj.optString("shiftType", "K1")).code
+                    )
+                )
+            }
+        }
+
+        val streaksList = mutableListOf<DisciplineStreakEntity>()
+        val streaksArray = root.optJSONArray("disciplineStreaks")
+        if (streaksArray != null) {
+            for (i in 0 until streaksArray.length()) {
+                val obj = streaksArray.getJSONObject(i)
+                val start = obj.getLong("startTimeMillis")
+                val end = obj.getLong("endTimeMillis")
+                if (end >= start) {
+                    streaksList.add(
+                        DisciplineStreakEntity(
+                            id = 0L,
+                            startTimeMillis = start,
+                            endTimeMillis = end,
+                            durationMillis = obj.optLong("durationMillis", end - start).coerceAtLeast(0L),
+                            note = obj.optString("note", "")
+                        )
+                    )
+                }
+            }
+        }
+
+        repository.replaceAllDataFromBackup(
+            settings = restoredSettings,
+            steps = stepsList,
+            sleeps = sleepsList,
+            shifts = shiftsList,
+            streaks = streaksList
+        )
+
+        return BackupRestoreSummary(
+            stepDaysCount = stepsList.size,
+            sleepSessionsCount = sleepsList.size,
+            disciplineStreaksCount = streaksList.size
+        )
+    }
+
+    private fun bedtimeToJson(config: BedtimeConfig): JSONObject {
+        return JSONObject().apply {
+            put("enabled", config.enabled)
+            put("hour", config.hour)
+            put("minute", config.minute)
+        }
+    }
+
+    private fun jsonToBedtime(obj: JSONObject?, fallback: BedtimeConfig): BedtimeConfig {
+        if (obj == null) return fallback
+        return BedtimeConfig(
+            enabled = obj.optBoolean("enabled", fallback.enabled),
+            hour = obj.optInt("hour", fallback.hour),
+            minute = obj.optInt("minute", fallback.minute)
+        )
+    }
+}

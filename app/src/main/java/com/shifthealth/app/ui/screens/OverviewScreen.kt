@@ -37,8 +37,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.shifthealth.app.R
 import com.shifthealth.app.model.ShiftType
 import com.shifthealth.app.ui.ShiftHealthUiState
 import com.shifthealth.app.ui.components.StepProgressRing
@@ -62,6 +65,7 @@ fun OverviewScreen(
     onOpenStatistics: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
     val today = uiState.todayDate
     val tomorrow = today.plusDays(1)
     val estimatedKm = String.format(Locale.US, "%.2f", uiState.todaySteps * 0.00075)
@@ -72,7 +76,6 @@ fun OverviewScreen(
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        // Header
         item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -81,12 +84,16 @@ fun OverviewScreen(
             ) {
                 Column {
                     Text(
-                        text = "ShiftHealth",
+                        text = stringResource(R.string.app_name),
                         style = MaterialTheme.typography.headlineMedium,
                         color = MaterialTheme.colorScheme.onBackground
                     )
                     Text(
-                        text = "Hôm nay, ${TimeFormatters.shortDayOfWeek(today)} ${TimeFormatters.formatDateFull(today)}",
+                        text = stringResource(
+                            R.string.overview_today_header,
+                            TimeFormatters.shortDayOfWeek(context, today),
+                            TimeFormatters.formatDateFull(today)
+                        ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = TextSecondary
                     )
@@ -95,7 +102,6 @@ fun OverviewScreen(
             }
         }
 
-        // Permission warning banner if any critical permission is missing
         if (!uiState.permissions.allCorePermissionsGranted) {
             item {
                 Card(
@@ -120,25 +126,24 @@ fun OverviewScreen(
                         Spacer(modifier = Modifier.width(12.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Chưa cấp đủ quyền chạy nền",
+                                text = stringResource(R.string.overview_perm_banner_title),
                                 style = MaterialTheme.typography.titleSmall,
                                 color = AmberWarning
                             )
                             Text(
-                                text = "Cấp quyền cảm biến, báo thức & pin để chạy ổn định trên HyperOS.",
+                                text = stringResource(R.string.overview_perm_banner_body),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                         }
                         TextButton(onClick = onOpenSettingsPermissions) {
-                            Text("Kiểm tra", color = AmberWarning)
+                            Text(stringResource(R.string.action_check), color = AmberWarning)
                         }
                     }
                 }
             }
         }
 
-        // Step Progress Card
         item {
             Card(
                 colors = CardDefaults.cardColors(containerColor = SurfaceDark),
@@ -162,7 +167,7 @@ fun OverviewScreen(
                             modifier = Modifier.size(18.dp)
                         )
                         Text(
-                            text = "Bước chân hôm nay",
+                            text = stringResource(R.string.overview_steps_title),
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -181,14 +186,20 @@ fun OverviewScreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceEvenly
                     ) {
-                        MiniMetric(label = "Quãng đường ước tính", value = "$estimatedKm km")
-                        MiniMetric(label = "Tiêu hao ước tính", value = "$estimatedKcal kcal")
+                        MiniMetric(
+                            label = stringResource(R.string.overview_est_distance),
+                            value = "$estimatedKm km"
+                        )
+                        MiniMetric(
+                            label = stringResource(R.string.overview_est_calories),
+                            value = "$estimatedKcal kcal"
+                        )
                     }
 
                     if (!uiState.permissions.hasStepCounterSensor) {
                         Spacer(modifier = Modifier.height(10.dp))
                         Text(
-                            text = "Thiết bị này không có cảm biến đếm bước phần cứng.",
+                            text = stringResource(R.string.overview_no_step_sensor),
                             style = MaterialTheme.typography.bodySmall,
                             color = AmberWarning
                         )
@@ -197,7 +208,6 @@ fun OverviewScreen(
             }
         }
 
-        // Quick Shift Selector Card (Today & Tomorrow)
         item {
             Card(
                 colors = CardDefaults.cardColors(containerColor = SurfaceDark),
@@ -226,7 +236,7 @@ fun OverviewScreen(
                                 modifier = Modifier.size(20.dp)
                             )
                             Text(
-                                text = "Lịch làm việc nhanh",
+                                text = stringResource(R.string.overview_quick_shift_title),
                                 style = MaterialTheme.typography.titleMedium
                             )
                         }
@@ -235,7 +245,10 @@ fun OverviewScreen(
                             shape = RoundedCornerShape(8.dp)
                         ) {
                             Text(
-                                text = if (uiState.settings.autoRotateEnabled) "Tự xoay 3 ngày/ca" else "Chọn thủ công",
+                                text = stringResource(
+                                    if (uiState.settings.autoRotateEnabled) R.string.overview_mode_auto
+                                    else R.string.overview_mode_manual
+                                ),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = TextSecondary,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
@@ -244,13 +257,13 @@ fun OverviewScreen(
                     }
 
                     ShiftQuickPickerRow(
-                        title = "Hôm nay (${TimeFormatters.formatDateShort(today)})",
+                        title = stringResource(R.string.overview_shift_today, TimeFormatters.formatDateShort(today)),
                         selectedShift = uiState.todayShift,
                         onSelect = { shift -> onSelectShift(today, shift) }
                     )
 
                     ShiftQuickPickerRow(
-                        title = "Ngày mai (${TimeFormatters.formatDateShort(tomorrow)})",
+                        title = stringResource(R.string.overview_shift_tomorrow, TimeFormatters.formatDateShort(tomorrow)),
                         selectedShift = uiState.tomorrowShift,
                         onSelect = { shift -> onSelectShift(tomorrow, shift) }
                     )
@@ -258,7 +271,6 @@ fun OverviewScreen(
             }
         }
 
-        // Latest Sleep Card
         item {
             val latestSleep = uiState.latestSleep
             Card(
@@ -288,12 +300,12 @@ fun OverviewScreen(
                                 modifier = Modifier.size(20.dp)
                             )
                             Text(
-                                text = "Giấc ngủ gần nhất",
+                                text = stringResource(R.string.overview_latest_sleep_title),
                                 style = MaterialTheme.typography.titleMedium
                             )
                         }
                         TextButton(onClick = onOpenStatistics) {
-                            Text("Chi tiết")
+                            Text(stringResource(R.string.action_detail))
                         }
                     }
 
@@ -306,7 +318,7 @@ fun OverviewScreen(
                         ) {
                             Column {
                                 Text(
-                                    text = TimeFormatters.formatDuration(latestSleep.durationMinutes),
+                                    text = TimeFormatters.formatDuration(context, latestSleep.durationMinutes),
                                     style = MaterialTheme.typography.headlineMedium,
                                     color = IndigoSleep
                                 )
@@ -322,8 +334,10 @@ fun OverviewScreen(
                         }
                     } else {
                         Text(
-                            text = "Chưa ghi nhận giấc ngủ nào. Khi bạn tắt màn hình từ " +
-                                "${TimeFormatters.formatDuration(uiState.settings.sleepThresholdMinutes)} trở lên ngoài giờ làm việc, ứng dụng sẽ tự động ghi nhận.",
+                            text = stringResource(
+                                R.string.overview_no_sleep_yet,
+                                TimeFormatters.formatDuration(context, uiState.settings.sleepThresholdMinutes)
+                            ),
                             style = MaterialTheme.typography.bodyMedium,
                             color = TextSecondary
                         )
@@ -332,7 +346,6 @@ fun OverviewScreen(
             }
         }
 
-        // Next Bedtime Reminder Card
         item {
             val nextBedtime = uiState.nextBedtime
             Card(
@@ -363,24 +376,24 @@ fun OverviewScreen(
                     Spacer(modifier = Modifier.width(14.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Nhắc đi ngủ kế tiếp",
+                            text = stringResource(R.string.overview_next_bedtime_title),
                             style = MaterialTheme.typography.labelLarge,
                             color = TextSecondary
                         )
                         if (nextBedtime != null) {
                             Text(
-                                text = TimeFormatters.formatRelativeDayLabel(nextBedtime.triggerAt, today),
+                                text = TimeFormatters.formatRelativeDayLabel(context, nextBedtime.triggerAt, today),
                                 style = MaterialTheme.typography.titleLarge,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                text = "${nextBedtime.reason} (${nextBedtime.shiftType.shortLabel})",
+                                text = "${stringResource(nextBedtime.shiftType.bedtimeDescRes)} (${stringResource(nextBedtime.shiftType.shortLabelRes)})",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = shiftColor(nextBedtime.shiftType)
                             )
                         } else {
                             Text(
-                                text = "Đang tắt tất cả lịch nhắc",
+                                text = stringResource(R.string.overview_all_reminders_off),
                                 style = MaterialTheme.typography.titleMedium,
                                 color = TextSecondary
                             )
@@ -390,7 +403,10 @@ fun OverviewScreen(
                         onClick = onOpenSettingsPermissions,
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                     ) {
-                        Text("Chỉnh giờ", style = MaterialTheme.typography.labelMedium)
+                        Text(
+                            stringResource(R.string.overview_adjust_time),
+                            style = MaterialTheme.typography.labelMedium
+                        )
                     }
                 }
             }
@@ -435,7 +451,7 @@ private fun ShiftQuickPickerRow(
                 color = MaterialTheme.colorScheme.onSurface
             )
             Text(
-                text = selectedShift.timeRange,
+                text = stringResource(selectedShift.timeRangeRes),
                 style = MaterialTheme.typography.labelMedium,
                 color = shiftColor(selectedShift)
             )
@@ -456,7 +472,7 @@ private fun ShiftQuickPickerRow(
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                text = shift.shortLabel,
+                                text = stringResource(shift.shortLabelRes),
                                 style = MaterialTheme.typography.labelLarge
                             )
                         }
@@ -494,7 +510,7 @@ fun ShiftBadgePill(
         modifier = modifier
     ) {
         Text(
-            text = shift.fullLabel,
+            text = stringResource(shift.fullLabelRes),
             style = MaterialTheme.typography.labelMedium,
             color = accent,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)

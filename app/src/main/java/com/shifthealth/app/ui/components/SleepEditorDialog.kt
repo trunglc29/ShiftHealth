@@ -31,14 +31,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.shifthealth.app.R
 import com.shifthealth.app.data.local.SleepSessionEntity
 import com.shifthealth.app.model.ShiftType
 import com.shifthealth.app.ui.theme.RoseError
 import com.shifthealth.app.ui.theme.TextSecondary
 import com.shifthealth.app.util.TimeFormatters
 import java.time.Instant
-import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZoneOffset
@@ -51,6 +53,7 @@ fun SleepEditorDialog(
     onDismiss: () -> Unit,
     onSave: (startMillis: Long, endMillis: Long, shift: ShiftType, note: String) -> Unit
 ) {
+    val context = LocalContext.current
     val zone = remember { ZoneId.systemDefault() }
     val initialEndZdt = remember(initialSession) {
         if (initialSession != null) {
@@ -98,7 +101,10 @@ fun SleepEditorDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                text = if (initialSession == null) "Thêm giấc ngủ thủ công" else "Chỉnh sửa giấc ngủ",
+                text = stringResource(
+                    if (initialSession == null) R.string.sleep_editor_add_title
+                    else R.string.sleep_editor_edit_title
+                ),
                 style = MaterialTheme.typography.titleLarge
             )
         },
@@ -108,7 +114,7 @@ fun SleepEditorDialog(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(
-                    text = "Thời điểm bắt đầu ngủ",
+                    text = stringResource(R.string.sleep_editor_start_label),
                     style = MaterialTheme.typography.labelLarge,
                     color = TextSecondary
                 )
@@ -131,7 +137,7 @@ fun SleepEditorDialog(
                 }
 
                 Text(
-                    text = "Thời điểm thức dậy",
+                    text = stringResource(R.string.sleep_editor_end_label),
                     style = MaterialTheme.typography.labelLarge,
                     color = TextSecondary
                 )
@@ -155,20 +161,23 @@ fun SleepEditorDialog(
 
                 if (isValid) {
                     Text(
-                        text = "Tổng thời gian ngủ: ${TimeFormatters.formatDuration(durationMinutes)}",
+                        text = stringResource(
+                            R.string.sleep_editor_total_duration,
+                            TimeFormatters.formatDuration(context, durationMinutes)
+                        ),
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.primary
                     )
                 } else {
                     Text(
-                        text = "Thời điểm thức dậy phải sau thời điểm bắt đầu (từ 15 phút đến 24 giờ).",
+                        text = stringResource(R.string.sleep_editor_invalid_range),
                         style = MaterialTheme.typography.bodySmall,
                         color = RoseError
                     )
                 }
 
                 Text(
-                    text = "Ngữ cảnh ca làm",
+                    text = stringResource(R.string.sleep_editor_shift_context),
                     style = MaterialTheme.typography.labelLarge,
                     color = TextSecondary
                 )
@@ -180,7 +189,7 @@ fun SleepEditorDialog(
                         FilterChip(
                             selected = selectedShift == shift,
                             onClick = { selectedShift = shift },
-                            label = { Text(shift.shortLabel) }
+                            label = { Text(stringResource(shift.shortLabelRes)) }
                         )
                     }
                 }
@@ -188,8 +197,8 @@ fun SleepEditorDialog(
                 OutlinedTextField(
                     value = note,
                     onValueChange = { note = it },
-                    label = { Text("Ghi chú (tùy chọn)") },
-                    placeholder = { Text("Ví dụ: Ngủ bù sau ca đêm") },
+                    label = { Text(stringResource(R.string.sleep_editor_note_label)) },
+                    placeholder = { Text(stringResource(R.string.sleep_editor_note_placeholder)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -200,12 +209,12 @@ fun SleepEditorDialog(
                 enabled = isValid,
                 onClick = { onSave(startMillis, endMillis, selectedShift, note) }
             ) {
-                Text("Lưu")
+                Text(stringResource(R.string.action_save))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Hủy")
+                Text(stringResource(R.string.action_cancel))
             }
         }
     )
@@ -222,10 +231,10 @@ fun SleepEditorDialog(
                         startDate = Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()
                     }
                     showStartDatePicker = false
-                }) { Text("Chọn") }
+                }) { Text(stringResource(R.string.action_select)) }
             },
             dismissButton = {
-                TextButton(onClick = { showStartDatePicker = false }) { Text("Hủy") }
+                TextButton(onClick = { showStartDatePicker = false }) { Text(stringResource(R.string.action_cancel)) }
             }
         ) {
             DatePicker(state = state)
@@ -244,10 +253,10 @@ fun SleepEditorDialog(
                         endDate = Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()
                     }
                     showEndDatePicker = false
-                }) { Text("Chọn") }
+                }) { Text(stringResource(R.string.action_select)) }
             },
             dismissButton = {
-                TextButton(onClick = { showEndDatePicker = false }) { Text("Hủy") }
+                TextButton(onClick = { showEndDatePicker = false }) { Text(stringResource(R.string.action_cancel)) }
             }
         ) {
             DatePicker(state = state)
@@ -256,7 +265,7 @@ fun SleepEditorDialog(
 
     if (showStartTimePicker) {
         SimpleTimePickerDialog(
-            title = "Chọn giờ bắt đầu ngủ",
+            title = stringResource(R.string.sleep_editor_pick_start_time),
             initialHour = startHour,
             initialMinute = startMinute,
             onDismiss = { showStartTimePicker = false },
@@ -270,7 +279,7 @@ fun SleepEditorDialog(
 
     if (showEndTimePicker) {
         SimpleTimePickerDialog(
-            title = "Chọn giờ thức dậy",
+            title = stringResource(R.string.sleep_editor_pick_end_time),
             initialHour = endHour,
             initialMinute = endMinute,
             onDismiss = { showEndTimePicker = false },
@@ -309,12 +318,12 @@ fun SimpleTimePickerDialog(
         },
         confirmButton = {
             TextButton(onClick = { onConfirm(state.hour, state.minute) }) {
-                Text("Đồng ý")
+                Text(stringResource(R.string.action_confirm))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Hủy")
+                Text(stringResource(R.string.action_cancel))
             }
         }
     )

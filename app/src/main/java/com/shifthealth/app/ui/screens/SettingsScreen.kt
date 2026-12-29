@@ -23,12 +23,16 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.Autorenew
+import androidx.compose.material.icons.rounded.Backup
 import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.DirectionsWalk
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.ErrorOutline
+import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Security
+import androidx.compose.material.icons.rounded.Upload
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
@@ -52,7 +56,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.shifthealth.app.R
+import com.shifthealth.app.model.BackupRestoreSummary
 import com.shifthealth.app.model.BedtimeConfig
 import com.shifthealth.app.model.ShiftType
 import com.shifthealth.app.ui.ShiftHealthUiState
@@ -61,14 +68,19 @@ import com.shifthealth.app.ui.theme.AmberWarning
 import com.shifthealth.app.ui.theme.EmeraldSuccess
 import com.shifthealth.app.ui.theme.IndigoSleep
 import com.shifthealth.app.ui.theme.OutlineDark
+import com.shifthealth.app.ui.theme.RoseError
 import com.shifthealth.app.ui.theme.SkyPrimary
 import com.shifthealth.app.ui.theme.SurfaceDark
 import com.shifthealth.app.ui.theme.SurfaceElevated
 import com.shifthealth.app.ui.theme.TextSecondary
 import com.shifthealth.app.ui.theme.shiftColor
+import com.shifthealth.app.util.AppLanguage
+import com.shifthealth.app.util.LocaleHelper
 import com.shifthealth.app.util.PermissionHelper
 import com.shifthealth.app.util.TimeFormatters
 import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 import kotlin.math.roundToInt
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -80,16 +92,21 @@ fun SettingsScreen(
     onUpdateAutoRotation: (enabled: Boolean, anchorDate: LocalDate, anchorShift: ShiftType) -> Unit,
     onUpdateBedtime: (ShiftType, BedtimeConfig) -> Unit,
     onPermissionsChanged: () -> Unit,
+    onExportBackup: ((Result<String>) -> Unit) -> Unit,
+    onImportBackup: (String, (Result<BackupRestoreSummary>) -> Unit) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
     val settings = uiState.settings
     val permissions = uiState.permissions
+    val currentLanguage = LocaleHelper.getCurrentLanguage(context)
 
     var stepSliderValue by remember(settings.stepGoal) {
         mutableFloatStateOf(settings.stepGoal.toFloat())
     }
     var editingBedtimeShift by remember { mutableStateOf<ShiftType?>(null) }
+    var backupStatusText by remember { mutableStateOf<String?>(null) }
+    var backupStatusIsError by remember { mutableStateOf(false) }
 
     val activityPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
@@ -109,6 +126,74 @@ fun SettingsScreen(
         }
     }
 
+    val exportBackupLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        if (uri != null) {
+            onExportBackup { result ->
+                result.onSuccess { json ->
+                    runCatching {
+                        context.contentResolver.openOutputStream(uri)?.use { out ->
+                            out.write(json.toByteArray(Charsets.UTF_8))
+                        } ?: error("Output stream unavailable")
+                    }.onSuccess {
+                        backupStatusIsError = false
+                        backupStatusText = context.getString(R.string.backup_export_success)
+                    }.onFailure { err ->
+                        backupStatusIsError = true
+                        backupStatusText = context.getString(
+                            R.string.backup_export_error,
+                            err.localizedMessage ?: "IO Error"
+                        )
+                    }
+                }.onFailure { err ->
+                    backupStatusIsError = true
+                    backupStatusText = context.getString(
+                        R.string.backup_export_error,
+                        err.localizedMessage ?: "Error"
+                    )
+                }
+            }
+        }
+    }
+
+    val importBackupLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            val readResult = runCatching {
+                context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use {
+                    it.readText()
+                } ?: error("Input stream unavailable")
+            }
+            readResult.onSuccess { jsonText ->
+                onImportBackup(jsonText) { importResult ->
+                    importResult.onSuccess { summary ->
+                        backupStatusIsError = false
+                        backupStatusText = context.getString(
+                            R.string.backup_import_success,
+                            summary.stepDaysCount,
+                            summary.sleepSessionsCount,
+                            summary.disciplineStreaksCount
+                        )
+                    }.onFailure { err ->
+                        backupStatusIsError = true
+                        backupStatusText = context.getString(
+                            R.string.backup_import_error,
+                            err.localizedMessage ?: "JSON Error"
+                        )
+                    }
+                }
+            }.onFailure { err ->
+                backupStatusIsError = true
+                backupStatusText = context.getString(
+                    R.string.backup_import_error,
+                    err.localizedMessage ?: "IO Error"
+                )
+            }
+        }
+    }
+
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
@@ -116,10 +201,67 @@ fun SettingsScreen(
     ) {
         item {
             Text(
-                text = "Cài đặt",
+                text = stringResource(R.string.settings_title),
                 style = MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.colorScheme.onBackground
             )
+        }
+
+        // 0. Language Selector Card (VI / EN / ZH)
+        item {
+            Card(
+                colors = CardDefaults.cardColors(containerColor = SurfaceDark),
+                border = BorderStroke(1.dp, OutlineDark.copy(alpha = 0.7f)),
+                shape = RoundedCornerShape(20.dp)
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Language,
+                            contentDescription = null,
+                            tint = SkyPrimary,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Column {
+                            Text(
+                                text = stringResource(R.string.settings_language_title),
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                            Text(
+                                text = stringResource(R.string.settings_language_subtitle),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = TextSecondary
+                            )
+                        }
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        AppLanguage.entries.forEach { lang ->
+                            val selected = currentLanguage == lang
+                            FilterChip(
+                                selected = selected,
+                                onClick = {
+                                    LocaleHelper.setAppLanguage(lang)
+                                    onPermissionsChanged()
+                                },
+                                label = { Text(lang.nativeName, maxLines = 1) },
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                    }
+                }
+            }
         }
 
         // 1. Step Goal Card
@@ -150,10 +292,16 @@ fun SettingsScreen(
                                 tint = SkyPrimary,
                                 modifier = Modifier.size(20.dp)
                             )
-                            Text("Mục tiêu bước chân / ngày", style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                stringResource(R.string.settings_step_goal_title),
+                                style = MaterialTheme.typography.titleMedium
+                            )
                         }
                         Text(
-                            text = "${TimeFormatters.formatNumber(stepSliderValue.roundToInt())} bước",
+                            text = stringResource(
+                                R.string.settings_step_goal_value,
+                                TimeFormatters.formatNumber(stepSliderValue.roundToInt())
+                            ),
                             style = MaterialTheme.typography.titleSmall,
                             color = SkyPrimary
                         )
@@ -215,10 +363,13 @@ fun SettingsScreen(
                             tint = IndigoSleep,
                             modifier = Modifier.size(20.dp)
                         )
-                        Text("Ngưỡng nhận diện giấc ngủ", style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            stringResource(R.string.settings_sleep_threshold_title),
+                            style = MaterialTheme.typography.titleMedium
+                        )
                     }
                     Text(
-                        text = "Tắt màn hình liên tục tối thiểu bao lâu (ngoài giờ ca làm việc) sẽ được tính là một giấc ngủ:",
+                        text = stringResource(R.string.settings_sleep_threshold_desc),
                         style = MaterialTheme.typography.bodySmall,
                         color = TextSecondary
                     )
@@ -230,7 +381,7 @@ fun SettingsScreen(
                             FilterChip(
                                 selected = settings.sleepThresholdMinutes == mins,
                                 onClick = { onUpdateSleepThreshold(mins) },
-                                label = { Text(TimeFormatters.formatDuration(mins)) }
+                                label = { Text(TimeFormatters.formatDuration(context, mins)) }
                             )
                         }
                     }
@@ -268,9 +419,12 @@ fun SettingsScreen(
                                 modifier = Modifier.size(20.dp)
                             )
                             Column {
-                                Text("Tự động xoay vòng ca", style = MaterialTheme.typography.titleMedium)
                                 Text(
-                                    text = "Xoay 3 ngày/ca (k1 → k2 → k3)",
+                                    stringResource(R.string.settings_auto_rotate_title),
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+                                Text(
+                                    text = stringResource(R.string.settings_auto_rotate_subtitle),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = TextSecondary
                                 )
@@ -291,7 +445,7 @@ fun SettingsScreen(
 
                     if (settings.autoRotateEnabled) {
                         Text(
-                            text = "Bắt đầu chu kỳ 3 ngày từ hôm nay với ca:",
+                            text = stringResource(R.string.settings_auto_rotate_start_label),
                             style = MaterialTheme.typography.bodySmall,
                             color = TextSecondary
                         )
@@ -307,7 +461,7 @@ fun SettingsScreen(
                                     onClick = {
                                         onUpdateAutoRotation(true, uiState.todayDate, shift)
                                     },
-                                    label = { Text(shift.fullLabel) },
+                                    label = { Text(stringResource(shift.fullLabelRes)) },
                                     colors = FilterChipDefaults.filterChipColors(
                                         selectedContainerColor = accent.copy(alpha = 0.2f),
                                         selectedLabelColor = accent
@@ -317,9 +471,8 @@ fun SettingsScreen(
                             }
                         }
 
-                        // Preview next 7 days
                         Text(
-                            text = "Dự kiến 7 ngày tới (vẫn có thể đổi tay ngày Nghỉ ở Tổng quan):",
+                            text = stringResource(R.string.settings_auto_rotate_preview),
                             style = MaterialTheme.typography.labelSmall,
                             color = TextSecondary
                         )
@@ -340,12 +493,12 @@ fun SettingsScreen(
                                         horizontalAlignment = Alignment.CenterHorizontally
                                     ) {
                                         Text(
-                                            text = TimeFormatters.shortDayOfWeek(date),
+                                            text = TimeFormatters.shortDayOfWeek(context, date),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = TextSecondary
                                         )
                                         Text(
-                                            text = shift.shortLabel,
+                                            text = stringResource(shift.shortLabelRes),
                                             style = MaterialTheme.typography.labelMedium,
                                             color = accent
                                         )
@@ -381,7 +534,10 @@ fun SettingsScreen(
                             tint = SkyPrimary,
                             modifier = Modifier.size(20.dp)
                         )
-                        Text("Giờ nhắc đi ngủ theo từng ca", style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            stringResource(R.string.settings_bedtime_title),
+                            style = MaterialTheme.typography.titleMedium
+                        )
                     }
 
                     ShiftType.entries.forEachIndexed { index, shift ->
@@ -402,7 +558,97 @@ fun SettingsScreen(
             }
         }
 
-        // 5. Permission Checklist & Xiaomi/HyperOS Optimization Guide
+        // 5. Full JSON Backup & Restore Card
+        item {
+            Card(
+                colors = CardDefaults.cardColors(containerColor = SurfaceDark),
+                border = BorderStroke(1.dp, OutlineDark.copy(alpha = 0.7f)),
+                shape = RoundedCornerShape(20.dp)
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Backup,
+                            contentDescription = null,
+                            tint = EmeraldSuccess,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Text(
+                            text = stringResource(R.string.settings_backup_title),
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                    }
+
+                    Text(
+                        text = stringResource(R.string.settings_backup_desc),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = TextSecondary
+                    )
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        FilledTonalButton(
+                            onClick = {
+                                val stamp = LocalDateTime.now()
+                                    .format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmm"))
+                                exportBackupLauncher.launch("ShiftHealth_Backup_$stamp.json")
+                            },
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Icon(Icons.Rounded.Download, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                stringResource(R.string.settings_export_json),
+                                style = MaterialTheme.typography.labelMedium
+                            )
+                        }
+
+                        OutlinedButton(
+                            onClick = {
+                                importBackupLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
+                            },
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Icon(Icons.Rounded.Upload, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                stringResource(R.string.settings_import_json),
+                                style = MaterialTheme.typography.labelMedium
+                            )
+                        }
+                    }
+
+                    backupStatusText?.let { msg ->
+                        val color = if (backupStatusIsError) RoseError else EmeraldSuccess
+                        Surface(
+                            color = color.copy(alpha = 0.12f),
+                            border = BorderStroke(1.dp, color.copy(alpha = 0.5f)),
+                            shape = RoundedCornerShape(10.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = msg,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = color,
+                                modifier = Modifier.padding(10.dp)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // 6. Permission Checklist & Xiaomi/HyperOS Optimization Guide
         item {
             Card(
                 colors = CardDefaults.cardColors(containerColor = SurfaceDark),
@@ -426,9 +672,12 @@ fun SettingsScreen(
                             modifier = Modifier.size(22.dp)
                         )
                         Column {
-                            Text("Kiểm tra quyền hoạt động", style = MaterialTheme.typography.titleMedium)
                             Text(
-                                text = "Bắt buộc để đếm bước & nhắc ngủ chuẩn xác trên Android 14 / HyperOS",
+                                stringResource(R.string.settings_permissions_title),
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                            Text(
+                                text = stringResource(R.string.settings_permissions_subtitle),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = TextSecondary
                             )
@@ -436,8 +685,8 @@ fun SettingsScreen(
                     }
 
                     PermissionStatusRow(
-                        title = "Hoạt động thể chất",
-                        subtitle = "Đọc cảm biến đếm bước chân phần cứng (không dùng GPS)",
+                        title = stringResource(R.string.perm_activity_title),
+                        subtitle = stringResource(R.string.perm_activity_desc),
                         granted = permissions.activityRecognitionGranted,
                         onFix = {
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -451,8 +700,8 @@ fun SettingsScreen(
                     HorizontalDivider(color = OutlineDark.copy(alpha = 0.4f))
 
                     PermissionStatusRow(
-                        title = "Quyền Thông báo",
-                        subtitle = "Hiển thị thanh bước chân cố định & chuông nhắc đi ngủ",
+                        title = stringResource(R.string.perm_notif_title),
+                        subtitle = stringResource(R.string.perm_notif_desc),
                         granted = permissions.postNotificationsGranted,
                         onFix = {
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -466,8 +715,8 @@ fun SettingsScreen(
                     HorizontalDivider(color = OutlineDark.copy(alpha = 0.4f))
 
                     PermissionStatusRow(
-                        title = "Báo thức chính xác",
-                        subtitle = "Nhắc đi ngủ đúng phút kể cả khi máy ở chế độ ngủ sâu (Doze)",
+                        title = stringResource(R.string.perm_exact_alarm_title),
+                        subtitle = stringResource(R.string.perm_exact_alarm_desc),
                         granted = permissions.exactAlarmGranted,
                         onFix = { PermissionHelper.openExactAlarmSettings(context) }
                     )
@@ -475,13 +724,12 @@ fun SettingsScreen(
                     HorizontalDivider(color = OutlineDark.copy(alpha = 0.4f))
 
                     PermissionStatusRow(
-                        title = "Bỏ tối ưu hóa pin",
-                        subtitle = "Ngăn hệ thống đóng dịch vụ đếm bước và nhận diện giấc ngủ",
+                        title = stringResource(R.string.perm_battery_title),
+                        subtitle = stringResource(R.string.perm_battery_desc),
                         granted = permissions.ignoringBatteryOptimizations,
                         onFix = { PermissionHelper.openBatteryOptimizationSettings(context) }
                     )
 
-                    // HyperOS / Xiaomi dedicated reminder box
                     Surface(
                         color = SkyPrimary.copy(alpha = 0.08f),
                         border = BorderStroke(1.dp, SkyPrimary.copy(alpha = 0.35f)),
@@ -504,16 +752,14 @@ fun SettingsScreen(
                                     modifier = Modifier.size(20.dp)
                                 )
                                 Text(
-                                    text = "Thiết lập riêng cho Xiaomi / Redmi (HyperOS)",
+                                    text = stringResource(R.string.hyperos_guide_title),
                                     style = MaterialTheme.typography.titleSmall,
                                     color = SkyPrimary
                                 )
                             }
 
                             Text(
-                                text = "• Tự khởi chạy (Autostart): Bật cho ShiftHealth để ứng dụng tự khôi phục số bước và lịch nhắc sau khi khởi động lại máy.\n" +
-                                    "• Khóa đa nhiệm: Mở màn hình Ứng dụng gần đây → nhấn giữ thẻ ShiftHealth → chọn biểu tượng Ổ khóa để HyperOS không dọn khỏi bộ nhớ.\n" +
-                                    "• Tiết kiệm pin HyperOS: Vào Thông tin ứng dụng → Tiết kiệm pin → chọn \"Không hạn chế\".",
+                                text = stringResource(R.string.hyperos_guide_body),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
@@ -527,14 +773,20 @@ fun SettingsScreen(
                                     modifier = Modifier.weight(1f),
                                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp)
                                 ) {
-                                    Text("Mở Tự khởi chạy", style = MaterialTheme.typography.labelMedium)
+                                    Text(
+                                        stringResource(R.string.hyperos_open_autostart),
+                                        style = MaterialTheme.typography.labelMedium
+                                    )
                                 }
                                 OutlinedButton(
                                     onClick = { PermissionHelper.openAppDetailsSettings(context) },
                                     modifier = Modifier.weight(1f),
                                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp)
                                 ) {
-                                    Text("Thông tin ứng dụng", style = MaterialTheme.typography.labelMedium)
+                                    Text(
+                                        stringResource(R.string.hyperos_open_app_info),
+                                        style = MaterialTheme.typography.labelMedium
+                                    )
                                 }
                             }
                         }
@@ -549,7 +801,7 @@ fun SettingsScreen(
     editingBedtimeShift?.let { shift ->
         val current = settings.bedtimeFor(shift)
         SimpleTimePickerDialog(
-            title = "Giờ nhắc ngủ • ${shift.fullLabel}",
+            title = stringResource(R.string.settings_bedtime_dialog_title, stringResource(shift.fullLabelRes)),
             initialHour = current.hour,
             initialMinute = current.minute,
             onDismiss = { editingBedtimeShift = null },
@@ -577,12 +829,12 @@ private fun BedtimeShiftRow(
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = shift.fullLabel,
+                text = stringResource(shift.fullLabelRes),
                 style = MaterialTheme.typography.titleSmall,
                 color = accent
             )
             Text(
-                text = shift.bedtimeDescription,
+                text = stringResource(shift.bedtimeDescRes),
                 style = MaterialTheme.typography.bodySmall,
                 color = TextSecondary
             )
@@ -638,7 +890,9 @@ private fun PermissionStatusRow(
                     shape = RoundedCornerShape(6.dp)
                 ) {
                     Text(
-                        text = if (granted) "Đã cấp" else "Chưa cấp",
+                        text = stringResource(
+                            if (granted) R.string.perm_status_granted else R.string.perm_status_missing
+                        ),
                         style = MaterialTheme.typography.labelSmall,
                         color = if (granted) EmeraldSuccess else AmberWarning,
                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
@@ -653,11 +907,11 @@ private fun PermissionStatusRow(
         }
         if (!granted) {
             TextButton(onClick = onFix) {
-                Text("Cấp ngay", color = SkyPrimary)
+                Text(stringResource(R.string.perm_action_grant), color = SkyPrimary)
             }
         } else {
             TextButton(onClick = onFix) {
-                Text("Mở", color = TextSecondary)
+                Text(stringResource(R.string.action_open), color = TextSecondary)
             }
         }
     }
