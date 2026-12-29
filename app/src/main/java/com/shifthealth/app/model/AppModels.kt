@@ -61,11 +61,8 @@ data class UserSettings(
 }
 
 data class StepSensorState(
-    val trackedDate: String = "",
-    val baseline: Float = -1f,
-    val carryOver: Int = 0,
-    val lastRawValue: Float = -1f,
-    val rebootPending: Boolean = false
+    val lastSensorDate: String = "",
+    val lastRawSensorSteps: Long = -1L
 )
 
 data class NextBedtimeInfo(

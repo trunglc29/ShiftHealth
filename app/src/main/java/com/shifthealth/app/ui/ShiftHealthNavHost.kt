@@ -39,6 +39,7 @@ import com.shifthealth.app.ui.screens.DisciplineScreen
 import com.shifthealth.app.ui.screens.OverviewScreen
 import com.shifthealth.app.ui.screens.SettingsScreen
 import com.shifthealth.app.ui.screens.StatisticsScreen
+import com.shifthealth.app.util.TimeFormatters
 
 private enum class ShiftHealthTab(
     val route: String,
@@ -139,6 +140,20 @@ fun ShiftHealthNavHost(
                     onSkipNextBedtime = {
                         viewModel.skipNextBedtimeFor6Hours()
                         val msg = context.getString(R.string.bedtime_sleep_now_snackbar)
+                        coroutineScope.launch {
+                            snackbarHostState.currentSnackbarData?.dismiss()
+                            snackbarHostState.showSnackbar(
+                                message = msg,
+                                duration = SnackbarDuration.Short
+                            )
+                        }
+                    },
+                    onUpdateTodaySteps = { newSteps ->
+                        viewModel.updateTodayStepsManually(newSteps)
+                        val msg = context.getString(
+                            R.string.steps_edit_saved_snackbar,
+                            TimeFormatters.formatNumber(newSteps)
+                        )
                         coroutineScope.launch {
                             snackbarHostState.currentSnackbarData?.dismiss()
                             snackbarHostState.showSnackbar(

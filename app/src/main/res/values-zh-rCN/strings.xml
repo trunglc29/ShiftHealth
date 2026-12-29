@@ -298,4 +298,13 @@
     <string name="bedtime_sleep_now_btn">马上睡觉</string>
     <string name="bedtime_sleep_now_snackbar">已取消本次就寝提醒，祝您安眠好梦！</string>
     <string name="bedtime_skipped_until_badge">已暂停提醒至 %1$s</string>
+
+    <!-- Edit / Reset Today Steps -->
+    <string name="steps_edit_title">修改今日步数</string>
+    <string name="steps_edit_desc">输入今天实际的步数，计步传感器将自动重新校准基准，并在此数值基础上继续准确累加。</string>
+    <string name="steps_edit_field_label">今日步数</string>
+    <string name="steps_edit_reset_zero">归零 (0)</string>
+    <string name="steps_edit_invalid">请输入有效整数（0 – 200,000）。</string>
+    <string name="steps_edit_saved_snackbar">已将今日步数更新为 %1$s 步。</string>
+    <string name="steps_edit_content_desc">修改今日步数</string>
 </resources>

@@ -298,4 +298,13 @@
     <string name="bedtime_sleep_now_btn">Sleep now</string>
     <string name="bedtime_sleep_now_snackbar">Bedtime reminder skipped for now. Have a restful sleep!</string>
     <string name="bedtime_skipped_until_badge">Reminder muted until %1$s</string>
+
+    <!-- Edit / Reset Today Steps -->
+    <string name="steps_edit_title">Edit Today\'s Steps</string>
+    <string name="steps_edit_desc">Enter your actual step count for today. The hardware sensor will automatically re-anchor and count forward accurately from this number.</string>
+    <string name="steps_edit_field_label">Today\'s steps</string>
+    <string name="steps_edit_reset_zero">Reset to 0</string>
+    <string name="steps_edit_invalid">Please enter a valid integer (0 – 200,000).</string>
+    <string name="steps_edit_saved_snackbar">Today\'s steps updated to %1$s.</string>
+    <string name="steps_edit_content_desc">Edit today\'s steps</string>
 </resources>

@@ -209,6 +209,8 @@ class BackupManager(
             shifts = shiftsList,
             streaks = streaksList
         )
+        // Always reset hardware step sensor anchor (-1L) after restore so old device steps are never added
+        repository.preferences.resetStepSensorAnchor()
 
         return BackupRestoreSummary(
             stepDaysCount = stepsList.size,

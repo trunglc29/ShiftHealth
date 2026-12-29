@@ -5,7 +5,6 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -52,11 +51,8 @@ class UserPreferencesRepository(private val context: Context) {
         val OFF_BEDTIME_HOUR = intPreferencesKey("off_bedtime_hour")
         val OFF_BEDTIME_MINUTE = intPreferencesKey("off_bedtime_minute")
 
-        val STEP_TRACKED_DATE = stringPreferencesKey("step_tracked_date")
-        val STEP_BASELINE = floatPreferencesKey("step_baseline")
-        val STEP_CARRY_OVER = intPreferencesKey("step_carry_over")
-        val STEP_LAST_RAW = floatPreferencesKey("step_last_raw")
-        val STEP_REBOOT_PENDING = booleanPreferencesKey("step_reboot_pending")
+        val LAST_SENSOR_DATE = stringPreferencesKey("last_sensor_date")
+        val LAST_RAW_SENSOR_STEPS = longPreferencesKey("last_raw_sensor_steps")
 
         val SCREEN_OFF_TIMESTAMP = longPreferencesKey("screen_off_timestamp")
 
@@ -246,27 +242,32 @@ class UserPreferencesRepository(private val context: Context) {
                 prefs[Keys.CURRENT_STREAK_START_TIME] = settings.currentStreakStartTimeMillis
             }
             prefs[Keys.JOURNEY_START_DATE] = settings.journeyStartDate
+
+            // Reset hardware step anchor on backup restore so cumulative sensor steps are never added
+            prefs[Keys.LAST_RAW_SENSOR_STEPS] = -1L
+            prefs[Keys.LAST_SENSOR_DATE] = ""
         }
     }
 
     suspend fun getStepSensorState(): StepSensorState {
         val prefs = context.shiftHealthDataStore.data.first()
         return StepSensorState(
-            trackedDate = prefs[Keys.STEP_TRACKED_DATE] ?: "",
-            baseline = prefs[Keys.STEP_BASELINE] ?: -1f,
-            carryOver = prefs[Keys.STEP_CARRY_OVER] ?: 0,
-            lastRawValue = prefs[Keys.STEP_LAST_RAW] ?: -1f,
-            rebootPending = prefs[Keys.STEP_REBOOT_PENDING] ?: false
+            lastSensorDate = prefs[Keys.LAST_SENSOR_DATE] ?: "",
+            lastRawSensorSteps = prefs[Keys.LAST_RAW_SENSOR_STEPS] ?: -1L
         )
     }
 
     suspend fun saveStepSensorState(state: StepSensorState) {
         context.shiftHealthDataStore.edit { prefs ->
-            prefs[Keys.STEP_TRACKED_DATE] = state.trackedDate
-            prefs[Keys.STEP_BASELINE] = state.baseline
-            prefs[Keys.STEP_CARRY_OVER] = state.carryOver.coerceAtLeast(0)
-            prefs[Keys.STEP_LAST_RAW] = state.lastRawValue
-            prefs[Keys.STEP_REBOOT_PENDING] = state.rebootPending
+            prefs[Keys.LAST_SENSOR_DATE] = state.lastSensorDate
+            prefs[Keys.LAST_RAW_SENSOR_STEPS] = state.lastRawSensorSteps
+        }
+    }
+
+    suspend fun resetStepSensorAnchor() {
+        context.shiftHealthDataStore.edit { prefs ->
+            prefs[Keys.LAST_RAW_SENSOR_STEPS] = -1L
+            prefs[Keys.LAST_SENSOR_DATE] = ""
         }
     }
 

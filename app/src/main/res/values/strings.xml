@@ -298,4 +298,13 @@
     <string name="bedtime_sleep_now_btn">Đi ngủ ngay</string>
     <string name="bedtime_sleep_now_snackbar">Đã tắt nhắc ngủ lần này. Chúc bạn ngủ ngon!</string>
     <string name="bedtime_skipped_until_badge">Đã tạm tắt nhắc đến %1$s</string>
+
+    <!-- Edit / Reset Today Steps -->
+    <string name="steps_edit_title">Chỉnh sửa bước chân hôm nay</string>
+    <string name="steps_edit_desc">Nhập lại số bước thực tế hôm nay. Cảm biến sẽ tự động neo lại mốc mới và đếm tiếp chính xác từ con số này.</string>
+    <string name="steps_edit_field_label">Số bước hôm nay</string>
+    <string name="steps_edit_reset_zero">Đặt về 0</string>
+    <string name="steps_edit_invalid">Vui lòng nhập số nguyên hợp lệ (0 – 200.000).</string>
+    <string name="steps_edit_saved_snackbar">Đã cập nhật bước chân hôm nay thành %1$s bước.</string>
+    <string name="steps_edit_content_desc">Chỉnh sửa bước chân hôm nay</string>
 </resources>

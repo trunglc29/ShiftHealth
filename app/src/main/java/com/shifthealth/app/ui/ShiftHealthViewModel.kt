@@ -206,6 +206,13 @@ class ShiftHealthViewModel(
         }
     }
 
+    fun updateTodayStepsManually(newSteps: Int) {
+        viewModelScope.launch {
+            container.stepCounterEngine.setManualStepsForToday(newSteps)
+            refreshTickFlow.value = System.currentTimeMillis()
+        }
+    }
+
     fun updateSleepThresholdMinutes(minutes: Int) {
         viewModelScope.launch {
             repository.updateSleepThresholdMinutes(minutes)
@@ -391,7 +398,11 @@ class ShiftHealthViewModel(
     ) {
         viewModelScope.launch {
             val result = withContext(Dispatchers.IO) {
-                runCatching { backupManager.importFromJsonString(jsonText) }
+                runCatching {
+                    val summary = backupManager.importFromJsonString(jsonText)
+                    container.stepCounterEngine.resetAnchorForRestore()
+                    summary
+                }
             }
             if (result.isSuccess) {
                 bedtimeScheduler.scheduleNextBedtimeAlarm()
