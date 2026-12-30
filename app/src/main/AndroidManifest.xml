@@ -71,5 +71,18 @@
             android:enabled="true"
             android:exported="false" />
 
+        <receiver
+            android:name=".widget.QuoteWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_quote_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.shifthealth.app.widget.ACTION_REFRESH_QUOTE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/quote_widget_info" />
+        </receiver>
+
     </application>
 </manifest>

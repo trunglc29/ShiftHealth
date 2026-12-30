@@ -16,6 +16,7 @@ import com.shifthealth.app.model.QuoteLanguageMode
 import com.shifthealth.app.model.ShiftType
 import com.shifthealth.app.model.ThemeMode
 import com.shifthealth.app.model.UserSettings
+import com.shifthealth.app.model.WidgetBackgroundStyle
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import java.time.LocalDate
@@ -35,6 +36,10 @@ class ShiftHealthRepository(
     }
 
     val allSleepSessionsFlow: Flow<List<SleepSessionEntity>> = sleepSessionDao.observeAll()
+
+    val confirmedSleepSessionsFlow: Flow<List<SleepSessionEntity>> = sleepSessionDao.observeConfirmed()
+
+    val pendingRestSessionsFlow: Flow<List<SleepSessionEntity>> = sleepSessionDao.observePending()
 
     val latestSleepSessionFlow: Flow<SleepSessionEntity?> = sleepSessionDao.observeLatest()
 
@@ -182,6 +187,30 @@ class ShiftHealthRepository(
 
     suspend fun updateBedtime(shift: ShiftType, config: BedtimeConfig) {
         preferences.updateBedtime(shift, config)
+    }
+
+    suspend fun updateBufferK3Bedtime(config: BedtimeConfig) {
+        preferences.updateBufferK3Bedtime(config)
+    }
+
+    suspend fun updateTightK2ToK1Bedtime(config: BedtimeConfig) {
+        preferences.updateTightK2ToK1Bedtime(config)
+    }
+
+    suspend fun updateGoodSleepNotificationEnabled(enabled: Boolean) {
+        preferences.updateGoodSleepNotificationEnabled(enabled)
+    }
+
+    suspend fun updateWidgetStyle(style: WidgetBackgroundStyle) {
+        preferences.updateWidgetStyle(style)
+    }
+
+    suspend fun updateWidgetOpacityPercent(percent: Int) {
+        preferences.updateWidgetOpacityPercent(percent)
+    }
+
+    suspend fun updateWidgetShowGardenDays(show: Boolean) {
+        preferences.updateWidgetShowGardenDays(show)
     }
 
     suspend fun updateThemeMode(themeMode: ThemeMode) {

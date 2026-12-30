@@ -14,7 +14,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         ShiftScheduleEntity::class,
         DisciplineStreakEntity::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = false
 )
 abstract class ShiftHealthDatabase : RoomDatabase() {
@@ -40,6 +40,17 @@ abstract class ShiftHealthDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "ALTER TABLE `sleep_sessions` ADD COLUMN `isGoodSleep` INTEGER NOT NULL DEFAULT 0"
+                )
+                db.execSQL(
+                    "ALTER TABLE `sleep_sessions` ADD COLUMN `isConfirmed` INTEGER NOT NULL DEFAULT 1"
+                )
+            }
+        }
+
         @Volatile
         private var INSTANCE: ShiftHealthDatabase? = null
 
@@ -50,7 +61,7 @@ abstract class ShiftHealthDatabase : RoomDatabase() {
                     ShiftHealthDatabase::class.java,
                     "shifthealth.db"
                 )
-                    .addMigrations(MIGRATION_1_2)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                     .build()
                     .also { INSTANCE = it }
             }

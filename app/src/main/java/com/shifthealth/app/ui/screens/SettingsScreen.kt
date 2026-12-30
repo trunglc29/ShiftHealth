@@ -36,6 +36,7 @@ import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Upload
+import androidx.compose.material.icons.rounded.Widgets
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -73,6 +74,7 @@ import com.shifthealth.app.model.BedtimeConfig
 import com.shifthealth.app.model.QuoteLanguageMode
 import com.shifthealth.app.model.ShiftType
 import com.shifthealth.app.model.ThemeMode
+import com.shifthealth.app.model.WidgetBackgroundStyle
 import com.shifthealth.app.ui.ShiftHealthUiState
 import com.shifthealth.app.ui.components.SimpleTimePickerDialog
 import com.shifthealth.app.ui.theme.LocalGardenColors
@@ -97,9 +99,15 @@ fun SettingsScreen(
     onUpdateSleepThreshold: (Int) -> Unit,
     onUpdateAutoRotation: (enabled: Boolean, anchorDate: LocalDate, anchorShift: ShiftType) -> Unit,
     onUpdateBedtime: (ShiftType, BedtimeConfig) -> Unit,
+    onUpdateBufferK3Bedtime: (BedtimeConfig) -> Unit,
+    onUpdateTightK2ToK1Bedtime: (BedtimeConfig) -> Unit,
+    onUpdateGoodSleepNotification: (Boolean) -> Unit,
     onUpdateBedtimeAntiDisturbMode: (BedtimeAntiDisturbMode) -> Unit,
     onUpdateBedtimeIdleThreshold: (Int) -> Unit,
     onUpdateBedtimeRespectDnd: (Boolean) -> Unit,
+    onUpdateWidgetStyle: (WidgetBackgroundStyle) -> Unit,
+    onUpdateWidgetOpacity: (Int) -> Unit,
+    onUpdateWidgetShowGardenDays: (Boolean) -> Unit,
     onPermissionsChanged: () -> Unit,
     onExportBackup: ((Result<String>) -> Unit) -> Unit,
     onImportBackup: (String, (Result<BackupRestoreSummary>) -> Unit) -> Unit,
@@ -114,7 +122,11 @@ fun SettingsScreen(
     var stepSliderValue by remember(settings.stepGoal) {
         mutableFloatStateOf(settings.stepGoal.toFloat())
     }
+    var widgetOpacitySlider by remember(settings.widgetSettings.opacityPercent) {
+        mutableFloatStateOf(settings.widgetSettings.opacityPercent.toFloat())
+    }
     var editingBedtimeShift by remember { mutableStateOf<ShiftType?>(null) }
+    var editingTransitionBedtime by remember { mutableStateOf<String?>(null) }
     var backupStatusText by remember { mutableStateOf<String?>(null) }
     var backupStatusIsError by remember { mutableStateOf(false) }
 
@@ -431,6 +443,134 @@ fun SettingsScreen(
             }
         }
 
+        // 0D. Home Screen Quote Widget Settings Card
+        item {
+            val widgetStyleOptions = listOf(
+                WidgetBackgroundStyle.DARK_GLASS to R.string.settings_widget_style_dark_glass,
+                WidgetBackgroundStyle.TRANSPARENT to R.string.settings_widget_style_transparent,
+                WidgetBackgroundStyle.LIGHT_GARDEN to R.string.settings_widget_style_light_garden
+            )
+            val widgetSettings = settings.widgetSettings
+            Card(
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                shape = RoundedCornerShape(20.dp)
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Widgets,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Column {
+                            Text(
+                                text = stringResource(R.string.settings_widget_title),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = stringResource(R.string.settings_widget_subtitle),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+
+                    Text(
+                        text = stringResource(R.string.settings_widget_style_label),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+
+                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                        widgetStyleOptions.forEachIndexed { index, (style, labelRes) ->
+                            SegmentedButton(
+                                selected = widgetSettings.style == style,
+                                onClick = { onUpdateWidgetStyle(style) },
+                                shape = SegmentedButtonDefaults.itemShape(
+                                    index = index,
+                                    count = widgetStyleOptions.size
+                                ),
+                                colors = SegmentedButtonDefaults.colors(
+                                    activeContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                    activeContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    inactiveContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                                    inactiveContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    activeBorderColor = MaterialTheme.colorScheme.primary,
+                                    inactiveBorderColor = MaterialTheme.colorScheme.outline
+                                )
+                            ) {
+                                Text(
+                                    text = stringResource(labelRes),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    maxLines = 1
+                                )
+                            }
+                        }
+                    }
+
+                    if (widgetSettings.style != WidgetBackgroundStyle.TRANSPARENT) {
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(
+                                text = stringResource(
+                                    R.string.settings_widget_opacity_label,
+                                    widgetOpacitySlider.roundToInt()
+                                ),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            Slider(
+                                value = widgetOpacitySlider,
+                                onValueChange = { raw ->
+                                    widgetOpacitySlider = ((raw / 5f).roundToInt() * 5f).coerceIn(0f, 80f)
+                                },
+                                onValueChangeFinished = {
+                                    onUpdateWidgetOpacity(widgetOpacitySlider.roundToInt())
+                                },
+                                valueRange = 0f..80f,
+                                steps = 15
+                            )
+                        }
+                    }
+
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.6f))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.settings_widget_show_days_title),
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = stringResource(R.string.settings_widget_show_days_desc),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Switch(
+                            checked = widgetSettings.showGardenDays,
+                            onCheckedChange = onUpdateWidgetShowGardenDays
+                        )
+                    }
+                }
+            }
+        }
+
         // 1. Step Goal Card
         item {
             Card(
@@ -726,6 +866,32 @@ fun SettingsScreen(
                         )
                     }
 
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.6f))
+
+                    TransitionBedtimeRow(
+                        title = stringResource(R.string.bedtime_buffer_k3_label),
+                        subtitle = stringResource(R.string.bedtime_buffer_k3_desc),
+                        config = settings.bufferK3Bedtime,
+                        accent = shiftColor(ShiftType.K3),
+                        onToggle = { enabled ->
+                            onUpdateBufferK3Bedtime(settings.bufferK3Bedtime.copy(enabled = enabled))
+                        },
+                        onClickTime = { editingTransitionBedtime = "BUFFER_K3" }
+                    )
+
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.6f))
+
+                    TransitionBedtimeRow(
+                        title = stringResource(R.string.bedtime_tight_k2_k1_label),
+                        subtitle = stringResource(R.string.bedtime_tight_k2_k1_desc),
+                        config = settings.tightK2ToK1Bedtime,
+                        accent = shiftColor(ShiftType.K2),
+                        onToggle = { enabled ->
+                            onUpdateTightK2ToK1Bedtime(settings.tightK2ToK1Bedtime.copy(enabled = enabled))
+                        },
+                        onClickTime = { editingTransitionBedtime = "TIGHT_K2_K1" }
+                    )
+
                     HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.7f))
 
                     // Smart Anti-Disturb Mode selector
@@ -806,6 +972,31 @@ fun SettingsScreen(
                         Switch(
                             checked = settings.bedtimeRespectDnd,
                             onCheckedChange = onUpdateBedtimeRespectDnd
+                        )
+                    }
+
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.6f))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.settings_good_sleep_notif_title),
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = stringResource(R.string.settings_good_sleep_notif_desc),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Switch(
+                            checked = settings.goodSleepNotificationEnabled,
+                            onCheckedChange = onUpdateGoodSleepNotification
                         )
                     }
                 }
@@ -1077,6 +1268,75 @@ fun SettingsScreen(
                 onUpdateBedtime(shift, current.copy(hour = h, minute = m))
                 editingBedtimeShift = null
             }
+        )
+    }
+
+    editingTransitionBedtime?.let { key ->
+        val isBuffer = key == "BUFFER_K3"
+        val current = if (isBuffer) settings.bufferK3Bedtime else settings.tightK2ToK1Bedtime
+        val titleText = stringResource(
+            if (isBuffer) R.string.bedtime_buffer_k3_label else R.string.bedtime_tight_k2_k1_label
+        )
+        SimpleTimePickerDialog(
+            title = titleText,
+            initialHour = current.hour,
+            initialMinute = current.minute,
+            onDismiss = { editingTransitionBedtime = null },
+            onConfirm = { h, m ->
+                val updated = current.copy(hour = h, minute = m)
+                if (isBuffer) {
+                    onUpdateBufferK3Bedtime(updated)
+                } else {
+                    onUpdateTightK2ToK1Bedtime(updated)
+                }
+                editingTransitionBedtime = null
+            }
+        )
+    }
+}
+
+@Composable
+private fun TransitionBedtimeRow(
+    title: String,
+    subtitle: String,
+    config: BedtimeConfig,
+    accent: androidx.compose.ui.graphics.Color,
+    onToggle: (Boolean) -> Unit,
+    onClickTime: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleSmall,
+                color = accent
+            )
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        OutlinedButton(
+            onClick = onClickTime,
+            enabled = config.enabled,
+            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+            shape = RoundedCornerShape(14.dp)
+        ) {
+            Text(
+                text = TimeFormatters.formatClock(config.hour, config.minute),
+                style = MaterialTheme.typography.titleSmall
+            )
+        }
+        Spacer(modifier = Modifier.width(10.dp))
+        Switch(
+            checked = config.enabled,
+            onCheckedChange = onToggle
         )
     }
 }

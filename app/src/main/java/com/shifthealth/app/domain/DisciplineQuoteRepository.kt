@@ -70,6 +70,11 @@ object DisciplineQuoteRepository {
         QuoteLanguageMode.ZH -> AppLanguage.ZH
     }
 
+    fun findById(id: String?): DisciplineQuote? {
+        if (id.isNullOrBlank()) return null
+        return quotes.firstOrNull { it.id == id }
+    }
+
     fun quoteOfTheDay(date: LocalDate = LocalDate.now()): DisciplineQuote {
         val list = quotes
         val index = Math.floorMod(date.toEpochDay(), list.size.toLong()).toInt()
@@ -84,6 +89,24 @@ object DisciplineQuoteRepository {
             list
         }
         return pool.random()
+    }
+
+    fun shortQuoteForCompactWidget(
+        language: AppLanguage,
+        maxChars: Int = 95,
+        excludingId: String? = null
+    ): DisciplineQuote {
+        val shortPool = quotes.filter { quote ->
+            val len = quote.text(language).length
+            val okLen = if (language == AppLanguage.ZH) len <= 46 else len <= maxChars
+            okLen && quote.id != excludingId
+        }
+        if (shortPool.isNotEmpty()) return shortPool.random()
+        val anyShort = quotes.filter { quote ->
+            val len = quote.text(language).length
+            if (language == AppLanguage.ZH) len <= 60 else len <= maxChars + 25
+        }
+        return anyShort.minByOrNull { it.text(language).length } ?: quoteOfTheDay()
     }
 
     fun filterQuotes(

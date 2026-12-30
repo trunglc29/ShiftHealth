@@ -33,8 +33,12 @@ object ShiftRotationCalculator {
     }
 
     /**
-     * Returns [startMillis, endMillis] of active work hours for a shift starting on [date].
-     * Returns null for OFF days.
+     * Returns [startMillis, endMillis] of active work hours for a shift assigned to payroll [date].
+     * Convention:
+     * - k1 on day D: 07:30..15:30 on D
+     * - k2 on day D: 15:30..23:30 on D
+     * - k3 on day D: 23:30 on D-1..07:30 on D (counted to the morning day D)
+     * - OFF on day D: null
      */
     fun workIntervalFor(
         date: LocalDate,
@@ -53,8 +57,8 @@ object ShiftRotationCalculator {
                 start to end
             }
             ShiftType.K3 -> {
-                val start = date.atTime(LocalTime.of(23, 30)).atZone(zoneId).toInstant().toEpochMilli()
-                val end = date.plusDays(1).atTime(LocalTime.of(7, 30)).atZone(zoneId).toInstant().toEpochMilli()
+                val start = date.minusDays(1).atTime(LocalTime.of(23, 30)).atZone(zoneId).toInstant().toEpochMilli()
+                val end = date.atTime(LocalTime.of(7, 30)).atZone(zoneId).toInstant().toEpochMilli()
                 start to end
             }
             ShiftType.OFF -> null

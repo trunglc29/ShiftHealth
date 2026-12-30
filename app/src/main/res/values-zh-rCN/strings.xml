@@ -349,4 +349,55 @@
     <string name="quote_lang_follow_app">跟随界面</string>
     <string name="settings_quote_translation_title">附带对照译文</string>
     <string name="settings_quote_translation_desc">当箴言语言与界面语言不同时，在下方柔和显示对应译文</string>
+
+    <!-- 3-Shift Transitions, Good Sleep & Healing Moon -->
+    <string name="bedtime_buffer_k3_label">缓冲小睡 k1 → k3</string>
+    <string name="bedtime_buffer_k3_desc">在 23:30 夜班前提前提醒小睡蓄力</string>
+    <string name="bedtime_tight_k2_k1_label">紧接换班 k2 → k1</string>
+    <string name="bedtime_tight_k2_k1_desc">次晨 k1 班时提前发出就寝提醒</string>
+    <string name="bedtime_reason_buffer_k3">夜班 k3 前缓冲小睡（23:30）</string>
+    <string name="bedtime_reason_tight_k2_k1">紧接换班 k2 → k1</string>
+    <string name="notif_bedtime_body_buffer_k3">今晚 23:30 将上 k3 夜班，请趁现在小睡片刻养足精神！</string>
+    <string name="notif_bedtime_body_tight_k2_k1">明早 07:30 接 k1 早班，请下班后立刻安睡恢复精力！</string>
+    <string name="notif_good_sleep_channel_name">好眠祝贺提醒</string>
+    <string name="notif_good_sleep_channel_desc">当您按时入睡并睡足时长时发送温和鼓励</string>
+    <string name="notif_good_sleep_title">优质好眠达成！</string>
+    <string name="notif_good_sleep_body">早安！您按时入睡并睡足 %1$s — 今夜明月格外圆满（连续 %2$d 夜达标）！</string>
+    <string name="settings_good_sleep_notif_title">达标好眠祝贺通知</string>
+    <string name="settings_good_sleep_notif_desc">早睡且睡足目标时长后发送柔和祝贺通知</string>
+    <string name="sleep_moon_title">养生明月</string>
+    <string name="sleep_moon_streak">连续 %1$d 夜达标好眠</string>
+    <string name="sleep_moon_total_good">累计 %1$d 次好眠</string>
+    <string name="sleep_moon_stage_1">纤细新月</string>
+    <string name="sleep_moon_stage_2">清辉上弦月</string>
+    <string name="sleep_moon_stage_3">温柔满月</string>
+    <string name="sleep_moon_stage_4">玉轮生辉</string>
+    <string name="sleep_moon_stage_5">昙花满月·圆满</string>
+    <string name="sleep_good_badge">好眠</string>
+    <string name="sleep_badges_title">睡眠成就</string>
+    <string name="sleep_badge_3">3夜好眠</string>
+    <string name="sleep_badge_7">连续7夜</string>
+    <string name="sleep_badge_14">14夜稳律</string>
+    <string name="sleep_badge_30">30夜复元</string>
+    <string name="sleep_pending_title">待确认休息记录</string>
+    <string name="sleep_pending_desc">息屏时段在常规睡眠窗口外（可能正在充电）。若确实入睡请确认：</string>
+    <string name="sleep_pending_confirm">确认为睡眠</string>
+    <string name="sleep_pending_dismiss">忽略</string>
+
+    <!-- Home Screen Quote Widget -->
+    <string name="widget_quote_label">ShiftHealth — 每日箴言</string>
+    <string name="widget_quote_description">在桌面展示修身箴言，自动缩放字号并同步语言</string>
+    <string name="widget_refresh_cd">换一句箴言</string>
+    <string name="widget_garden_days_badge">%1$d天</string>
+    <string name="settings_widget_title">桌面小组件设置</string>
+    <string name="settings_widget_subtitle">自定义箴言小组件样式并实时同步到桌面</string>
+    <string name="settings_widget_style_label">小组件背景样式</string>
+    <string name="settings_widget_style_dark_glass">暗色毛玻璃</string>
+    <string name="settings_widget_style_transparent">全透明</string>
+    <string name="settings_widget_style_light_garden">柔和浅色</string>
+    <string name="settings_widget_opacity_label">背景不透明度：%1$d%%</string>
+    <string name="settings_widget_show_days_title">在小组件角落显示种树天数</string>
+    <string name="settings_widget_show_days_desc">默认关闭以保持桌面私密简洁</string>
+    <string name="quote_detail_dialog_title">每日箴言</string>
+    <string name="quote_detail_close">关闭</string>
 </resources>

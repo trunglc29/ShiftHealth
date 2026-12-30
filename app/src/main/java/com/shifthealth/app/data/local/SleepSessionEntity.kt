@@ -12,5 +12,7 @@ data class SleepSessionEntity(
     val durationMinutes: Int,
     val isManual: Boolean = false,
     val shiftContext: String = "K1",
-    val note: String = ""
+    val note: String = "",
+    val isGoodSleep: Boolean = false,
+    val isConfirmed: Boolean = true
 )

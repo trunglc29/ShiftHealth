@@ -46,7 +46,10 @@ import com.shifthealth.app.data.local.SleepSessionEntity
 import com.shifthealth.app.model.ShiftType
 import com.shifthealth.app.ui.ShiftHealthUiState
 import com.shifthealth.app.ui.components.BarChartEntry
+import com.shifthealth.app.ui.components.HealingMoonCard
+import com.shifthealth.app.ui.components.PendingRestSessionsCard
 import com.shifthealth.app.ui.components.SleepEditorDialog
+import com.shifthealth.app.ui.components.SleepMilestoneBadgesCard
 import com.shifthealth.app.ui.components.WeeklyBarChart
 import com.shifthealth.app.ui.theme.LocalGardenColors
 import com.shifthealth.app.util.TimeFormatters
@@ -57,6 +60,8 @@ fun StatisticsScreen(
     uiState: ShiftHealthUiState,
     onSaveSleepSession: (existingId: Long?, startMillis: Long, endMillis: Long, shift: ShiftType, note: String) -> Unit,
     onDeleteSleepSession: (SleepSessionEntity) -> Unit,
+    onConfirmPendingSleep: (SleepSessionEntity) -> Unit,
+    onDismissPendingSleep: (SleepSessionEntity) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -229,6 +234,24 @@ fun StatisticsScreen(
                         reachedColor = MaterialTheme.colorScheme.primary
                     )
                 }
+            }
+        }
+
+        item {
+            HealingMoonCard(stats = uiState.sleepStreakStats)
+        }
+
+        item {
+            SleepMilestoneBadgesCard(stats = uiState.sleepStreakStats)
+        }
+
+        if (uiState.pendingRestSessions.isNotEmpty()) {
+            item {
+                PendingRestSessionsCard(
+                    pendingSessions = uiState.pendingRestSessions,
+                    onConfirm = onConfirmPendingSleep,
+                    onDismiss = onDismissPendingSleep
+                )
             }
         }
 
@@ -417,6 +440,19 @@ private fun SleepSessionItemCard(
                         )
                     }
                     ShiftBadgePill(shift = shift)
+                    if (session.isGoodSleep) {
+                        Surface(
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                            shape = RoundedCornerShape(8.dp)
+                        ) {
+                            Text(
+                                text = stringResource(R.string.sleep_good_badge),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
+                            )
+                        }
+                    }
                 }
 
                 Text(

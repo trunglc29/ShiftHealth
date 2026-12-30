@@ -6,6 +6,7 @@ import android.content.Intent
 import com.shifthealth.app.ShiftHealthApplication
 import com.shifthealth.app.data.preferences.ScreenStateStore
 import com.shifthealth.app.service.ShiftMonitorService
+import com.shifthealth.app.widget.QuoteWidgetUpdater
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -41,6 +42,7 @@ class BootCompletedReceiver : BroadcastReceiver() {
                 }
                 container.bedtimeScheduler.scheduleNextBedtimeAlarm()
                 ShiftMonitorService.startOrRefresh(context.applicationContext)
+                QuoteWidgetUpdater.updateAllWidgets(context.applicationContext)
             } finally {
                 pendingResult.finish()
             }

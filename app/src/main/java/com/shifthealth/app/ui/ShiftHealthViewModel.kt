@@ -12,6 +12,7 @@ import com.shifthealth.app.data.local.SleepSessionEntity
 import com.shifthealth.app.domain.BedtimeScheduler
 import com.shifthealth.app.domain.IronWillParser
 import com.shifthealth.app.domain.ShiftRotationCalculator
+import com.shifthealth.app.domain.SleepAnalyzer
 import com.shifthealth.app.model.BackupRestoreSummary
 import com.shifthealth.app.model.BedtimeAntiDisturbMode
 import com.shifthealth.app.model.BedtimeConfig
@@ -23,11 +24,14 @@ import com.shifthealth.app.model.NextBedtimeInfo
 import com.shifthealth.app.model.PermissionCheckState
 import com.shifthealth.app.model.QuoteLanguageMode
 import com.shifthealth.app.model.ShiftType
+import com.shifthealth.app.model.SleepStreakStats
 import com.shifthealth.app.model.ThemeMode
 import com.shifthealth.app.model.UserSettings
+import com.shifthealth.app.model.WidgetBackgroundStyle
 import com.shifthealth.app.service.ShiftMonitorService
 import com.shifthealth.app.util.NotificationHelper
 import com.shifthealth.app.util.PermissionHelper
+import com.shifthealth.app.widget.QuoteWidgetUpdater
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -57,6 +61,8 @@ data class ShiftHealthUiState(
     val last7DaySteps: List<DayStepStat> = emptyList(),
     val last7DaySleep: List<DaySleepStat> = emptyList(),
     val sleepHistory: List<SleepSessionEntity> = emptyList(),
+    val pendingRestSessions: List<SleepSessionEntity> = emptyList(),
+    val sleepStreakStats: SleepStreakStats = SleepStreakStats(),
     val disciplineStreaks: List<DisciplineStreakEntity> = emptyList(),
     val currentStreakStartMillis: Long = System.currentTimeMillis(),
     val bestHistoricalStreakMillis: Long = 0L,
@@ -122,7 +128,11 @@ class ShiftHealthViewModel(
             )
         }
 
-        val sleepByWakeDate = sleepSessions.groupBy { session ->
+        val confirmedSleeps = sleepSessions.filter { it.isConfirmed }
+        val pendingSleeps = sleepSessions.filter { !it.isConfirmed }
+        val sleepStreakStats = SleepAnalyzer.computeSleepStreakStats(confirmedSleeps)
+
+        val sleepByWakeDate = confirmedSleeps.groupBy { session ->
             Instant.ofEpochMilli(session.endTimeMillis).atZone(zone).toLocalDate()
         }
         val sleepStats = last7Days.map { date ->
@@ -170,11 +180,13 @@ class ShiftHealthViewModel(
             todayIsManual = manualShifts.containsKey(today.toString()),
             tomorrowIsManual = manualShifts.containsKey(tomorrow.toString()),
             upcoming7DayShifts = upcomingShifts,
-            latestSleep = sleepSessions.firstOrNull(),
+            latestSleep = confirmedSleeps.firstOrNull(),
             nextBedtime = nextBedtime,
             last7DaySteps = stepStats,
             last7DaySleep = sleepStats,
-            sleepHistory = sleepSessions,
+            sleepHistory = confirmedSleeps,
+            pendingRestSessions = pendingSleeps,
+            sleepStreakStats = sleepStreakStats,
             disciplineStreaks = disciplineStreaks,
             currentStreakStartMillis = activeStart,
             bestHistoricalStreakMillis = bestHistoricalMillis,
@@ -205,6 +217,7 @@ class ShiftHealthViewModel(
         ShiftMonitorService.startOrRefresh(context)
         viewModelScope.launch {
             bedtimeScheduler.scheduleNextBedtimeAlarm()
+            QuoteWidgetUpdater.updateAllWidgets(context)
         }
     }
 
@@ -256,6 +269,49 @@ class ShiftHealthViewModel(
         }
     }
 
+    fun updateBufferK3Bedtime(config: BedtimeConfig) {
+        viewModelScope.launch {
+            repository.updateBufferK3Bedtime(config)
+            bedtimeScheduler.scheduleNextBedtimeAlarm()
+            refreshTickFlow.value = System.currentTimeMillis()
+        }
+    }
+
+    fun updateTightK2ToK1Bedtime(config: BedtimeConfig) {
+        viewModelScope.launch {
+            repository.updateTightK2ToK1Bedtime(config)
+            bedtimeScheduler.scheduleNextBedtimeAlarm()
+            refreshTickFlow.value = System.currentTimeMillis()
+        }
+    }
+
+    fun updateGoodSleepNotificationEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            repository.updateGoodSleepNotificationEnabled(enabled)
+        }
+    }
+
+    fun updateWidgetStyle(style: WidgetBackgroundStyle) {
+        viewModelScope.launch {
+            repository.updateWidgetStyle(style)
+            QuoteWidgetUpdater.updateAllWidgets(getApplication())
+        }
+    }
+
+    fun updateWidgetOpacityPercent(percent: Int) {
+        viewModelScope.launch {
+            repository.updateWidgetOpacityPercent(percent)
+            QuoteWidgetUpdater.updateAllWidgets(getApplication())
+        }
+    }
+
+    fun updateWidgetShowGardenDays(show: Boolean) {
+        viewModelScope.launch {
+            repository.updateWidgetShowGardenDays(show)
+            QuoteWidgetUpdater.updateAllWidgets(getApplication())
+        }
+    }
+
     fun updateThemeMode(themeMode: ThemeMode) {
         viewModelScope.launch {
             repository.updateThemeMode(themeMode)
@@ -299,6 +355,7 @@ class ShiftHealthViewModel(
         if (endMillis <= startMillis) return
         val durationMinutes = ((endMillis - startMillis) / 60_000L).toInt().coerceAtLeast(1)
         viewModelScope.launch {
+            val isGood = container.sleepAnalyzer.evaluateGoodSleepForInterval(startMillis, endMillis)
             val entity = SleepSessionEntity(
                 id = existingId ?: 0L,
                 startTimeMillis = startMillis,
@@ -306,13 +363,36 @@ class ShiftHealthViewModel(
                 durationMinutes = durationMinutes,
                 isManual = true,
                 shiftContext = shiftContext.code,
-                note = note.trim()
+                note = note.trim(),
+                isGoodSleep = isGood,
+                isConfirmed = true
             )
             if (existingId != null && existingId > 0L) {
                 repository.updateSleepSession(entity)
             } else {
                 repository.addSleepSession(entity)
             }
+        }
+    }
+
+    fun confirmPendingSleep(session: SleepSessionEntity) {
+        viewModelScope.launch {
+            val isGood = container.sleepAnalyzer.evaluateGoodSleepForInterval(
+                startMillis = session.startTimeMillis,
+                endMillis = session.endTimeMillis
+            )
+            repository.updateSleepSession(
+                session.copy(
+                    isConfirmed = true,
+                    isGoodSleep = isGood
+                )
+            )
+        }
+    }
+
+    fun dismissPendingSleep(session: SleepSessionEntity) {
+        viewModelScope.launch {
+            repository.deleteSleepSession(session)
         }
     }
 
@@ -345,6 +425,7 @@ class ShiftHealthViewModel(
             }
             repository.updateCurrentStreakStartTime(resetTimeMillis)
             repository.activateRecoveryQuest(resetTimeMillis)
+            QuoteWidgetUpdater.updateAllWidgets(getApplication())
             refreshTickFlow.value = System.currentTimeMillis()
         }
     }
@@ -352,12 +433,14 @@ class ShiftHealthViewModel(
     fun updateQuoteLanguage(mode: QuoteLanguageMode) {
         viewModelScope.launch {
             repository.updateQuoteLanguage(mode)
+            QuoteWidgetUpdater.updateAllWidgets(getApplication())
         }
     }
 
     fun updateShowQuoteTranslation(show: Boolean) {
         viewModelScope.launch {
             repository.updateShowQuoteTranslation(show)
+            QuoteWidgetUpdater.updateAllWidgets(getApplication())
         }
     }
 
@@ -418,6 +501,7 @@ class ShiftHealthViewModel(
     fun editCurrentStreakStartTime(newStartMillis: Long) {
         viewModelScope.launch {
             repository.updateCurrentStreakStartTime(newStartMillis)
+            QuoteWidgetUpdater.updateAllWidgets(getApplication())
             refreshTickFlow.value = System.currentTimeMillis()
         }
     }
@@ -459,6 +543,7 @@ class ShiftHealthViewModel(
             val result = withContext(Dispatchers.IO) {
                 IronWillParser.importFromText(rawText, repository)
             }
+            QuoteWidgetUpdater.updateAllWidgets(getApplication())
             refreshTickFlow.value = System.currentTimeMillis()
             onComplete(result)
         }
@@ -490,6 +575,7 @@ class ShiftHealthViewModel(
             if (result.isSuccess) {
                 bedtimeScheduler.scheduleNextBedtimeAlarm()
                 ShiftMonitorService.startOrRefresh(getApplication())
+                QuoteWidgetUpdater.updateAllWidgets(getApplication())
                 refreshTickFlow.value = System.currentTimeMillis()
             }
             onResult(result)

@@ -14,10 +14,16 @@ interface SleepSessionDao {
     @Query("SELECT * FROM sleep_sessions ORDER BY endTimeMillis DESC")
     fun observeAll(): Flow<List<SleepSessionEntity>>
 
+    @Query("SELECT * FROM sleep_sessions WHERE isConfirmed = 1 ORDER BY endTimeMillis DESC")
+    fun observeConfirmed(): Flow<List<SleepSessionEntity>>
+
+    @Query("SELECT * FROM sleep_sessions WHERE isConfirmed = 0 ORDER BY endTimeMillis DESC")
+    fun observePending(): Flow<List<SleepSessionEntity>>
+
     @Query("SELECT * FROM sleep_sessions ORDER BY endTimeMillis DESC")
     suspend fun getAll(): List<SleepSessionEntity>
 
-    @Query("SELECT * FROM sleep_sessions ORDER BY endTimeMillis DESC LIMIT 1")
+    @Query("SELECT * FROM sleep_sessions WHERE isConfirmed = 1 ORDER BY endTimeMillis DESC LIMIT 1")
     fun observeLatest(): Flow<SleepSessionEntity?>
 
     @Query("SELECT * FROM sleep_sessions WHERE endTimeMillis >= :sinceMillis ORDER BY endTimeMillis DESC")

@@ -18,9 +18,12 @@ import androidx.core.content.ContextCompat
 import com.shifthealth.app.ShiftHealthApplication
 import com.shifthealth.app.data.preferences.ScreenStateStore
 import com.shifthealth.app.domain.ShiftRotationCalculator
+import com.shifthealth.app.domain.SleepAnalyzer
+import com.shifthealth.app.domain.SleepEvaluationResult
 import com.shifthealth.app.model.ShiftType
 import com.shifthealth.app.util.NotificationHelper
 import com.shifthealth.app.util.PermissionHelper
+import com.shifthealth.app.widget.QuoteWidgetUpdater
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -41,6 +44,8 @@ class ShiftMonitorService : Service(), SensorEventListener {
     private var observerJob: Job? = null
 
     private var lastObservedDate: LocalDate = LocalDate.now()
+    @Volatile
+    private var latestRawSteps: Long = -1L
 
     private val appContainer
         get() = (application as ShiftHealthApplication).container
@@ -50,9 +55,15 @@ class ShiftMonitorService : Service(), SensorEventListener {
             when (intent.action) {
                 Intent.ACTION_SCREEN_OFF -> {
                     val offTime = System.currentTimeMillis()
+                    val stepsSnapshot = latestRawSteps
                     ScreenStateStore.recordScreenOff(context, offTime)
                     serviceScope.launch {
-                        appContainer.preferencesRepository.setScreenOffTimestamp(offTime)
+                        val effectiveSteps = if (stepsSnapshot >= 0L) {
+                            stepsSnapshot
+                        } else {
+                            appContainer.preferencesRepository.getStepSensorState().lastRawSensorSteps
+                        }
+                        appContainer.preferencesRepository.setScreenOffSnapshot(offTime, effectiveSteps)
                     }
                 }
                 Intent.ACTION_SCREEN_ON -> {
@@ -61,14 +72,36 @@ class ShiftMonitorService : Service(), SensorEventListener {
                 Intent.ACTION_USER_PRESENT -> {
                     ScreenStateStore.recordScreenActive(context)
                     val unlockTime = System.currentTimeMillis()
+                    val endRawSnapshot = latestRawSteps
                     serviceScope.launch {
-                        val screenOffTime = appContainer.preferencesRepository.getScreenOffTimestamp()
+                        val snapshot = appContainer.preferencesRepository.getScreenOffSnapshot()
                         appContainer.preferencesRepository.clearScreenOffTimestamp()
-                        if (screenOffTime > 0L && unlockTime > screenOffTime) {
-                            appContainer.sleepAnalyzer.evaluateIdleWindow(
-                                startMillis = screenOffTime,
-                                endMillis = unlockTime
+                        if (snapshot.screenOffTimestamp > 0L && unlockTime > snapshot.screenOffTimestamp) {
+                            val effectiveEndRaw = if (endRawSnapshot >= 0L) {
+                                endRawSnapshot
+                            } else {
+                                appContainer.preferencesRepository.getStepSensorState().lastRawSensorSteps
+                            }
+                            val result = appContainer.sleepAnalyzer.evaluateIdleWindow(
+                                startMillis = snapshot.screenOffTimestamp,
+                                endMillis = unlockTime,
+                                idleStartRawSteps = snapshot.idleStartRawSteps,
+                                endRawSteps = effectiveEndRaw
                             )
+                            if (result is SleepEvaluationResult.Recorded && result.isGoodSleep) {
+                                val settings = appContainer.preferencesRepository.getUserSettings()
+                                if (settings.goodSleepNotificationEnabled) {
+                                    val confirmed = appContainer.repository.getAllSleepSessions()
+                                        .filter { it.isConfirmed }
+                                    val streakStats = SleepAnalyzer.computeSleepStreakStats(confirmed)
+                                    NotificationHelper.createChannels(this@ShiftMonitorService)
+                                    NotificationHelper.showGoodSleepCongratulationNotification(
+                                        context = this@ShiftMonitorService,
+                                        durationMinutes = result.session.durationMinutes,
+                                        streakCount = streakStats.currentStreak.coerceAtLeast(1)
+                                    )
+                                }
+                            }
                         }
                     }
                 }
@@ -85,6 +118,10 @@ class ShiftMonitorService : Service(), SensorEventListener {
         NotificationHelper.createChannels(this)
         sensorManager = getSystemService(Context.SENSOR_SERVICE) as SensorManager
         stepSensor = sensorManager?.getDefaultSensor(Sensor.TYPE_STEP_COUNTER)
+
+        serviceScope.launch {
+            latestRawSteps = appContainer.preferencesRepository.getStepSensorState().lastRawSensorSteps
+        }
 
         registerDynamicReceivers()
         startForegroundSafe(stepsToday = 0, stepGoal = 8000, todayShift = ShiftType.K1)
@@ -119,11 +156,13 @@ class ShiftMonitorService : Service(), SensorEventListener {
     override fun onSensorChanged(event: SensorEvent?) {
         if (event?.sensor?.type != Sensor.TYPE_STEP_COUNTER) return
         val rawTotal = event.values.firstOrNull() ?: return
+        latestRawSteps = rawTotal.toLong().coerceAtLeast(0L)
         serviceScope.launch {
             val today = LocalDate.now()
             if (today != lastObservedDate) {
                 lastObservedDate = today
                 startLiveNotificationObserver()
+                QuoteWidgetUpdater.updateAllWidgets(this@ShiftMonitorService)
             }
             appContainer.stepCounterEngine.onSensorStepEvent(rawTotal, today)
         }
@@ -139,6 +178,7 @@ class ShiftMonitorService : Service(), SensorEventListener {
         serviceScope.launch {
             appContainer.stepCounterEngine.ensureTodayInitialized(today)
             appContainer.bedtimeScheduler.scheduleNextBedtimeAlarm()
+            QuoteWidgetUpdater.updateAllWidgets(this@ShiftMonitorService)
         }
         startLiveNotificationObserver()
     }

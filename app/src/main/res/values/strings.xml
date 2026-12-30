@@ -349,4 +349,55 @@
     <string name="quote_lang_follow_app">Theo giao diện</string>
     <string name="settings_quote_translation_title">Hiển thị kèm bản dịch nghĩa</string>
     <string name="settings_quote_translation_desc">Hiện dòng dịch nhỏ gọn bên dưới khi ngôn ngữ châm ngôn khác ngôn ngữ giao diện</string>
+
+    <!-- 3-Shift Transitions, Good Sleep & Healing Moon -->
+    <string name="bedtime_buffer_k3_label">Ngủ đệm k1 → k3</string>
+    <string name="bedtime_buffer_k3_desc">Nhắc ngủ đệm sớm trước ca đêm 23:30</string>
+    <string name="bedtime_tight_k2_k1_label">Xoay gấp k2 → k1</string>
+    <string name="bedtime_tight_k2_k1_desc">Đẩy giờ nhắc sớm hơn khi sáng hôm sau làm k1</string>
+    <string name="bedtime_reason_buffer_k3">Ngủ đệm trước ca k3 (23:30)</string>
+    <string name="bedtime_reason_tight_k2_k1">Xoay ca gấp k2 → k1</string>
+    <string name="notif_bedtime_body_buffer_k3">Tối nay vào ca k3 lúc 23:30. Hãy tranh thủ ngủ đệm một giấc để giữ sức nhé!</string>
+    <string name="notif_bedtime_body_tight_k2_k1">Sáng mai 07:30 vào ca k1. Hãy nghỉ ngơi ngay sau ca k2 để đủ giấc phục hồi!</string>
+    <string name="notif_good_sleep_channel_name">Chúc mừng ngủ chuẩn</string>
+    <string name="notif_good_sleep_channel_desc">Thông báo dịu nhẹ khi bạn ngủ sớm và đủ giấc theo ca</string>
+    <string name="notif_good_sleep_title">Giấc ngủ chuẩn tuyệt vời!</string>
+    <string name="notif_good_sleep_body">Chào bạn! Bạn đã ngủ sớm và đủ %1$s — Vầng trăng đêm nay thật tròn đầy (chuỗi %2$d đêm chuẩn)!</string>
+    <string name="settings_good_sleep_notif_title">Thông báo chúc mừng khi ngủ chuẩn</string>
+    <string name="settings_good_sleep_notif_desc">Gửi lời chúc nhẹ nhàng khi bạn ngủ sớm và đủ giấc theo ca làm việc</string>
+    <string name="sleep_moon_title">Vầng Trăng Dưỡng Sinh</string>
+    <string name="sleep_moon_streak">Chuỗi %1$d đêm ngủ chuẩn</string>
+    <string name="sleep_moon_total_good">Tổng %1$d giấc chuẩn</string>
+    <string name="sleep_moon_stage_1">Trăng lưỡi liềm mảnh</string>
+    <string name="sleep_moon_stage_2">Trăng khuyết sáng trong</string>
+    <string name="sleep_moon_stage_3">Trăng tròn dịu dàng</string>
+    <string name="sleep_moon_stage_4">Trăng rằm tỏa sáng</string>
+    <string name="sleep_moon_stage_5">Trăng rằm hoa quỳnh — Viên mãn</string>
+    <string name="sleep_good_badge">Ngủ chuẩn</string>
+    <string name="sleep_badges_title">Thành tích giấc ngủ</string>
+    <string name="sleep_badge_3">3 đêm ngủ chuẩn</string>
+    <string name="sleep_badge_7">7 đêm liên tiếp</string>
+    <string name="sleep_badge_14">14 đêm vững nhịp</string>
+    <string name="sleep_badge_30">30 đêm phục hồi</string>
+    <string name="sleep_pending_title">Phiên nghỉ chưa xác nhận</string>
+    <string name="sleep_pending_desc">Máy tắt màn hình ngoài khung giờ ngủ chính (có thể do cắm sạc). Xác nhận nếu bạn có ngủ:</string>
+    <string name="sleep_pending_confirm">Xác nhận ngủ</string>
+    <string name="sleep_pending_dismiss">Bỏ qua</string>
+
+    <!-- Home Screen Quote Widget -->
+    <string name="widget_quote_label">ShiftHealth — Châm ngôn</string>
+    <string name="widget_quote_description">Hiển thị châm ngôn tu thân cô đọng, tự động co giãn chữ và đồng bộ ngôn ngữ</string>
+    <string name="widget_refresh_cd">Đổi câu châm ngôn</string>
+    <string name="widget_garden_days_badge">%1$d ngày</string>
+    <string name="settings_widget_title">Cài đặt Widget màn hình chính</string>
+    <string name="settings_widget_subtitle">Tùy chỉnh giao diện Widget Châm ngôn và đồng bộ ngay lập tức</string>
+    <string name="settings_widget_style_label">Kiểu nền Widget</string>
+    <string name="settings_widget_style_dark_glass">Kính tối</string>
+    <string name="settings_widget_style_transparent">Trong suốt</string>
+    <string name="settings_widget_style_light_garden">Sáng dịu</string>
+    <string name="settings_widget_opacity_label">Độ mờ nền: %1$d%%</string>
+    <string name="settings_widget_show_days_title">Hiện số ngày Trồng cây ở góc widget</string>
+    <string name="settings_widget_show_days_desc">Tắt mặc định để giữ sự kín đáo trên màn hình chính</string>
+    <string name="quote_detail_dialog_title">Châm ngôn</string>
+    <string name="quote_detail_close">Đóng</string>
 </resources>

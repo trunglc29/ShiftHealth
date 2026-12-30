@@ -23,7 +23,6 @@ class BedtimeScheduler(
         now: ZonedDateTime = ZonedDateTime.now()
     ): NextBedtimeInfo? {
         val settings = repository.preferences.getUserSettings()
-        val zone = now.zone
         val today = now.toLocalDate()
 
         val shiftCache = mutableMapOf<LocalDate, ShiftType>()
@@ -31,61 +30,24 @@ class BedtimeScheduler(
             return shiftCache.getOrPut(date) { repository.getResolvedShiftForDate(date) }
         }
 
-        val candidates = mutableListOf<NextBedtimeInfo>()
-
-        for (offset in -1L..5L) {
-            val date = today.plusDays(offset)
-            val shift = shiftOn(date)
-            val config = settings.bedtimeFor(shift)
-            if (!config.enabled) continue
-
-            val triggerDateTime: ZonedDateTime? = when (shift) {
-                ShiftType.K1 -> {
-                    val targetDate = if (config.hour >= 12) date.minusDays(1) else date
-                    targetDate.atTime(LocalTime.of(config.hour, config.minute)).atZone(zone)
-                }
-                ShiftType.K2 -> {
-                    val targetDate = if (config.hour < 12) date.plusDays(1) else date
-                    targetDate.atTime(LocalTime.of(config.hour, config.minute)).atZone(zone)
-                }
-                ShiftType.K3 -> {
-                    date.plusDays(1).atTime(LocalTime.of(config.hour, config.minute)).atZone(zone)
-                }
-                ShiftType.OFF -> {
-                    val nextDayShift = shiftOn(date.plusDays(1))
-                    val nextDayK1Config = settings.bedtimeFor(ShiftType.K1)
-                    if (nextDayShift == ShiftType.K1 && nextDayK1Config.enabled && nextDayK1Config.hour >= 12) {
-                        null
-                    } else {
-                        val targetDate = if (config.hour >= 12) date else date.plusDays(1)
-                        targetDate.atTime(LocalTime.of(config.hour, config.minute)).atZone(zone)
-                    }
-                }
-            }
-
-            val minAllowedMillis = maxOf(
-                now.plusSeconds(15).toInstant().toEpochMilli(),
-                settings.skipNextBedtimeReminderUntil
-            )
-            if (triggerDateTime != null && triggerDateTime.toInstant().toEpochMilli() > minAllowedMillis) {
-                candidates.add(
-                    NextBedtimeInfo(
-                        triggerAt = triggerDateTime,
-                        shiftType = shift,
-                        reason = shift.code
-                    )
-                )
-            }
+        val resolvedMap = mutableMapOf<LocalDate, ShiftType>()
+        for (offset in -2L..6L) {
+            val d = today.plusDays(offset)
+            resolvedMap[d] = shiftOn(d)
         }
 
-        return candidates.minByOrNull { it.triggerAt.toInstant().toEpochMilli() }
+        return computeNextFromResolved(
+            now = now,
+            settings = settings,
+            shiftResolver = { d -> resolvedMap[d] ?: ShiftType.K1 }
+        )
     }
 
     suspend fun scheduleNextBedtimeAlarm(): NextBedtimeInfo? {
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val next = computeNextBedtime()
 
-        val existingIntent = createPendingIntent(ShiftType.K1, PendingIntent.FLAG_NO_CREATE)
+        val existingIntent = createPendingIntent(ShiftType.K1, ShiftType.K1.code, PendingIntent.FLAG_NO_CREATE)
         if (existingIntent != null) {
             alarmManager.cancel(existingIntent)
             existingIntent.cancel()
@@ -98,6 +60,7 @@ class BedtimeScheduler(
         val triggerMillis = next.triggerAt.toInstant().toEpochMilli()
         val pendingIntent = createPendingIntent(
             shift = next.shiftType,
+            reason = next.reason,
             extraFlags = PendingIntent.FLAG_UPDATE_CURRENT
         ) ?: return next
 
@@ -134,10 +97,12 @@ class BedtimeScheduler(
 
     private fun createPendingIntent(
         shift: ShiftType,
+        reason: String,
         extraFlags: Int
     ): PendingIntent? {
         val intent = Intent(context, BedtimeAlarmReceiver::class.java).apply {
             putExtra(EXTRA_SHIFT_CODE, shift.code)
+            putExtra(EXTRA_BEDTIME_REASON, reason)
         }
         return PendingIntent.getBroadcast(
             context,
@@ -150,62 +115,159 @@ class BedtimeScheduler(
     companion object {
         private const val REQUEST_CODE_BEDTIME = 2001
         const val EXTRA_SHIFT_CODE = "extra_shift_code"
+        const val EXTRA_BEDTIME_REASON = "extra_bedtime_reason"
+
+        const val REASON_BUFFER_K3 = "BUFFER_K3"
+        const val REASON_TIGHT_K2_K1 = "TIGHT_K2_K1"
 
         fun computeNextFromSnapshot(
             now: ZonedDateTime,
             settings: UserSettings,
             manualShifts: Map<String, ShiftType>
         ): NextBedtimeInfo? {
+            return computeNextFromResolved(
+                now = now,
+                settings = settings,
+                shiftResolver = { date ->
+                    ShiftRotationCalculator.resolveShift(date, manualShifts, settings)
+                }
+            )
+        }
+
+        private fun computeNextFromResolved(
+            now: ZonedDateTime,
+            settings: UserSettings,
+            shiftResolver: (LocalDate) -> ShiftType
+        ): NextBedtimeInfo? {
             val zone: ZoneId = now.zone
             val today = now.toLocalDate()
             val candidates = mutableListOf<NextBedtimeInfo>()
+            val minAllowedMillis = maxOf(
+                now.plusSeconds(15).toInstant().toEpochMilli(),
+                settings.skipNextBedtimeReminderUntil
+            )
 
-            fun shiftOn(date: LocalDate): ShiftType {
-                return ShiftRotationCalculator.resolveShift(date, manualShifts, settings)
+            fun consider(trigger: ZonedDateTime?, shiftType: ShiftType, reason: String) {
+                if (trigger != null && trigger.toInstant().toEpochMilli() > minAllowedMillis) {
+                    candidates.add(
+                        NextBedtimeInfo(
+                            triggerAt = trigger,
+                            shiftType = shiftType,
+                            reason = reason
+                        )
+                    )
+                }
             }
 
             for (offset in -1L..5L) {
                 val date = today.plusDays(offset)
-                val shift = shiftOn(date)
-                val config = settings.bedtimeFor(shift)
-                if (!config.enabled) continue
+                val shift = shiftResolver(date)
+                val prevShift = shiftResolver(date.minusDays(1))
+                val nextShift = shiftResolver(date.plusDays(1))
 
-                val triggerDateTime: ZonedDateTime? = when (shift) {
+                when (shift) {
                     ShiftType.K1 -> {
-                        val targetDate = if (config.hour >= 12) date.minusDays(1) else date
-                        targetDate.atTime(LocalTime.of(config.hour, config.minute)).atZone(zone)
-                    }
-                    ShiftType.K2 -> {
-                        val targetDate = if (config.hour < 12) date.plusDays(1) else date
-                        targetDate.atTime(LocalTime.of(config.hour, config.minute)).atZone(zone)
-                    }
-                    ShiftType.K3 -> {
-                        date.plusDays(1).atTime(LocalTime.of(config.hour, config.minute)).atZone(zone)
-                    }
-                    ShiftType.OFF -> {
-                        val nextDayShift = shiftOn(date.plusDays(1))
-                        val nextDayK1Config = settings.bedtimeFor(ShiftType.K1)
-                        if (nextDayShift == ShiftType.K1 && nextDayK1Config.enabled && nextDayK1Config.hour >= 12) {
-                            null
-                        } else {
-                            val targetDate = if (config.hour >= 12) date else date.plusDays(1)
-                            targetDate.atTime(LocalTime.of(config.hour, config.minute)).atZone(zone)
+                        // Normal pre-K1 bedtime on evening of D-1 unless D-1 was K2 (tight transition handles that)
+                        if (prevShift != ShiftType.K2 && settings.k1Bedtime.enabled) {
+                            val targetDate = if (settings.k1Bedtime.hour >= 12) date.minusDays(1) else date
+                            consider(
+                                trigger = targetDate.atTime(
+                                    LocalTime.of(settings.k1Bedtime.hour, settings.k1Bedtime.minute)
+                                ).atZone(zone),
+                                shiftType = ShiftType.K1,
+                                reason = ShiftType.K1.code
+                            )
+                        }
+                        // Transition K1 (today) -> K3 (tomorrow, starts 23:30 tonight): early buffer nap reminder
+                        if (nextShift == ShiftType.K3 && settings.bufferK3Bedtime.enabled) {
+                            consider(
+                                trigger = date.atTime(
+                                    LocalTime.of(settings.bufferK3Bedtime.hour, settings.bufferK3Bedtime.minute)
+                                ).atZone(zone),
+                                shiftType = ShiftType.K3,
+                                reason = REASON_BUFFER_K3
+                            )
                         }
                     }
-                }
 
-                val minAllowedMillis = maxOf(
-                    now.plusSeconds(15).toInstant().toEpochMilli(),
-                    settings.skipNextBedtimeReminderUntil
-                )
-                if (triggerDateTime != null && triggerDateTime.toInstant().toEpochMilli() > minAllowedMillis) {
-                    candidates.add(
-                        NextBedtimeInfo(
-                            triggerAt = triggerDateTime,
-                            shiftType = shift,
-                            reason = shift.code
-                        )
-                    )
+                    ShiftType.K2 -> {
+                        if (nextShift == ShiftType.K1) {
+                            // Tight transition K2 -> K1: pull bedtime earlier (e.g. 00:05)
+                            if (settings.tightK2ToK1Bedtime.enabled) {
+                                val targetDate = if (settings.tightK2ToK1Bedtime.hour < 12) {
+                                    date.plusDays(1)
+                                } else {
+                                    date
+                                }
+                                consider(
+                                    trigger = targetDate.atTime(
+                                        LocalTime.of(
+                                            settings.tightK2ToK1Bedtime.hour,
+                                            settings.tightK2ToK1Bedtime.minute
+                                        )
+                                    ).atZone(zone),
+                                    shiftType = ShiftType.K2,
+                                    reason = REASON_TIGHT_K2_K1
+                                )
+                            }
+                        } else if (settings.k2Bedtime.enabled) {
+                            val targetDate = if (settings.k2Bedtime.hour < 12) date.plusDays(1) else date
+                            consider(
+                                trigger = targetDate.atTime(
+                                    LocalTime.of(settings.k2Bedtime.hour, settings.k2Bedtime.minute)
+                                ).atZone(zone),
+                                shiftType = ShiftType.K2,
+                                reason = ShiftType.K2.code
+                            )
+                        }
+                    }
+
+                    ShiftType.K3 -> {
+                        // Payroll convention: k3 on day D worked (D-1) 23:30 -> D 07:30.
+                        // Daytime recovery bedtime (e.g. 08:45) occurs on day D!
+                        if (settings.k3Bedtime.enabled) {
+                            consider(
+                                trigger = date.atTime(
+                                    LocalTime.of(settings.k3Bedtime.hour, settings.k3Bedtime.minute)
+                                ).atZone(zone),
+                                shiftType = ShiftType.K3,
+                                reason = ShiftType.K3.code
+                            )
+                        }
+                    }
+
+                    ShiftType.OFF -> {
+                        if (nextShift == ShiftType.K3) {
+                            // OFF -> K3 (starts 23:30 tonight): buffer nap reminder instead of normal OFF evening
+                            if (settings.bufferK3Bedtime.enabled) {
+                                consider(
+                                    trigger = date.atTime(
+                                        LocalTime.of(
+                                            settings.bufferK3Bedtime.hour,
+                                            settings.bufferK3Bedtime.minute
+                                        )
+                                    ).atZone(zone),
+                                    shiftType = ShiftType.K3,
+                                    reason = REASON_BUFFER_K3
+                                )
+                            }
+                        } else if (settings.offBedtime.enabled) {
+                            val nextDayK1Config = settings.bedtimeFor(ShiftType.K1)
+                            val skipForTomorrowK1 = nextShift == ShiftType.K1 &&
+                                nextDayK1Config.enabled &&
+                                nextDayK1Config.hour >= 12
+                            if (!skipForTomorrowK1) {
+                                val targetDate = if (settings.offBedtime.hour >= 12) date else date.plusDays(1)
+                                consider(
+                                    trigger = targetDate.atTime(
+                                        LocalTime.of(settings.offBedtime.hour, settings.offBedtime.minute)
+                                    ).atZone(zone),
+                                    shiftType = ShiftType.OFF,
+                                    reason = ShiftType.OFF.code
+                                )
+                            }
+                        }
+                    }
                 }
             }
 

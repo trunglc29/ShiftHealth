@@ -34,11 +34,14 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.shifthealth.app.R
+import com.shifthealth.app.domain.DisciplineQuoteRepository
 import com.shifthealth.app.model.ThemeMode
+import com.shifthealth.app.ui.components.QuoteDetailDialog
 import com.shifthealth.app.ui.screens.DisciplineScreen
 import com.shifthealth.app.ui.screens.OverviewScreen
 import com.shifthealth.app.ui.screens.SettingsScreen
 import com.shifthealth.app.ui.screens.StatisticsScreen
+import com.shifthealth.app.util.LocaleHelper
 import com.shifthealth.app.util.TimeFormatters
 
 private enum class ShiftHealthTab(
@@ -55,7 +58,9 @@ private enum class ShiftHealthTab(
 @Composable
 fun ShiftHealthNavHost(
     viewModel: ShiftHealthViewModel,
-    isDarkTheme: Boolean
+    isDarkTheme: Boolean,
+    openedQuoteId: String? = null,
+    onConsumeOpenedQuote: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val navController = rememberNavController()
@@ -161,6 +166,12 @@ fun ShiftHealthNavHost(
                                 duration = SnackbarDuration.Short
                             )
                         }
+                    },
+                    onConfirmPendingSleep = { session ->
+                        viewModel.confirmPendingSleep(session)
+                    },
+                    onDismissPendingSleep = { session ->
+                        viewModel.dismissPendingSleep(session)
                     }
                 )
             }
@@ -173,6 +184,12 @@ fun ShiftHealthNavHost(
                     },
                     onDeleteSleepSession = { session ->
                         viewModel.deleteSleepSession(session)
+                    },
+                    onConfirmPendingSleep = { session ->
+                        viewModel.confirmPendingSleep(session)
+                    },
+                    onDismissPendingSleep = { session ->
+                        viewModel.dismissPendingSleep(session)
                     }
                 )
             }
@@ -243,6 +260,15 @@ fun ShiftHealthNavHost(
                     onUpdateBedtime = { shift, config ->
                         viewModel.updateBedtime(shift, config)
                     },
+                    onUpdateBufferK3Bedtime = { config ->
+                        viewModel.updateBufferK3Bedtime(config)
+                    },
+                    onUpdateTightK2ToK1Bedtime = { config ->
+                        viewModel.updateTightK2ToK1Bedtime(config)
+                    },
+                    onUpdateGoodSleepNotification = { enabled ->
+                        viewModel.updateGoodSleepNotificationEnabled(enabled)
+                    },
                     onUpdateBedtimeAntiDisturbMode = { mode ->
                         viewModel.updateBedtimeAntiDisturbMode(mode)
                     },
@@ -251,6 +277,15 @@ fun ShiftHealthNavHost(
                     },
                     onUpdateBedtimeRespectDnd = { respect ->
                         viewModel.updateBedtimeRespectDnd(respect)
+                    },
+                    onUpdateWidgetStyle = { style ->
+                        viewModel.updateWidgetStyle(style)
+                    },
+                    onUpdateWidgetOpacity = { percent ->
+                        viewModel.updateWidgetOpacityPercent(percent)
+                    },
+                    onUpdateWidgetShowGardenDays = { show ->
+                        viewModel.updateWidgetShowGardenDays(show)
                     },
                     onPermissionsChanged = {
                         viewModel.refreshPermissionsAndSchedule()
@@ -264,5 +299,19 @@ fun ShiftHealthNavHost(
                 )
             }
         }
+    }
+
+    val openedQuote = remember(openedQuoteId) {
+        DisciplineQuoteRepository.findById(openedQuoteId)
+    }
+    if (openedQuote != null) {
+        QuoteDetailDialog(
+            quote = openedQuote,
+            appLanguage = LocaleHelper.getCurrentLanguage(context),
+            quoteLanguageMode = uiState.settings.quoteLanguage,
+            isFavorite = openedQuote.id in uiState.settings.favoriteQuoteIds,
+            onToggleFavorite = { quoteId -> viewModel.toggleFavoriteQuote(quoteId) },
+            onDismiss = onConsumeOpenedQuote
+        )
     }
 }

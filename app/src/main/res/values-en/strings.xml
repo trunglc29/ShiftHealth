@@ -349,4 +349,55 @@
     <string name="quote_lang_follow_app">Follow App</string>
     <string name="settings_quote_translation_title">Show companion translation</string>
     <string name="settings_quote_translation_desc">Display a subtle translation below when quote language differs from app UI language</string>
+
+    <!-- 3-Shift Transitions, Good Sleep & Healing Moon -->
+    <string name="bedtime_buffer_k3_label">Buffer nap k1 → k3</string>
+    <string name="bedtime_buffer_k3_desc">Early pre-shift nap reminder before 23:30 night shift</string>
+    <string name="bedtime_tight_k2_k1_label">Tight shift k2 → k1</string>
+    <string name="bedtime_tight_k2_k1_desc">Earlier bedtime reminder before next morning k1 shift</string>
+    <string name="bedtime_reason_buffer_k3">Pre-k3 buffer nap (23:30 shift)</string>
+    <string name="bedtime_reason_tight_k2_k1">Tight turnaround k2 → k1</string>
+    <string name="notif_bedtime_body_buffer_k3">Night shift k3 starts at 23:30 tonight. Take a restorative buffer nap now!</string>
+    <string name="notif_bedtime_body_tight_k2_k1">Morning shift k1 starts at 07:30. Rest right after k2 for maximum recovery!</string>
+    <string name="notif_good_sleep_channel_name">Good Sleep Congratulation</string>
+    <string name="notif_good_sleep_channel_desc">Gentle celebration when you sleep early and meet your shift target</string>
+    <string name="notif_good_sleep_title">Wonderful restful sleep!</string>
+    <string name="notif_good_sleep_body">Good morning! You slept on time for %1$s — tonight\'s moon shines bright (%2$d-night streak)!</string>
+    <string name="settings_good_sleep_notif_title">Good sleep celebration alert</string>
+    <string name="settings_good_sleep_notif_desc">Send a warm note when you sleep early and get enough rest for your shift</string>
+    <string name="sleep_moon_title">Healing Moon</string>
+    <string name="sleep_moon_streak">%1$d-night good sleep streak</string>
+    <string name="sleep_moon_total_good">%1$d good sleeps total</string>
+    <string name="sleep_moon_stage_1">Thin Crescent Moon</string>
+    <string name="sleep_moon_stage_2">Bright Waxing Moon</string>
+    <string name="sleep_moon_stage_3">Gentle Full Moon</string>
+    <string name="sleep_moon_stage_4">Radiant Halo Moon</string>
+    <string name="sleep_moon_stage_5">Blossom Full Moon — Serene</string>
+    <string name="sleep_good_badge">Good sleep</string>
+    <string name="sleep_badges_title">Sleep Milestones</string>
+    <string name="sleep_badge_3">3 Good Nights</string>
+    <string name="sleep_badge_7">7-Night Streak</string>
+    <string name="sleep_badge_14">14 Steady Nights</string>
+    <string name="sleep_badge_30">30 Recovery Nights</string>
+    <string name="sleep_pending_title">Unconfirmed Rest Sessions</string>
+    <string name="sleep_pending_desc">Screen was off outside your main sleep window (possibly charging). Confirm if you slept:</string>
+    <string name="sleep_pending_confirm">Confirm sleep</string>
+    <string name="sleep_pending_dismiss">Dismiss</string>
+
+    <!-- Home Screen Quote Widget -->
+    <string name="widget_quote_label">ShiftHealth — Daily Quote</string>
+    <string name="widget_quote_description">Displays concise self-cultivation quotes with auto-sizing text and language sync</string>
+    <string name="widget_refresh_cd">Refresh quote</string>
+    <string name="widget_garden_days_badge">%1$dd</string>
+    <string name="settings_widget_title">Home Screen Widget Settings</string>
+    <string name="settings_widget_subtitle">Customize the Quote Widget appearance and sync immediately</string>
+    <string name="settings_widget_style_label">Widget Background Style</string>
+    <string name="settings_widget_style_dark_glass">Dark Glass</string>
+    <string name="settings_widget_style_transparent">Transparent</string>
+    <string name="settings_widget_style_light_garden">Soft Garden</string>
+    <string name="settings_widget_opacity_label">Background Opacity: %1$d%%</string>
+    <string name="settings_widget_show_days_title">Show Garden days in widget corner</string>
+    <string name="settings_widget_show_days_desc">Off by default to keep your home screen discreet</string>
+    <string name="quote_detail_dialog_title">Daily Quote</string>
+    <string name="quote_detail_close">Close</string>
 </resources>

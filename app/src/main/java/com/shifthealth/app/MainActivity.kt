@@ -1,5 +1,6 @@
 package com.shifthealth.app
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -15,6 +16,8 @@ import com.shifthealth.app.ui.ShiftHealthNavHost
 import com.shifthealth.app.ui.ShiftHealthViewModel
 import com.shifthealth.app.ui.theme.ShiftHealthTheme
 import com.shifthealth.app.ui.theme.resolveIsDarkTheme
+import com.shifthealth.app.widget.QuoteWidgetUpdater
+import kotlinx.coroutines.flow.MutableStateFlow
 
 class MainActivity : AppCompatActivity() {
 
@@ -22,14 +25,18 @@ class MainActivity : AppCompatActivity() {
         ShiftHealthViewModel.provideFactory(application as ShiftHealthApplication)
     }
 
+    private val openedWidgetQuoteIdFlow = MutableStateFlow<String?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        captureQuoteIntent(intent)
 
         ShiftMonitorService.startOrRefresh(this)
 
         setContent {
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+            val openedQuoteId by openedWidgetQuoteIdFlow.collectAsStateWithLifecycle()
             val isDark = resolveIsDarkTheme(uiState.settings.themeMode)
 
             LaunchedEffect(isDark) {
@@ -56,13 +63,32 @@ class MainActivity : AppCompatActivity() {
             }
 
             ShiftHealthTheme(themeMode = uiState.settings.themeMode) {
-                ShiftHealthNavHost(viewModel = viewModel, isDarkTheme = isDark)
+                ShiftHealthNavHost(
+                    viewModel = viewModel,
+                    isDarkTheme = isDark,
+                    openedQuoteId = openedQuoteId,
+                    onConsumeOpenedQuote = { openedWidgetQuoteIdFlow.value = null }
+                )
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        captureQuoteIntent(intent)
     }
 
     override fun onResume() {
         super.onResume()
         viewModel.refreshPermissionsAndSchedule()
+    }
+
+    private fun captureQuoteIntent(intent: Intent?) {
+        val quoteId = intent?.getStringExtra(QuoteWidgetUpdater.EXTRA_OPEN_QUOTE_ID)
+        if (!quoteId.isNullOrBlank()) {
+            openedWidgetQuoteIdFlow.value = quoteId
+            intent.removeExtra(QuoteWidgetUpdater.EXTRA_OPEN_QUOTE_ID)
+        }
     }
 }

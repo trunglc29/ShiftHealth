@@ -21,6 +21,7 @@ class BedtimeAlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val pendingResult = goAsync()
         val shiftCode = intent.getStringExtra(BedtimeScheduler.EXTRA_SHIFT_CODE)
+        val reason = intent.getStringExtra(BedtimeScheduler.EXTRA_BEDTIME_REASON) ?: (shiftCode ?: ShiftType.K1.code)
         val shift = ShiftType.fromCode(shiftCode)
 
         val app = context.applicationContext as? ShiftHealthApplication
@@ -51,7 +52,8 @@ class BedtimeAlarmReceiver : BroadcastReceiver() {
                     NotificationHelper.createChannels(context)
                     NotificationHelper.showBedtimeReminderNotification(
                         context = context,
-                        shiftType = shift
+                        shiftType = shift,
+                        reason = reason
                     )
                 }
             } finally {

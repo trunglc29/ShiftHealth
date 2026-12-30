@@ -11,6 +11,8 @@ import com.shifthealth.app.model.QuoteLanguageMode
 import com.shifthealth.app.model.RecoveryQuestState
 import com.shifthealth.app.model.ShiftType
 import com.shifthealth.app.model.UserSettings
+import com.shifthealth.app.model.WidgetBackgroundStyle
+import com.shifthealth.app.model.WidgetSettings
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.LocalDate
@@ -45,6 +47,9 @@ class BackupManager(
                 put("k2Bedtime", bedtimeToJson(settings.k2Bedtime))
                 put("k3Bedtime", bedtimeToJson(settings.k3Bedtime))
                 put("offBedtime", bedtimeToJson(settings.offBedtime))
+                put("bufferK3Bedtime", bedtimeToJson(settings.bufferK3Bedtime))
+                put("tightK2ToK1Bedtime", bedtimeToJson(settings.tightK2ToK1Bedtime))
+                put("goodSleepNotificationEnabled", settings.goodSleepNotificationEnabled)
                 put("currentStreakStartTimeMillis", settings.currentStreakStartTimeMillis)
                 put("journeyStartDate", settings.journeyStartDate)
                 put("quoteLanguage", settings.quoteLanguage.code)
@@ -58,6 +63,11 @@ class BackupManager(
                     put("step2EnvDone", settings.recoveryQuest.step2EnvDone)
                     put("step3EnergyDone", settings.recoveryQuest.step3EnergyDone)
                     put("triggeredAtMillis", settings.recoveryQuest.triggeredAtMillis)
+                })
+                put("widgetSettings", JSONObject().apply {
+                    put("style", settings.widgetSettings.style.code)
+                    put("opacityPercent", settings.widgetSettings.opacityPercent)
+                    put("showGardenDays", settings.widgetSettings.showGardenDays)
                 })
             })
 
@@ -81,6 +91,8 @@ class BackupManager(
                         put("isManual", item.isManual)
                         put("shiftContext", item.shiftContext)
                         put("note", item.note)
+                        put("isGoodSleep", item.isGoodSleep)
+                        put("isConfirmed", item.isConfirmed)
                     })
                 }
             })
@@ -132,6 +144,15 @@ class BackupManager(
                 k2Bedtime = jsonToBedtime(settingsObj.optJSONObject("k2Bedtime"), currentDefaults.k2Bedtime),
                 k3Bedtime = jsonToBedtime(settingsObj.optJSONObject("k3Bedtime"), currentDefaults.k3Bedtime),
                 offBedtime = jsonToBedtime(settingsObj.optJSONObject("offBedtime"), currentDefaults.offBedtime),
+                bufferK3Bedtime = jsonToBedtime(
+                    settingsObj.optJSONObject("bufferK3Bedtime"),
+                    currentDefaults.bufferK3Bedtime
+                ),
+                tightK2ToK1Bedtime = jsonToBedtime(
+                    settingsObj.optJSONObject("tightK2ToK1Bedtime"),
+                    currentDefaults.tightK2ToK1Bedtime
+                ),
+                goodSleepNotificationEnabled = settingsObj.optBoolean("goodSleepNotificationEnabled", true),
                 currentStreakStartTimeMillis = settingsObj.optLong("currentStreakStartTimeMillis", -1L),
                 journeyStartDate = settingsObj.optString("journeyStartDate", "2023-04-18"),
                 quoteLanguage = QuoteLanguageMode.fromCode(
@@ -139,7 +160,8 @@ class BackupManager(
                 ),
                 showQuoteTranslation = settingsObj.optBoolean("showQuoteTranslation", true),
                 favoriteQuoteIds = jsonToStringSet(settingsObj.optJSONArray("favoriteQuoteIds")),
-                recoveryQuest = jsonToRecoveryQuest(settingsObj.optJSONObject("recoveryQuest"))
+                recoveryQuest = jsonToRecoveryQuest(settingsObj.optJSONObject("recoveryQuest")),
+                widgetSettings = jsonToWidgetSettings(settingsObj.optJSONObject("widgetSettings"))
             )
         } else {
             currentDefaults
@@ -180,7 +202,9 @@ class BackupManager(
                             ),
                             isManual = obj.optBoolean("isManual", false),
                             shiftContext = obj.optString("shiftContext", "K1"),
-                            note = obj.optString("note", "")
+                            note = obj.optString("note", ""),
+                            isGoodSleep = obj.optBoolean("isGoodSleep", false),
+                            isConfirmed = obj.optBoolean("isConfirmed", true)
                         )
                     )
                 }
@@ -274,6 +298,17 @@ class BackupManager(
             step2EnvDone = obj.optBoolean("step2EnvDone", false),
             step3EnergyDone = obj.optBoolean("step3EnergyDone", false),
             triggeredAtMillis = obj.optLong("triggeredAtMillis", 0L)
+        )
+    }
+
+    private fun jsonToWidgetSettings(obj: JSONObject?): WidgetSettings {
+        if (obj == null) return WidgetSettings()
+        return WidgetSettings(
+            style = WidgetBackgroundStyle.fromCode(
+                obj.optString("style", WidgetBackgroundStyle.DARK_GLASS.code)
+            ),
+            opacityPercent = obj.optInt("opacityPercent", 45).coerceIn(0, 80),
+            showGardenDays = obj.optBoolean("showGardenDays", false)
         )
     }
 }

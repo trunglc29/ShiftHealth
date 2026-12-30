@@ -59,9 +59,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.shifthealth.app.R
+import com.shifthealth.app.data.local.SleepSessionEntity
+import com.shifthealth.app.domain.BedtimeScheduler
 import com.shifthealth.app.model.ShiftType
 import com.shifthealth.app.ui.ShiftHealthUiState
+import com.shifthealth.app.ui.components.HealingMoonCard
 import com.shifthealth.app.ui.components.OverviewBotanicalAccent
+import com.shifthealth.app.ui.components.PendingRestSessionsCard
 import com.shifthealth.app.ui.components.StepProgressRing
 import com.shifthealth.app.ui.theme.LocalGardenColors
 import com.shifthealth.app.ui.theme.shiftColor
@@ -79,6 +83,8 @@ fun OverviewScreen(
     onOpenStatistics: () -> Unit,
     onSkipNextBedtime: () -> Unit,
     onUpdateTodaySteps: (Int) -> Unit,
+    onConfirmPendingSleep: (SleepSessionEntity) -> Unit,
+    onDismissPendingSleep: (SleepSessionEntity) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -348,6 +354,16 @@ fun OverviewScreen(
             }
         }
 
+        if (uiState.pendingRestSessions.isNotEmpty()) {
+            item {
+                PendingRestSessionsCard(
+                    pendingSessions = uiState.pendingRestSessions,
+                    onConfirm = onConfirmPendingSleep,
+                    onDismiss = onDismissPendingSleep
+                )
+            }
+        }
+
         item {
             val latestSleep = uiState.latestSleep
             Card(
@@ -395,11 +411,29 @@ fun OverviewScreen(
                             verticalAlignment = Alignment.Bottom
                         ) {
                             Column {
-                                Text(
-                                    text = TimeFormatters.formatDuration(context, latestSleep.durationMinutes),
-                                    style = MaterialTheme.typography.headlineMedium,
-                                    color = MaterialTheme.colorScheme.secondary
-                                )
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Text(
+                                        text = TimeFormatters.formatDuration(context, latestSleep.durationMinutes),
+                                        style = MaterialTheme.typography.headlineMedium,
+                                        color = MaterialTheme.colorScheme.secondary
+                                    )
+                                    if (latestSleep.isGoodSleep) {
+                                        Surface(
+                                            color = MaterialTheme.colorScheme.primaryContainer,
+                                            shape = RoundedCornerShape(8.dp)
+                                        ) {
+                                            Text(
+                                                text = stringResource(R.string.sleep_good_badge),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
+                                            )
+                                        }
+                                    }
+                                }
                                 Text(
                                     text = "${TimeFormatters.formatTimeMillis(latestSleep.startTimeMillis)} - " +
                                         "${TimeFormatters.formatTimeMillis(latestSleep.endTimeMillis)} • " +
@@ -422,6 +456,10 @@ fun OverviewScreen(
                     }
                 }
             }
+        }
+
+        item {
+            HealingMoonCard(stats = uiState.sleepStreakStats)
         }
 
         item {
@@ -470,8 +508,13 @@ fun OverviewScreen(
                                     style = MaterialTheme.typography.titleLarge,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
+                                val reasonLabel = when (nextBedtime.reason) {
+                                    BedtimeScheduler.REASON_BUFFER_K3 -> stringResource(R.string.bedtime_reason_buffer_k3)
+                                    BedtimeScheduler.REASON_TIGHT_K2_K1 -> stringResource(R.string.bedtime_reason_tight_k2_k1)
+                                    else -> "${stringResource(nextBedtime.shiftType.bedtimeDescRes)} (${stringResource(nextBedtime.shiftType.shortLabelRes)})"
+                                }
                                 Text(
-                                    text = "${stringResource(nextBedtime.shiftType.bedtimeDescRes)} (${stringResource(nextBedtime.shiftType.shortLabelRes)})",
+                                    text = reasonLabel,
                                     style = MaterialTheme.typography.bodySmall,
                                     color = shiftColor(nextBedtime.shiftType)
                                 )

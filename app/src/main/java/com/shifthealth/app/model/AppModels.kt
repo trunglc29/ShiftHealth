@@ -65,6 +65,35 @@ data class CleanRateStats(
     val cleanRateAllTimePercent: Int = 100
 )
 
+enum class WidgetBackgroundStyle(val code: String) {
+    DARK_GLASS("DARK_GLASS"),
+    TRANSPARENT("TRANSPARENT"),
+    LIGHT_GARDEN("LIGHT_GARDEN");
+
+    companion object {
+        fun fromCode(code: String?): WidgetBackgroundStyle {
+            return entries.firstOrNull { it.code.equals(code, ignoreCase = true) } ?: DARK_GLASS
+        }
+    }
+}
+
+data class WidgetSettings(
+    val style: WidgetBackgroundStyle = WidgetBackgroundStyle.DARK_GLASS,
+    val opacityPercent: Int = 45,
+    val showGardenDays: Boolean = false
+)
+
+data class SleepStreakStats(
+    val currentStreak: Int = 0,
+    val bestStreak: Int = 0,
+    val totalGoodSleeps: Int = 0
+)
+
+data class ScreenOffSnapshot(
+    val screenOffTimestamp: Long = -1L,
+    val idleStartRawSteps: Long = -1L
+)
+
 data class BedtimeConfig(
     val enabled: Boolean,
     val hour: Int,
@@ -82,6 +111,9 @@ data class UserSettings(
     val k2Bedtime: BedtimeConfig = BedtimeConfig(enabled = true, hour = 0, minute = 30),
     val k3Bedtime: BedtimeConfig = BedtimeConfig(enabled = true, hour = 8, minute = 45),
     val offBedtime: BedtimeConfig = BedtimeConfig(enabled = true, hour = 23, minute = 0),
+    val bufferK3Bedtime: BedtimeConfig = BedtimeConfig(enabled = true, hour = 18, minute = 0),
+    val tightK2ToK1Bedtime: BedtimeConfig = BedtimeConfig(enabled = true, hour = 0, minute = 5),
+    val goodSleepNotificationEnabled: Boolean = true,
     val currentStreakStartTimeMillis: Long = -1L,
     val journeyStartDate: String = "2023-04-18",
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
@@ -92,7 +124,8 @@ data class UserSettings(
     val quoteLanguage: QuoteLanguageMode = QuoteLanguageMode.FOLLOW_APP,
     val showQuoteTranslation: Boolean = true,
     val favoriteQuoteIds: Set<String> = emptySet(),
-    val recoveryQuest: RecoveryQuestState = RecoveryQuestState()
+    val recoveryQuest: RecoveryQuestState = RecoveryQuestState(),
+    val widgetSettings: WidgetSettings = WidgetSettings()
 ) {
     fun bedtimeFor(shift: ShiftType): BedtimeConfig = when (shift) {
         ShiftType.K1 -> k1Bedtime

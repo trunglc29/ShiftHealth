@@ -14,10 +14,13 @@ import com.shifthealth.app.model.BedtimeAntiDisturbMode
 import com.shifthealth.app.model.BedtimeConfig
 import com.shifthealth.app.model.QuoteLanguageMode
 import com.shifthealth.app.model.RecoveryQuestState
+import com.shifthealth.app.model.ScreenOffSnapshot
 import com.shifthealth.app.model.ShiftType
 import com.shifthealth.app.model.StepSensorState
 import com.shifthealth.app.model.ThemeMode
 import com.shifthealth.app.model.UserSettings
+import com.shifthealth.app.model.WidgetBackgroundStyle
+import com.shifthealth.app.model.WidgetSettings
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -54,10 +57,21 @@ class UserPreferencesRepository(private val context: Context) {
         val OFF_BEDTIME_HOUR = intPreferencesKey("off_bedtime_hour")
         val OFF_BEDTIME_MINUTE = intPreferencesKey("off_bedtime_minute")
 
+        val BUFFER_K3_BEDTIME_ENABLED = booleanPreferencesKey("buffer_k3_bedtime_enabled")
+        val BUFFER_K3_BEDTIME_HOUR = intPreferencesKey("buffer_k3_bedtime_hour")
+        val BUFFER_K3_BEDTIME_MINUTE = intPreferencesKey("buffer_k3_bedtime_minute")
+
+        val TIGHT_K2_K1_BEDTIME_ENABLED = booleanPreferencesKey("tight_k2_k1_bedtime_enabled")
+        val TIGHT_K2_K1_BEDTIME_HOUR = intPreferencesKey("tight_k2_k1_bedtime_hour")
+        val TIGHT_K2_K1_BEDTIME_MINUTE = intPreferencesKey("tight_k2_k1_bedtime_minute")
+
+        val GOOD_SLEEP_NOTIF_ENABLED = booleanPreferencesKey("good_sleep_notif_enabled")
+
         val LAST_SENSOR_DATE = stringPreferencesKey("last_sensor_date")
         val LAST_RAW_SENSOR_STEPS = longPreferencesKey("last_raw_sensor_steps")
 
         val SCREEN_OFF_TIMESTAMP = longPreferencesKey("screen_off_timestamp")
+        val IDLE_START_RAW_STEPS = longPreferencesKey("idle_start_raw_steps")
 
         val CURRENT_STREAK_START_TIME = longPreferencesKey("current_streak_start_time")
         val JOURNEY_START_DATE = stringPreferencesKey("journey_start_date")
@@ -78,6 +92,12 @@ class UserPreferencesRepository(private val context: Context) {
         val RECOVERY_QUEST_STEP2 = booleanPreferencesKey("recovery_quest_step2")
         val RECOVERY_QUEST_STEP3 = booleanPreferencesKey("recovery_quest_step3")
         val RECOVERY_QUEST_TRIGGERED_AT = longPreferencesKey("recovery_quest_triggered_at")
+
+        val WIDGET_STYLE = stringPreferencesKey("widget_style")
+        val WIDGET_OPACITY_PERCENT = intPreferencesKey("widget_opacity_percent")
+        val WIDGET_SHOW_GARDEN_DAYS = booleanPreferencesKey("widget_show_garden_days")
+        val WIDGET_CURRENT_QUOTE_ID = stringPreferencesKey("widget_current_quote_id")
+        val WIDGET_CURRENT_QUOTE_DATE = stringPreferencesKey("widget_current_quote_date")
     }
 
     val userSettingsFlow: Flow<UserSettings> = context.shiftHealthDataStore.data.map { prefs ->
@@ -108,6 +128,17 @@ class UserPreferencesRepository(private val context: Context) {
                 hour = prefs[Keys.OFF_BEDTIME_HOUR] ?: 23,
                 minute = prefs[Keys.OFF_BEDTIME_MINUTE] ?: 0
             ),
+            bufferK3Bedtime = BedtimeConfig(
+                enabled = prefs[Keys.BUFFER_K3_BEDTIME_ENABLED] ?: true,
+                hour = prefs[Keys.BUFFER_K3_BEDTIME_HOUR] ?: 18,
+                minute = prefs[Keys.BUFFER_K3_BEDTIME_MINUTE] ?: 0
+            ),
+            tightK2ToK1Bedtime = BedtimeConfig(
+                enabled = prefs[Keys.TIGHT_K2_K1_BEDTIME_ENABLED] ?: true,
+                hour = prefs[Keys.TIGHT_K2_K1_BEDTIME_HOUR] ?: 0,
+                minute = prefs[Keys.TIGHT_K2_K1_BEDTIME_MINUTE] ?: 5
+            ),
+            goodSleepNotificationEnabled = prefs[Keys.GOOD_SLEEP_NOTIF_ENABLED] ?: true,
             currentStreakStartTimeMillis = prefs[Keys.CURRENT_STREAK_START_TIME] ?: -1L,
             journeyStartDate = prefs[Keys.JOURNEY_START_DATE] ?: "2023-04-18",
             themeMode = ThemeMode.fromCode(prefs[Keys.THEME_MODE]),
@@ -124,6 +155,11 @@ class UserPreferencesRepository(private val context: Context) {
                 step2EnvDone = prefs[Keys.RECOVERY_QUEST_STEP2] ?: false,
                 step3EnergyDone = prefs[Keys.RECOVERY_QUEST_STEP3] ?: false,
                 triggeredAtMillis = prefs[Keys.RECOVERY_QUEST_TRIGGERED_AT] ?: 0L
+            ),
+            widgetSettings = WidgetSettings(
+                style = WidgetBackgroundStyle.fromCode(prefs[Keys.WIDGET_STYLE]),
+                opacityPercent = (prefs[Keys.WIDGET_OPACITY_PERCENT] ?: 45).coerceIn(0, 80),
+                showGardenDays = prefs[Keys.WIDGET_SHOW_GARDEN_DAYS] ?: false
             )
         )
     }
@@ -285,6 +321,59 @@ class UserPreferencesRepository(private val context: Context) {
         }
     }
 
+    suspend fun updateBufferK3Bedtime(config: BedtimeConfig) {
+        context.shiftHealthDataStore.edit { prefs ->
+            prefs[Keys.BUFFER_K3_BEDTIME_ENABLED] = config.enabled
+            prefs[Keys.BUFFER_K3_BEDTIME_HOUR] = config.hour.coerceIn(0, 23)
+            prefs[Keys.BUFFER_K3_BEDTIME_MINUTE] = config.minute.coerceIn(0, 59)
+        }
+    }
+
+    suspend fun updateTightK2ToK1Bedtime(config: BedtimeConfig) {
+        context.shiftHealthDataStore.edit { prefs ->
+            prefs[Keys.TIGHT_K2_K1_BEDTIME_ENABLED] = config.enabled
+            prefs[Keys.TIGHT_K2_K1_BEDTIME_HOUR] = config.hour.coerceIn(0, 23)
+            prefs[Keys.TIGHT_K2_K1_BEDTIME_MINUTE] = config.minute.coerceIn(0, 59)
+        }
+    }
+
+    suspend fun updateGoodSleepNotificationEnabled(enabled: Boolean) {
+        context.shiftHealthDataStore.edit { prefs ->
+            prefs[Keys.GOOD_SLEEP_NOTIF_ENABLED] = enabled
+        }
+    }
+
+    suspend fun updateWidgetStyle(style: WidgetBackgroundStyle) {
+        context.shiftHealthDataStore.edit { prefs ->
+            prefs[Keys.WIDGET_STYLE] = style.code
+        }
+    }
+
+    suspend fun updateWidgetOpacityPercent(percent: Int) {
+        context.shiftHealthDataStore.edit { prefs ->
+            prefs[Keys.WIDGET_OPACITY_PERCENT] = percent.coerceIn(0, 80)
+        }
+    }
+
+    suspend fun updateWidgetShowGardenDays(show: Boolean) {
+        context.shiftHealthDataStore.edit { prefs ->
+            prefs[Keys.WIDGET_SHOW_GARDEN_DAYS] = show
+        }
+    }
+
+    suspend fun getWidgetQuoteState(): Pair<String, String> {
+        val prefs = context.shiftHealthDataStore.data.first()
+        return (prefs[Keys.WIDGET_CURRENT_QUOTE_ID] ?: "") to
+            (prefs[Keys.WIDGET_CURRENT_QUOTE_DATE] ?: "")
+    }
+
+    suspend fun saveWidgetQuoteState(quoteId: String, dateIso: String) {
+        context.shiftHealthDataStore.edit { prefs ->
+            prefs[Keys.WIDGET_CURRENT_QUOTE_ID] = quoteId
+            prefs[Keys.WIDGET_CURRENT_QUOTE_DATE] = dateIso
+        }
+    }
+
     suspend fun restoreAllSettings(settings: UserSettings) {
         context.shiftHealthDataStore.edit { prefs ->
             prefs[Keys.STEP_GOAL] = settings.stepGoal.coerceIn(1000, 50000)
@@ -310,6 +399,16 @@ class UserPreferencesRepository(private val context: Context) {
             prefs[Keys.OFF_BEDTIME_HOUR] = settings.offBedtime.hour.coerceIn(0, 23)
             prefs[Keys.OFF_BEDTIME_MINUTE] = settings.offBedtime.minute.coerceIn(0, 59)
 
+            prefs[Keys.BUFFER_K3_BEDTIME_ENABLED] = settings.bufferK3Bedtime.enabled
+            prefs[Keys.BUFFER_K3_BEDTIME_HOUR] = settings.bufferK3Bedtime.hour.coerceIn(0, 23)
+            prefs[Keys.BUFFER_K3_BEDTIME_MINUTE] = settings.bufferK3Bedtime.minute.coerceIn(0, 59)
+
+            prefs[Keys.TIGHT_K2_K1_BEDTIME_ENABLED] = settings.tightK2ToK1Bedtime.enabled
+            prefs[Keys.TIGHT_K2_K1_BEDTIME_HOUR] = settings.tightK2ToK1Bedtime.hour.coerceIn(0, 23)
+            prefs[Keys.TIGHT_K2_K1_BEDTIME_MINUTE] = settings.tightK2ToK1Bedtime.minute.coerceIn(0, 59)
+
+            prefs[Keys.GOOD_SLEEP_NOTIF_ENABLED] = settings.goodSleepNotificationEnabled
+
             if (settings.currentStreakStartTimeMillis > 0L) {
                 prefs[Keys.CURRENT_STREAK_START_TIME] = settings.currentStreakStartTimeMillis
             }
@@ -323,6 +422,10 @@ class UserPreferencesRepository(private val context: Context) {
             prefs[Keys.RECOVERY_QUEST_STEP2] = settings.recoveryQuest.step2EnvDone
             prefs[Keys.RECOVERY_QUEST_STEP3] = settings.recoveryQuest.step3EnergyDone
             prefs[Keys.RECOVERY_QUEST_TRIGGERED_AT] = settings.recoveryQuest.triggeredAtMillis
+
+            prefs[Keys.WIDGET_STYLE] = settings.widgetSettings.style.code
+            prefs[Keys.WIDGET_OPACITY_PERCENT] = settings.widgetSettings.opacityPercent.coerceIn(0, 80)
+            prefs[Keys.WIDGET_SHOW_GARDEN_DAYS] = settings.widgetSettings.showGardenDays
 
             // Reset hardware step anchor on backup restore so cumulative sensor steps are never added
             prefs[Keys.LAST_RAW_SENSOR_STEPS] = -1L
@@ -352,6 +455,21 @@ class UserPreferencesRepository(private val context: Context) {
         }
     }
 
+    suspend fun getScreenOffSnapshot(): ScreenOffSnapshot {
+        val prefs = context.shiftHealthDataStore.data.first()
+        return ScreenOffSnapshot(
+            screenOffTimestamp = prefs[Keys.SCREEN_OFF_TIMESTAMP] ?: -1L,
+            idleStartRawSteps = prefs[Keys.IDLE_START_RAW_STEPS] ?: -1L
+        )
+    }
+
+    suspend fun setScreenOffSnapshot(timestampMillis: Long, rawSteps: Long) {
+        context.shiftHealthDataStore.edit { prefs ->
+            prefs[Keys.SCREEN_OFF_TIMESTAMP] = timestampMillis
+            prefs[Keys.IDLE_START_RAW_STEPS] = rawSteps
+        }
+    }
+
     suspend fun getScreenOffTimestamp(): Long {
         val prefs = context.shiftHealthDataStore.data.first()
         return prefs[Keys.SCREEN_OFF_TIMESTAMP] ?: -1L
@@ -366,6 +484,7 @@ class UserPreferencesRepository(private val context: Context) {
     suspend fun clearScreenOffTimestamp() {
         context.shiftHealthDataStore.edit { prefs ->
             prefs[Keys.SCREEN_OFF_TIMESTAMP] = -1L
+            prefs[Keys.IDLE_START_RAW_STEPS] = -1L
         }
     }
 }
