@@ -417,4 +417,15 @@
     <string name="home_health_bedtime_off">Nhắc ngủ: Tắt</string>
     <string name="home_sleep_sheet_title">Giấc ngủ &amp; Vầng trăng</string>
     <string name="home_sleep_sheet_stats_btn">Xem chi tiết Thống kê</string>
+
+    <!-- Expanded 14 Classical Sources & 3 Quote Topics -->
+    <string name="quote_source_hoang_de_noi_kinh">Hoàng Đế Nội Kinh</string>
+    <string name="quote_source_y_tong_tam_linh">Y Tông Tâm Lĩnh</string>
+    <string name="quote_source_ve_sinh_yeu_quyet">Vệ Sinh Yếu Quyết</string>
+    <string name="quote_source_thien_kim_yeu_phuong">Thiên Kim Yếu Phương</string>
+    <string name="quote_source_am_chat_van">Âm Chất Văn</string>
+    <string name="quote_topic_self_mastery">Tiết dục &amp; Dưỡng sinh</string>
+    <string name="quote_topic_mind_cultivation">Tu tâm &amp; Tỉnh giác</string>
+    <string name="quote_topic_destiny_virtue">Hành thiện &amp; Cải mệnh</string>
+    <string name="quote_library_count">%1$d châm ngôn</string>
 </resources>

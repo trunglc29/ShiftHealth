@@ -2,22 +2,36 @@ package com.shifthealth.app.domain
 
 import androidx.annotation.StringRes
 import com.shifthealth.app.R
+import com.shifthealth.app.data.quotes.CultivationQuotes
+import com.shifthealth.app.data.quotes.MedicalQuotes
+import com.shifthealth.app.data.quotes.PhilosophyQuotes
+import com.shifthealth.app.data.quotes.VirtueDestinyQuotes
 import com.shifthealth.app.model.QuoteLanguageMode
 import com.shifthealth.app.util.AppLanguage
 import java.time.LocalDate
 import java.util.Locale
 
+enum class QuoteTopic(@StringRes val labelRes: Int) {
+    SELF_MASTERY(R.string.quote_topic_self_mastery),
+    MIND_CULTIVATION(R.string.quote_topic_mind_cultivation),
+    DESTINY_VIRTUE(R.string.quote_topic_destiny_virtue)
+}
+
 enum class QuoteSource(@StringRes val labelRes: Int) {
-    THO_KHANG(R.string.quote_source_tho_khang),
-    DUC_HAI(R.string.quote_source_duc_hai),
-    PHAP_CU(R.string.quote_source_phap_cu),
+    HOANG_DE_NOI_KINH(R.string.quote_source_hoang_de_noi_kinh),
+    Y_TONG_TAM_LINH(R.string.quote_source_y_tong_tam_linh),
+    VE_SINH_YEU_QUYET(R.string.quote_source_ve_sinh_yeu_quyet),
+    THIEN_KIM_YEU_PHUONG(R.string.quote_source_thien_kim_yeu_phuong),
+    AM_CHAT_VAN(R.string.quote_source_am_chat_van),
+    THO_KHANG_BAO_GIAM(R.string.quote_source_tho_khang),
+    DUC_HAI_HOI_CUONG(R.string.quote_source_duc_hai),
+    LIEU_PHAM_TU_HUAN(R.string.quote_source_lieu_pham),
+    THAI_THUONG_CAM_UNG(R.string.quote_source_cam_ung),
     DAO_DUC_KINH(R.string.quote_source_dao_duc),
     NAM_HOA_KINH(R.string.quote_source_nam_hoa),
-    TINH_MENH(R.string.quote_source_tinh_menh),
-    LIEU_PHAM(R.string.quote_source_lieu_pham),
-    BAT_NHA(R.string.quote_source_bat_nha),
-    CAM_UNG(R.string.quote_source_cam_ung),
-    NOI_KINH(R.string.quote_source_noi_kinh)
+    TINH_MENH_KHUE_CHI(R.string.quote_source_tinh_menh),
+    KINH_PHAP_CU(R.string.quote_source_phap_cu),
+    BAT_NHA_TAM_KINH(R.string.quote_source_bat_nha)
 }
 
 data class DisciplineQuote(
@@ -28,7 +42,8 @@ data class DisciplineQuote(
     val textEn: String,
     val sourceEn: String,
     val textZh: String,
-    val sourceZh: String
+    val sourceZh: String,
+    val topic: QuoteTopic = QuoteTopic.SELF_MASTERY
 ) {
     fun text(language: AppLanguage): String = when (language) {
         AppLanguage.VI -> textVi
@@ -57,7 +72,10 @@ data class DisciplineQuote(
 object DisciplineQuoteRepository {
 
     val quotes: List<DisciplineQuote> by lazy {
-        DisciplineQuotesPart1.items + DisciplineQuotesPart2.items
+        MedicalQuotes.items +
+            CultivationQuotes.items +
+            PhilosophyQuotes.items +
+            VirtueDestinyQuotes.items
     }
 
     fun resolveEffectiveLanguage(
@@ -111,15 +129,17 @@ object DisciplineQuoteRepository {
 
     fun filterQuotes(
         source: QuoteSource?,
+        topic: QuoteTopic? = null,
         favoritesOnly: Boolean,
         favoriteIds: Set<String>,
         query: String
     ): List<DisciplineQuote> {
         return quotes.filter { quote ->
             val sourceMatch = source == null || quote.category == source
+            val topicMatch = topic == null || quote.topic == topic
             val favMatch = !favoritesOnly || quote.id in favoriteIds
             val queryMatch = quote.matchesQuery(query)
-            sourceMatch && favMatch && queryMatch
+            sourceMatch && topicMatch && favMatch && queryMatch
         }
     }
 }

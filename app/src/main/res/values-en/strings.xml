@@ -417,4 +417,15 @@
     <string name="home_health_bedtime_off">Bedtime: Off</string>
     <string name="home_sleep_sheet_title">Sleep &amp; Healing Moon</string>
     <string name="home_sleep_sheet_stats_btn">View Full Statistics</string>
+
+    <!-- Expanded 14 Classical Sources & 3 Quote Topics -->
+    <string name="quote_source_hoang_de_noi_kinh">Huangdi Neijing</string>
+    <string name="quote_source_y_tong_tam_linh">Yizong Xinling</string>
+    <string name="quote_source_ve_sinh_yeu_quyet">Weisheng Yaojue</string>
+    <string name="quote_source_thien_kim_yeu_phuong">Qianjin Yaofang</string>
+    <string name="quote_source_am_chat_van">Tract of Quiet Ways</string>
+    <string name="quote_topic_self_mastery">Vitality &amp; Restraint</string>
+    <string name="quote_topic_mind_cultivation">Mind &amp; Clarity</string>
+    <string name="quote_topic_destiny_virtue">Virtue &amp; Destiny</string>
+    <string name="quote_library_count">%1$d quotes</string>
 </resources>

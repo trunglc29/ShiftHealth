@@ -74,6 +74,7 @@ import com.shifthealth.app.data.local.DisciplineStreakEntity
 import com.shifthealth.app.domain.DisciplineQuote
 import com.shifthealth.app.domain.DisciplineQuoteRepository
 import com.shifthealth.app.domain.QuoteSource
+import com.shifthealth.app.domain.QuoteTopic
 import com.shifthealth.app.model.IronWillImportResult
 import com.shifthealth.app.model.QuoteLanguageMode
 import com.shifthealth.app.ui.theme.LocalGardenColors
@@ -387,13 +388,15 @@ fun QuoteLibraryDialog(
     onToggleFavorite: (String) -> Unit,
     onDismiss: () -> Unit
 ) {
+    var selectedTopic by remember { mutableStateOf<QuoteTopic?>(null) }
     var selectedSource by remember { mutableStateOf<QuoteSource?>(null) }
     var favoritesOnly by remember { mutableStateOf(false) }
     var searchQuery by remember { mutableStateOf("") }
 
-    val filteredQuotes = remember(selectedSource, favoritesOnly, favoriteQuoteIds, searchQuery) {
+    val filteredQuotes = remember(selectedTopic, selectedSource, favoritesOnly, favoriteQuoteIds, searchQuery) {
         DisciplineQuoteRepository.filterQuotes(
             source = selectedSource,
+            topic = selectedTopic,
             favoritesOnly = favoritesOnly,
             favoriteIds = favoriteQuoteIds,
             query = searchQuery
@@ -419,12 +422,18 @@ fun QuoteLibraryDialog(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text = "${stringResource(R.string.discipline_quote_library)} (${filteredQuotes.size})",
-                        style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.onBackground,
-                        modifier = Modifier.weight(1f)
-                    )
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.discipline_quote_library),
+                            style = MaterialTheme.typography.titleLarge,
+                            color = MaterialTheme.colorScheme.onBackground
+                        )
+                        Text(
+                            text = stringResource(R.string.quote_library_count, filteredQuotes.size),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
                     IconButton(onClick = onDismiss) {
                         Icon(
                             imageVector = Icons.Rounded.Close,
@@ -450,16 +459,39 @@ fun QuoteLibraryDialog(
                     modifier = Modifier.fillMaxWidth()
                 )
 
-                // Horizontal scrollable book & favorites filter bar
+                // Quick 3-Topic Filter Bar (above 14-source bar)
                 LazyRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    contentPadding = PaddingValues(vertical = 2.dp)
+                    contentPadding = PaddingValues(vertical = 1.dp)
+                ) {
+                    items(QuoteTopic.entries) { topic ->
+                        val isSelected = selectedTopic == topic
+                        FilterChip(
+                            selected = isSelected,
+                            onClick = {
+                                selectedTopic = if (isSelected) null else topic
+                            },
+                            label = {
+                                Text(
+                                    text = stringResource(topic.labelRes),
+                                    style = MaterialTheme.typography.labelMedium
+                                )
+                            }
+                        )
+                    }
+                }
+
+                // Horizontal scrollable 14-source & favorites filter bar
+                LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    contentPadding = PaddingValues(vertical = 1.dp)
                 ) {
                     item {
                         FilterChip(
-                            selected = selectedSource == null && !favoritesOnly,
+                            selected = selectedSource == null && selectedTopic == null && !favoritesOnly,
                             onClick = {
                                 selectedSource = null
+                                selectedTopic = null
                                 favoritesOnly = false
                             },
                             label = { Text(stringResource(R.string.action_all)) }

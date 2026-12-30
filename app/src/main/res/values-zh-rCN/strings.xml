@@ -417,4 +417,15 @@
     <string name="home_health_bedtime_off">就寝提醒：已关</string>
     <string name="home_sleep_sheet_title">睡眠与养生明月</string>
     <string name="home_sleep_sheet_stats_btn">查看完整统计</string>
+
+    <!-- Expanded 14 Classical Sources & 3 Quote Topics -->
+    <string name="quote_source_hoang_de_noi_kinh">黄帝内经</string>
+    <string name="quote_source_y_tong_tam_linh">医宗心领</string>
+    <string name="quote_source_ve_sinh_yeu_quyet">卫生要诀</string>
+    <string name="quote_source_thien_kim_yeu_phuong">备急千金要方</string>
+    <string name="quote_source_am_chat_van">文昌帝君阴骘文</string>
+    <string name="quote_topic_self_mastery">节欲养生</string>
+    <string name="quote_topic_mind_cultivation">修心觉察</string>
+    <string name="quote_topic_destiny_virtue">行善改命</string>
+    <string name="quote_library_count">%1$d 条箴言</string>
 </resources>
