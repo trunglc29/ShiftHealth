@@ -66,6 +66,11 @@ fun plantStageForDays(completeDays: Long): PlantGrowthStage = when {
 @Composable
 fun DisciplineGardenCard(
     completeDays: Long,
+    todaySteps: Int = 0,
+    stepGoal: Int = 8000,
+    isWorkoutDoneToday: Boolean = false,
+    isLatestSleepGood: Boolean = false,
+    animationsEnabled: Boolean = true,
     modifier: Modifier = Modifier
 ) {
     val gardenColors = LocalGardenColors.current
@@ -117,12 +122,17 @@ fun DisciplineGardenCard(
                 }
             }
 
-            GardenPlantCanvas(
+            LivingGardenCanvas(
                 completeDays = completeDays,
+                todaySteps = todaySteps,
+                stepGoal = stepGoal,
+                isWorkoutDoneToday = isWorkoutDoneToday,
+                isLatestSleepGood = isLatestSleepGood,
+                animationsEnabled = animationsEnabled,
                 compact = false,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(206.dp)
+                    .height(220.dp)
                     .clip(RoundedCornerShape(16.dp))
             )
         }

@@ -70,6 +70,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
@@ -87,10 +88,11 @@ import com.shifthealth.app.model.QuoteLanguageMode
 import com.shifthealth.app.model.ShiftType
 import com.shifthealth.app.ui.ShiftHealthUiState
 import com.shifthealth.app.ui.components.CalmModeDialog
-import com.shifthealth.app.ui.components.GardenPlantCanvas
 import com.shifthealth.app.ui.components.HealingMoonCard
+import com.shifthealth.app.ui.components.LivingGardenCanvas
 import com.shifthealth.app.ui.components.OverviewBotanicalAccent
 import com.shifthealth.app.ui.components.PendingRestSessionsCard
+import com.shifthealth.app.ui.components.QuoteBotanicalWatermark
 import com.shifthealth.app.ui.components.QuoteDetailDialog
 import com.shifthealth.app.ui.components.QuoteLibraryDialog
 import com.shifthealth.app.ui.components.ResetStreakStep1Dialog
@@ -204,12 +206,37 @@ fun OverviewScreen(
     val stepPercent = (stepProgress * 100f).toInt().coerceIn(0, 999)
 
     val plantStage = plantStageForDays(currentCompleteDays)
+    val isWorkoutDoneToday = uiState.todaySteps >= settings.stepGoal ||
+        (recoveryQuest.isActive && recoveryQuest.step1BodyDone)
+    val isLatestSleepGood = uiState.latestSleep?.isGoodSleep == true
 
-    LazyColumn(
-        modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(11.dp)
-    ) {
+    val topGlowColors = if (isDarkTheme) {
+        listOf(
+            Color(0xFF6DD8A0).copy(alpha = 0.10f),
+            Color.Transparent
+        )
+    } else {
+        listOf(
+            Color(0xFFFFE598).copy(alpha = 0.13f),
+            Color(0xFFB5E8C3).copy(alpha = 0.08f),
+            Color.Transparent
+        )
+    }
+
+    Box(modifier = modifier.fillMaxSize()) {
+        // Subtle atmospheric morning sunlight / moonlight wash at top of Home
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(190.dp)
+                .background(Brush.verticalGradient(topGlowColors))
+        )
+
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(11.dp)
+        ) {
         // 1. COMPACT TOP BAR (Flower + Brand + Shift Pill + Optional Permission Warning Icon + Theme Toggle)
         item {
             Row(
@@ -321,7 +348,7 @@ fun OverviewScreen(
             }
         }
 
-        // 2. TOP QUOTE CARD (Immediate focal wisdom above the fold)
+        // 2. TOP QUOTE CARD (Immediate focal wisdom above the fold + subtle botanical twig watermark)
         item {
             Card(
                 colors = CardDefaults.cardColors(containerColor = gardenColors.softPinkSurface),
@@ -332,99 +359,106 @@ fun OverviewScreen(
                     .clip(RoundedCornerShape(18.dp))
                     .clickable { showQuoteDetail = true }
             ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 14.dp, vertical = 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Text(
-                        text = "\u201C${currentQuote.text(effectiveQuoteLang)}\u201D",
-                        style = MaterialTheme.typography.bodyLarge.copy(
-                            fontSize = 15.sp,
-                            lineHeight = 21.sp,
-                            fontWeight = FontWeight.Medium
-                        ),
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 4,
-                        overflow = TextOverflow.Ellipsis
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    QuoteBotanicalWatermark(
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .size(92.dp)
                     )
-
-                    if (showCompanionTranslation) {
-                        Text(
-                            text = currentQuote.text(appLanguage),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Text(
-                            text = "\u2014 ${currentQuote.source(effectiveQuoteLang)}",
-                            style = MaterialTheme.typography.labelMedium,
-                            fontStyle = FontStyle.Italic,
-                            color = MaterialTheme.colorScheme.secondary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f)
+                            text = "\u201C${currentQuote.text(effectiveQuoteLang)}\u201D",
+                            style = MaterialTheme.typography.bodyLarge.copy(
+                                fontSize = 15.sp,
+                                lineHeight = 21.sp,
+                                fontWeight = FontWeight.Medium
+                            ),
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 4,
+                            overflow = TextOverflow.Ellipsis
                         )
 
+                        if (showCompanionTranslation) {
+                            Text(
+                                text = currentQuote.text(appLanguage),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+
                         Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            // 1-Tap Cycle Quote Language Pill (Auto -> VI -> EN -> 中文)
-                            Surface(
-                                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
-                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                                shape = RoundedCornerShape(10.dp),
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .clickable {
-                                        val modes = QuoteLanguageMode.entries
-                                        val nextIdx = (modes.indexOf(settings.quoteLanguage) + 1) % modes.size
-                                        onUpdateQuoteLanguage(modes[nextIdx])
-                                    }
-                            ) {
-                                Text(
-                                    text = settings.quoteLanguage.pillLabel,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                                )
-                            }
+                            Text(
+                                text = "\u2014 ${currentQuote.source(effectiveQuoteLang)}",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontStyle = FontStyle.Italic,
+                                color = MaterialTheme.colorScheme.secondary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f)
+                            )
 
-                            IconButton(
-                                onClick = {
-                                    currentQuote = DisciplineQuoteRepository.randomQuote(currentQuote.id)
-                                },
-                                modifier = Modifier.size(30.dp)
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Refresh,
-                                    contentDescription = stringResource(R.string.discipline_quote_shuffle),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
+                                Surface(
+                                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                                    shape = RoundedCornerShape(10.dp),
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .clickable {
+                                            val modes = QuoteLanguageMode.entries
+                                            val nextIdx = (modes.indexOf(settings.quoteLanguage) + 1) % modes.size
+                                            onUpdateQuoteLanguage(modes[nextIdx])
+                                        }
+                                ) {
+                                    Text(
+                                        text = settings.quoteLanguage.pillLabel,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                    )
+                                }
 
-                            IconButton(
-                                onClick = { showQuoteLibrary = true },
-                                modifier = Modifier.size(30.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.MenuBook,
-                                    contentDescription = stringResource(R.string.discipline_quote_library),
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(18.dp)
-                                )
+                                IconButton(
+                                    onClick = {
+                                        currentQuote = DisciplineQuoteRepository.randomQuote(currentQuote.id)
+                                    },
+                                    modifier = Modifier.size(30.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Refresh,
+                                        contentDescription = stringResource(R.string.discipline_quote_shuffle),
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
+
+                                IconButton(
+                                    onClick = { showQuoteLibrary = true },
+                                    modifier = Modifier.size(30.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.MenuBook,
+                                        contentDescription = stringResource(R.string.discipline_quote_library),
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
                             }
                         }
                     }
@@ -506,8 +540,13 @@ fun OverviewScreen(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            GardenPlantCanvas(
+                            LivingGardenCanvas(
                                 completeDays = currentCompleteDays,
+                                todaySteps = uiState.todaySteps,
+                                stepGoal = settings.stepGoal,
+                                isWorkoutDoneToday = isWorkoutDoneToday,
+                                isLatestSleepGood = isLatestSleepGood,
+                                animationsEnabled = settings.gardenAnimationsEnabled,
                                 compact = true,
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -1106,6 +1145,7 @@ fun OverviewScreen(
         }
 
         item { Spacer(modifier = Modifier.height(6.dp)) }
+        }
     }
 
     // ==================== MODALS & BOTTOM SHEETS ====================

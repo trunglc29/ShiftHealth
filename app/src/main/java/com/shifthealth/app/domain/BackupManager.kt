@@ -69,6 +69,7 @@ class BackupManager(
                     put("opacityPercent", settings.widgetSettings.opacityPercent)
                     put("showGardenDays", settings.widgetSettings.showGardenDays)
                 })
+                put("gardenAnimationsEnabled", settings.gardenAnimationsEnabled)
             })
 
             put("dailySteps", JSONArray().apply {
@@ -161,7 +162,8 @@ class BackupManager(
                 showQuoteTranslation = settingsObj.optBoolean("showQuoteTranslation", true),
                 favoriteQuoteIds = jsonToStringSet(settingsObj.optJSONArray("favoriteQuoteIds")),
                 recoveryQuest = jsonToRecoveryQuest(settingsObj.optJSONObject("recoveryQuest")),
-                widgetSettings = jsonToWidgetSettings(settingsObj.optJSONObject("widgetSettings"))
+                widgetSettings = jsonToWidgetSettings(settingsObj.optJSONObject("widgetSettings")),
+                gardenAnimationsEnabled = settingsObj.optBoolean("gardenAnimationsEnabled", true)
             )
         } else {
             currentDefaults

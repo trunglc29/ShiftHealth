@@ -315,9 +315,17 @@ fun DisciplineScreen(
             }
         }
 
-        // 2. Cute Animated Growing Plant Garden Card
+        // 2. Full Panoramic 5-Layer Living Botanical Garden Card
         item {
-            DisciplineGardenCard(completeDays = currentCompleteDays)
+            DisciplineGardenCard(
+                completeDays = currentCompleteDays,
+                todaySteps = uiState.todaySteps,
+                stepGoal = settings.stepGoal,
+                isWorkoutDoneToday = uiState.todaySteps >= settings.stepGoal ||
+                    (recoveryQuest.isActive && recoveryQuest.step1BodyDone),
+                isLatestSleepGood = uiState.latestSleep?.isGoodSleep == true,
+                animationsEnabled = settings.gardenAnimationsEnabled
+            )
         }
 
         // 3A. Recovery Quest Card ("Nhiệm vụ Tưới mầm") when active after a reset

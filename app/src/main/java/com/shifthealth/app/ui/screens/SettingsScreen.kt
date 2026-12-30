@@ -108,6 +108,7 @@ fun SettingsScreen(
     onUpdateWidgetStyle: (WidgetBackgroundStyle) -> Unit,
     onUpdateWidgetOpacity: (Int) -> Unit,
     onUpdateWidgetShowGardenDays: (Boolean) -> Unit,
+    onUpdateGardenAnimations: (Boolean) -> Unit,
     onPermissionsChanged: () -> Unit,
     onExportBackup: ((Result<String>) -> Unit) -> Unit,
     onImportBackup: (String, (Result<BackupRestoreSummary>) -> Unit) -> Unit,
@@ -296,6 +297,31 @@ fun SettingsScreen(
                                 )
                             }
                         }
+                    }
+
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.6f))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.settings_garden_anim_title),
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = stringResource(R.string.settings_garden_anim_desc),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Switch(
+                            checked = settings.gardenAnimationsEnabled,
+                            onCheckedChange = onUpdateGardenAnimations
+                        )
                     }
                 }
             }

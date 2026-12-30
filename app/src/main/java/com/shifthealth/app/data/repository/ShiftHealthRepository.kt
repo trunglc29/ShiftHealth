@@ -213,6 +213,10 @@ class ShiftHealthRepository(
         preferences.updateWidgetShowGardenDays(show)
     }
 
+    suspend fun updateGardenAnimationsEnabled(enabled: Boolean) {
+        preferences.updateGardenAnimationsEnabled(enabled)
+    }
+
     suspend fun updateThemeMode(themeMode: ThemeMode) {
         preferences.updateThemeMode(themeMode)
     }

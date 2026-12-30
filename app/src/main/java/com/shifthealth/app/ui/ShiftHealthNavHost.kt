@@ -314,6 +314,9 @@ fun ShiftHealthNavHost(
                     onUpdateWidgetShowGardenDays = { show ->
                         viewModel.updateWidgetShowGardenDays(show)
                     },
+                    onUpdateGardenAnimations = { enabled ->
+                        viewModel.updateGardenAnimationsEnabled(enabled)
+                    },
                     onPermissionsChanged = {
                         viewModel.refreshPermissionsAndSchedule()
                     },

@@ -125,7 +125,8 @@ data class UserSettings(
     val showQuoteTranslation: Boolean = true,
     val favoriteQuoteIds: Set<String> = emptySet(),
     val recoveryQuest: RecoveryQuestState = RecoveryQuestState(),
-    val widgetSettings: WidgetSettings = WidgetSettings()
+    val widgetSettings: WidgetSettings = WidgetSettings(),
+    val gardenAnimationsEnabled: Boolean = true
 ) {
     fun bedtimeFor(shift: ShiftType): BedtimeConfig = when (shift) {
         ShiftType.K1 -> k1Bedtime

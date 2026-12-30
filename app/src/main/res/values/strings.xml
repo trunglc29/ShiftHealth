@@ -428,4 +428,8 @@
     <string name="quote_topic_mind_cultivation">Tu tâm &amp; Tỉnh giác</string>
     <string name="quote_topic_destiny_virtue">Hành thiện &amp; Cải mệnh</string>
     <string name="quote_library_count">%1$d châm ngôn</string>
+
+    <!-- Living Botanical Garden Settings -->
+    <string name="settings_garden_anim_title">Hiệu ứng khu vườn sống động</string>
+    <string name="settings_garden_anim_desc">Bật chuyển động cỏ lá, nắng sớm, cánh bướm và đom đóm nhẹ nhàng (tắt để tiết kiệm pin tối đa)</string>
 </resources>

@@ -428,4 +428,8 @@
     <string name="quote_topic_mind_cultivation">Mind &amp; Clarity</string>
     <string name="quote_topic_destiny_virtue">Virtue &amp; Destiny</string>
     <string name="quote_library_count">%1$d quotes</string>
+
+    <!-- Living Botanical Garden Settings -->
+    <string name="settings_garden_anim_title">Living garden animations</string>
+    <string name="settings_garden_anim_desc">Gentle swaying grass, sunbeams, butterfly and fireflies (turn off for maximum battery saving)</string>
 </resources>

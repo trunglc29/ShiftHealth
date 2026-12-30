@@ -428,4 +428,8 @@
     <string name="quote_topic_mind_cultivation">修心觉察</string>
     <string name="quote_topic_destiny_virtue">行善改命</string>
     <string name="quote_library_count">%1$d 条箴言</string>
+
+    <!-- Living Botanical Garden Settings -->
+    <string name="settings_garden_anim_title">灵动花园动画效果</string>
+    <string name="settings_garden_anim_desc">轻柔摇曳的草叶、晨光、蝴蝶与萤火虫（关闭可最大化省电）</string>
 </resources>

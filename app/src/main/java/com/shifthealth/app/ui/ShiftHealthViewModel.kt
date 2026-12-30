@@ -312,6 +312,12 @@ class ShiftHealthViewModel(
         }
     }
 
+    fun updateGardenAnimationsEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            repository.updateGardenAnimationsEnabled(enabled)
+        }
+    }
+
     fun updateThemeMode(themeMode: ThemeMode) {
         viewModelScope.launch {
             repository.updateThemeMode(themeMode)

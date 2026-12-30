@@ -98,6 +98,8 @@ class UserPreferencesRepository(private val context: Context) {
         val WIDGET_SHOW_GARDEN_DAYS = booleanPreferencesKey("widget_show_garden_days")
         val WIDGET_CURRENT_QUOTE_ID = stringPreferencesKey("widget_current_quote_id")
         val WIDGET_CURRENT_QUOTE_DATE = stringPreferencesKey("widget_current_quote_date")
+
+        val GARDEN_ANIMATIONS_ENABLED = booleanPreferencesKey("garden_animations_enabled")
     }
 
     val userSettingsFlow: Flow<UserSettings> = context.shiftHealthDataStore.data.map { prefs ->
@@ -160,7 +162,8 @@ class UserPreferencesRepository(private val context: Context) {
                 style = WidgetBackgroundStyle.fromCode(prefs[Keys.WIDGET_STYLE]),
                 opacityPercent = (prefs[Keys.WIDGET_OPACITY_PERCENT] ?: 45).coerceIn(0, 80),
                 showGardenDays = prefs[Keys.WIDGET_SHOW_GARDEN_DAYS] ?: false
-            )
+            ),
+            gardenAnimationsEnabled = prefs[Keys.GARDEN_ANIMATIONS_ENABLED] ?: true
         )
     }
 
@@ -361,6 +364,12 @@ class UserPreferencesRepository(private val context: Context) {
         }
     }
 
+    suspend fun updateGardenAnimationsEnabled(enabled: Boolean) {
+        context.shiftHealthDataStore.edit { prefs ->
+            prefs[Keys.GARDEN_ANIMATIONS_ENABLED] = enabled
+        }
+    }
+
     suspend fun getWidgetQuoteState(): Pair<String, String> {
         val prefs = context.shiftHealthDataStore.data.first()
         return (prefs[Keys.WIDGET_CURRENT_QUOTE_ID] ?: "") to
@@ -426,6 +435,7 @@ class UserPreferencesRepository(private val context: Context) {
             prefs[Keys.WIDGET_STYLE] = settings.widgetSettings.style.code
             prefs[Keys.WIDGET_OPACITY_PERCENT] = settings.widgetSettings.opacityPercent.coerceIn(0, 80)
             prefs[Keys.WIDGET_SHOW_GARDEN_DAYS] = settings.widgetSettings.showGardenDays
+            prefs[Keys.GARDEN_ANIMATIONS_ENABLED] = settings.gardenAnimationsEnabled
 
             // Reset hardware step anchor on backup restore so cumulative sensor steps are never added
             prefs[Keys.LAST_RAW_SENSOR_STEPS] = -1L
