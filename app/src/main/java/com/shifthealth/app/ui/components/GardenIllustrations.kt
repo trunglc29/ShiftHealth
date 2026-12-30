@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -65,6 +66,73 @@ fun plantStageForDays(completeDays: Long): PlantGrowthStage = when {
 @Composable
 fun DisciplineGardenCard(
     completeDays: Long,
+    modifier: Modifier = Modifier
+) {
+    val gardenColors = LocalGardenColors.current
+    val isDark = gardenColors.isDark
+    val stage = plantStageForDays(completeDays)
+
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        shape = RoundedCornerShape(20.dp),
+        modifier = modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(stage.titleRes),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = stringResource(stage.descRes),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Surface(
+                    color = if (isDark) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.primaryContainer,
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text(
+                        text = stringResource(
+                            if (isDark) R.string.theme_garden_night_tag else R.string.theme_garden_day_tag
+                        ),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (isDark) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                    )
+                }
+            }
+
+            GardenPlantCanvas(
+                completeDays = completeDays,
+                compact = false,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(206.dp)
+                    .clip(RoundedCornerShape(16.dp))
+            )
+        }
+    }
+}
+
+@Composable
+fun GardenPlantCanvas(
+    completeDays: Long,
+    compact: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val gardenColors = LocalGardenColors.current
@@ -114,201 +182,156 @@ fun DisciplineGardenCard(
     val potFace = if (isDark) Color(0xFF421C22) else Color(0xFF5A252D)
     val potBlush = if (isDark) Color(0xFFF2B3BE) else Color(0xFFFFCCD5)
 
-    Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-        shape = RoundedCornerShape(20.dp),
-        modifier = modifier.fillMaxWidth()
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(stage.titleRes),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.Bold
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        val centerX = w * 0.5f
+
+        // Sky gradient background
+        drawRect(
+            brush = Brush.verticalGradient(listOf(skyTop, skyBottom)),
+            size = size
+        )
+
+        // Soft horizon hill
+        drawOval(
+            color = groundColor,
+            topLeft = Offset(-w * 0.15f, h * 0.78f),
+            size = Size(w * 1.3f, h * 0.45f)
+        )
+
+        // Stage 5 (90+ days) soft golden-mint halo behind the tree
+        if (stage.stageIndex >= 5) {
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        (if (isDark) Color(0xFF83D9A0) else Color(0xFFFFD6E4)).copy(alpha = 0.28f * glowPulse),
+                        Color.Transparent
+                    ),
+                    center = Offset(centerX, h * 0.42f),
+                    radius = h * 0.46f
+                ),
+                radius = h * 0.46f,
+                center = Offset(centerX, h * 0.42f)
+            )
+        }
+
+        // Ambient sky elements: Dark Mode = Moon + Fireflies, Light Mode = Sun glow + Drifting Pink Petals
+        if (isDark) {
+            drawCrescentMoon(
+                center = Offset(w * 0.82f, h * 0.20f),
+                radius = (if (compact) 12.dp else 18.dp).toPx(),
+                moonColor = Color(0xFFFFE7A3).copy(alpha = 0.92f),
+                cutoutColor = skyTop
+            )
+            drawFireflies(
+                w = w,
+                h = h,
+                phase = ambientPhase,
+                pulse = glowPulse
+            )
+        } else {
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        Color(0xFFFFE6A8).copy(alpha = 0.45f * glowPulse),
+                        Color.Transparent
+                    ),
+                    center = Offset(w * 0.84f, h * 0.19f),
+                    radius = (if (compact) 24.dp else 36.dp).toPx()
+                ),
+                radius = (if (compact) 24.dp else 36.dp).toPx(),
+                center = Offset(w * 0.84f, h * 0.19f)
+            )
+            drawDriftingPetals(
+                w = w,
+                h = h,
+                phase = ambientPhase,
+                petalColor = flowerPink
+            )
+        }
+
+        val potTopY = h * 0.67f
+        val potBottomY = h * 0.89f
+        val pivot = Offset(centerX, potTopY + 4.dp.toPx())
+        // Fit the full plant + cute pot harmoniously inside compact hero containers
+        val plantScale = if (compact) {
+            (minOf(w / 180.dp.toPx(), h / 192.dp.toPx())).coerceIn(0.66f, 0.92f)
+        } else {
+            1f
+        }
+
+        scale(scale = plantScale, pivot = Offset(centerX, potBottomY)) {
+            // Draw plant growth stage with gentle sway
+            rotate(degrees = swayDegrees, pivot = pivot) {
+                when (stage.stageIndex) {
+                    0 -> drawStage0Sprout(
+                        cx = centerX,
+                        baseY = potTopY + 3.dp.toPx(),
+                        stemColor = stemColor,
+                        leafLight = leafLight,
+                        leafDeep = leafDeep
                     )
-                    Text(
-                        text = stringResource(stage.descRes),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    1 -> drawStage1Shoot(
+                        cx = centerX,
+                        baseY = potTopY + 3.dp.toPx(),
+                        stemColor = stemColor,
+                        leafLight = leafLight,
+                        leafDeep = leafDeep,
+                        budColor = flowerPink
                     )
-                }
-                Surface(
-                    color = if (isDark) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.primaryContainer,
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Text(
-                        text = stringResource(
-                            if (isDark) R.string.theme_garden_night_tag else R.string.theme_garden_day_tag
-                        ),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = if (isDark) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                    2 -> drawStage2BloomingSapling(
+                        cx = centerX,
+                        baseY = potTopY + 3.dp.toPx(),
+                        stemColor = stemColor,
+                        leafLight = leafLight,
+                        leafDeep = leafDeep,
+                        flowerPink = flowerPink,
+                        flowerCenter = flowerCenter
+                    )
+                    3 -> drawStage3FullCanopy(
+                        cx = centerX,
+                        baseY = potTopY + 3.dp.toPx(),
+                        stemColor = stemColor,
+                        leafLight = leafLight,
+                        leafDeep = leafDeep,
+                        flowerPink = flowerPink,
+                        flowerCenter = flowerCenter,
+                        coralBerry = coralBerry
+                    )
+                    4 -> drawStage4MiniGarden(
+                        cx = centerX,
+                        baseY = potTopY + 3.dp.toPx(),
+                        stemColor = stemColor,
+                        leafLight = leafLight,
+                        leafDeep = leafDeep,
+                        flowerPink = flowerPink,
+                        flowerCenter = flowerCenter,
+                        coralBerry = coralBerry
+                    )
+                    else -> drawStage5GreatTree(
+                        cx = centerX,
+                        baseY = potTopY + 3.dp.toPx(),
+                        stemColor = stemColor,
+                        leafLight = leafLight,
+                        leafDeep = leafDeep,
+                        flowerPink = flowerPink,
+                        flowerCenter = flowerCenter,
+                        coralBerry = coralBerry
                     )
                 }
             }
 
-            Canvas(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(206.dp)
-                    .clip(RoundedCornerShape(16.dp))
-            ) {
-                val w = size.width
-                val h = size.height
-                val centerX = w * 0.5f
-
-                // Sky gradient background
-                drawRect(
-                    brush = Brush.verticalGradient(listOf(skyTop, skyBottom)),
-                    size = size
-                )
-
-                // Soft horizon hill
-                drawOval(
-                    color = groundColor,
-                    topLeft = Offset(-w * 0.15f, h * 0.78f),
-                    size = Size(w * 1.3f, h * 0.45f)
-                )
-
-                // Stage 5 (90+ days) soft golden-mint halo behind the tree
-                if (stage.stageIndex >= 5) {
-                    drawCircle(
-                        brush = Brush.radialGradient(
-                            colors = listOf(
-                                (if (isDark) Color(0xFF83D9A0) else Color(0xFFFFD6E4)).copy(alpha = 0.28f * glowPulse),
-                                Color.Transparent
-                            ),
-                            center = Offset(centerX, h * 0.42f),
-                            radius = h * 0.46f
-                        ),
-                        radius = h * 0.46f,
-                        center = Offset(centerX, h * 0.42f)
-                    )
-                }
-
-                // Ambient sky elements: Dark Mode = Moon + Fireflies, Light Mode = Sun glow + Drifting Pink Petals
-                if (isDark) {
-                    drawCrescentMoon(
-                        center = Offset(w * 0.84f, h * 0.20f),
-                        radius = 18.dp.toPx(),
-                        moonColor = Color(0xFFFFE7A3).copy(alpha = 0.92f),
-                        cutoutColor = skyTop
-                    )
-                    drawFireflies(
-                        w = w,
-                        h = h,
-                        phase = ambientPhase,
-                        pulse = glowPulse
-                    )
-                } else {
-                    // Warm soft morning sun glow
-                    drawCircle(
-                        brush = Brush.radialGradient(
-                            colors = listOf(
-                                Color(0xFFFFE6A8).copy(alpha = 0.45f * glowPulse),
-                                Color.Transparent
-                            ),
-                            center = Offset(w * 0.85f, h * 0.19f),
-                            radius = 36.dp.toPx()
-                        ),
-                        radius = 36.dp.toPx(),
-                        center = Offset(w * 0.85f, h * 0.19f)
-                    )
-                    drawDriftingPetals(
-                        w = w,
-                        h = h,
-                        phase = ambientPhase,
-                        petalColor = flowerPink
-                    )
-                }
-
-                val potTopY = h * 0.67f
-                val potBottomY = h * 0.89f
-                val pivot = Offset(centerX, potTopY + 4.dp.toPx())
-
-                // Draw plant growth stage with gentle sway
-                rotate(degrees = swayDegrees, pivot = pivot) {
-                    when (stage.stageIndex) {
-                        0 -> drawStage0Sprout(
-                            cx = centerX,
-                            baseY = potTopY + 3.dp.toPx(),
-                            stemColor = stemColor,
-                            leafLight = leafLight,
-                            leafDeep = leafDeep
-                        )
-                        1 -> drawStage1Shoot(
-                            cx = centerX,
-                            baseY = potTopY + 3.dp.toPx(),
-                            stemColor = stemColor,
-                            leafLight = leafLight,
-                            leafDeep = leafDeep,
-                            budColor = flowerPink
-                        )
-                        2 -> drawStage2BloomingSapling(
-                            cx = centerX,
-                            baseY = potTopY + 3.dp.toPx(),
-                            stemColor = stemColor,
-                            leafLight = leafLight,
-                            leafDeep = leafDeep,
-                            flowerPink = flowerPink,
-                            flowerCenter = flowerCenter
-                        )
-                        3 -> drawStage3FullCanopy(
-                            cx = centerX,
-                            baseY = potTopY + 3.dp.toPx(),
-                            stemColor = stemColor,
-                            leafLight = leafLight,
-                            leafDeep = leafDeep,
-                            flowerPink = flowerPink,
-                            flowerCenter = flowerCenter,
-                            coralBerry = coralBerry
-                        )
-                        4 -> drawStage4MiniGarden(
-                            cx = centerX,
-                            baseY = potTopY + 3.dp.toPx(),
-                            stemColor = stemColor,
-                            leafLight = leafLight,
-                            leafDeep = leafDeep,
-                            flowerPink = flowerPink,
-                            flowerCenter = flowerCenter,
-                            coralBerry = coralBerry
-                        )
-                        else -> drawStage5GreatTree(
-                            cx = centerX,
-                            baseY = potTopY + 3.dp.toPx(),
-                            stemColor = stemColor,
-                            leafLight = leafLight,
-                            leafDeep = leafDeep,
-                            flowerPink = flowerPink,
-                            flowerCenter = flowerCenter,
-                            coralBerry = coralBerry
-                        )
-                    }
-                }
-
-                // Draw cute smiling pot on top of stem base
-                drawCutePot(
-                    cx = centerX,
-                    topY = potTopY,
-                    bottomY = potBottomY,
-                    potBody = potBody,
-                    potRim = potRim,
-                    faceColor = potFace,
-                    blushColor = potBlush
-                )
-            }
+            // Draw cute smiling pot on top of stem base
+            drawCutePot(
+                cx = centerX,
+                topY = potTopY,
+                bottomY = potBottomY,
+                potBody = potBody,
+                potRim = potRim,
+                faceColor = potFace,
+                blushColor = potBlush
+            )
         }
     }
 }

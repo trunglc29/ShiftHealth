@@ -899,7 +899,7 @@ fun DisciplineScreen(
 }
 
 @Composable
-private fun RecoveryQuestCard(
+fun RecoveryQuestCard(
     quest: RecoveryQuestState,
     onToggleStep: (Int, Boolean) -> Unit,
     onDismiss: () -> Unit

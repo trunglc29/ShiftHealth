@@ -3,7 +3,7 @@
     <string name="app_name">ShiftHealth</string>
 
     <!-- Bottom Navigation -->
-    <string name="nav_overview">总览</string>
+    <string name="nav_overview">首页</string>
     <string name="nav_statistics">统计</string>
     <string name="nav_discipline">种树</string>
     <string name="nav_settings">设置</string>
@@ -400,4 +400,21 @@
     <string name="settings_widget_show_days_desc">默认关闭以保持桌面私密简洁</string>
     <string name="quote_detail_dialog_title">每日箴言</string>
     <string name="quote_detail_close">关闭</string>
+
+    <!-- Redesigned Compact Home Dashboard -->
+    <string name="home_perm_warning_cd">缺少后台运行权限</string>
+    <string name="home_shift_sheet_title">快速切换班次</string>
+    <string name="home_hero_discipline_label">自律坚持</string>
+    <string name="home_hero_days_value">%1$02d 天</string>
+    <string name="home_hero_next_goal">目标 %1$d 天</string>
+    <string name="home_hero_meta_stats">纪录 %1$d天 • 洁净 %2$d%%</string>
+    <string name="home_hero_shield_strip">24小时护盾 • 剩余 %1$d时%2$d分</string>
+    <string name="home_health_steps_title">今日步数</string>
+    <string name="home_health_sleep_title">睡眠记录</string>
+    <string name="home_health_sleep_none">暂无记录</string>
+    <string name="home_health_sleep_early_ok">早睡 ✓</string>
+    <string name="home_health_bedtime_short">就寝提醒：%1$s</string>
+    <string name="home_health_bedtime_off">就寝提醒：已关</string>
+    <string name="home_sleep_sheet_title">睡眠与养生明月</string>
+    <string name="home_sleep_sheet_stats_btn">查看完整统计</string>
 </resources>

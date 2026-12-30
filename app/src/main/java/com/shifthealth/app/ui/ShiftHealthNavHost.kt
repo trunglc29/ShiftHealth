@@ -50,8 +50,8 @@ private enum class ShiftHealthTab(
     val icon: ImageVector
 ) {
     OVERVIEW("overview", R.string.nav_overview, Icons.Rounded.Home),
-    STATISTICS("statistics", R.string.nav_statistics, Icons.Rounded.BarChart),
     DISCIPLINE("discipline", R.string.nav_discipline, Icons.Rounded.Park),
+    STATISTICS("statistics", R.string.nav_statistics, Icons.Rounded.BarChart),
     SETTINGS("settings", R.string.nav_settings, Icons.Rounded.Settings)
 }
 
@@ -142,6 +142,9 @@ fun ShiftHealthNavHost(
                     onOpenStatistics = {
                         navigateToTab(ShiftHealthTab.STATISTICS)
                     },
+                    onOpenGardenTab = {
+                        navigateToTab(ShiftHealthTab.DISCIPLINE)
+                    },
                     onSkipNextBedtime = {
                         viewModel.skipNextBedtimeFor6Hours()
                         val msg = context.getString(R.string.bedtime_sleep_now_snackbar)
@@ -172,6 +175,30 @@ fun ShiftHealthNavHost(
                     },
                     onDismissPendingSleep = { session ->
                         viewModel.dismissPendingSleep(session)
+                    },
+                    onResetCurrentStreak = { resetMillis, note ->
+                        viewModel.resetCurrentStreak(resetMillis, note)
+                    },
+                    onUpdateQuoteLanguage = { mode ->
+                        viewModel.updateQuoteLanguage(mode)
+                    },
+                    onToggleFavoriteQuote = { quoteId ->
+                        viewModel.toggleFavoriteQuote(quoteId)
+                    },
+                    onUpdateRecoveryQuestStep = { step, done ->
+                        viewModel.updateRecoveryQuestStep(step, done)
+                    },
+                    onDismissRecoveryQuest = {
+                        viewModel.dismissRecoveryQuest()
+                    },
+                    onShowMessage = { msg ->
+                        coroutineScope.launch {
+                            snackbarHostState.currentSnackbarData?.dismiss()
+                            snackbarHostState.showSnackbar(
+                                message = msg,
+                                duration = SnackbarDuration.Short
+                            )
+                        }
                     }
                 )
             }

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -21,17 +22,26 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Alarm
-import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.DirectionsWalk
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.LightMode
+import androidx.compose.material.icons.rounded.MenuBook
+import androidx.compose.material.icons.rounded.NightsStay
 import androidx.compose.material.icons.rounded.NotificationsOff
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.SelfImprovement
+import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
@@ -39,40 +49,62 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.shifthealth.app.R
 import com.shifthealth.app.data.local.SleepSessionEntity
 import com.shifthealth.app.domain.BedtimeScheduler
+import com.shifthealth.app.domain.DisciplineMilestones
+import com.shifthealth.app.domain.DisciplineQuoteRepository
+import com.shifthealth.app.model.QuoteLanguageMode
 import com.shifthealth.app.model.ShiftType
 import com.shifthealth.app.ui.ShiftHealthUiState
+import com.shifthealth.app.ui.components.CalmModeDialog
+import com.shifthealth.app.ui.components.GardenPlantCanvas
 import com.shifthealth.app.ui.components.HealingMoonCard
 import com.shifthealth.app.ui.components.OverviewBotanicalAccent
 import com.shifthealth.app.ui.components.PendingRestSessionsCard
-import com.shifthealth.app.ui.components.StepProgressRing
+import com.shifthealth.app.ui.components.QuoteDetailDialog
+import com.shifthealth.app.ui.components.QuoteLibraryDialog
+import com.shifthealth.app.ui.components.ResetStreakStep1Dialog
+import com.shifthealth.app.ui.components.ResetStreakStep2Dialog
+import com.shifthealth.app.ui.components.plantStageForDays
 import com.shifthealth.app.ui.theme.LocalGardenColors
 import com.shifthealth.app.ui.theme.shiftColor
+import com.shifthealth.app.util.LocaleHelper
 import com.shifthealth.app.util.TimeFormatters
+import kotlinx.coroutines.delay
 import java.time.LocalDate
 import java.util.Locale
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OverviewScreen(
     uiState: ShiftHealthUiState,
@@ -81,215 +113,797 @@ fun OverviewScreen(
     onSelectShift: (LocalDate, ShiftType) -> Unit,
     onOpenSettingsPermissions: () -> Unit,
     onOpenStatistics: () -> Unit,
+    onOpenGardenTab: () -> Unit,
     onSkipNextBedtime: () -> Unit,
     onUpdateTodaySteps: (Int) -> Unit,
     onConfirmPendingSleep: (SleepSessionEntity) -> Unit,
     onDismissPendingSleep: (SleepSessionEntity) -> Unit,
+    onResetCurrentStreak: (resetTimeMillis: Long, note: String) -> Unit,
+    onUpdateQuoteLanguage: (QuoteLanguageMode) -> Unit,
+    onToggleFavoriteQuote: (String) -> Unit,
+    onUpdateRecoveryQuestStep: (stepIndex: Int, done: Boolean) -> Unit,
+    onDismissRecoveryQuest: () -> Unit,
+    onShowMessage: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
     val gardenColors = LocalGardenColors.current
+    val appLanguage = LocaleHelper.getCurrentLanguage(context)
+    val settings = uiState.settings
     val today = uiState.todayDate
     val tomorrow = today.plusDays(1)
-    val estimatedKm = String.format(Locale.US, "%.2f", uiState.todaySteps * 0.00075)
-    val estimatedKcal = (uiState.todaySteps * 0.04).toInt()
+
+    // Real-time ticking clock for the Hero Discipline counter
+    var nowMillis by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            nowMillis = System.currentTimeMillis()
+            delay(1000L)
+        }
+    }
+
+    var currentQuote by remember(uiState.todayDate) {
+        mutableStateOf(DisciplineQuoteRepository.quoteOfTheDay(uiState.todayDate))
+    }
+
+    // Auto-collapse Recovery Quest with gentle celebration once all 3 steps are ticked
+    val recoveryQuest = settings.recoveryQuest
+    LaunchedEffect(recoveryQuest.isActive, recoveryQuest.isAllCompleted) {
+        if (recoveryQuest.isActive && recoveryQuest.isAllCompleted) {
+            onShowMessage(context.getString(R.string.recovery_quest_done_msg))
+            delay(2200L)
+            onDismissRecoveryQuest()
+        }
+    }
+
+    var showShiftSheet by remember { mutableStateOf(false) }
+    var showSleepQuickSheet by remember { mutableStateOf(false) }
     var showEditStepsDialog by remember { mutableStateOf(false) }
+    var showQuoteDetail by remember { mutableStateOf(false) }
+    var showQuoteLibrary by remember { mutableStateOf(false) }
+    var showCalmMode by remember { mutableStateOf(false) }
+    var showResetStep1 by remember { mutableStateOf(false) }
+    var showResetStep2 by remember { mutableStateOf(false) }
+
+    val startMillis = uiState.currentStreakStartMillis
+    val elapsedMillis = (nowMillis - startMillis).coerceAtLeast(0L)
+    val currentCompleteDays = elapsedMillis / 86_400_000L
+    val currentHours = (elapsedMillis % 86_400_000L) / 3_600_000L
+    val currentMinutes = (elapsedMillis % 3_600_000L) / 60_000L
+    val currentSeconds = (elapsedMillis % 60_000L) / 1000L
+    val clockText = String.format(Locale.US, "%02d:%02d:%02d", currentHours, currentMinutes, currentSeconds)
+
+    val dayMillis = 24L * 3_600_000L
+    val latestResetEnd = uiState.latestResetEndMillis
+    val showAntiChaserShield = elapsedMillis < dayMillis &&
+        latestResetEnd != null &&
+        (nowMillis - latestResetEnd) in 0L until dayMillis
+    val shieldRemainingMillis = (dayMillis - elapsedMillis).coerceAtLeast(0L)
+    val shieldRemHours = (shieldRemainingMillis / 3_600_000L).toInt()
+    val shieldRemMinutes = ((shieldRemainingMillis % 3_600_000L) / 60_000L).toInt()
+
+    val bestOverallDays = (maxOf(uiState.bestHistoricalStreakMillis, elapsedMillis) / 86_400_000L).toInt()
+    val nextMilestone = DisciplineMilestones.nextMilestone(currentCompleteDays)
+    val milestoneProgress = if (nextMilestone != null) {
+        (elapsedMillis.toDouble() / (nextMilestone.days * 86_400_000.0)).toFloat().coerceIn(0f, 1f)
+    } else {
+        1f
+    }
+
+    val effectiveQuoteLang = DisciplineQuoteRepository.resolveEffectiveLanguage(
+        mode = settings.quoteLanguage,
+        appLanguage = appLanguage
+    )
+    val showCompanionTranslation = settings.showQuoteTranslation && effectiveQuoteLang != appLanguage
+
+    val stepProgress = if (settings.stepGoal > 0) {
+        (uiState.todaySteps.toFloat() / settings.stepGoal.toFloat()).coerceIn(0f, 1f)
+    } else {
+        0f
+    }
+    val stepPercent = (stepProgress * 100f).toInt().coerceIn(0, 999)
+
+    val plantStage = plantStageForDays(currentCompleteDays)
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(11.dp)
     ) {
-        // Botanical Welcome Header + 1-Tap Light/Dark Toggle
+        // 1. COMPACT TOP BAR (Flower + Brand + Shift Pill + Optional Permission Warning Icon + Theme Toggle)
         item {
-            Card(
-                colors = CardDefaults.cardColors(containerColor = gardenColors.softGreenSurface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                shape = RoundedCornerShape(20.dp)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 2.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 14.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                    modifier = Modifier.weight(1f)
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        modifier = Modifier.weight(1f)
+                    OverviewBotanicalAccent(modifier = Modifier.size(26.dp))
+                    Column {
+                        Text(
+                            text = stringResource(R.string.app_name),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onBackground,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            text = "${TimeFormatters.shortDayOfWeek(context, today)}, ${TimeFormatters.formatDateShort(today)}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1
+                        )
+                    }
+                }
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                ) {
+                    // Compact Shift Pill -> opens Quick Shift BottomSheet
+                    val shiftAccent = shiftColor(uiState.todayShift)
+                    val shiftCompactText = if (uiState.todayShift == ShiftType.OFF) {
+                        stringResource(uiState.todayShift.shortLabelRes)
+                    } else {
+                        val compactRange = stringResource(uiState.todayShift.timeRangeRes).replace(" - ", "-")
+                        "${stringResource(uiState.todayShift.shortLabelRes)}: $compactRange"
+                    }
+                    Surface(
+                        color = shiftAccent.copy(alpha = 0.14f),
+                        border = BorderStroke(1.dp, shiftAccent.copy(alpha = 0.55f)),
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable { showShiftSheet = true }
                     ) {
-                        OverviewBotanicalAccent()
-                        Column {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 5.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(1.dp)
+                        ) {
                             Text(
-                                text = stringResource(R.string.app_name),
-                                style = MaterialTheme.typography.headlineMedium,
-                                color = MaterialTheme.colorScheme.onSurface
+                                text = shiftCompactText,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = shiftAccent,
+                                maxLines = 1
                             )
-                            Text(
-                                text = stringResource(
-                                    R.string.overview_today_header,
-                                    TimeFormatters.shortDayOfWeek(context, today),
-                                    TimeFormatters.formatDateFull(today)
-                                ),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            Icon(
+                                imageVector = Icons.Rounded.KeyboardArrowDown,
+                                contentDescription = null,
+                                tint = shiftAccent,
+                                modifier = Modifier.size(13.dp)
                             )
                         }
                     }
 
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        ShiftBadgePill(shift = uiState.todayShift)
+                    // Compact Warning Triangle Icon when HyperOS/background permissions are missing
+                    if (!uiState.permissions.allCorePermissionsGranted) {
                         FilledTonalIconButton(
-                            onClick = onQuickToggleTheme,
+                            onClick = onOpenSettingsPermissions,
+                            modifier = Modifier.size(32.dp),
                             colors = IconButtonDefaults.filledTonalIconButtonColors(
-                                containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                                contentColor = MaterialTheme.colorScheme.tertiary
                             )
                         ) {
                             Icon(
-                                imageVector = if (isDarkTheme) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
-                                contentDescription = stringResource(R.string.theme_quick_toggle_desc),
-                                modifier = Modifier.size(20.dp)
+                                imageVector = Icons.Rounded.WarningAmber,
+                                contentDescription = stringResource(R.string.home_perm_warning_cd),
+                                modifier = Modifier.size(17.dp)
                             )
                         }
                     }
-                }
-            }
-        }
 
-        if (!uiState.permissions.allCorePermissionsGranted) {
-            item {
-                Card(
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.tertiaryContainer
-                    ),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.5f)),
-                    shape = RoundedCornerShape(20.dp)
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(14.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                    // 1-Tap Light/Dark Mode Toggle
+                    FilledTonalIconButton(
+                        onClick = onQuickToggleTheme,
+                        modifier = Modifier.size(32.dp),
+                        colors = IconButtonDefaults.filledTonalIconButtonColors(
+                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                        )
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.WarningAmber,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.tertiary,
-                            modifier = Modifier.size(26.dp)
+                            imageVector = if (isDarkTheme) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
+                            contentDescription = stringResource(R.string.theme_quick_toggle_desc),
+                            modifier = Modifier.size(17.dp)
                         )
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = stringResource(R.string.overview_perm_banner_title),
-                                style = MaterialTheme.typography.titleSmall,
-                                color = MaterialTheme.colorScheme.onTertiaryContainer
-                            )
-                            Text(
-                                text = stringResource(R.string.overview_perm_banner_body),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.85f)
-                            )
-                        }
-                        TextButton(onClick = onOpenSettingsPermissions) {
-                            Text(
-                                stringResource(R.string.action_check),
-                                color = MaterialTheme.colorScheme.tertiary
-                            )
-                        }
                     }
                 }
             }
         }
 
+        // 2. TOP QUOTE CARD (Immediate focal wisdom above the fold)
         item {
             Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = gardenColors.softPinkSurface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.42f)),
+                shape = RoundedCornerShape(18.dp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(20.dp))
-                    .clickable { showEditStepsDialog = true }
+                    .clip(RoundedCornerShape(18.dp))
+                    .clickable { showQuoteDetail = true }
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 18.dp, horizontal = 16.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    Box(modifier = Modifier.fillMaxWidth()) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            modifier = Modifier.align(Alignment.Center)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.DirectionsWalk,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Text(
-                                text = stringResource(R.string.overview_steps_title),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                        }
-                        IconButton(
-                            onClick = { showEditStepsDialog = true },
-                            modifier = Modifier
-                                .align(Alignment.CenterEnd)
-                                .size(32.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Edit,
-                                contentDescription = stringResource(R.string.steps_edit_content_desc),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(18.dp)
-                            )
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(14.dp))
-
-                    StepProgressRing(
-                        steps = uiState.todaySteps,
-                        goal = uiState.settings.stepGoal
+                    Text(
+                        text = "\u201C${currentQuote.text(effectiveQuoteLang)}\u201D",
+                        style = MaterialTheme.typography.bodyLarge.copy(
+                            fontSize = 15.sp,
+                            lineHeight = 21.sp,
+                            fontWeight = FontWeight.Medium
+                        ),
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 4,
+                        overflow = TextOverflow.Ellipsis
                     )
 
-                    Spacer(modifier = Modifier.height(10.dp))
+                    if (showCompanionTranslation) {
+                        Text(
+                            text = currentQuote.text(appLanguage),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceEvenly
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        MiniMetric(
-                            label = stringResource(R.string.overview_est_distance),
-                            value = "$estimatedKm km"
+                        Text(
+                            text = "\u2014 ${currentQuote.source(effectiveQuoteLang)}",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontStyle = FontStyle.Italic,
+                            color = MaterialTheme.colorScheme.secondary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f)
                         )
-                        MiniMetric(
-                            label = stringResource(R.string.overview_est_calories),
-                            value = "$estimatedKcal kcal"
-                        )
+
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            // 1-Tap Cycle Quote Language Pill (Auto -> VI -> EN -> 中文)
+                            Surface(
+                                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                                shape = RoundedCornerShape(10.dp),
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .clickable {
+                                        val modes = QuoteLanguageMode.entries
+                                        val nextIdx = (modes.indexOf(settings.quoteLanguage) + 1) % modes.size
+                                        onUpdateQuoteLanguage(modes[nextIdx])
+                                    }
+                            ) {
+                                Text(
+                                    text = settings.quoteLanguage.pillLabel,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                )
+                            }
+
+                            IconButton(
+                                onClick = {
+                                    currentQuote = DisciplineQuoteRepository.randomQuote(currentQuote.id)
+                                },
+                                modifier = Modifier.size(30.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Refresh,
+                                    contentDescription = stringResource(R.string.discipline_quote_shuffle),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
+
+                            IconButton(
+                                onClick = { showQuoteLibrary = true },
+                                modifier = Modifier.size(30.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.MenuBook,
+                                    contentDescription = stringResource(R.string.discipline_quote_library),
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // 3. HERO CARD: CUTE PLANT GARDEN (42%) + LIVE DISCIPLINE COUNTER (58%)
+        item {
+            Card(
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.40f)),
+                shape = RoundedCornerShape(20.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    // Slim 24h Anti-Chaser Shield Strip when active
+                    if (showAntiChaserShield) {
+                        Surface(
+                            color = MaterialTheme.colorScheme.tertiaryContainer,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { showCalmMode = true }
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Shield,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.tertiary,
+                                        modifier = Modifier.size(15.dp)
+                                    )
+                                    Text(
+                                        text = stringResource(
+                                            R.string.home_hero_shield_strip,
+                                            shieldRemHours,
+                                            shieldRemMinutes
+                                        ),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.onTertiaryContainer,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                                Text(
+                                    text = stringResource(R.string.discipline_calm_mode),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.tertiary
+                                )
+                            }
+                        }
                     }
 
-                    if (!uiState.permissions.hasStepCounterSensor) {
-                        Spacer(modifier = Modifier.height(10.dp))
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        // Left Column (~42%): Mini Garden Plant Canvas + Stage Pill
+                        Column(
+                            modifier = Modifier
+                                .weight(0.42f)
+                                .clip(RoundedCornerShape(14.dp))
+                                .clickable { onOpenGardenTab() },
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            GardenPlantCanvas(
+                                completeDays = currentCompleteDays,
+                                compact = true,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(148.dp)
+                                    .clip(RoundedCornerShape(14.dp))
+                            )
+                            Surface(
+                                color = gardenColors.softGreenSurface,
+                                shape = RoundedCornerShape(10.dp)
+                            ) {
+                                Text(
+                                    text = stringResource(plantStage.titleRes),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                )
+                            }
+                        }
+
+                        // Right Column (~58%): Live Counter + Milestone + Meta + Calm/Reset Actions
+                        Column(
+                            modifier = Modifier.weight(0.58f),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Text(
+                                text = stringResource(R.string.home_hero_discipline_label),
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary,
+                                letterSpacing = 0.6.sp,
+                                maxLines = 1
+                            )
+
+                            Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                                Text(
+                                    text = stringResource(R.string.home_hero_days_value, currentCompleteDays.toInt()),
+                                    style = MaterialTheme.typography.headlineMedium.copy(
+                                        fontSize = 27.sp,
+                                        lineHeight = 31.sp,
+                                        fontWeight = FontWeight.ExtraBold
+                                    ),
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 1
+                                )
+                                Text(
+                                    text = clockText,
+                                    style = MaterialTheme.typography.titleMedium.copy(
+                                        fontWeight = FontWeight.SemiBold,
+                                        fontFeatureSettings = "tnum"
+                                    ),
+                                    color = MaterialTheme.colorScheme.primary,
+                                    maxLines = 1
+                                )
+                            }
+
+                            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = if (nextMilestone != null) {
+                                            stringResource(R.string.home_hero_next_goal, nextMilestone.days)
+                                        } else {
+                                            stringResource(R.string.discipline_all_milestones_reached)
+                                        },
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    Text(
+                                        text = "${(milestoneProgress * 100f).toInt()}%",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                }
+                                LinearProgressIndicator(
+                                    progress = { milestoneProgress },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(6.dp)
+                                        .clip(RoundedCornerShape(3.dp)),
+                                    color = MaterialTheme.colorScheme.primary,
+                                    trackColor = MaterialTheme.colorScheme.primaryContainer
+                                )
+                            }
+
+                            Text(
+                                text = stringResource(
+                                    R.string.home_hero_meta_stats,
+                                    bestOverallDays,
+                                    uiState.cleanRateStats.cleanRate30Percent
+                                ),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(top = 2.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Button(
+                                    onClick = { showCalmMode = true },
+                                    shape = RoundedCornerShape(12.dp),
+                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = MaterialTheme.colorScheme.primary,
+                                        contentColor = MaterialTheme.colorScheme.onPrimary
+                                    ),
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(36.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.SelfImprovement,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text(
+                                        text = stringResource(R.string.discipline_calm_mode),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+
+                                OutlinedIconButton(
+                                    onClick = { showResetStep1 = true },
+                                    shape = RoundedCornerShape(12.dp),
+                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.65f)),
+                                    colors = IconButtonDefaults.outlinedIconButtonColors(
+                                        contentColor = MaterialTheme.colorScheme.tertiary
+                                    ),
+                                    modifier = Modifier.size(36.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.RestartAlt,
+                                        contentDescription = stringResource(R.string.discipline_reset_record),
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // 4. COMPACT 2-COLUMN HEALTH ROW (Today's Steps | Sleep & Healing Moon)
+        item {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                // Left Tile: Steps with horizontal green-pink gradient bar + edit pencil
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                    shape = RoundedCornerShape(18.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(18.dp))
+                        .clickable { showEditStepsDialog = true }
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.DirectionsWalk,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Text(
+                                    text = stringResource(R.string.home_health_steps_title),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                            Icon(
+                                imageVector = Icons.Rounded.Edit,
+                                contentDescription = stringResource(R.string.steps_edit_content_desc),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
+                                modifier = Modifier.size(15.dp)
+                            )
+                        }
+
+                        Row(
+                            verticalAlignment = Alignment.Bottom,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Text(
+                                text = TimeFormatters.formatNumber(uiState.todaySteps),
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1
+                            )
+                            Text(
+                                text = "/ ${TimeFormatters.formatNumber(settings.stepGoal)}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.padding(bottom = 2.dp)
+                            )
+                        }
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(7.dp)
+                                    .clip(RoundedCornerShape(4.dp))
+                                    .background(MaterialTheme.colorScheme.primaryContainer)
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxHeight()
+                                        .fillMaxWidth(stepProgress)
+                                        .clip(RoundedCornerShape(4.dp))
+                                        .background(
+                                            Brush.horizontalGradient(
+                                                colors = listOf(
+                                                    MaterialTheme.colorScheme.primary,
+                                                    MaterialTheme.colorScheme.secondary
+                                                )
+                                            )
+                                        )
+                                )
+                            }
+                            Text(
+                                text = "$stepPercent%",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    }
+                }
+
+                // Right Tile: Latest Sleep + Good Sleep Indicator + Next Bedtime
+                val latestSleep = uiState.latestSleep
+                val nextBedtime = uiState.nextBedtime
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                    shape = RoundedCornerShape(18.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(18.dp))
+                        .clickable { showSleepQuickSheet = true }
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.NightsStay,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.secondary,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Text(
+                                    text = stringResource(R.string.home_health_sleep_title),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                            if (latestSleep?.isGoodSleep == true) {
+                                Surface(
+                                    color = MaterialTheme.colorScheme.primaryContainer,
+                                    shape = RoundedCornerShape(6.dp)
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.home_health_sleep_early_ok),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp)
+                                    )
+                                }
+                            }
+                        }
+
                         Text(
-                            text = stringResource(R.string.overview_no_step_sensor),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = gardenColors.warning
+                            text = if (latestSleep != null) {
+                                TimeFormatters.formatDuration(context, latestSleep.durationMinutes)
+                            } else {
+                                stringResource(R.string.home_health_sleep_none)
+                            },
+                            style = if (latestSleep != null) {
+                                MaterialTheme.typography.titleLarge
+                            } else {
+                                MaterialTheme.typography.titleSmall
+                            },
+                            fontWeight = FontWeight.Bold,
+                            color = if (latestSleep != null) {
+                                MaterialTheme.colorScheme.secondary
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+
+                        Text(
+                            text = if (nextBedtime != null) {
+                                stringResource(
+                                    R.string.home_health_bedtime_short,
+                                    TimeFormatters.formatClock(
+                                        nextBedtime.triggerAt.hour,
+                                        nextBedtime.triggerAt.minute
+                                    )
+                                )
+                            } else {
+                                stringResource(R.string.home_health_bedtime_off)
+                            },
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
             }
         }
 
+        // ==================== BELOW THE FOLD ====================
+
+        if (uiState.pendingRestSessions.isNotEmpty()) {
+            item {
+                PendingRestSessionsCard(
+                    pendingSessions = uiState.pendingRestSessions,
+                    onConfirm = onConfirmPendingSleep,
+                    onDismiss = onDismissPendingSleep
+                )
+            }
+        }
+
+        if (recoveryQuest.isActive) {
+            item {
+                RecoveryQuestCard(
+                    quest = recoveryQuest,
+                    onToggleStep = onUpdateRecoveryQuestStep,
+                    onDismiss = onDismissRecoveryQuest
+                )
+            }
+        }
+
+        // Full Quick Shift Schedule Card
         item {
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -329,7 +943,7 @@ fun OverviewScreen(
                         ) {
                             Text(
                                 text = stringResource(
-                                    if (uiState.settings.autoRotateEnabled) R.string.overview_mode_auto
+                                    if (settings.autoRotateEnabled) R.string.overview_mode_auto
                                     else R.string.overview_mode_manual
                                 ),
                                 style = MaterialTheme.typography.labelSmall,
@@ -354,118 +968,11 @@ fun OverviewScreen(
             }
         }
 
-        if (uiState.pendingRestSessions.isNotEmpty()) {
-            item {
-                PendingRestSessionsCard(
-                    pendingSessions = uiState.pendingRestSessions,
-                    onConfirm = onConfirmPendingSleep,
-                    onDismiss = onDismissPendingSleep
-                )
-            }
-        }
-
-        item {
-            val latestSleep = uiState.latestSleep
-            Card(
-                colors = CardDefaults.cardColors(containerColor = gardenColors.softPinkSurface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.4f)),
-                shape = RoundedCornerShape(20.dp)
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Bedtime,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.secondary,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Text(
-                                text = stringResource(R.string.overview_latest_sleep_title),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                        }
-                        TextButton(onClick = onOpenStatistics) {
-                            Text(stringResource(R.string.action_detail))
-                        }
-                    }
-
-                    if (latestSleep != null) {
-                        val shiftCtx = ShiftType.fromCode(latestSleep.shiftContext)
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.Bottom
-                        ) {
-                            Column {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    Text(
-                                        text = TimeFormatters.formatDuration(context, latestSleep.durationMinutes),
-                                        style = MaterialTheme.typography.headlineMedium,
-                                        color = MaterialTheme.colorScheme.secondary
-                                    )
-                                    if (latestSleep.isGoodSleep) {
-                                        Surface(
-                                            color = MaterialTheme.colorScheme.primaryContainer,
-                                            shape = RoundedCornerShape(8.dp)
-                                        ) {
-                                            Text(
-                                                text = stringResource(R.string.sleep_good_badge),
-                                                style = MaterialTheme.typography.labelSmall,
-                                                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
-                                            )
-                                        }
-                                    }
-                                }
-                                Text(
-                                    text = "${TimeFormatters.formatTimeMillis(latestSleep.startTimeMillis)} - " +
-                                        "${TimeFormatters.formatTimeMillis(latestSleep.endTimeMillis)} • " +
-                                        TimeFormatters.formatDateMillis(latestSleep.endTimeMillis),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                            ShiftBadgePill(shift = shiftCtx)
-                        }
-                    } else {
-                        Text(
-                            text = stringResource(
-                                R.string.overview_no_sleep_yet,
-                                TimeFormatters.formatDuration(context, uiState.settings.sleepThresholdMinutes)
-                            ),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-            }
-        }
-
-        item {
-            HealingMoonCard(stats = uiState.sleepStreakStats)
-        }
-
+        // Next Bedtime Card with 1-Tap "Đi ngủ ngay"
         item {
             val nextBedtime = uiState.nextBedtime
-            val skipUntil = uiState.settings.skipNextBedtimeReminderUntil
-            val isCurrentlySkipped = skipUntil > System.currentTimeMillis()
+            val skipUntil = settings.skipNextBedtimeReminderUntil
+            val isCurrentlySkipped = skipUntil > nowMillis
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
@@ -483,7 +990,7 @@ fun OverviewScreen(
                     ) {
                         Box(
                             modifier = Modifier
-                                .size(44.dp)
+                                .size(42.dp)
                                 .clip(CircleShape)
                                 .background(MaterialTheme.colorScheme.primaryContainer),
                             contentAlignment = Alignment.Center
@@ -492,10 +999,10 @@ fun OverviewScreen(
                                 imageVector = Icons.Rounded.Alarm,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                modifier = Modifier.size(24.dp)
+                                modifier = Modifier.size(22.dp)
                             )
                         }
-                        Spacer(modifier = Modifier.width(14.dp))
+                        Spacer(modifier = Modifier.width(12.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = stringResource(R.string.overview_next_bedtime_title),
@@ -582,7 +1089,141 @@ fun OverviewScreen(
             }
         }
 
-        item { Spacer(modifier = Modifier.height(8.dp)) }
+        // Healing Moon Card ("Vầng Trăng Dưỡng Sinh")
+        item {
+            HealingMoonCard(stats = uiState.sleepStreakStats)
+        }
+
+        if (!uiState.permissions.hasStepCounterSensor) {
+            item {
+                Text(
+                    text = stringResource(R.string.overview_no_step_sensor),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = gardenColors.warning,
+                    modifier = Modifier.padding(horizontal = 4.dp)
+                )
+            }
+        }
+
+        item { Spacer(modifier = Modifier.height(6.dp)) }
+    }
+
+    // ==================== MODALS & BOTTOM SHEETS ====================
+
+    if (showShiftSheet) {
+        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        ModalBottomSheet(
+            onDismissRequest = { showShiftSheet = false },
+            sheetState = sheetState,
+            containerColor = MaterialTheme.colorScheme.surface
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 18.dp, vertical = 8.dp)
+                    .padding(bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.home_shift_sheet_title),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                ShiftQuickPickerRow(
+                    title = stringResource(R.string.overview_shift_today, TimeFormatters.formatDateShort(today)),
+                    selectedShift = uiState.todayShift,
+                    onSelect = { shift -> onSelectShift(today, shift) }
+                )
+                ShiftQuickPickerRow(
+                    title = stringResource(R.string.overview_shift_tomorrow, TimeFormatters.formatDateShort(tomorrow)),
+                    selectedShift = uiState.tomorrowShift,
+                    onSelect = { shift -> onSelectShift(tomorrow, shift) }
+                )
+            }
+        }
+    }
+
+    if (showSleepQuickSheet) {
+        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        ModalBottomSheet(
+            onDismissRequest = { showSleepQuickSheet = false },
+            sheetState = sheetState,
+            containerColor = MaterialTheme.colorScheme.surface
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 18.dp, vertical = 8.dp)
+                    .padding(bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.home_sleep_sheet_title),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                HealingMoonCard(stats = uiState.sleepStreakStats)
+                uiState.latestSleep?.let { latest ->
+                    Surface(
+                        color = gardenColors.softPinkSurface,
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(12.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column {
+                                Text(
+                                    text = TimeFormatters.formatDuration(context, latest.durationMinutes),
+                                    style = MaterialTheme.typography.titleLarge,
+                                    color = MaterialTheme.colorScheme.secondary,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    text = "${TimeFormatters.formatTimeMillis(latest.startTimeMillis)} - " +
+                                        "${TimeFormatters.formatTimeMillis(latest.endTimeMillis)} • " +
+                                        TimeFormatters.formatDateMillis(latest.endTimeMillis),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            ShiftBadgePill(shift = ShiftType.fromCode(latest.shiftContext))
+                        }
+                    }
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    OutlinedButton(
+                        onClick = {
+                            onSkipNextBedtime()
+                            showSleepQuickSheet = false
+                        },
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Icon(Icons.Rounded.NotificationsOff, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(stringResource(R.string.bedtime_sleep_now_btn), maxLines = 1)
+                    }
+                    FilledTonalButton(
+                        onClick = {
+                            showSleepQuickSheet = false
+                            onOpenStatistics()
+                        },
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text(stringResource(R.string.home_sleep_sheet_stats_btn), maxLines = 1)
+                    }
+                }
+            }
+        }
     }
 
     if (showEditStepsDialog) {
@@ -592,6 +1233,64 @@ fun OverviewScreen(
             onSave = { newSteps ->
                 onUpdateTodaySteps(newSteps)
                 showEditStepsDialog = false
+            }
+        )
+    }
+
+    if (showQuoteDetail) {
+        QuoteDetailDialog(
+            quote = currentQuote,
+            appLanguage = appLanguage,
+            quoteLanguageMode = settings.quoteLanguage,
+            isFavorite = currentQuote.id in settings.favoriteQuoteIds,
+            onToggleFavorite = onToggleFavoriteQuote,
+            onDismiss = { showQuoteDetail = false }
+        )
+    }
+
+    if (showQuoteLibrary) {
+        QuoteLibraryDialog(
+            appLanguage = appLanguage,
+            quoteLanguageMode = settings.quoteLanguage,
+            showQuoteTranslation = settings.showQuoteTranslation,
+            favoriteQuoteIds = settings.favoriteQuoteIds,
+            onSelectQuoteLanguage = onUpdateQuoteLanguage,
+            onToggleFavorite = onToggleFavoriteQuote,
+            onDismiss = { showQuoteLibrary = false }
+        )
+    }
+
+    if (showCalmMode) {
+        CalmModeDialog(
+            appLanguage = appLanguage,
+            quoteLanguageMode = settings.quoteLanguage,
+            showQuoteTranslation = settings.showQuoteTranslation,
+            onDismiss = { showCalmMode = false }
+        )
+    }
+
+    if (showResetStep1) {
+        ResetStreakStep1Dialog(
+            elapsedText = TimeFormatters.formatDurationMillisShort(context, elapsedMillis),
+            onDismiss = { showResetStep1 = false },
+            onOpenCalmMode = {
+                showResetStep1 = false
+                showCalmMode = true
+            },
+            onProceedStep2 = {
+                showResetStep1 = false
+                showResetStep2 = true
+            }
+        )
+    }
+
+    if (showResetStep2) {
+        ResetStreakStep2Dialog(
+            currentStartMillis = startMillis,
+            onDismiss = { showResetStep2 = false },
+            onConfirmReset = { resetTimeMillis, note ->
+                onResetCurrentStreak(resetTimeMillis, note)
+                showResetStep2 = false
             }
         )
     }
@@ -660,23 +1359,6 @@ private fun EditTodayStepsDialog(
             }
         }
     )
-}
-
-@Composable
-private fun MiniMetric(label: String, value: String) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
-            text = value,
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-            fontWeight = FontWeight.SemiBold
-        )
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
 }
 
 @Composable

@@ -3,7 +3,7 @@
     <string name="app_name">ShiftHealth</string>
 
     <!-- Bottom Navigation -->
-    <string name="nav_overview">Tổng quan</string>
+    <string name="nav_overview">Trang chủ</string>
     <string name="nav_statistics">Thống kê</string>
     <string name="nav_discipline">Trồng cây</string>
     <string name="nav_settings">Cài đặt</string>
@@ -400,4 +400,21 @@
     <string name="settings_widget_show_days_desc">Tắt mặc định để giữ sự kín đáo trên màn hình chính</string>
     <string name="quote_detail_dialog_title">Châm ngôn</string>
     <string name="quote_detail_close">Đóng</string>
+
+    <!-- Redesigned Compact Home Dashboard -->
+    <string name="home_perm_warning_cd">Thiếu quyền chạy nền</string>
+    <string name="home_shift_sheet_title">Chọn nhanh ca làm việc</string>
+    <string name="home_hero_discipline_label">CHUỖI TỰ CHỦ</string>
+    <string name="home_hero_days_value">%1$02d ngày</string>
+    <string name="home_hero_next_goal">Mốc %1$d ngày</string>
+    <string name="home_hero_meta_stats">Kỷ lục %1$dd • Sạch %2$d%%</string>
+    <string name="home_hero_shield_strip">Lá chắn 24h • Còn %1$dg %2$dp</string>
+    <string name="home_health_steps_title">Bước chân</string>
+    <string name="home_health_sleep_title">Giấc ngủ</string>
+    <string name="home_health_sleep_none">Chưa ghi nhận</string>
+    <string name="home_health_sleep_early_ok">Sớm ✓</string>
+    <string name="home_health_bedtime_short">Nhắc ngủ: %1$s</string>
+    <string name="home_health_bedtime_off">Nhắc ngủ: Tắt</string>
+    <string name="home_sleep_sheet_title">Giấc ngủ &amp; Vầng trăng</string>
+    <string name="home_sleep_sheet_stats_btn">Xem chi tiết Thống kê</string>
 </resources>
