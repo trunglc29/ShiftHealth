@@ -366,23 +366,56 @@ fun LivingGardenCanvas(
         }
 
         // ============================================================
-        // LAYER 4: CENTERPIECE LIVING TREE ROOTED IN THE MEADOW
+        // LAYER 4: CENTERPIECE LIVING TREE ROOTED IN THE MEADOW (9 STAGES: 0..8)
         // ============================================================
-        // Stage 5 (90+ days): Radiant sunlit / moonlit aura behind tree
-        if (stage.stageIndex >= 5) {
+        // Stage 7 (Linh Thụ 180+) & Stage 8 (Thế Giới Thụ 365+): Luminous / Heaven-Earth Halo
+        if (stage.stageIndex >= 7) {
+            val auraCenter = Offset(cx, h * 0.44f)
+            val auraR = if (stage.stageIndex >= 8) h * 0.50f else h * 0.43f
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(
-                        (if (isDark) Color(0xFF84DDA3) else Color(0xFFFFDF9E)).copy(alpha = 0.28f * pulse),
-                        (if (isDark) Color(0xFFF4A9BE) else Color(0xFFFFCFE0)).copy(alpha = 0.14f * pulse),
+                        (if (isDark) Color(0xFF9DF2BD) else Color(0xFFFFE59E)).copy(
+                            alpha = (if (stage.stageIndex >= 8) 0.36f else 0.24f) * pulse
+                        ),
+                        (if (isDark) Color(0xFFF4A9BE) else Color(0xFFC5F2D4)).copy(alpha = 0.16f * pulse),
                         Color.Transparent
                     ),
-                    center = Offset(cx, h * 0.44f),
-                    radius = h * 0.46f
+                    center = auraCenter,
+                    radius = auraR
                 ),
-                radius = h * 0.46f,
-                center = Offset(cx, h * 0.44f)
+                radius = auraR,
+                center = auraCenter
             )
+            if (stage.stageIndex >= 8) {
+                // Heaven & Earth concentric celestial rings behind World Tree
+                val ringR = h * 0.34f
+                drawCircle(
+                    color = (if (isDark) Color(0xFFFFE59E) else Color(0xFFE6B64E)).copy(alpha = 0.42f * pulse),
+                    radius = ringR,
+                    center = auraCenter,
+                    style = Stroke(width = 1.8.dp.toPx())
+                )
+                drawCircle(
+                    color = (if (isDark) Color(0xFF84DDA3) else Color(0xFF56B874)).copy(alpha = 0.32f * pulse),
+                    radius = ringR * 0.80f,
+                    center = auraCenter,
+                    style = Stroke(width = 1.2.dp.toPx())
+                )
+                // Infinite Tier Golden Stars (>365 days)
+                val visualStars = stage.extraStarCount.coerceAtMost(5)
+                for (s in 0 until visualStars) {
+                    val spread = if (visualStars == 1) 0f else (s - (visualStars - 1) / 2f) * 0.36f
+                    val angle = -PI.toFloat() / 2f + spread
+                    val sx = auraCenter.x + cos(angle) * (ringR * 1.12f)
+                    val sy = auraCenter.y + sin(angle) * (ringR * 1.12f)
+                    drawCircle(
+                        color = Color(0xFFFFDF7A),
+                        radius = if (compact) 2.8f else 3.8f,
+                        center = Offset(sx, sy)
+                    )
+                }
+            }
         }
 
         val rootY = groundCenterY + h * 0.04f
@@ -420,7 +453,17 @@ fun LivingGardenCanvas(
                         flowerCore = flowerCore,
                         path = treePath
                     )
-                    2 -> drawLivingStage2YoungTree(
+                    2 -> drawLivingStage2YoungBamboo(
+                        cx = cx,
+                        rootY = rootY,
+                        stemColor = stemColor,
+                        leafLight = leafLight,
+                        leafDeep = leafDeep,
+                        flowerPink = flowerPink,
+                        flowerCore = flowerCore,
+                        path = treePath
+                    )
+                    3 -> drawLivingStage2YoungTree(
                         cx = cx,
                         rootY = rootY,
                         trunkColor = trunkColor,
@@ -430,7 +473,7 @@ fun LivingGardenCanvas(
                         flowerPink = flowerPink,
                         flowerCore = flowerCore
                     )
-                    3 -> drawLivingStage3MatureTreeWithCompanion(
+                    4 -> drawLivingStage3MatureTreeWithCompanion(
                         cx = cx,
                         rootY = rootY,
                         trunkColor = trunkColor,
@@ -442,7 +485,19 @@ fun LivingGardenCanvas(
                         flowerCoral = flowerCoral,
                         flowerCore = flowerCore
                     )
-                    4 -> drawLivingStage4Grove(
+                    5 -> drawLivingStage5BambooGrove(
+                        cx = cx,
+                        rootY = rootY,
+                        stemColor = stemColor,
+                        leafLight = leafLight,
+                        leafMid = leafMid,
+                        leafDeep = leafDeep,
+                        flowerPink = flowerPink,
+                        flowerCoral = flowerCoral,
+                        flowerCore = flowerCore,
+                        path = treePath
+                    )
+                    6 -> drawLivingStage4Grove(
                         cx = cx,
                         rootY = rootY,
                         trunkColor = trunkColor,
@@ -453,7 +508,19 @@ fun LivingGardenCanvas(
                         flowerCoral = flowerCoral,
                         flowerCore = flowerCore
                     )
-                    else -> drawLivingStage5GreatTree(
+                    7 -> drawLivingStage7SpiritTree(
+                        cx = cx,
+                        rootY = rootY,
+                        trunkColor = trunkColor,
+                        leafLight = leafLight,
+                        leafMid = leafMid,
+                        leafDeep = leafDeep,
+                        flowerPink = flowerPink,
+                        flowerCream = flowerCream,
+                        flowerCore = flowerCore,
+                        pulse = pulse
+                    )
+                    else -> drawLivingStage8WorldTree(
                         cx = cx,
                         rootY = rootY,
                         trunkColor = trunkColor,
@@ -463,7 +530,8 @@ fun LivingGardenCanvas(
                         flowerPink = flowerPink,
                         flowerCoral = flowerCoral,
                         flowerCream = flowerCream,
-                        flowerCore = flowerCore
+                        flowerCore = flowerCore,
+                        pulse = pulse
                     )
                 }
             }
@@ -502,7 +570,11 @@ fun LivingGardenCanvas(
         )
         val totalVisibleFlowers = minOf(
             flowerSlots.size,
-            flowerTierCount + if (stage.stageIndex >= 4) 4 else 0
+            flowerTierCount + when {
+                stage.stageIndex >= 8 -> 6
+                stage.stageIndex >= 5 -> 4
+                else -> 0
+            }
         )
         for (i in 0 until totalVisibleFlowers) {
             val (fxRatio, fyRatio) = flowerSlots[i]
@@ -526,7 +598,7 @@ fun LivingGardenCanvas(
         // LAYER 5: AMBIENT LIFE PARTICLES (SUN DUST, PETALS, BUTTERFLY / FIREFLIES)
         // ============================================================
         if (isDark) {
-            val fireflyCount = if (isWorkoutDoneToday) 9 else 7
+            val fireflyCount = (if (isWorkoutDoneToday) 9 else 7) + if (stage.stageIndex >= 8) 4 else 0
             val ffColors = arrayOf(Color(0xFFFFE58F), Color(0xFFA8F5C4))
             for (i in 0 until fireflyCount) {
                 val baseX = w * (0.14f + (i * 0.115f) % 0.74f)
@@ -562,8 +634,8 @@ fun LivingGardenCanvas(
                 )
             }
 
-            // 2-3 Soft pink petals gliding on a gentle sine curve
-            val petalCount = if (compact) 2 else 3
+            // 2-5 Soft pink petals gliding on a gentle sine curve (richer falling petals at Ancient/World Tree)
+            val petalCount = (if (compact) 2 else 3) + if (stage.stageIndex >= 6) 2 else 0
             for (i in 0 until petalCount) {
                 val p = (slowPhase * 1.2f + i * 0.34f) % 1f
                 val px = w * (0.20f + i * 0.28f) + sin(p * 2f * PI.toFloat() + i) * 18f
@@ -994,4 +1066,230 @@ private fun DrawScope.drawLivingStage5GreatTree(
     drawCircle(flowerCoral, radius = 4.dp.toPx(), center = Offset(cx - 28.dp.toPx(), crownY + 12.dp.toPx()))
     drawCircle(flowerCoral, radius = 4.dp.toPx(), center = Offset(cx + 28.dp.toPx(), crownY + 12.dp.toPx()))
     drawCircle(flowerCoral, radius = 3.6.dp.toPx(), center = Offset(cx, crownY - 2.dp.toPx()))
+}
+
+private fun DrawScope.drawLivingStage2YoungBamboo(
+    cx: Float,
+    rootY: Float,
+    stemColor: Color,
+    leafLight: Color,
+    leafDeep: Color,
+    flowerPink: Color,
+    flowerCore: Color,
+    path: Path
+) {
+    val topY = rootY - 76.dp.toPx()
+    // Slender segmented green bamboo culm
+    drawLine(
+        color = stemColor,
+        start = Offset(cx, rootY),
+        end = Offset(cx, topY),
+        strokeWidth = 6.dp.toPx(),
+        cap = StrokeCap.Round
+    )
+    for (n in 1..4) {
+        val ny = rootY - n * 16.dp.toPx()
+        drawLine(
+            color = leafLight,
+            start = Offset(cx - 4.2.dp.toPx(), ny),
+            end = Offset(cx + 4.2.dp.toPx(), ny),
+            strokeWidth = 2.dp.toPx(),
+            cap = StrokeCap.Round
+        )
+    }
+    drawBotanicalLeaf(Offset(cx, rootY - 22.dp.toPx()), 30.dp.toPx(), 9.dp.toPx(), -56f, leafDeep, path)
+    drawBotanicalLeaf(Offset(cx, rootY - 34.dp.toPx()), 30.dp.toPx(), 9.dp.toPx(), 54f, leafLight, path)
+    drawBotanicalLeaf(Offset(cx, rootY - 50.dp.toPx()), 28.dp.toPx(), 8.5.dp.toPx(), -46f, leafLight, path)
+    drawBotanicalLeaf(Offset(cx, rootY - 58.dp.toPx()), 28.dp.toPx(), 8.5.dp.toPx(), 44f, leafDeep, path)
+    drawBotanicalLeaf(Offset(cx, topY + 6.dp.toPx()), 24.dp.toPx(), 8.dp.toPx(), -22f, leafLight, path)
+    drawBotanicalLeaf(Offset(cx, topY + 6.dp.toPx()), 22.dp.toPx(), 7.5.dp.toPx(), 24f, leafDeep, path)
+
+    // 2 delicate pink blossoms
+    drawMiniWildflower(Offset(cx - 14.dp.toPx(), rootY - 56.dp.toPx()), 4.dp.toPx(), flowerPink, flowerCore)
+    drawMiniWildflower(Offset(cx + 12.dp.toPx(), topY + 2.dp.toPx()), 4.2.dp.toPx(), flowerPink, flowerCore)
+}
+
+private fun DrawScope.drawLivingStage5BambooGrove(
+    cx: Float,
+    rootY: Float,
+    stemColor: Color,
+    leafLight: Color,
+    leafMid: Color,
+    leafDeep: Color,
+    flowerPink: Color,
+    flowerCoral: Color,
+    flowerCore: Color,
+    path: Path
+) {
+    // 5 lush clustered bamboo stalks forming a serene East Asian grove
+    val stalks = listOf(
+        Triple(-30f, 64f, -7f),
+        Triple(-15f, 80f, -3f),
+        Triple(0f, 88f, 0f),
+        Triple(16f, 78f, 4f),
+        Triple(31f, 62f, 8f)
+    )
+    for ((xOff, hDp, leanDp) in stalks) {
+        val sx = cx + xOff.dp.toPx()
+        val topX = sx + leanDp.dp.toPx()
+        val topY = rootY - hDp.dp.toPx()
+        drawLine(
+            color = if (xOff == 0f) leafMid else stemColor,
+            start = Offset(sx, rootY + 2.dp.toPx()),
+            end = Offset(topX, topY),
+            strokeWidth = (if (xOff == 0f) 6.5f else 5.2f).dp.toPx(),
+            cap = StrokeCap.Round
+        )
+        for (n in 1..3) {
+            val frac = n / 4f
+            val nx = sx + (topX - sx) * frac
+            val ny = rootY - hDp.dp.toPx() * frac
+            drawLine(
+                color = leafLight.copy(alpha = 0.8f),
+                start = Offset(nx - 3.5.dp.toPx(), ny),
+                end = Offset(nx + 3.5.dp.toPx(), ny),
+                strokeWidth = 1.6.dp.toPx()
+            )
+        }
+        drawBotanicalLeaf(Offset(topX, topY + 14.dp.toPx()), 24.dp.toPx(), 7.5.dp.toPx(), -48f, leafDeep, path)
+        drawBotanicalLeaf(Offset(topX, topY + 10.dp.toPx()), 24.dp.toPx(), 7.5.dp.toPx(), 46f, leafLight, path)
+        drawBotanicalLeaf(Offset(topX, topY + 2.dp.toPx()), 22.dp.toPx(), 7.dp.toPx(), if (xOff < 0f) -24f else 24f, leafMid, path)
+    }
+
+    // Dense flower carpet framing the grove
+    val groveBlossoms = listOf(
+        Offset(cx - 32.dp.toPx(), rootY - 6.dp.toPx()),
+        Offset(cx - 18.dp.toPx(), rootY - 22.dp.toPx()),
+        Offset(cx + 2.dp.toPx(), rootY - 68.dp.toPx()),
+        Offset(cx + 20.dp.toPx(), rootY - 26.dp.toPx()),
+        Offset(cx + 34.dp.toPx(), rootY - 6.dp.toPx())
+    )
+    groveBlossoms.forEach { drawMiniWildflower(it, 4.2.dp.toPx(), flowerPink, flowerCore) }
+    drawCircle(flowerCoral, radius = 3.2.dp.toPx(), center = Offset(cx - 10.dp.toPx(), rootY - 8.dp.toPx()))
+    drawCircle(flowerCoral, radius = 3.2.dp.toPx(), center = Offset(cx + 12.dp.toPx(), rootY - 8.dp.toPx()))
+}
+
+private fun DrawScope.drawLivingStage7SpiritTree(
+    cx: Float,
+    rootY: Float,
+    trunkColor: Color,
+    leafLight: Color,
+    leafMid: Color,
+    leafDeep: Color,
+    flowerPink: Color,
+    flowerCream: Color,
+    flowerCore: Color,
+    pulse: Float
+) {
+    // Ancient tree base glowing with gentle spirit energy
+    drawLivingStage5GreatTree(
+        cx = cx,
+        rootY = rootY,
+        trunkColor = trunkColor,
+        leafLight = leafLight,
+        leafMid = leafMid,
+        leafDeep = leafDeep,
+        flowerPink = flowerPink,
+        flowerCoral = flowerCream,
+        flowerCream = flowerCream,
+        flowerCore = flowerCore
+    )
+    val crownY = rootY - 78.dp.toPx()
+    // Soft luminous spirit motes nestled in the canopy
+    val spiritSpots = listOf(
+        Offset(cx - 34.dp.toPx(), crownY + 12.dp.toPx()),
+        Offset(cx - 14.dp.toPx(), crownY - 16.dp.toPx()),
+        Offset(cx + 16.dp.toPx(), crownY - 12.dp.toPx()),
+        Offset(cx + 34.dp.toPx(), crownY + 14.dp.toPx()),
+        Offset(cx, crownY + 6.dp.toPx())
+    )
+    for (pt in spiritSpots) {
+        drawCircle(
+            color = Color(0xFFFFF4C2).copy(alpha = 0.36f * pulse),
+            radius = 9.dp.toPx(),
+            center = pt
+        )
+        drawCircle(
+            color = Color.White.copy(alpha = 0.88f * pulse),
+            radius = 2.4.dp.toPx(),
+            center = pt
+        )
+    }
+}
+
+private fun DrawScope.drawLivingStage8WorldTree(
+    cx: Float,
+    rootY: Float,
+    trunkColor: Color,
+    leafLight: Color,
+    leafMid: Color,
+    leafDeep: Color,
+    flowerPink: Color,
+    flowerCoral: Color,
+    flowerCream: Color,
+    flowerCore: Color,
+    pulse: Float
+) {
+    val crownY = rootY - 82.dp.toPx()
+    // Ancient monumental roots & grand luminous trunk
+    drawLine(
+        color = trunkColor,
+        start = Offset(cx - 18.dp.toPx(), rootY + 3.dp.toPx()),
+        end = Offset(cx - 4.dp.toPx(), rootY - 14.dp.toPx()),
+        strokeWidth = 6.dp.toPx(),
+        cap = StrokeCap.Round
+    )
+    drawLine(
+        color = trunkColor,
+        start = Offset(cx + 18.dp.toPx(), rootY + 3.dp.toPx()),
+        end = Offset(cx + 4.dp.toPx(), rootY - 14.dp.toPx()),
+        strokeWidth = 6.dp.toPx(),
+        cap = StrokeCap.Round
+    )
+
+    drawLivingStage5GreatTree(
+        cx = cx,
+        rootY = rootY,
+        trunkColor = trunkColor,
+        leafLight = leafLight,
+        leafMid = leafMid,
+        leafDeep = leafDeep,
+        flowerPink = flowerPink,
+        flowerCoral = flowerCoral,
+        flowerCream = flowerCream,
+        flowerCore = flowerCore
+    )
+
+    // Luminous golden-emerald veins running up the World Tree heart
+    drawLine(
+        color = Color(0xFFFFE59E).copy(alpha = 0.55f * pulse),
+        start = Offset(cx, rootY - 4.dp.toPx()),
+        end = Offset(cx, crownY + 18.dp.toPx()),
+        strokeWidth = 2.2.dp.toPx(),
+        cap = StrokeCap.Round
+    )
+
+    // Crown blossom + celestial golden starlights woven into the canopy
+    drawMiniWildflower(Offset(cx, crownY - 30.dp.toPx()), 5.8.dp.toPx(), flowerCream, flowerCore)
+    val starlights = listOf(
+        Offset(cx - 44.dp.toPx(), crownY + 8.dp.toPx()),
+        Offset(cx - 26.dp.toPx(), crownY - 18.dp.toPx()),
+        Offset(cx, crownY - 30.dp.toPx()),
+        Offset(cx + 26.dp.toPx(), crownY - 18.dp.toPx()),
+        Offset(cx + 44.dp.toPx(), crownY + 8.dp.toPx()),
+        Offset(cx - 12.dp.toPx(), crownY + 14.dp.toPx()),
+        Offset(cx + 12.dp.toPx(), crownY + 14.dp.toPx())
+    )
+    for (pt in starlights) {
+        drawCircle(
+            color = Color(0xFFFFE59E).copy(alpha = 0.40f * pulse),
+            radius = 8.5.dp.toPx(),
+            center = pt
+        )
+        drawCircle(
+            color = Color.White.copy(alpha = 0.92f * pulse),
+            radius = 2.3.dp.toPx(),
+            center = pt
+        )
+    }
 }

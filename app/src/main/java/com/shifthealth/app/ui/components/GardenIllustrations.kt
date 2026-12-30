@@ -44,6 +44,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.shifthealth.app.R
+import com.shifthealth.app.domain.DisciplineMilestones
 import com.shifthealth.app.model.ThemeStyle
 import com.shifthealth.app.ui.theme.LocalGardenColors
 import kotlin.math.PI
@@ -53,16 +54,52 @@ import kotlin.math.sin
 data class PlantGrowthStage(
     val stageIndex: Int,
     @StringRes val titleRes: Int,
-    @StringRes val descRes: Int
+    @StringRes val descRes: Int,
+    val infiniteTierNumber: Int = 1,
+    val extraStarCount: Int = 0
 )
 
-fun plantStageForDays(completeDays: Long): PlantGrowthStage = when {
-    completeDays <= 2L -> PlantGrowthStage(0, R.string.plant_stage_0_title, R.string.plant_stage_0_desc)
-    completeDays <= 6L -> PlantGrowthStage(1, R.string.plant_stage_1_title, R.string.plant_stage_1_desc)
-    completeDays <= 20L -> PlantGrowthStage(2, R.string.plant_stage_2_title, R.string.plant_stage_2_desc)
-    completeDays <= 59L -> PlantGrowthStage(3, R.string.plant_stage_3_title, R.string.plant_stage_3_desc)
-    completeDays <= 89L -> PlantGrowthStage(4, R.string.plant_stage_4_title, R.string.plant_stage_4_desc)
-    else -> PlantGrowthStage(5, R.string.plant_stage_5_title, R.string.plant_stage_5_desc)
+fun plantStageForDays(completeDays: Long): PlantGrowthStage {
+    val tier = DisciplineMilestones.infiniteTierNumber(completeDays)
+    val stars = DisciplineMilestones.infiniteExtraStars(completeDays)
+    return when {
+        completeDays <= 2L -> PlantGrowthStage(0, R.string.plant_stage_0_title, R.string.plant_stage_0_desc)
+        completeDays <= 6L -> PlantGrowthStage(1, R.string.plant_stage_1_title, R.string.plant_stage_1_desc)
+        completeDays <= 13L -> PlantGrowthStage(2, R.string.plant_stage_2_title, R.string.plant_stage_2_desc)
+        completeDays <= 29L -> PlantGrowthStage(3, R.string.plant_stage_3_title, R.string.plant_stage_3_desc)
+        completeDays <= 59L -> PlantGrowthStage(4, R.string.plant_stage_4_title, R.string.plant_stage_4_desc)
+        completeDays <= 89L -> PlantGrowthStage(5, R.string.plant_stage_5_title, R.string.plant_stage_5_desc)
+        completeDays <= 179L -> PlantGrowthStage(6, R.string.plant_stage_6_title, R.string.plant_stage_6_desc)
+        completeDays <= 364L -> PlantGrowthStage(7, R.string.plant_stage_7_title, R.string.plant_stage_7_desc)
+        else -> PlantGrowthStage(
+            stageIndex = 8,
+            titleRes = R.string.plant_stage_8_title,
+            descRes = R.string.plant_stage_8_desc,
+            infiniteTierNumber = tier,
+            extraStarCount = stars
+        )
+    }
+}
+
+@Composable
+fun formatStageDisplayTitle(stage: PlantGrowthStage, isWarrior: Boolean): String {
+    val base = stringResource(stage.titleRes)
+    if (stage.infiniteTierNumber < 2) return base
+    val tierFormatRes = if (isWarrior) {
+        R.string.warrior_infinite_tier_format
+    } else {
+        R.string.nature_infinite_tier_format
+    }
+    return stringResource(tierFormatRes, base, stage.infiniteTierNumber)
+}
+
+fun formatGoldenStarsSuffix(starCount: Int): String {
+    if (starCount <= 0) return ""
+    return if (starCount <= 5) {
+        "\u2605".repeat(starCount)
+    } else {
+        "\u2605\u00D7$starCount"
+    }
 }
 
 @Composable
@@ -79,6 +116,8 @@ fun DisciplineGardenCard(
     val isDark = gardenColors.isDark
     val isWarrior = gardenColors.isWarrior
     val stage = if (isWarrior) warriorStageForDays(completeDays) else plantStageForDays(completeDays)
+    val stageTitle = formatStageDisplayTitle(stage, isWarrior)
+    val starsText = formatGoldenStarsSuffix(stage.extraStarCount)
 
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -98,12 +137,25 @@ fun DisciplineGardenCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(stage.titleRes),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.Bold
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        Text(
+                            text = stageTitle,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.Bold
+                        )
+                        if (starsText.isNotEmpty()) {
+                            Text(
+                                text = starsText,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = gardenColors.gold,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
                     Text(
                         text = stringResource(stage.descRes),
                         style = MaterialTheme.typography.bodySmall,

@@ -105,6 +105,8 @@ import com.shifthealth.app.ui.components.QuoteWarriorWatermark
 import com.shifthealth.app.ui.components.ResetStreakStep1Dialog
 import com.shifthealth.app.ui.components.ResetStreakStep2Dialog
 import com.shifthealth.app.ui.components.WarriorShieldSwordIcon
+import com.shifthealth.app.ui.components.formatGoldenStarsSuffix
+import com.shifthealth.app.ui.components.formatStageDisplayTitle
 import com.shifthealth.app.ui.components.plantStageForDays
 import com.shifthealth.app.ui.components.warriorStageForDays
 import com.shifthealth.app.ui.theme.LocalGardenColors
@@ -194,13 +196,10 @@ fun OverviewScreen(
     val shieldRemHours = (shieldRemainingMillis / 3_600_000L).toInt()
     val shieldRemMinutes = ((shieldRemainingMillis % 3_600_000L) / 60_000L).toInt()
 
+    val isWarrior = settings.themeStyle == ThemeStyle.WARRIOR
     val bestOverallDays = (maxOf(uiState.bestHistoricalStreakMillis, elapsedMillis) / 86_400_000L).toInt()
-    val nextMilestone = DisciplineMilestones.nextMilestone(currentCompleteDays)
-    val milestoneProgress = if (nextMilestone != null) {
-        (elapsedMillis.toDouble() / (nextMilestone.days * 86_400_000.0)).toFloat().coerceIn(0f, 1f)
-    } else {
-        1f
-    }
+    val nextTarget = DisciplineMilestones.nextTarget(elapsedMillis, isWarrior)
+    val milestoneProgress = nextTarget.progress
 
     val effectiveQuoteLang = DisciplineQuoteRepository.resolveEffectiveLanguage(
         mode = settings.quoteLanguage,
@@ -215,7 +214,6 @@ fun OverviewScreen(
     }
     val stepPercent = (stepProgress * 100f).toInt().coerceIn(0, 999)
 
-    val isWarrior = settings.themeStyle == ThemeStyle.WARRIOR
     val activeStage = if (isWarrior) {
         warriorStageForDays(currentCompleteDays)
     } else {
@@ -638,15 +636,32 @@ fun OverviewScreen(
                                 color = gardenColors.softGreenSurface,
                                 shape = RoundedCornerShape(10.dp)
                             ) {
-                                Text(
-                                    text = stringResource(activeStage.titleRes),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.primary,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
+                                val stageTitle = formatStageDisplayTitle(activeStage, isWarrior)
+                                val starsSuffix = formatGoldenStarsSuffix(activeStage.extraStarCount)
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(3.dp),
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                                )
+                                ) {
+                                    Text(
+                                        text = stageTitle,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f, fill = false)
+                                    )
+                                    if (starsSuffix.isNotEmpty()) {
+                                        Text(
+                                            text = starsSuffix,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            color = gardenColors.gold,
+                                            maxLines = 1
+                                        )
+                                    }
+                                }
                             }
                         }
 
@@ -693,11 +708,7 @@ fun OverviewScreen(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
-                                        text = if (nextMilestone != null) {
-                                            stringResource(R.string.home_hero_next_goal, nextMilestone.days)
-                                        } else {
-                                            stringResource(R.string.discipline_all_milestones_reached)
-                                        },
+                                        text = stringResource(R.string.home_hero_next_goal, nextTarget.targetDays),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         maxLines = 1,

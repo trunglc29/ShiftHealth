@@ -11,25 +11,76 @@ enum class MilestoneStatus {
 
 data class DisciplineMilestone(
     val days: Int,
-    @StringRes val titleRes: Int,
+    @StringRes val natureTitleRes: Int,
+    @StringRes val warriorTitleRes: Int,
     val isGold: Boolean = false
+) {
+    @StringRes
+    fun titleResFor(isWarrior: Boolean): Int = if (isWarrior) warriorTitleRes else natureTitleRes
+}
+
+data class NextMilestoneTarget(
+    val targetDays: Int,
+    @StringRes val baseTitleRes: Int,
+    val infiniteTierNumber: Int? = null,
+    val progress: Float
 )
 
 object DisciplineMilestones {
 
+    const val INFINITE_BASE_DAYS = 365L
+    const val INFINITE_TIER_STEP_DAYS = 180L
+    private const val DAY_MILLIS = 86_400_000.0
+
     val all: List<DisciplineMilestone> = listOf(
-        DisciplineMilestone(days = 1, titleRes = R.string.milestone_1),
-        DisciplineMilestone(days = 3, titleRes = R.string.milestone_3),
-        DisciplineMilestone(days = 7, titleRes = R.string.milestone_7),
-        DisciplineMilestone(days = 14, titleRes = R.string.milestone_14),
-        DisciplineMilestone(days = 21, titleRes = R.string.milestone_21),
-        DisciplineMilestone(days = 30, titleRes = R.string.milestone_30),
-        DisciplineMilestone(days = 60, titleRes = R.string.milestone_60),
-        DisciplineMilestone(days = 90, titleRes = R.string.milestone_90, isGold = true),
-        DisciplineMilestone(days = 180, titleRes = R.string.milestone_180),
-        DisciplineMilestone(days = 365, titleRes = R.string.milestone_365, isGold = true),
-        DisciplineMilestone(days = 500, titleRes = R.string.milestone_500, isGold = true),
-        DisciplineMilestone(days = 1000, titleRes = R.string.milestone_1000, isGold = true)
+        DisciplineMilestone(
+            days = 1,
+            natureTitleRes = R.string.plant_stage_0_title,
+            warriorTitleRes = R.string.warrior_stage_0_title
+        ),
+        DisciplineMilestone(
+            days = 3,
+            natureTitleRes = R.string.plant_stage_1_title,
+            warriorTitleRes = R.string.warrior_stage_1_title
+        ),
+        DisciplineMilestone(
+            days = 7,
+            natureTitleRes = R.string.plant_stage_2_title,
+            warriorTitleRes = R.string.warrior_stage_2_title
+        ),
+        DisciplineMilestone(
+            days = 14,
+            natureTitleRes = R.string.plant_stage_3_title,
+            warriorTitleRes = R.string.warrior_stage_3_title
+        ),
+        DisciplineMilestone(
+            days = 30,
+            natureTitleRes = R.string.plant_stage_4_title,
+            warriorTitleRes = R.string.warrior_stage_4_title
+        ),
+        DisciplineMilestone(
+            days = 60,
+            natureTitleRes = R.string.plant_stage_5_title,
+            warriorTitleRes = R.string.warrior_stage_5_title
+        ),
+        DisciplineMilestone(
+            days = 90,
+            natureTitleRes = R.string.plant_stage_6_title,
+            warriorTitleRes = R.string.warrior_stage_6_title,
+            isGold = true
+        ),
+        DisciplineMilestone(
+            days = 180,
+            natureTitleRes = R.string.plant_stage_7_title,
+            warriorTitleRes = R.string.warrior_stage_7_title,
+            isGold = true
+        ),
+        DisciplineMilestone(
+            days = 365,
+            natureTitleRes = R.string.plant_stage_8_title,
+            warriorTitleRes = R.string.warrior_stage_8_title,
+            isGold = true
+        )
     )
 
     fun evaluateStatus(
@@ -44,7 +95,46 @@ object DisciplineMilestones {
         }
     }
 
-    fun nextMilestone(currentCompleteDays: Long): DisciplineMilestone? {
-        return all.firstOrNull { currentCompleteDays < it.days }
+    fun infiniteExtraStars(completeDays: Long): Int {
+        if (completeDays < INFINITE_BASE_DAYS) return 0
+        return ((completeDays - INFINITE_BASE_DAYS) / INFINITE_TIER_STEP_DAYS).toInt()
+    }
+
+    fun infiniteTierNumber(completeDays: Long): Int {
+        if (completeDays < INFINITE_BASE_DAYS) return 1
+        return infiniteExtraStars(completeDays) + 1
+    }
+
+    fun nextTarget(elapsedMillis: Long, isWarrior: Boolean): NextMilestoneTarget {
+        val safeElapsed = elapsedMillis.coerceAtLeast(0L)
+        val completeDays = safeElapsed / 86_400_000L
+        val nextFixed = all.firstOrNull { completeDays < it.days }
+        if (nextFixed != null) {
+            val progress = (safeElapsed.toDouble() / (nextFixed.days * DAY_MILLIS))
+                .toFloat()
+                .coerceIn(0f, 1f)
+            return NextMilestoneTarget(
+                targetDays = nextFixed.days,
+                baseTitleRes = nextFixed.titleResFor(isWarrior),
+                infiniteTierNumber = null,
+                progress = progress
+            )
+        }
+
+        // Uncapped infinite progression: every +180 days beyond 365 advances Realm / Tier
+        val extraTiers = infiniteExtraStars(completeDays)
+        val prevTierStartDays = INFINITE_BASE_DAYS + extraTiers * INFINITE_TIER_STEP_DAYS
+        val nextTierTargetDays = (prevTierStartDays + INFINITE_TIER_STEP_DAYS).toInt()
+        val nextTierNum = extraTiers + 2
+        val progress = ((safeElapsed.toDouble() - prevTierStartDays * DAY_MILLIS) /
+            (INFINITE_TIER_STEP_DAYS * DAY_MILLIS))
+            .toFloat()
+            .coerceIn(0f, 1f)
+        return NextMilestoneTarget(
+            targetDays = nextTierTargetDays,
+            baseTitleRes = if (isWarrior) R.string.warrior_stage_8_title else R.string.plant_stage_8_title,
+            infiniteTierNumber = nextTierNum,
+            progress = progress
+        )
     }
 }

@@ -172,14 +172,11 @@ fun DisciplineScreen(
     val shieldRemHours = (shieldRemainingMillis / 3_600_000L).toInt()
     val shieldRemMinutes = ((shieldRemainingMillis % 3_600_000L) / 60_000L).toInt()
 
+    val isWarrior = gardenColors.isWarrior
     val bestOverallMillis = maxOf(uiState.bestHistoricalStreakMillis, elapsedMillis)
     val bestHistoricalCompleteDays = uiState.bestHistoricalStreakMillis / 86_400_000L
-    val nextMilestone = DisciplineMilestones.nextMilestone(currentCompleteDays)
-    val milestoneProgress = if (nextMilestone != null) {
-        (elapsedMillis.toDouble() / (nextMilestone.days * 86_400_000.0)).toFloat().coerceIn(0f, 1f)
-    } else {
-        1f
-    }
+    val nextTarget = DisciplineMilestones.nextTarget(elapsedMillis, isWarrior)
+    val milestoneProgress = nextTarget.progress
 
     val journeyDisplay = remember(settings.journeyStartDate) {
         runCatching {
@@ -470,17 +467,23 @@ fun DisciplineScreen(
                     }
 
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        val nextTargetTitle = if (nextTarget.infiniteTierNumber != null) {
+                            stringResource(
+                                if (isWarrior) R.string.warrior_infinite_tier_format
+                                else R.string.nature_infinite_tier_format,
+                                stringResource(nextTarget.baseTitleRes),
+                                nextTarget.infiniteTierNumber
+                            )
+                        } else {
+                            stringResource(nextTarget.baseTitleRes)
+                        }
                         Text(
-                            text = if (nextMilestone != null) {
-                                stringResource(
-                                    R.string.discipline_next_milestone_progress,
-                                    nextMilestone.days,
-                                    stringResource(nextMilestone.titleRes),
-                                    (milestoneProgress * 100f).toInt()
-                                )
-                            } else {
-                                stringResource(R.string.discipline_all_milestones_reached)
-                            },
+                            text = stringResource(
+                                R.string.discipline_next_milestone_progress,
+                                nextTarget.targetDays,
+                                nextTargetTitle,
+                                (milestoneProgress * 100f).toInt()
+                            ),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -691,6 +694,66 @@ fun DisciplineScreen(
                                     )
                                 }
                             }
+                        }
+                    }
+
+                    // Infinite Realm / Tier Progression Pill (>365 days, +180d per star/tier)
+                    val currentExtraStars = DisciplineMilestones.infiniteExtraStars(currentCompleteDays)
+                    val bestExtraStars = DisciplineMilestones.infiniteExtraStars(bestHistoricalCompleteDays)
+                    val displayTier = maxOf(
+                        DisciplineMilestones.infiniteTierNumber(currentCompleteDays),
+                        DisciplineMilestones.infiniteTierNumber(bestHistoricalCompleteDays)
+                    )
+                    Surface(
+                        color = if (currentCompleteDays >= 365L) {
+                            gardenColors.gold.copy(alpha = 0.16f)
+                        } else {
+                            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f)
+                        },
+                        border = BorderStroke(
+                            1.dp,
+                            if (currentCompleteDays >= 365L) gardenColors.gold else MaterialTheme.colorScheme.outline
+                        ),
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp, vertical = 8.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = if (currentExtraStars > 0 || bestExtraStars > 0) {
+                                    stringResource(
+                                        if (isWarrior) R.string.warrior_infinite_tier_format
+                                        else R.string.nature_infinite_tier_format,
+                                        stringResource(
+                                            if (isWarrior) R.string.warrior_stage_8_title
+                                            else R.string.plant_stage_8_title
+                                        ),
+                                        displayTier
+                                    )
+                                } else {
+                                    stringResource(R.string.milestone_infinite_hint)
+                                },
+                                style = MaterialTheme.typography.labelMedium,
+                                color = if (currentCompleteDays >= 365L) gardenColors.gold else MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.weight(1f)
+                            )
+                            Text(
+                                text = if (currentExtraStars > 0) {
+                                    "\u2605".repeat(currentExtraStars.coerceAtMost(5)) +
+                                        if (currentExtraStars > 5) "\u00D7$currentExtraStars" else ""
+                                } else {
+                                    "\u221E +180d"
+                                },
+                                style = MaterialTheme.typography.labelMedium,
+                                color = gardenColors.gold,
+                                fontWeight = FontWeight.Bold
+                            )
                         }
                     }
                 }
@@ -1180,7 +1243,7 @@ private fun MilestoneBadgeCard(
                 maxLines = 1
             )
             Text(
-                text = stringResource(milestone.titleRes),
+                text = stringResource(milestone.titleResFor(gardenColors.isWarrior)),
                 style = MaterialTheme.typography.labelSmall,
                 color = if (status == MilestoneStatus.LOCKED) MaterialTheme.colorScheme.onSurfaceVariant
                 else MaterialTheme.colorScheme.onSurface,
