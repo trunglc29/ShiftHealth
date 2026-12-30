@@ -179,27 +179,33 @@ object QuoteWidgetUpdater {
 
         // Text colors tuned for high readability across styles
         val isLightReadable = style == WidgetBackgroundStyle.LIGHT_GARDEN && opacityPercent >= 30
+        val isWarriorRed = style == WidgetBackgroundStyle.WARRIOR_RED
         val primaryTextColor = when {
             isLightReadable -> Color.parseColor("#1E2D24")
+            isWarriorRed -> Color.parseColor("#F5ECEA")
             style == WidgetBackgroundStyle.TRANSPARENT -> Color.WHITE
             else -> Color.parseColor("#F5F2EB")
         }
         val secondaryTextColor = when {
             isLightReadable -> Color.parseColor("#475E50")
+            isWarriorRed -> Color.parseColor("#D8C2BF")
             style == WidgetBackgroundStyle.TRANSPARENT -> Color.parseColor("#EBEBEB")
             else -> Color.parseColor("#D6DDD4")
         }
         val sourceTextColor = when {
             isLightReadable -> Color.parseColor("#2F7D4C")
+            isWarriorRed -> Color.parseColor("#E5A94C")
             style == WidgetBackgroundStyle.TRANSPARENT -> Color.parseColor("#F2F2F2")
             else -> Color.parseColor("#E6DEC8")
         }
         val badgeTextColor = when {
             isLightReadable -> Color.parseColor("#2F7D4C")
+            isWarriorRed -> Color.parseColor("#FF8A65")
             else -> Color.parseColor("#8EE3AA")
         }
         val refreshTint = when {
             isLightReadable -> Color.parseColor("#355943")
+            isWarriorRed -> Color.parseColor("#F5ECEA")
             else -> Color.parseColor("#E8E4DA")
         }
 
@@ -225,7 +231,8 @@ object QuoteWidgetUpdater {
 
         if (showGardenDays) {
             views.setViewVisibility(R.id.widget_garden_days, View.VISIBLE)
-            val badgeText = "\uD83C\uDF31 ${locContext.getString(R.string.widget_garden_days_badge, gardenDays.toInt())}"
+            val badgeIcon = if (isWarriorRed) "\u2694\uFE0F" else "\uD83C\uDF31"
+            val badgeText = "$badgeIcon ${locContext.getString(R.string.widget_garden_days_badge, gardenDays.toInt())}"
             views.setTextViewText(R.id.widget_garden_days, badgeText)
             views.setTextColor(R.id.widget_garden_days, badgeTextColor)
         } else {
@@ -295,6 +302,7 @@ object QuoteWidgetUpdater {
                 color = when (style) {
                     WidgetBackgroundStyle.DARK_GLASS -> Color.argb(fillAlpha, 18, 26, 22)
                     WidgetBackgroundStyle.LIGHT_GARDEN -> Color.argb(fillAlpha, 244, 250, 245)
+                    WidgetBackgroundStyle.WARRIOR_RED -> Color.argb(fillAlpha, 29, 12, 14)
                     WidgetBackgroundStyle.TRANSPARENT -> Color.TRANSPARENT
                 }
             }
@@ -309,6 +317,7 @@ object QuoteWidgetUpdater {
             color = when (style) {
                 WidgetBackgroundStyle.DARK_GLASS -> Color.argb(borderAlpha, 245, 242, 235)
                 WidgetBackgroundStyle.LIGHT_GARDEN -> Color.argb(borderAlpha + 25, 67, 160, 98)
+                WidgetBackgroundStyle.WARRIOR_RED -> Color.argb((borderAlpha + 35).coerceAtMost(140), 229, 57, 53)
                 WidgetBackgroundStyle.TRANSPARENT -> Color.TRANSPARENT
             }
         }

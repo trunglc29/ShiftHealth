@@ -5,8 +5,10 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -20,6 +22,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Alarm
@@ -48,9 +51,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -64,9 +64,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.shifthealth.app.R
 import com.shifthealth.app.model.BackupRestoreSummary
 import com.shifthealth.app.model.BedtimeAntiDisturbMode
@@ -74,10 +80,22 @@ import com.shifthealth.app.model.BedtimeConfig
 import com.shifthealth.app.model.QuoteLanguageMode
 import com.shifthealth.app.model.ShiftType
 import com.shifthealth.app.model.ThemeMode
+import com.shifthealth.app.model.ThemeStyle
 import com.shifthealth.app.model.WidgetBackgroundStyle
 import com.shifthealth.app.ui.ShiftHealthUiState
+import com.shifthealth.app.ui.components.NatureLeafIcon
 import com.shifthealth.app.ui.components.SimpleTimePickerDialog
+import com.shifthealth.app.ui.components.WarriorShieldSwordIcon
+import com.shifthealth.app.ui.theme.DarkBackground
+import com.shifthealth.app.ui.theme.DarkPrimary
+import com.shifthealth.app.ui.theme.LightBackground
+import com.shifthealth.app.ui.theme.LightPrimary
 import com.shifthealth.app.ui.theme.LocalGardenColors
+import com.shifthealth.app.ui.theme.WarriorDarkBackground
+import com.shifthealth.app.ui.theme.WarriorDarkPrimary
+import com.shifthealth.app.ui.theme.WarriorDarkSecondary
+import com.shifthealth.app.ui.theme.WarriorLightBackground
+import com.shifthealth.app.ui.theme.WarriorLightPrimary
 import com.shifthealth.app.ui.theme.shiftColor
 import com.shifthealth.app.util.AppLanguage
 import com.shifthealth.app.util.LocaleHelper
@@ -92,7 +110,9 @@ import kotlin.math.roundToInt
 @Composable
 fun SettingsScreen(
     uiState: ShiftHealthUiState,
-    onUpdateThemeMode: (ThemeMode) -> Unit,
+    onUpdateThemeStyle: (ThemeStyle) -> Unit,
+    onUpdateNatureThemeMode: (ThemeMode) -> Unit,
+    onUpdateWarriorThemeMode: (ThemeMode) -> Unit,
     onUpdateQuoteLanguage: (QuoteLanguageMode) -> Unit,
     onUpdateShowQuoteTranslation: (Boolean) -> Unit,
     onUpdateStepGoal: (Int) -> Unit,
@@ -230,13 +250,8 @@ fun SettingsScreen(
             )
         }
 
-        // 0A. Theme Mode Selector Card (Light / Dark / System Segmented Buttons)
+        // 0A. Theme Style & Per-Theme Light/Dark Mode Selector Card
         item {
-            val themeOptions = listOf(
-                ThemeMode.LIGHT to R.string.theme_light,
-                ThemeMode.DARK to R.string.theme_dark,
-                ThemeMode.SYSTEM to R.string.theme_system
-            )
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
@@ -246,7 +261,7 @@ fun SettingsScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -265,39 +280,53 @@ fun SettingsScreen(
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                text = stringResource(R.string.settings_theme_subtitle),
+                                text = stringResource(R.string.settings_theme_dual_subtitle),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
 
-                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                        themeOptions.forEachIndexed { index, (mode, labelRes) ->
-                            SegmentedButton(
-                                selected = settings.themeMode == mode,
-                                onClick = { onUpdateThemeMode(mode) },
-                                shape = SegmentedButtonDefaults.itemShape(
-                                    index = index,
-                                    count = themeOptions.size
-                                ),
-                                colors = SegmentedButtonDefaults.colors(
-                                    activeContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                    activeContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    inactiveContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                                    inactiveContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    activeBorderColor = MaterialTheme.colorScheme.primary,
-                                    inactiveBorderColor = MaterialTheme.colorScheme.outline
-                                )
-                            ) {
-                                Text(
-                                    text = stringResource(labelRes),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    maxLines = 1
-                                )
-                            }
-                        }
-                    }
+                    // Card 1: Nature Garden Theme with its own Light / Dark / System brightness bar
+                    ThemeStyleOptionCard(
+                        title = stringResource(R.string.theme_style_nature_title),
+                        subtitle = stringResource(R.string.theme_style_nature_desc),
+                        isActiveStyle = settings.themeStyle == ThemeStyle.NATURE,
+                        selectedMode = settings.natureThemeMode,
+                        lightLabel = stringResource(R.string.theme_nature_light),
+                        darkLabel = stringResource(R.string.theme_nature_dark),
+                        systemLabel = stringResource(R.string.theme_system),
+                        accentColor = LightPrimary,
+                        swatchColors = listOf(LightBackground, LightPrimary, DarkPrimary, DarkBackground),
+                        iconContent = { tint ->
+                            NatureLeafIcon(tint = tint, modifier = Modifier.size(20.dp))
+                        },
+                        onSelectStyle = { onUpdateThemeStyle(ThemeStyle.NATURE) },
+                        onSelectMode = { mode -> onUpdateNatureThemeMode(mode) }
+                    )
+
+                    // Card 2: Red Warrior Theme with its own Light / Dark / System brightness bar
+                    ThemeStyleOptionCard(
+                        title = stringResource(R.string.theme_style_warrior_title),
+                        subtitle = stringResource(R.string.theme_style_warrior_desc),
+                        isActiveStyle = settings.themeStyle == ThemeStyle.WARRIOR,
+                        selectedMode = settings.warriorThemeMode,
+                        lightLabel = stringResource(R.string.theme_warrior_light),
+                        darkLabel = stringResource(R.string.theme_warrior_dark),
+                        systemLabel = stringResource(R.string.theme_system),
+                        accentColor = WarriorDarkPrimary,
+                        swatchColors = listOf(
+                            WarriorLightBackground,
+                            WarriorLightPrimary,
+                            WarriorDarkSecondary,
+                            WarriorDarkBackground
+                        ),
+                        iconContent = { tint ->
+                            WarriorShieldSwordIcon(tint = tint, modifier = Modifier.size(20.dp))
+                        },
+                        onSelectStyle = { onUpdateThemeStyle(ThemeStyle.WARRIOR) },
+                        onSelectMode = { mode -> onUpdateWarriorThemeMode(mode) }
+                    )
 
                     HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.6f))
 
@@ -474,7 +503,8 @@ fun SettingsScreen(
             val widgetStyleOptions = listOf(
                 WidgetBackgroundStyle.DARK_GLASS to R.string.settings_widget_style_dark_glass,
                 WidgetBackgroundStyle.TRANSPARENT to R.string.settings_widget_style_transparent,
-                WidgetBackgroundStyle.LIGHT_GARDEN to R.string.settings_widget_style_light_garden
+                WidgetBackgroundStyle.LIGHT_GARDEN to R.string.settings_widget_style_light_garden,
+                WidgetBackgroundStyle.WARRIOR_RED to R.string.settings_widget_style_warrior_red
             )
             val widgetSettings = settings.widgetSettings
             Card(
@@ -518,29 +548,65 @@ fun SettingsScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
 
-                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                        widgetStyleOptions.forEachIndexed { index, (style, labelRes) ->
-                            SegmentedButton(
-                                selected = widgetSettings.style == style,
-                                onClick = { onUpdateWidgetStyle(style) },
-                                shape = SegmentedButtonDefaults.itemShape(
-                                    index = index,
-                                    count = widgetStyleOptions.size
-                                ),
-                                colors = SegmentedButtonDefaults.colors(
-                                    activeContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                    activeContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    inactiveContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                                    inactiveContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    activeBorderColor = MaterialTheme.colorScheme.primary,
-                                    inactiveBorderColor = MaterialTheme.colorScheme.outline
-                                )
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        widgetStyleOptions.chunked(2).forEach { rowItems ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                Text(
-                                    text = stringResource(labelRes),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    maxLines = 1
-                                )
+                                rowItems.forEach { (style, labelRes) ->
+                                    val isSelected = widgetSettings.style == style
+                                    Surface(
+                                        color = if (isSelected) {
+                                            MaterialTheme.colorScheme.primaryContainer
+                                        } else {
+                                            MaterialTheme.colorScheme.surfaceVariant
+                                        },
+                                        border = BorderStroke(
+                                            width = if (isSelected) 1.5.dp else 1.dp,
+                                            color = if (isSelected) {
+                                                MaterialTheme.colorScheme.primary
+                                            } else {
+                                                MaterialTheme.colorScheme.outline
+                                            }
+                                        ),
+                                        shape = RoundedCornerShape(12.dp),
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .clip(RoundedCornerShape(12.dp))
+                                            .clickable { onUpdateWidgetStyle(style) }
+                                    ) {
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(horizontal = 10.dp, vertical = 9.dp),
+                                            horizontalArrangement = Arrangement.Center,
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            if (style == WidgetBackgroundStyle.WARRIOR_RED) {
+                                                Box(
+                                                    modifier = Modifier
+                                                        .size(9.dp)
+                                                        .clip(CircleShape)
+                                                        .background(WarriorDarkPrimary)
+                                                )
+                                                Spacer(modifier = Modifier.width(6.dp))
+                                            }
+                                            Text(
+                                                text = stringResource(labelRes),
+                                                style = MaterialTheme.typography.labelMedium,
+                                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                                color = if (isSelected) {
+                                                    MaterialTheme.colorScheme.onPrimaryContainer
+                                                } else {
+                                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                                },
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
@@ -1504,6 +1570,176 @@ private fun PermissionStatusRow(
         } else {
             TextButton(onClick = onFix) {
                 Text(stringResource(R.string.action_open), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ThemeStyleOptionCard(
+    title: String,
+    subtitle: String,
+    isActiveStyle: Boolean,
+    selectedMode: ThemeMode,
+    lightLabel: String,
+    darkLabel: String,
+    systemLabel: String,
+    accentColor: Color,
+    swatchColors: List<Color>,
+    iconContent: @Composable (Color) -> Unit,
+    onSelectStyle: () -> Unit,
+    onSelectMode: (ThemeMode) -> Unit
+) {
+    val containerColor = if (isActiveStyle) {
+        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.42f)
+    } else {
+        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
+    }
+    val borderColor = if (isActiveStyle) {
+        MaterialTheme.colorScheme.primary
+    } else {
+        MaterialTheme.colorScheme.outline
+    }
+
+    Surface(
+        color = containerColor,
+        border = BorderStroke(if (isActiveStyle) 1.5.dp else 1.dp, borderColor),
+        shape = RoundedCornerShape(16.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .clickable { onSelectStyle() }
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(38.dp)
+                        .clip(CircleShape)
+                        .background(accentColor.copy(alpha = 0.16f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    iconContent(accentColor)
+                }
+
+                Column(modifier = Modifier.weight(1f)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Text(
+                            text = title,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false)
+                        )
+                        if (isActiveStyle) {
+                            Surface(
+                                color = MaterialTheme.colorScheme.primary,
+                                shape = RoundedCornerShape(8.dp)
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.theme_active_badge),
+                                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onPrimary,
+                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                )
+                            }
+                        }
+                    }
+                    Text(
+                        text = subtitle,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    swatchColors.forEach { swatch ->
+                        Box(
+                            modifier = Modifier
+                                .size(11.dp)
+                                .clip(CircleShape)
+                                .background(swatch)
+                        )
+                    }
+                }
+            }
+
+            // Dedicated 3-button brightness bar for this theme
+            val modeOptions = listOf(
+                ThemeMode.LIGHT to lightLabel,
+                ThemeMode.DARK to darkLabel,
+                ThemeMode.SYSTEM to systemLabel
+            )
+            Surface(
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.7f)),
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(3.dp),
+                    horizontalArrangement = Arrangement.spacedBy(3.dp)
+                ) {
+                    modeOptions.forEach { (mode, label) ->
+                        val isModeSelected = selectedMode == mode
+                        Surface(
+                            color = if (isModeSelected) {
+                                accentColor.copy(alpha = if (isActiveStyle) 0.22f else 0.16f)
+                            } else {
+                                Color.Transparent
+                            },
+                            border = if (isModeSelected) {
+                                BorderStroke(1.dp, accentColor.copy(alpha = 0.75f))
+                            } else {
+                                null
+                            },
+                            shape = RoundedCornerShape(9.dp),
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(9.dp))
+                                .clickable { onSelectMode(mode) }
+                        ) {
+                            Text(
+                                text = label,
+                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
+                                fontWeight = if (isModeSelected) FontWeight.Bold else FontWeight.Medium,
+                                color = if (isModeSelected) {
+                                    if (isActiveStyle) MaterialTheme.colorScheme.primary else accentColor
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
+                                textAlign = TextAlign.Center,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 4.dp, vertical = 7.dp)
+                            )
+                        }
+                    }
+                }
             }
         }
     }

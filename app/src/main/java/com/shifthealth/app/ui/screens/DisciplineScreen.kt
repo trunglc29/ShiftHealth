@@ -218,7 +218,10 @@ fun DisciplineScreen(
     ) {
         item {
             Text(
-                text = stringResource(R.string.discipline_title),
+                text = stringResource(
+                    if (gardenColors.isWarrior) R.string.discipline_battlefield_title
+                    else R.string.discipline_title
+                ),
                 style = MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.colorScheme.onBackground
             )

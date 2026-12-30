@@ -15,6 +15,7 @@ import com.shifthealth.app.model.BedtimeConfig
 import com.shifthealth.app.model.QuoteLanguageMode
 import com.shifthealth.app.model.ShiftType
 import com.shifthealth.app.model.ThemeMode
+import com.shifthealth.app.model.ThemeStyle
 import com.shifthealth.app.model.UserSettings
 import com.shifthealth.app.model.WidgetBackgroundStyle
 import kotlinx.coroutines.flow.Flow
@@ -217,8 +218,24 @@ class ShiftHealthRepository(
         preferences.updateGardenAnimationsEnabled(enabled)
     }
 
-    suspend fun updateThemeMode(themeMode: ThemeMode) {
-        preferences.updateThemeMode(themeMode)
+    suspend fun updateThemeStyle(themeStyle: ThemeStyle) {
+        preferences.updateThemeStyle(themeStyle)
+    }
+
+    suspend fun toggleThemeStyle() {
+        preferences.toggleThemeStyle()
+    }
+
+    suspend fun updateNatureThemeMode(themeMode: ThemeMode) {
+        preferences.updateNatureThemeMode(themeMode)
+    }
+
+    suspend fun updateWarriorThemeMode(themeMode: ThemeMode) {
+        preferences.updateWarriorThemeMode(themeMode)
+    }
+
+    suspend fun updateActiveThemeMode(themeMode: ThemeMode) {
+        preferences.updateActiveThemeMode(themeMode)
     }
 
     suspend fun updateBedtimeAntiDisturbMode(mode: BedtimeAntiDisturbMode) {

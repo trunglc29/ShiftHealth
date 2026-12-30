@@ -429,7 +429,37 @@
     <string name="quote_topic_destiny_virtue">Virtue &amp; Destiny</string>
     <string name="quote_library_count">%1$d quotes</string>
 
-    <!-- Living Botanical Garden Settings -->
-    <string name="settings_garden_anim_title">Living garden animations</string>
-    <string name="settings_garden_anim_desc">Gentle swaying grass, sunbeams, butterfly and fireflies (turn off for maximum battery saving)</string>
+    <!-- Living Botanical Garden & Warrior Theme Settings -->
+    <string name="settings_garden_anim_title">Living scene animations</string>
+    <string name="settings_garden_anim_desc">Swaying grass, sunbeams, fireflies or rising battlefield embers (turn off for maximum battery saving)</string>
+
+    <!-- Red Warrior Theme & Per-Theme Brightness -->
+    <string name="nav_battlefield">Battlefield</string>
+    <string name="discipline_battlefield_title">Discipline Battlefield</string>
+    <string name="settings_theme_dual_subtitle">Pick your theme — each theme remembers its own Light / Dark preference</string>
+    <string name="theme_style_nature_title">Nature Garden</string>
+    <string name="theme_style_nature_desc">Growing trees with calm pastel botanical tones</string>
+    <string name="theme_style_warrior_title">Red Warrior</string>
+    <string name="theme_style_warrior_desc">Crimson battlefield with a warrior evolving through discipline</string>
+    <string name="theme_active_badge">Active</string>
+    <string name="theme_nature_light">Light (Dawn)</string>
+    <string name="theme_nature_dark">Dark (Moon)</string>
+    <string name="theme_warrior_light">Light (Arena)</string>
+    <string name="theme_warrior_dark">Dark (Crimson)</string>
+    <string name="theme_warrior_day_tag">Battlefield Dawn</string>
+    <string name="theme_warrior_night_tag">Crimson Night</string>
+    <string name="theme_style_switch_desc">Switch Nature / Warrior theme</string>
+    <string name="settings_widget_style_warrior_red">Red Warrior</string>
+    <string name="warrior_stage_0_title">Recruit</string>
+    <string name="warrior_stage_0_desc">Crimson headband, short blade and a campfire rekindling resolve (0–2 days)</string>
+    <string name="warrior_stage_1_title">Foot Soldier</string>
+    <string name="warrior_stage_1_desc">Iron helmet, bronze-rimmed shield and steady steel longsword (3–6 days)</string>
+    <string name="warrior_stage_2_title">Vanguard</string>
+    <string name="warrior_stage_2_desc">Steel breastplate and flowing crimson cape charging forward (7–20 days)</string>
+    <string name="warrior_stage_3_title">War Commander</string>
+    <string name="warrior_stage_3_desc">Bronze-gold pauldrons, long mantle and crimson greatsword (21–59 days)</string>
+    <string name="warrior_stage_4_title">Warlord</string>
+    <string name="warrior_stage_4_desc">Full battle plate, grand war banner and radiating battle aura (60–89 days)</string>
+    <string name="warrior_stage_5_title">War God</string>
+    <string name="warrior_stage_5_desc">Crimson-gold armor, radiant blade and blazing halo of mastery (90+ days)</string>
 </resources>

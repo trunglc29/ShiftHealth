@@ -26,6 +26,7 @@ import com.shifthealth.app.model.QuoteLanguageMode
 import com.shifthealth.app.model.ShiftType
 import com.shifthealth.app.model.SleepStreakStats
 import com.shifthealth.app.model.ThemeMode
+import com.shifthealth.app.model.ThemeStyle
 import com.shifthealth.app.model.UserSettings
 import com.shifthealth.app.model.WidgetBackgroundStyle
 import com.shifthealth.app.service.ShiftMonitorService
@@ -318,9 +319,33 @@ class ShiftHealthViewModel(
         }
     }
 
-    fun updateThemeMode(themeMode: ThemeMode) {
+    fun updateThemeStyle(themeStyle: ThemeStyle) {
         viewModelScope.launch {
-            repository.updateThemeMode(themeMode)
+            repository.updateThemeStyle(themeStyle)
+        }
+    }
+
+    fun toggleThemeStyle() {
+        viewModelScope.launch {
+            repository.toggleThemeStyle()
+        }
+    }
+
+    fun updateNatureThemeMode(themeMode: ThemeMode) {
+        viewModelScope.launch {
+            repository.updateNatureThemeMode(themeMode)
+        }
+    }
+
+    fun updateWarriorThemeMode(themeMode: ThemeMode) {
+        viewModelScope.launch {
+            repository.updateWarriorThemeMode(themeMode)
+        }
+    }
+
+    fun updateActiveThemeMode(themeMode: ThemeMode) {
+        viewModelScope.launch {
+            repository.updateActiveThemeMode(themeMode)
         }
     }
 

@@ -10,19 +10,25 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import com.shifthealth.app.model.ThemeMode
+import com.shifthealth.app.model.ThemeStyle
 
 @Immutable
 data class GardenExtendedColors(
     val isDark: Boolean,
+    val themeStyle: ThemeStyle = ThemeStyle.NATURE,
     val softGreenSurface: Color,
     val softPinkSurface: Color,
     val warning: Color,
     val gold: Color,
     val success: Color
-)
+) {
+    val isWarrior: Boolean
+        get() = themeStyle == ThemeStyle.WARRIOR
+}
 
 val LightGardenExtendedColors = GardenExtendedColors(
     isDark = false,
+    themeStyle = ThemeStyle.NATURE,
     softGreenSurface = LightSurfaceSoftGreen,
     softPinkSurface = LightSurfaceSoftPink,
     warning = Color(0xFFC97B16),
@@ -32,6 +38,7 @@ val LightGardenExtendedColors = GardenExtendedColors(
 
 val DarkGardenExtendedColors = GardenExtendedColors(
     isDark = true,
+    themeStyle = ThemeStyle.NATURE,
     softGreenSurface = DarkSurfaceElevated,
     softPinkSurface = DarkSurfaceSoftPink,
     warning = Color(0xFFF6C85F),
@@ -39,9 +46,29 @@ val DarkGardenExtendedColors = GardenExtendedColors(
     success = DarkPrimary
 )
 
+val WarriorLightExtendedColors = GardenExtendedColors(
+    isDark = false,
+    themeStyle = ThemeStyle.WARRIOR,
+    softGreenSurface = WarriorLightSurfaceAccent,
+    softPinkSurface = WarriorLightSurfaceQuote,
+    warning = WarriorLightTertiary,
+    gold = WarriorLightSecondary,
+    success = WarriorLightPrimary
+)
+
+val WarriorDarkExtendedColors = GardenExtendedColors(
+    isDark = true,
+    themeStyle = ThemeStyle.WARRIOR,
+    softGreenSurface = WarriorDarkSurfaceElevated,
+    softPinkSurface = WarriorDarkSurfaceQuote,
+    warning = WarriorDarkTertiary,
+    gold = WarriorDarkSecondary,
+    success = WarriorDarkSecondary
+)
+
 val LocalGardenColors = staticCompositionLocalOf { LightGardenExtendedColors }
 
-private val ShiftHealthLightColorScheme = lightColorScheme(
+private val NatureLightColorScheme = lightColorScheme(
     primary = LightPrimary,
     onPrimary = LightOnPrimary,
     primaryContainer = LightPrimaryContainer,
@@ -68,7 +95,7 @@ private val ShiftHealthLightColorScheme = lightColorScheme(
     onErrorContainer = LightOnTertiaryContainer
 )
 
-private val ShiftHealthDarkColorScheme = darkColorScheme(
+private val NatureDarkColorScheme = darkColorScheme(
     primary = DarkPrimary,
     onPrimary = DarkOnPrimary,
     primaryContainer = DarkPrimaryContainer,
@@ -95,6 +122,60 @@ private val ShiftHealthDarkColorScheme = darkColorScheme(
     onErrorContainer = DarkOnTertiaryContainer
 )
 
+private val WarriorLightColorScheme = lightColorScheme(
+    primary = WarriorLightPrimary,
+    onPrimary = WarriorLightOnPrimary,
+    primaryContainer = WarriorLightPrimaryContainer,
+    onPrimaryContainer = WarriorLightOnPrimaryContainer,
+    secondary = WarriorLightSecondary,
+    onSecondary = WarriorLightOnSecondary,
+    secondaryContainer = WarriorLightSecondaryContainer,
+    onSecondaryContainer = WarriorLightOnSecondaryContainer,
+    tertiary = WarriorLightTertiary,
+    onTertiary = WarriorLightOnTertiary,
+    tertiaryContainer = WarriorLightTertiaryContainer,
+    onTertiaryContainer = WarriorLightOnTertiaryContainer,
+    background = WarriorLightBackground,
+    onBackground = WarriorLightOnBackground,
+    surface = WarriorLightSurface,
+    onSurface = WarriorLightOnBackground,
+    surfaceVariant = WarriorLightSurfaceAccent,
+    onSurfaceVariant = WarriorLightOnSurfaceVariant,
+    outline = WarriorLightOutline,
+    outlineVariant = WarriorLightOutlineVariant,
+    error = WarriorLightTertiary,
+    onError = WarriorLightOnTertiary,
+    errorContainer = WarriorLightTertiaryContainer,
+    onErrorContainer = WarriorLightOnTertiaryContainer
+)
+
+private val WarriorDarkColorScheme = darkColorScheme(
+    primary = WarriorDarkPrimary,
+    onPrimary = WarriorDarkOnPrimary,
+    primaryContainer = WarriorDarkPrimaryContainer,
+    onPrimaryContainer = WarriorDarkOnPrimaryContainer,
+    secondary = WarriorDarkSecondary,
+    onSecondary = WarriorDarkOnSecondary,
+    secondaryContainer = WarriorDarkSecondaryContainer,
+    onSecondaryContainer = WarriorDarkOnSecondaryContainer,
+    tertiary = WarriorDarkTertiary,
+    onTertiary = WarriorDarkOnTertiary,
+    tertiaryContainer = WarriorDarkTertiaryContainer,
+    onTertiaryContainer = WarriorDarkOnTertiaryContainer,
+    background = WarriorDarkBackground,
+    onBackground = WarriorDarkOnBackground,
+    surface = WarriorDarkSurface,
+    onSurface = WarriorDarkOnBackground,
+    surfaceVariant = WarriorDarkSurfaceElevated,
+    onSurfaceVariant = WarriorDarkOnSurfaceVariant,
+    outline = WarriorDarkOutline,
+    outlineVariant = WarriorDarkOutlineVariant,
+    error = WarriorDarkTertiary,
+    onError = WarriorDarkOnTertiary,
+    errorContainer = WarriorDarkTertiaryContainer,
+    onErrorContainer = WarriorDarkOnTertiaryContainer
+)
+
 @Composable
 fun resolveIsDarkTheme(themeMode: ThemeMode): Boolean {
     return when (themeMode) {
@@ -106,12 +187,24 @@ fun resolveIsDarkTheme(themeMode: ThemeMode): Boolean {
 
 @Composable
 fun ShiftHealthTheme(
-    themeMode: ThemeMode = ThemeMode.SYSTEM,
+    themeStyle: ThemeStyle = ThemeStyle.NATURE,
+    natureThemeMode: ThemeMode = ThemeMode.SYSTEM,
+    warriorThemeMode: ThemeMode = ThemeMode.DARK,
     content: @Composable () -> Unit
 ) {
-    val isDark = resolveIsDarkTheme(themeMode)
-    val colorScheme = if (isDark) ShiftHealthDarkColorScheme else ShiftHealthLightColorScheme
-    val gardenColors = if (isDark) DarkGardenExtendedColors else LightGardenExtendedColors
+    val activeMode = when (themeStyle) {
+        ThemeStyle.NATURE -> natureThemeMode
+        ThemeStyle.WARRIOR -> warriorThemeMode
+    }
+    val isDark = resolveIsDarkTheme(activeMode)
+    val colorScheme = when (themeStyle) {
+        ThemeStyle.NATURE -> if (isDark) NatureDarkColorScheme else NatureLightColorScheme
+        ThemeStyle.WARRIOR -> if (isDark) WarriorDarkColorScheme else WarriorLightColorScheme
+    }
+    val gardenColors = when (themeStyle) {
+        ThemeStyle.NATURE -> if (isDark) DarkGardenExtendedColors else LightGardenExtendedColors
+        ThemeStyle.WARRIOR -> if (isDark) WarriorDarkExtendedColors else WarriorLightExtendedColors
+    }
 
     CompositionLocalProvider(LocalGardenColors provides gardenColors) {
         MaterialTheme(

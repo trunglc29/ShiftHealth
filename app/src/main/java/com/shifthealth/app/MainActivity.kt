@@ -37,9 +37,10 @@ class MainActivity : AppCompatActivity() {
         setContent {
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
             val openedQuoteId by openedWidgetQuoteIdFlow.collectAsStateWithLifecycle()
-            val isDark = resolveIsDarkTheme(uiState.settings.themeMode)
+            val settings = uiState.settings
+            val isDark = resolveIsDarkTheme(settings.activeThemeMode)
 
-            LaunchedEffect(isDark) {
+            LaunchedEffect(isDark, settings.themeStyle) {
                 if (isDark) {
                     enableEdgeToEdge(
                         statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
@@ -62,7 +63,11 @@ class MainActivity : AppCompatActivity() {
                 controller.isAppearanceLightNavigationBars = !isDark
             }
 
-            ShiftHealthTheme(themeMode = uiState.settings.themeMode) {
+            ShiftHealthTheme(
+                themeStyle = settings.themeStyle,
+                natureThemeMode = settings.natureThemeMode,
+                warriorThemeMode = settings.warriorThemeMode
+            ) {
                 ShiftHealthNavHost(
                     viewModel = viewModel,
                     isDarkTheme = isDark,

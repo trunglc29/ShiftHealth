@@ -115,7 +115,7 @@ fun HealingMoonCard(
 
     Card(
         colors = CardDefaults.cardColors(
-            containerColor = if (isDark) Color(0xFF16241E) else gardenColors.softGreenSurface
+            containerColor = if (isDark && !gardenColors.isWarrior) Color(0xFF16241E) else gardenColors.softGreenSurface
         ),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.35f)),
         shape = RoundedCornerShape(20.dp),
@@ -131,6 +131,7 @@ fun HealingMoonCard(
             HealingMoonIllustration(
                 stageLevel = stage.level,
                 isDark = isDark,
+                isWarrior = gardenColors.isWarrior,
                 glowPulse = glowPulse,
                 fireflyPhase = fireflyPhase,
                 modifier = Modifier
@@ -196,17 +197,28 @@ fun HealingMoonCard(
 private fun HealingMoonIllustration(
     stageLevel: Int,
     isDark: Boolean,
+    isWarrior: Boolean = false,
     glowPulse: Float,
     fireflyPhase: Float,
     modifier: Modifier = Modifier
 ) {
-    val skyTop = if (isDark) Color(0xFF0E1B16) else Color(0xFF203A30)
-    val skyBottom = if (isDark) Color(0xFF1C3028) else Color(0xFF345447)
-    val moonCore = Color(0xFFFFF5D6)
-    val moonWarm = Color(0xFFFFE09E)
-    val haloGreen = Color(0xFF7DD39A)
-    val haloPink = Color(0xFFF2A7BA)
-    val fireflyColor = Color(0xFFD7F9A9)
+    val skyTop = when {
+        isWarrior && isDark -> Color(0xFF1A0B0E)
+        isWarrior -> Color(0xFF3E181C)
+        isDark -> Color(0xFF0E1B16)
+        else -> Color(0xFF203A30)
+    }
+    val skyBottom = when {
+        isWarrior && isDark -> Color(0xFF361317)
+        isWarrior -> Color(0xFF5A2429)
+        isDark -> Color(0xFF1C3028)
+        else -> Color(0xFF345447)
+    }
+    val moonCore = if (isWarrior) Color(0xFFFFE5D4) else Color(0xFFFFF5D6)
+    val moonWarm = if (isWarrior) Color(0xFFE5A94C) else Color(0xFFFFE09E)
+    val haloGreen = if (isWarrior) Color(0xFFE53935) else Color(0xFF7DD39A)
+    val haloPink = if (isWarrior) Color(0xFFE5A94C) else Color(0xFFF2A7BA)
+    val fireflyColor = if (isWarrior) Color(0xFFFFB74D) else Color(0xFFD7F9A9)
 
     Canvas(modifier = modifier) {
         val w = size.width

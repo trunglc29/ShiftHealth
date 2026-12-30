@@ -1,5 +1,7 @@
 package com.shifthealth.app.ui.screens
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -86,18 +88,25 @@ import com.shifthealth.app.domain.DisciplineMilestones
 import com.shifthealth.app.domain.DisciplineQuoteRepository
 import com.shifthealth.app.model.QuoteLanguageMode
 import com.shifthealth.app.model.ShiftType
+import com.shifthealth.app.model.ThemeStyle
 import com.shifthealth.app.ui.ShiftHealthUiState
 import com.shifthealth.app.ui.components.CalmModeDialog
 import com.shifthealth.app.ui.components.HealingMoonCard
 import com.shifthealth.app.ui.components.LivingGardenCanvas
+import com.shifthealth.app.ui.components.LivingWarriorCanvas
+import com.shifthealth.app.ui.components.NatureLeafIcon
 import com.shifthealth.app.ui.components.OverviewBotanicalAccent
+import com.shifthealth.app.ui.components.OverviewWarriorAccent
 import com.shifthealth.app.ui.components.PendingRestSessionsCard
 import com.shifthealth.app.ui.components.QuoteBotanicalWatermark
 import com.shifthealth.app.ui.components.QuoteDetailDialog
 import com.shifthealth.app.ui.components.QuoteLibraryDialog
+import com.shifthealth.app.ui.components.QuoteWarriorWatermark
 import com.shifthealth.app.ui.components.ResetStreakStep1Dialog
 import com.shifthealth.app.ui.components.ResetStreakStep2Dialog
+import com.shifthealth.app.ui.components.WarriorShieldSwordIcon
 import com.shifthealth.app.ui.components.plantStageForDays
+import com.shifthealth.app.ui.components.warriorStageForDays
 import com.shifthealth.app.ui.theme.LocalGardenColors
 import com.shifthealth.app.ui.theme.shiftColor
 import com.shifthealth.app.util.LocaleHelper
@@ -111,7 +120,8 @@ import java.util.Locale
 fun OverviewScreen(
     uiState: ShiftHealthUiState,
     isDarkTheme: Boolean,
-    onQuickToggleTheme: () -> Unit,
+    onQuickToggleThemeStyle: () -> Unit,
+    onQuickToggleLightDark: () -> Unit,
     onSelectShift: (LocalDate, ShiftType) -> Unit,
     onOpenSettingsPermissions: () -> Unit,
     onOpenStatistics: () -> Unit,
@@ -205,18 +215,32 @@ fun OverviewScreen(
     }
     val stepPercent = (stepProgress * 100f).toInt().coerceIn(0, 999)
 
-    val plantStage = plantStageForDays(currentCompleteDays)
+    val isWarrior = settings.themeStyle == ThemeStyle.WARRIOR
+    val activeStage = if (isWarrior) {
+        warriorStageForDays(currentCompleteDays)
+    } else {
+        plantStageForDays(currentCompleteDays)
+    }
     val isWorkoutDoneToday = uiState.todaySteps >= settings.stepGoal ||
         (recoveryQuest.isActive && recoveryQuest.step1BodyDone)
     val isLatestSleepGood = uiState.latestSleep?.isGoodSleep == true
 
-    val topGlowColors = if (isDarkTheme) {
-        listOf(
+    val topGlowColors = when {
+        isWarrior && isDarkTheme -> listOf(
+            Color(0xFFE53935).copy(alpha = 0.10f),
+            Color(0xFFFF7043).copy(alpha = 0.04f),
+            Color.Transparent
+        )
+        isWarrior -> listOf(
+            Color(0xFFD84315).copy(alpha = 0.10f),
+            Color(0xFFE5A94C).copy(alpha = 0.05f),
+            Color.Transparent
+        )
+        isDarkTheme -> listOf(
             Color(0xFF6DD8A0).copy(alpha = 0.10f),
             Color.Transparent
         )
-    } else {
-        listOf(
+        else -> listOf(
             Color(0xFFFFE598).copy(alpha = 0.13f),
             Color(0xFFB5E8C3).copy(alpha = 0.08f),
             Color.Transparent
@@ -251,7 +275,11 @@ fun OverviewScreen(
                     horizontalArrangement = Arrangement.spacedBy(5.dp),
                     modifier = Modifier.weight(1f)
                 ) {
-                    OverviewBotanicalAccent(modifier = Modifier.size(26.dp))
+                    if (isWarrior) {
+                        OverviewWarriorAccent(modifier = Modifier.size(26.dp))
+                    } else {
+                        OverviewBotanicalAccent(modifier = Modifier.size(26.dp))
+                    }
                     Column {
                         Text(
                             text = stringResource(R.string.app_name),
@@ -329,9 +357,31 @@ fun OverviewScreen(
                         }
                     }
 
-                    // 1-Tap Light/Dark Mode Toggle
+                    // 1-Tap Theme Style Switch (Nature <-> Warrior, preserving each theme's Light/Dark mode)
                     FilledTonalIconButton(
-                        onClick = onQuickToggleTheme,
+                        onClick = onQuickToggleThemeStyle,
+                        modifier = Modifier.size(32.dp),
+                        colors = IconButtonDefaults.filledTonalIconButtonColors(
+                            containerColor = MaterialTheme.colorScheme.primaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                    ) {
+                        if (isWarrior) {
+                            NatureLeafIcon(
+                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.size(17.dp)
+                            )
+                        } else {
+                            WarriorShieldSwordIcon(
+                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.size(17.dp)
+                            )
+                        }
+                    }
+
+                    // 1-Tap Light/Dark Mode Toggle (only updates the currently active theme's brightness)
+                    FilledTonalIconButton(
+                        onClick = onQuickToggleLightDark,
                         modifier = Modifier.size(32.dp),
                         colors = IconButtonDefaults.filledTonalIconButtonColors(
                             containerColor = MaterialTheme.colorScheme.secondaryContainer,
@@ -360,12 +410,21 @@ fun OverviewScreen(
                     .clickable { showQuoteDetail = true }
             ) {
                 Box(modifier = Modifier.fillMaxWidth()) {
-                    QuoteBotanicalWatermark(
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier
-                            .align(Alignment.BottomEnd)
-                            .size(92.dp)
-                    )
+                    if (isWarrior) {
+                        QuoteWarriorWatermark(
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier
+                                .align(Alignment.BottomEnd)
+                                .size(92.dp)
+                        )
+                    } else {
+                        QuoteBotanicalWatermark(
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier
+                                .align(Alignment.BottomEnd)
+                                .size(92.dp)
+                        )
+                    }
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -531,7 +590,7 @@ fun OverviewScreen(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        // Left Column (~42%): Mini Garden Plant Canvas + Stage Pill
+                        // Left Column (~42%): Mini Garden / Battlefield Canvas + Stage Pill
                         Column(
                             modifier = Modifier
                                 .weight(0.42f)
@@ -540,25 +599,47 @@ fun OverviewScreen(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            LivingGardenCanvas(
-                                completeDays = currentCompleteDays,
-                                todaySteps = uiState.todaySteps,
-                                stepGoal = settings.stepGoal,
-                                isWorkoutDoneToday = isWorkoutDoneToday,
-                                isLatestSleepGood = isLatestSleepGood,
-                                animationsEnabled = settings.gardenAnimationsEnabled,
-                                compact = true,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(148.dp)
-                                    .clip(RoundedCornerShape(14.dp))
-                            )
+                            Crossfade(
+                                targetState = settings.themeStyle,
+                                animationSpec = tween(durationMillis = 360),
+                                label = "home_hero_scene_crossfade"
+                            ) { style ->
+                                if (style == ThemeStyle.WARRIOR) {
+                                    LivingWarriorCanvas(
+                                        completeDays = currentCompleteDays,
+                                        todaySteps = uiState.todaySteps,
+                                        stepGoal = settings.stepGoal,
+                                        isWorkoutDoneToday = isWorkoutDoneToday,
+                                        isLatestSleepGood = isLatestSleepGood,
+                                        animationsEnabled = settings.gardenAnimationsEnabled,
+                                        compact = true,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(148.dp)
+                                            .clip(RoundedCornerShape(14.dp))
+                                    )
+                                } else {
+                                    LivingGardenCanvas(
+                                        completeDays = currentCompleteDays,
+                                        todaySteps = uiState.todaySteps,
+                                        stepGoal = settings.stepGoal,
+                                        isWorkoutDoneToday = isWorkoutDoneToday,
+                                        isLatestSleepGood = isLatestSleepGood,
+                                        animationsEnabled = settings.gardenAnimationsEnabled,
+                                        compact = true,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(148.dp)
+                                            .clip(RoundedCornerShape(14.dp))
+                                    )
+                                }
+                            }
                             Surface(
                                 color = gardenColors.softGreenSurface,
                                 shape = RoundedCornerShape(10.dp)
                             ) {
                                 Text(
-                                    text = stringResource(plantStage.titleRes),
+                                    text = stringResource(activeStage.titleRes),
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.primary,

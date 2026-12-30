@@ -429,7 +429,37 @@
     <string name="quote_topic_destiny_virtue">行善改命</string>
     <string name="quote_library_count">%1$d 条箴言</string>
 
-    <!-- Living Botanical Garden Settings -->
-    <string name="settings_garden_anim_title">灵动花园动画效果</string>
-    <string name="settings_garden_anim_desc">轻柔摇曳的草叶、晨光、蝴蝶与萤火虫（关闭可最大化省电）</string>
+    <!-- Living Botanical Garden & Warrior Theme Settings -->
+    <string name="settings_garden_anim_title">灵动场景动画效果</string>
+    <string name="settings_garden_anim_desc">开启草叶、蝴蝶、萤火虫或战场火星飘动效果（关闭可最大化省电）</string>
+
+    <!-- Red Warrior Theme & Per-Theme Brightness -->
+    <string name="nav_battlefield">战场</string>
+    <string name="discipline_battlefield_title">自律战场</string>
+    <string name="settings_theme_dual_subtitle">选择主题风格 — 每个主题独立保存浅色与深色模式</string>
+    <string name="theme_style_nature_title">自然花园</string>
+    <string name="theme_style_nature_desc">草木生长，柔和清新的植物色调</string>
+    <string name="theme_style_warrior_title">赤红战士</string>
+    <string name="theme_style_warrior_desc">铁血战场，战士随自律天数不断进阶</string>
+    <string name="theme_active_badge">使用中</string>
+    <string name="theme_nature_light">浅色（晨园）</string>
+    <string name="theme_nature_dark">深色（月夜）</string>
+    <string name="theme_warrior_light">浅色（沙场）</string>
+    <string name="theme_warrior_dark">深色（血战）</string>
+    <string name="theme_warrior_day_tag">沙场破晓</string>
+    <string name="theme_warrior_night_tag">血战之夜</string>
+    <string name="theme_style_switch_desc">切换花园 / 战士主题</string>
+    <string name="settings_widget_style_warrior_red">赤红战士</string>
+    <string name="warrior_stage_0_title">新兵</string>
+    <string name="warrior_stage_0_desc">布衣红巾、短剑傍身，篝火初燃重铸意志（0–2天）</string>
+    <string name="warrior_stage_1_title">步兵</string>
+    <string name="warrior_stage_1_desc">铁盔铜边盾配精钢长剑，稳步守阵（3–6天）</string>
+    <string name="warrior_stage_2_title">先锋</string>
+    <string name="warrior_stage_2_desc">精钢胸甲与烈红披风随风猎猎作响（7–20天）</string>
+    <string name="warrior_stage_3_title">战将</string>
+    <string name="warrior_stage_3_desc">金铜宽肩甲、深红长披风与赤芒重剑（21–59天）</string>
+    <string name="warrior_stage_4_title">统帅</string>
+    <string name="warrior_stage_4_desc">全副重甲、背插大面战旗，红金战气环绕（60–89天）</string>
+    <string name="warrior_stage_5_title">战神</string>
+    <string name="warrior_stage_5_desc">赤血鎏金圣甲、神剑绽芒与烈焰光环加身（90+天）</string>
 </resources>

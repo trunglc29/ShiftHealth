@@ -1,6 +1,7 @@
 package com.shifthealth.app.ui.components
 
 import androidx.annotation.StringRes
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -43,6 +44,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.shifthealth.app.R
+import com.shifthealth.app.model.ThemeStyle
 import com.shifthealth.app.ui.theme.LocalGardenColors
 import kotlin.math.PI
 import kotlin.math.cos
@@ -75,7 +77,8 @@ fun DisciplineGardenCard(
 ) {
     val gardenColors = LocalGardenColors.current
     val isDark = gardenColors.isDark
-    val stage = plantStageForDays(completeDays)
+    val isWarrior = gardenColors.isWarrior
+    val stage = if (isWarrior) warriorStageForDays(completeDays) else plantStageForDays(completeDays)
 
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -111,10 +114,14 @@ fun DisciplineGardenCard(
                     color = if (isDark) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.primaryContainer,
                     shape = RoundedCornerShape(12.dp)
                 ) {
+                    val tagRes = when {
+                        isWarrior && isDark -> R.string.theme_warrior_night_tag
+                        isWarrior -> R.string.theme_warrior_day_tag
+                        isDark -> R.string.theme_garden_night_tag
+                        else -> R.string.theme_garden_day_tag
+                    }
                     Text(
-                        text = stringResource(
-                            if (isDark) R.string.theme_garden_night_tag else R.string.theme_garden_day_tag
-                        ),
+                        text = stringResource(tagRes),
                         style = MaterialTheme.typography.labelSmall,
                         color = if (isDark) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
@@ -122,19 +129,41 @@ fun DisciplineGardenCard(
                 }
             }
 
-            LivingGardenCanvas(
-                completeDays = completeDays,
-                todaySteps = todaySteps,
-                stepGoal = stepGoal,
-                isWorkoutDoneToday = isWorkoutDoneToday,
-                isLatestSleepGood = isLatestSleepGood,
-                animationsEnabled = animationsEnabled,
-                compact = false,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(220.dp)
-                    .clip(RoundedCornerShape(16.dp))
-            )
+            Crossfade(
+                targetState = gardenColors.themeStyle,
+                animationSpec = tween(durationMillis = 360),
+                label = "discipline_scene_crossfade"
+            ) { style ->
+                if (style == ThemeStyle.WARRIOR) {
+                    LivingWarriorCanvas(
+                        completeDays = completeDays,
+                        todaySteps = todaySteps,
+                        stepGoal = stepGoal,
+                        isWorkoutDoneToday = isWorkoutDoneToday,
+                        isLatestSleepGood = isLatestSleepGood,
+                        animationsEnabled = animationsEnabled,
+                        compact = false,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(220.dp)
+                            .clip(RoundedCornerShape(16.dp))
+                    )
+                } else {
+                    LivingGardenCanvas(
+                        completeDays = completeDays,
+                        todaySteps = todaySteps,
+                        stepGoal = stepGoal,
+                        isWorkoutDoneToday = isWorkoutDoneToday,
+                        isLatestSleepGood = isLatestSleepGood,
+                        animationsEnabled = animationsEnabled,
+                        compact = false,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(220.dp)
+                            .clip(RoundedCornerShape(16.dp))
+                    )
+                }
+            }
         }
     }
 }
@@ -390,6 +419,7 @@ fun CalmLotusBreathingCanvas(
     completed: Boolean,
     modifier: Modifier = Modifier
 ) {
+    val isWarrior = LocalGardenColors.current.isWarrior
     val primary = MaterialTheme.colorScheme.primary
     val secondary = MaterialTheme.colorScheme.secondary
     val tertiary = MaterialTheme.colorScheme.tertiary
@@ -398,51 +428,120 @@ fun CalmLotusBreathingCanvas(
         val maxR = size.minDimension / 2f
         val center = Offset(size.width / 2f, size.height / 2f)
 
-        // Outer soft breathing aura
-        drawCircle(
-            color = primary.copy(alpha = 0.10f),
-            radius = maxR,
-            center = center
-        )
-        drawCircle(
-            color = secondary.copy(alpha = 0.14f),
-            radius = maxR * (0.72f + animatedScale * 0.24f),
-            center = center
-        )
-
-        // 6 soft petals rotating around center
-        val petalCount = 6
-        val petalDist = maxR * 0.34f * animatedScale
-        val petalRadius = maxR * 0.34f * animatedScale
-        for (i in 0 until petalCount) {
-            val angleRad = (i * 60.0) * PI / 180.0
-            val px = center.x + (cos(angleRad) * petalDist).toFloat()
-            val py = center.y + (sin(angleRad) * petalDist).toFloat()
-            val petalColor = when {
-                completed -> primary.copy(alpha = 0.40f)
-                i % 2 == 0 -> primary.copy(alpha = 0.38f)
-                else -> secondary.copy(alpha = 0.42f)
-            }
+        if (isWarrior) {
+            // Fiery crimson & bronze-gold breathing rings for Warrior Calm Mode
             drawCircle(
-                color = petalColor,
-                radius = petalRadius,
-                center = Offset(px, py)
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        primary.copy(alpha = 0.22f),
+                        tertiary.copy(alpha = 0.08f),
+                        Color.Transparent
+                    ),
+                    center = center,
+                    radius = maxR
+                ),
+                radius = maxR,
+                center = center
+            )
+
+            // Outer pulsing crimson-bronze battle ring
+            drawCircle(
+                color = secondary.copy(alpha = 0.28f),
+                radius = maxR * (0.72f + animatedScale * 0.24f),
+                center = center,
+                style = Stroke(width = 3.dp.toPx())
+            )
+            drawCircle(
+                color = primary.copy(alpha = 0.16f),
+                radius = maxR * (0.64f + animatedScale * 0.22f),
+                center = center
+            )
+
+            // 8 rhythmic flame-crest pulses orbiting smoothly
+            val flameCount = 8
+            val ringDist = maxR * 0.36f * animatedScale
+            val flameR = maxR * 0.26f * animatedScale
+            for (i in 0 until flameCount) {
+                val angleRad = (i * 45.0) * PI / 180.0
+                val px = center.x + (cos(angleRad) * ringDist).toFloat()
+                val py = center.y + (sin(angleRad) * ringDist).toFloat()
+                val lobeColor = when {
+                    completed -> secondary.copy(alpha = 0.44f)
+                    i % 2 == 0 -> primary.copy(alpha = 0.42f)
+                    else -> secondary.copy(alpha = 0.38f)
+                }
+                drawCircle(
+                    color = lobeColor,
+                    radius = flameR,
+                    center = Offset(px, py)
+                )
+            }
+
+            // Inner glowing ember-gold core
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        (if (completed) secondary else tertiary).copy(alpha = 0.72f),
+                        primary.copy(alpha = 0.36f),
+                        Color.Transparent
+                    ),
+                    center = center,
+                    radius = maxR * 0.56f * animatedScale
+                ),
+                radius = maxR * 0.52f * animatedScale,
+                center = center
+            )
+            drawCircle(
+                color = secondary.copy(alpha = 0.65f),
+                radius = maxR * 0.48f * animatedScale,
+                center = center,
+                style = Stroke(width = 2.dp.toPx())
+            )
+        } else {
+            // Original Nature Mode: Soft pastel lotus breathing rings
+            drawCircle(
+                color = primary.copy(alpha = 0.10f),
+                radius = maxR,
+                center = center
+            )
+            drawCircle(
+                color = secondary.copy(alpha = 0.14f),
+                radius = maxR * (0.72f + animatedScale * 0.24f),
+                center = center
+            )
+
+            val petalCount = 6
+            val petalDist = maxR * 0.34f * animatedScale
+            val petalRadius = maxR * 0.34f * animatedScale
+            for (i in 0 until petalCount) {
+                val angleRad = (i * 60.0) * PI / 180.0
+                val px = center.x + (cos(angleRad) * petalDist).toFloat()
+                val py = center.y + (sin(angleRad) * petalDist).toFloat()
+                val petalColor = when {
+                    completed -> primary.copy(alpha = 0.40f)
+                    i % 2 == 0 -> primary.copy(alpha = 0.38f)
+                    else -> secondary.copy(alpha = 0.42f)
+                }
+                drawCircle(
+                    color = petalColor,
+                    radius = petalRadius,
+                    center = Offset(px, py)
+                )
+            }
+
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        (if (completed) primary else secondary).copy(alpha = 0.65f),
+                        (if (completed) primary else tertiary).copy(alpha = 0.25f)
+                    ),
+                    center = center,
+                    radius = maxR * 0.50f * animatedScale
+                ),
+                radius = maxR * 0.48f * animatedScale,
+                center = center
             )
         }
-
-        // Warm core circle
-        drawCircle(
-            brush = Brush.radialGradient(
-                colors = listOf(
-                    (if (completed) primary else secondary).copy(alpha = 0.65f),
-                    (if (completed) primary else tertiary).copy(alpha = 0.25f)
-                ),
-                center = center,
-                radius = maxR * 0.50f * animatedScale
-            ),
-            radius = maxR * 0.48f * animatedScale,
-            center = center
-        )
     }
 }
 

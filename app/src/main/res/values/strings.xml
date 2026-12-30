@@ -429,7 +429,37 @@
     <string name="quote_topic_destiny_virtue">Hành thiện &amp; Cải mệnh</string>
     <string name="quote_library_count">%1$d châm ngôn</string>
 
-    <!-- Living Botanical Garden Settings -->
-    <string name="settings_garden_anim_title">Hiệu ứng khu vườn sống động</string>
-    <string name="settings_garden_anim_desc">Bật chuyển động cỏ lá, nắng sớm, cánh bướm và đom đóm nhẹ nhàng (tắt để tiết kiệm pin tối đa)</string>
+    <!-- Living Botanical Garden & Warrior Theme Settings -->
+    <string name="settings_garden_anim_title">Hiệu ứng sống động</string>
+    <string name="settings_garden_anim_desc">Bật chuyển động cỏ lá, cánh bướm, đom đóm hoặc tàn lửa chiến trường (tắt để tiết kiệm pin tối đa)</string>
+
+    <!-- Red Warrior Theme & Per-Theme Brightness -->
+    <string name="nav_battlefield">Chiến trường</string>
+    <string name="discipline_battlefield_title">Chiến trường Tự chủ</string>
+    <string name="settings_theme_dual_subtitle">Chọn chủ đề yêu thích — mỗi chủ đề ghi nhớ chế độ Sáng / Tối riêng biệt</string>
+    <string name="theme_style_nature_title">Khu vườn thiên nhiên</string>
+    <string name="theme_style_nature_desc">Cây cối nảy mầm, sắc xanh pastel dịu nhẹ</string>
+    <string name="theme_style_warrior_title">Chiến binh Đỏ</string>
+    <string name="theme_style_warrior_desc">Chiến trường rực lửa, chiến binh tiến hóa theo kỷ luật</string>
+    <string name="theme_active_badge">Đang dùng</string>
+    <string name="theme_nature_light">Sáng (Ban mai)</string>
+    <string name="theme_nature_dark">Tối (Đêm trăng)</string>
+    <string name="theme_warrior_light">Sáng (Sa trường)</string>
+    <string name="theme_warrior_dark">Tối (Huyết chiến)</string>
+    <string name="theme_warrior_day_tag">Sa trường bình minh</string>
+    <string name="theme_warrior_night_tag">Đêm huyết chiến</string>
+    <string name="theme_style_switch_desc">Đổi chủ đề Khu vườn / Chiến binh</string>
+    <string name="settings_widget_style_warrior_red">Chiến binh Đỏ</string>
+    <string name="warrior_stage_0_title">Tân binh</string>
+    <string name="warrior_stage_0_desc">Áo vải, băng trán đỏ, nhen lửa ý chí rèn lại từ đầu (0–2 ngày)</string>
+    <string name="warrior_stage_1_title">Bộ binh</string>
+    <string name="warrior_stage_1_desc">Mũ sắt, khiên viền đồng và trường kiếm thép vững bước (3–6 ngày)</string>
+    <string name="warrior_stage_2_title">Tiên phong</string>
+    <string name="warrior_stage_2_desc">Giáp ngực thép, áo choàng đỏ tung bay giữa gió sa trường (7–20 ngày)</string>
+    <string name="warrior_stage_3_title">Chiến tướng</string>
+    <string name="warrior_stage_3_desc">Giáp vai vàng đồng, áo choàng dài và đại kiếm ánh đỏ (21–59 ngày)</string>
+    <string name="warrior_stage_4_title">Thống soái</string>
+    <string name="warrior_stage_4_desc">Giáp trụ hoàn chỉnh, cờ chiến lớn sau lưng và vòng chiến khí (60–89 ngày)</string>
+    <string name="warrior_stage_5_title">Chiến Thần</string>
+    <string name="warrior_stage_5_desc">Giáp huyết đỏ chạm hoàng kim, kiếm phát hào quang bất bại (90+ ngày)</string>
 </resources>

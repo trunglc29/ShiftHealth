@@ -18,6 +18,7 @@ import com.shifthealth.app.model.ScreenOffSnapshot
 import com.shifthealth.app.model.ShiftType
 import com.shifthealth.app.model.StepSensorState
 import com.shifthealth.app.model.ThemeMode
+import com.shifthealth.app.model.ThemeStyle
 import com.shifthealth.app.model.UserSettings
 import com.shifthealth.app.model.WidgetBackgroundStyle
 import com.shifthealth.app.model.WidgetSettings
@@ -77,6 +78,9 @@ class UserPreferencesRepository(private val context: Context) {
         val JOURNEY_START_DATE = stringPreferencesKey("journey_start_date")
         val DISCIPLINE_SEED_CHECKED = booleanPreferencesKey("discipline_seed_checked")
         val THEME_MODE = stringPreferencesKey("theme_mode")
+        val THEME_STYLE = stringPreferencesKey("theme_style")
+        val NATURE_THEME_MODE = stringPreferencesKey("nature_theme_mode")
+        val WARRIOR_THEME_MODE = stringPreferencesKey("warrior_theme_mode")
 
         val BEDTIME_ANTI_DISTURB_MODE = stringPreferencesKey("bedtime_anti_disturb_mode")
         val BEDTIME_IDLE_THRESHOLD_MINUTES = intPreferencesKey("bedtime_idle_threshold_minutes")
@@ -143,7 +147,11 @@ class UserPreferencesRepository(private val context: Context) {
             goodSleepNotificationEnabled = prefs[Keys.GOOD_SLEEP_NOTIF_ENABLED] ?: true,
             currentStreakStartTimeMillis = prefs[Keys.CURRENT_STREAK_START_TIME] ?: -1L,
             journeyStartDate = prefs[Keys.JOURNEY_START_DATE] ?: "2023-04-18",
-            themeMode = ThemeMode.fromCode(prefs[Keys.THEME_MODE]),
+            themeStyle = ThemeStyle.fromCode(prefs[Keys.THEME_STYLE]),
+            natureThemeMode = prefs[Keys.NATURE_THEME_MODE]?.let { ThemeMode.fromCode(it) }
+                ?: ThemeMode.fromCode(prefs[Keys.THEME_MODE], ThemeMode.SYSTEM),
+            warriorThemeMode = prefs[Keys.WARRIOR_THEME_MODE]?.let { ThemeMode.fromCode(it, ThemeMode.DARK) }
+                ?: ThemeMode.DARK,
             bedtimeAntiDisturbMode = BedtimeAntiDisturbMode.fromCode(prefs[Keys.BEDTIME_ANTI_DISTURB_MODE]),
             bedtimeIdleThresholdMinutes = prefs[Keys.BEDTIME_IDLE_THRESHOLD_MINUTES] ?: 15,
             bedtimeRespectDnd = prefs[Keys.BEDTIME_RESPECT_DND] ?: true,
@@ -234,9 +242,44 @@ class UserPreferencesRepository(private val context: Context) {
         }
     }
 
-    suspend fun updateThemeMode(themeMode: ThemeMode) {
+    suspend fun updateThemeStyle(themeStyle: ThemeStyle) {
         context.shiftHealthDataStore.edit { prefs ->
+            prefs[Keys.THEME_STYLE] = themeStyle.code
+        }
+    }
+
+    suspend fun toggleThemeStyle() {
+        context.shiftHealthDataStore.edit { prefs ->
+            val current = ThemeStyle.fromCode(prefs[Keys.THEME_STYLE])
+            val next = if (current == ThemeStyle.NATURE) ThemeStyle.WARRIOR else ThemeStyle.NATURE
+            prefs[Keys.THEME_STYLE] = next.code
+        }
+    }
+
+    suspend fun updateNatureThemeMode(themeMode: ThemeMode) {
+        context.shiftHealthDataStore.edit { prefs ->
+            prefs[Keys.NATURE_THEME_MODE] = themeMode.code
             prefs[Keys.THEME_MODE] = themeMode.code
+        }
+    }
+
+    suspend fun updateWarriorThemeMode(themeMode: ThemeMode) {
+        context.shiftHealthDataStore.edit { prefs ->
+            prefs[Keys.WARRIOR_THEME_MODE] = themeMode.code
+        }
+    }
+
+    suspend fun updateActiveThemeMode(themeMode: ThemeMode) {
+        context.shiftHealthDataStore.edit { prefs ->
+            when (ThemeStyle.fromCode(prefs[Keys.THEME_STYLE])) {
+                ThemeStyle.NATURE -> {
+                    prefs[Keys.NATURE_THEME_MODE] = themeMode.code
+                    prefs[Keys.THEME_MODE] = themeMode.code
+                }
+                ThemeStyle.WARRIOR -> {
+                    prefs[Keys.WARRIOR_THEME_MODE] = themeMode.code
+                }
+            }
         }
     }
 
@@ -422,6 +465,11 @@ class UserPreferencesRepository(private val context: Context) {
                 prefs[Keys.CURRENT_STREAK_START_TIME] = settings.currentStreakStartTimeMillis
             }
             prefs[Keys.JOURNEY_START_DATE] = settings.journeyStartDate
+
+            prefs[Keys.THEME_STYLE] = settings.themeStyle.code
+            prefs[Keys.NATURE_THEME_MODE] = settings.natureThemeMode.code
+            prefs[Keys.WARRIOR_THEME_MODE] = settings.warriorThemeMode.code
+            prefs[Keys.THEME_MODE] = settings.natureThemeMode.code
 
             prefs[Keys.QUOTE_LANGUAGE] = settings.quoteLanguage.code
             prefs[Keys.SHOW_QUOTE_TRANSLATION] = settings.showQuoteTranslation

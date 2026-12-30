@@ -2,12 +2,14 @@ package com.shifthealth.app.ui
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Park
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -36,7 +38,9 @@ import androidx.navigation.compose.rememberNavController
 import com.shifthealth.app.R
 import com.shifthealth.app.domain.DisciplineQuoteRepository
 import com.shifthealth.app.model.ThemeMode
+import com.shifthealth.app.model.ThemeStyle
 import com.shifthealth.app.ui.components.QuoteDetailDialog
+import com.shifthealth.app.ui.components.WarriorShieldSwordIcon
 import com.shifthealth.app.ui.screens.DisciplineScreen
 import com.shifthealth.app.ui.screens.OverviewScreen
 import com.shifthealth.app.ui.screens.SettingsScreen
@@ -84,21 +88,34 @@ fun ShiftHealthNavHost(
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         bottomBar = {
+            val isWarrior = uiState.settings.themeStyle == ThemeStyle.WARRIOR
             NavigationBar(
                 containerColor = MaterialTheme.colorScheme.surface,
                 tonalElevation = 2.dp
             ) {
                 ShiftHealthTab.entries.forEach { tab ->
                     val selected = currentRoute == tab.route
-                    val label = stringResource(tab.labelRes)
+                    val labelRes = if (tab == ShiftHealthTab.DISCIPLINE && isWarrior) {
+                        R.string.nav_battlefield
+                    } else {
+                        tab.labelRes
+                    }
+                    val label = stringResource(labelRes)
                     NavigationBarItem(
                         selected = selected,
                         onClick = { navigateToTab(tab) },
                         icon = {
-                            Icon(
-                                imageVector = tab.icon,
-                                contentDescription = label
-                            )
+                            if (tab == ShiftHealthTab.DISCIPLINE && isWarrior) {
+                                WarriorShieldSwordIcon(
+                                    tint = LocalContentColor.current,
+                                    modifier = Modifier.size(24.dp)
+                                )
+                            } else {
+                                Icon(
+                                    imageVector = tab.icon,
+                                    contentDescription = label
+                                )
+                            }
                         },
                         label = {
                             Text(
@@ -128,8 +145,11 @@ fun ShiftHealthNavHost(
                 OverviewScreen(
                     uiState = uiState,
                     isDarkTheme = isDarkTheme,
-                    onQuickToggleTheme = {
-                        viewModel.updateThemeMode(
+                    onQuickToggleThemeStyle = {
+                        viewModel.toggleThemeStyle()
+                    },
+                    onQuickToggleLightDark = {
+                        viewModel.updateActiveThemeMode(
                             if (isDarkTheme) ThemeMode.LIGHT else ThemeMode.DARK
                         )
                     },
@@ -266,8 +286,14 @@ fun ShiftHealthNavHost(
             composable(ShiftHealthTab.SETTINGS.route) {
                 SettingsScreen(
                     uiState = uiState,
-                    onUpdateThemeMode = { mode ->
-                        viewModel.updateThemeMode(mode)
+                    onUpdateThemeStyle = { style ->
+                        viewModel.updateThemeStyle(style)
+                    },
+                    onUpdateNatureThemeMode = { mode ->
+                        viewModel.updateNatureThemeMode(mode)
+                    },
+                    onUpdateWarriorThemeMode = { mode ->
+                        viewModel.updateWarriorThemeMode(mode)
                     },
                     onUpdateQuoteLanguage = { mode ->
                         viewModel.updateQuoteLanguage(mode)

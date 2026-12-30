@@ -10,6 +10,8 @@ import com.shifthealth.app.model.BedtimeConfig
 import com.shifthealth.app.model.QuoteLanguageMode
 import com.shifthealth.app.model.RecoveryQuestState
 import com.shifthealth.app.model.ShiftType
+import com.shifthealth.app.model.ThemeMode
+import com.shifthealth.app.model.ThemeStyle
 import com.shifthealth.app.model.UserSettings
 import com.shifthealth.app.model.WidgetBackgroundStyle
 import com.shifthealth.app.model.WidgetSettings
@@ -52,6 +54,10 @@ class BackupManager(
                 put("goodSleepNotificationEnabled", settings.goodSleepNotificationEnabled)
                 put("currentStreakStartTimeMillis", settings.currentStreakStartTimeMillis)
                 put("journeyStartDate", settings.journeyStartDate)
+                put("themeStyle", settings.themeStyle.code)
+                put("natureThemeMode", settings.natureThemeMode.code)
+                put("warriorThemeMode", settings.warriorThemeMode.code)
+                put("themeMode", settings.natureThemeMode.code)
                 put("quoteLanguage", settings.quoteLanguage.code)
                 put("showQuoteTranslation", settings.showQuoteTranslation)
                 put("favoriteQuoteIds", JSONArray().apply {
@@ -131,6 +137,31 @@ class BackupManager(
         val currentDefaults = UserSettings()
         val settingsObj = root.optJSONObject("settings")
         val restoredSettings = if (settingsObj != null) {
+            val restoredThemeStyle = if (settingsObj.has("themeStyle")) {
+                ThemeStyle.fromCode(settingsObj.optString("themeStyle", ThemeStyle.NATURE.code))
+            } else {
+                ThemeStyle.NATURE
+            }
+            val restoredNatureThemeMode = when {
+                settingsObj.has("natureThemeMode") -> ThemeMode.fromCode(
+                    settingsObj.optString("natureThemeMode", ThemeMode.SYSTEM.code),
+                    ThemeMode.SYSTEM
+                )
+                settingsObj.has("themeMode") -> ThemeMode.fromCode(
+                    settingsObj.optString("themeMode", ThemeMode.SYSTEM.code),
+                    ThemeMode.SYSTEM
+                )
+                else -> ThemeMode.SYSTEM
+            }
+            val restoredWarriorThemeMode = if (settingsObj.has("warriorThemeMode")) {
+                ThemeMode.fromCode(
+                    settingsObj.optString("warriorThemeMode", ThemeMode.DARK.code),
+                    ThemeMode.DARK
+                )
+            } else {
+                ThemeMode.DARK
+            }
+
             UserSettings(
                 stepGoal = settingsObj.optInt("stepGoal", currentDefaults.stepGoal),
                 sleepThresholdMinutes = settingsObj.optInt(
@@ -156,6 +187,9 @@ class BackupManager(
                 goodSleepNotificationEnabled = settingsObj.optBoolean("goodSleepNotificationEnabled", true),
                 currentStreakStartTimeMillis = settingsObj.optLong("currentStreakStartTimeMillis", -1L),
                 journeyStartDate = settingsObj.optString("journeyStartDate", "2023-04-18"),
+                themeStyle = restoredThemeStyle,
+                natureThemeMode = restoredNatureThemeMode,
+                warriorThemeMode = restoredWarriorThemeMode,
                 quoteLanguage = QuoteLanguageMode.fromCode(
                     settingsObj.optString("quoteLanguage", QuoteLanguageMode.FOLLOW_APP.code)
                 ),

@@ -3,14 +3,25 @@ package com.shifthealth.app.model
 import java.time.LocalDate
 import java.time.ZonedDateTime
 
+enum class ThemeStyle(val code: String) {
+    NATURE("NATURE"),
+    WARRIOR("WARRIOR");
+
+    companion object {
+        fun fromCode(code: String?): ThemeStyle {
+            return entries.firstOrNull { it.code.equals(code, ignoreCase = true) } ?: NATURE
+        }
+    }
+}
+
 enum class ThemeMode(val code: String) {
     SYSTEM("SYSTEM"),
     LIGHT("LIGHT"),
     DARK("DARK");
 
     companion object {
-        fun fromCode(code: String?): ThemeMode {
-            return entries.firstOrNull { it.code.equals(code, ignoreCase = true) } ?: SYSTEM
+        fun fromCode(code: String?, default: ThemeMode = SYSTEM): ThemeMode {
+            return entries.firstOrNull { it.code.equals(code, ignoreCase = true) } ?: default
         }
     }
 }
@@ -68,7 +79,8 @@ data class CleanRateStats(
 enum class WidgetBackgroundStyle(val code: String) {
     DARK_GLASS("DARK_GLASS"),
     TRANSPARENT("TRANSPARENT"),
-    LIGHT_GARDEN("LIGHT_GARDEN");
+    LIGHT_GARDEN("LIGHT_GARDEN"),
+    WARRIOR_RED("WARRIOR_RED");
 
     companion object {
         fun fromCode(code: String?): WidgetBackgroundStyle {
@@ -116,7 +128,9 @@ data class UserSettings(
     val goodSleepNotificationEnabled: Boolean = true,
     val currentStreakStartTimeMillis: Long = -1L,
     val journeyStartDate: String = "2023-04-18",
-    val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val themeStyle: ThemeStyle = ThemeStyle.NATURE,
+    val natureThemeMode: ThemeMode = ThemeMode.SYSTEM,
+    val warriorThemeMode: ThemeMode = ThemeMode.DARK,
     val bedtimeAntiDisturbMode: BedtimeAntiDisturbMode = BedtimeAntiDisturbMode.SMART_IDLE,
     val bedtimeIdleThresholdMinutes: Int = 15,
     val bedtimeRespectDnd: Boolean = true,
@@ -128,6 +142,12 @@ data class UserSettings(
     val widgetSettings: WidgetSettings = WidgetSettings(),
     val gardenAnimationsEnabled: Boolean = true
 ) {
+    val activeThemeMode: ThemeMode
+        get() = when (themeStyle) {
+            ThemeStyle.NATURE -> natureThemeMode
+            ThemeStyle.WARRIOR -> warriorThemeMode
+        }
+
     fun bedtimeFor(shift: ShiftType): BedtimeConfig = when (shift) {
         ShiftType.K1 -> k1Bedtime
         ShiftType.K2 -> k2Bedtime
