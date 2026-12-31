@@ -75,12 +75,15 @@ import com.shifthealth.app.domain.DisciplineMilestone
 import com.shifthealth.app.domain.DisciplineMilestones
 import com.shifthealth.app.domain.DisciplineQuoteRepository
 import com.shifthealth.app.domain.MilestoneStatus
+import com.shifthealth.app.model.CultivationTrackMode
 import com.shifthealth.app.model.IronWillImportResult
 import com.shifthealth.app.model.QuoteLanguageMode
 import com.shifthealth.app.model.RecoveryQuestState
+import com.shifthealth.app.model.ThemeStyle
 import com.shifthealth.app.ui.ShiftHealthUiState
 import com.shifthealth.app.ui.components.BulkImportDialog
 import com.shifthealth.app.ui.components.CalmModeDialog
+import com.shifthealth.app.ui.components.CompanionAlliesCard
 import com.shifthealth.app.ui.components.DisciplineGardenCard
 import com.shifthealth.app.ui.components.DisciplineStreakEditorDialog
 import com.shifthealth.app.ui.components.EditStartTimeDialog
@@ -111,6 +114,7 @@ fun DisciplineScreen(
     onToggleFavoriteQuote: (String) -> Unit,
     onUpdateRecoveryQuestStep: (stepIndex: Int, done: Boolean) -> Unit,
     onDismissRecoveryQuest: () -> Unit,
+    onSelectCultivationTrack: (CultivationTrackMode) -> Unit,
     onShowMessage: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -172,11 +176,13 @@ fun DisciplineScreen(
     val shieldRemHours = (shieldRemainingMillis / 3_600_000L).toInt()
     val shieldRemMinutes = ((shieldRemainingMillis % 3_600_000L) / 60_000L).toInt()
 
-    val isWarrior = gardenColors.isWarrior
+    val themeStyle = gardenColors.themeStyle
     val bestOverallMillis = maxOf(uiState.bestHistoricalStreakMillis, elapsedMillis)
     val bestHistoricalCompleteDays = uiState.bestHistoricalStreakMillis / 86_400_000L
-    val nextTarget = DisciplineMilestones.nextTarget(elapsedMillis, isWarrior)
+    val nextTarget = DisciplineMilestones.nextTarget(elapsedMillis, themeStyle)
     val milestoneProgress = nextTarget.progress
+    val isLatestSleepGood = uiState.latestSleep?.isGoodSleep == true
+    val isMindDisturbed = showAntiChaserShield || (uiState.latestSleep != null && !isLatestSleepGood)
 
     val journeyDisplay = remember(settings.journeyStartDate) {
         runCatching {
@@ -216,8 +222,11 @@ fun DisciplineScreen(
         item {
             Text(
                 text = stringResource(
-                    if (gardenColors.isWarrior) R.string.discipline_battlefield_title
-                    else R.string.discipline_title
+                    when (themeStyle) {
+                        ThemeStyle.WARRIOR -> R.string.discipline_battlefield_title
+                        ThemeStyle.CULTIVATION -> R.string.discipline_cultivation_title
+                        ThemeStyle.NATURE -> R.string.discipline_title
+                    }
                 ),
                 style = MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.colorScheme.onBackground
@@ -315,16 +324,22 @@ fun DisciplineScreen(
             }
         }
 
-        // 2. Full Panoramic 5-Layer Living Botanical Garden / Battlefield Card
+        // 2. Full Panoramic 5-Layer Living Botanical Garden / Battlefield / RTOC Cultivation Card
         item {
             DisciplineGardenCard(
                 completeDays = currentCompleteDays,
                 weeklyWorkoutsDone = uiState.weeklyWorkoutsDone,
                 weeklyWorkoutGoal = settings.workoutWeeklyGoal,
                 goodSleepStreak = uiState.sleepStreakStats.currentStreak,
+                totalGoodSleeps = uiState.sleepStreakStats.totalGoodSleeps,
+                totalWorkoutsDone = settings.completedWorkoutDates.size,
+                bestHistoricalCompleteDays = bestHistoricalCompleteDays,
                 isWorkoutDoneToday = uiState.isWorkoutDoneToday ||
                     (recoveryQuest.isActive && recoveryQuest.step1BodyDone),
-                isLatestSleepGood = uiState.latestSleep?.isGoodSleep == true,
+                isLatestSleepGood = isLatestSleepGood,
+                isMindDisturbed = isMindDisturbed,
+                cultivationTrackMode = settings.cultivationTrackMode,
+                onSelectCultivationTrack = onSelectCultivationTrack,
                 animationsEnabled = settings.gardenAnimationsEnabled
             )
         }
@@ -470,8 +485,8 @@ fun DisciplineScreen(
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         val nextTargetTitle = if (nextTarget.infiniteTierNumber != null) {
                             stringResource(
-                                if (isWarrior) R.string.warrior_infinite_tier_format
-                                else R.string.nature_infinite_tier_format,
+                                if (themeStyle == ThemeStyle.NATURE) R.string.nature_infinite_tier_format
+                                else R.string.warrior_infinite_tier_format,
                                 stringResource(nextTarget.baseTitleRes),
                                 nextTarget.infiniteTierNumber
                             )
@@ -634,7 +649,15 @@ fun DisciplineScreen(
             }
         }
 
-        // 6. Milestones Grid Card (12 Badges)
+        // 5B. 6 Companion Allies Showcase Card (Static badges across all 3 skins)
+        item {
+            CompanionAlliesCard(
+                bestOrCurrentDays = maxOf(currentCompleteDays, bestHistoricalCompleteDays),
+                hasGoodK3Sleep = uiState.hasGoodK3Sleep
+            )
+        }
+
+        // 6. Milestones Grid Card (9 Badges + Infinite Realm/Tier)
         item {
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -727,13 +750,15 @@ fun DisciplineScreen(
                         ) {
                             Text(
                                 text = if (currentExtraStars > 0 || bestExtraStars > 0) {
+                                    val apexTitleRes = when (themeStyle) {
+                                        ThemeStyle.NATURE -> R.string.plant_stage_8_title
+                                        ThemeStyle.WARRIOR -> R.string.warrior_stage_8_title
+                                        ThemeStyle.CULTIVATION -> R.string.rtoc_martial_13_name
+                                    }
                                     stringResource(
-                                        if (isWarrior) R.string.warrior_infinite_tier_format
-                                        else R.string.nature_infinite_tier_format,
-                                        stringResource(
-                                            if (isWarrior) R.string.warrior_stage_8_title
-                                            else R.string.plant_stage_8_title
-                                        ),
+                                        if (themeStyle == ThemeStyle.NATURE) R.string.nature_infinite_tier_format
+                                        else R.string.warrior_infinite_tier_format,
+                                        stringResource(apexTitleRes),
                                         displayTier
                                     )
                                 } else {
@@ -1244,7 +1269,7 @@ private fun MilestoneBadgeCard(
                 maxLines = 1
             )
             Text(
-                text = stringResource(milestone.titleResFor(gardenColors.isWarrior)),
+                text = stringResource(milestone.titleResFor(gardenColors.themeStyle)),
                 style = MaterialTheme.typography.labelSmall,
                 color = if (status == MilestoneStatus.LOCKED) MaterialTheme.colorScheme.onSurfaceVariant
                 else MaterialTheme.colorScheme.onSurface,

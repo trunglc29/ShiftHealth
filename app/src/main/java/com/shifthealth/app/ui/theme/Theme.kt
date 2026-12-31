@@ -1,5 +1,7 @@
 package com.shifthealth.app.ui.theme
 
+import android.content.Context
+import android.content.res.Configuration
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
@@ -9,8 +11,10 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import com.shifthealth.app.model.ShiftType
 import com.shifthealth.app.model.ThemeMode
 import com.shifthealth.app.model.ThemeStyle
+import java.time.LocalTime
 
 @Immutable
 data class GardenExtendedColors(
@@ -20,10 +24,14 @@ data class GardenExtendedColors(
     val softPinkSurface: Color,
     val warning: Color,
     val gold: Color,
-    val success: Color
+    val success: Color,
+    val largeAccentSurface: Color
 ) {
     val isWarrior: Boolean
         get() = themeStyle == ThemeStyle.WARRIOR
+
+    val isCultivation: Boolean
+        get() = themeStyle == ThemeStyle.CULTIVATION
 }
 
 val LightGardenExtendedColors = GardenExtendedColors(
@@ -31,9 +39,10 @@ val LightGardenExtendedColors = GardenExtendedColors(
     themeStyle = ThemeStyle.NATURE,
     softGreenSurface = LightSurfaceSoftGreen,
     softPinkSurface = LightSurfaceSoftPink,
-    warning = Color(0xFFC97B16),
+    warning = SemanticWarningLight,
     gold = Color(0xFFC88A14),
-    success = LightPrimary
+    success = SemanticSuccessLight,
+    largeAccentSurface = LightPrimary
 )
 
 val DarkGardenExtendedColors = GardenExtendedColors(
@@ -41,9 +50,10 @@ val DarkGardenExtendedColors = GardenExtendedColors(
     themeStyle = ThemeStyle.NATURE,
     softGreenSurface = DarkSurfaceElevated,
     softPinkSurface = DarkSurfaceSoftPink,
-    warning = Color(0xFFF6C85F),
-    gold = Color(0xFFF6C85F),
-    success = DarkPrimary
+    warning = SemanticWarningDark,
+    gold = DarkSecondary,
+    success = SemanticSuccessDark,
+    largeAccentSurface = DarkPrimary
 )
 
 val WarriorLightExtendedColors = GardenExtendedColors(
@@ -51,9 +61,10 @@ val WarriorLightExtendedColors = GardenExtendedColors(
     themeStyle = ThemeStyle.WARRIOR,
     softGreenSurface = WarriorLightSurfaceAccent,
     softPinkSurface = WarriorLightSurfaceQuote,
-    warning = WarriorLightTertiary,
+    warning = SemanticWarningLight,
     gold = WarriorLightSecondary,
-    success = WarriorLightPrimary
+    success = SemanticSuccessLight,
+    largeAccentSurface = WarriorLightPrimary
 )
 
 val WarriorDarkExtendedColors = GardenExtendedColors(
@@ -61,9 +72,32 @@ val WarriorDarkExtendedColors = GardenExtendedColors(
     themeStyle = ThemeStyle.WARRIOR,
     softGreenSurface = WarriorDarkSurfaceElevated,
     softPinkSurface = WarriorDarkSurfaceQuote,
-    warning = WarriorDarkTertiary,
+    warning = SemanticWarningDark,
     gold = WarriorDarkSecondary,
-    success = WarriorDarkSecondary
+    success = SemanticSuccessDark,
+    largeAccentSurface = WarriorDarkBannerMuted
+)
+
+val CultivationLightExtendedColors = GardenExtendedColors(
+    isDark = false,
+    themeStyle = ThemeStyle.CULTIVATION,
+    softGreenSurface = CultivationLightSurfaceAccent,
+    softPinkSurface = CultivationLightSurfaceQuote,
+    warning = SemanticWarningLight,
+    gold = CultivationLightSecondary,
+    success = SemanticSuccessLight,
+    largeAccentSurface = CultivationLightPrimary
+)
+
+val CultivationDarkExtendedColors = GardenExtendedColors(
+    isDark = true,
+    themeStyle = ThemeStyle.CULTIVATION,
+    softGreenSurface = CultivationDarkSurfaceElevated,
+    softPinkSurface = CultivationDarkSurfaceQuote,
+    warning = SemanticWarningDark,
+    gold = CultivationDarkSecondary,
+    success = SemanticSuccessDark,
+    largeAccentSurface = CultivationDarkPrimary
 )
 
 val LocalGardenColors = staticCompositionLocalOf { LightGardenExtendedColors }
@@ -89,10 +123,10 @@ private val NatureLightColorScheme = lightColorScheme(
     onSurfaceVariant = LightOnSurfaceVariant,
     outline = LightOutline,
     outlineVariant = LightOutlineVariant,
-    error = LightTertiary,
-    onError = LightOnTertiary,
-    errorContainer = LightTertiaryContainer,
-    onErrorContainer = LightOnTertiaryContainer
+    error = SemanticWarningLight,
+    onError = Color.White,
+    errorContainer = Color(0xFFFFE6D6),
+    onErrorContainer = Color(0xFF5C2400)
 )
 
 private val NatureDarkColorScheme = darkColorScheme(
@@ -116,10 +150,10 @@ private val NatureDarkColorScheme = darkColorScheme(
     onSurfaceVariant = DarkOnSurfaceVariant,
     outline = DarkOutline,
     outlineVariant = DarkOutlineVariant,
-    error = DarkTertiary,
-    onError = DarkOnTertiary,
-    errorContainer = DarkTertiaryContainer,
-    onErrorContainer = DarkOnTertiaryContainer
+    error = SemanticWarningDark,
+    onError = Color(0xFF3E1800),
+    errorContainer = Color(0xFF4C2512),
+    onErrorContainer = Color(0xFFFFDBC7)
 )
 
 private val WarriorLightColorScheme = lightColorScheme(
@@ -143,10 +177,10 @@ private val WarriorLightColorScheme = lightColorScheme(
     onSurfaceVariant = WarriorLightOnSurfaceVariant,
     outline = WarriorLightOutline,
     outlineVariant = WarriorLightOutlineVariant,
-    error = WarriorLightTertiary,
-    onError = WarriorLightOnTertiary,
-    errorContainer = WarriorLightTertiaryContainer,
-    onErrorContainer = WarriorLightOnTertiaryContainer
+    error = SemanticWarningLight,
+    onError = Color.White,
+    errorContainer = Color(0xFFFFE6D6),
+    onErrorContainer = Color(0xFF5C2400)
 )
 
 private val WarriorDarkColorScheme = darkColorScheme(
@@ -170,14 +204,82 @@ private val WarriorDarkColorScheme = darkColorScheme(
     onSurfaceVariant = WarriorDarkOnSurfaceVariant,
     outline = WarriorDarkOutline,
     outlineVariant = WarriorDarkOutlineVariant,
-    error = WarriorDarkTertiary,
-    onError = WarriorDarkOnTertiary,
-    errorContainer = WarriorDarkTertiaryContainer,
-    onErrorContainer = WarriorDarkOnTertiaryContainer
+    error = SemanticWarningDark,
+    onError = Color(0xFF3E1800),
+    errorContainer = Color(0xFF4C2512),
+    onErrorContainer = Color(0xFFFFDBC7)
 )
 
+private val CultivationLightColorScheme = lightColorScheme(
+    primary = CultivationLightPrimary,
+    onPrimary = CultivationLightOnPrimary,
+    primaryContainer = CultivationLightPrimaryContainer,
+    onPrimaryContainer = CultivationLightOnPrimaryContainer,
+    secondary = CultivationLightSecondary,
+    onSecondary = CultivationLightOnSecondary,
+    secondaryContainer = CultivationLightSecondaryContainer,
+    onSecondaryContainer = CultivationLightOnSecondaryContainer,
+    tertiary = CultivationLightTertiary,
+    onTertiary = CultivationLightOnTertiary,
+    tertiaryContainer = CultivationLightTertiaryContainer,
+    onTertiaryContainer = CultivationLightOnTertiaryContainer,
+    background = CultivationLightBackground,
+    onBackground = CultivationLightOnBackground,
+    surface = CultivationLightSurface,
+    onSurface = CultivationLightOnBackground,
+    surfaceVariant = CultivationLightSurfaceAccent,
+    onSurfaceVariant = CultivationLightOnSurfaceVariant,
+    outline = CultivationLightOutline,
+    outlineVariant = CultivationLightOutlineVariant,
+    error = SemanticWarningLight,
+    onError = Color.White,
+    errorContainer = Color(0xFFFFE6D6),
+    onErrorContainer = Color(0xFF5C2400)
+)
+
+private val CultivationDarkColorScheme = darkColorScheme(
+    primary = CultivationDarkPrimary,
+    onPrimary = CultivationDarkOnPrimary,
+    primaryContainer = CultivationDarkPrimaryContainer,
+    onPrimaryContainer = CultivationDarkOnPrimaryContainer,
+    secondary = CultivationDarkSecondary,
+    onSecondary = CultivationDarkOnSecondary,
+    secondaryContainer = CultivationDarkSecondaryContainer,
+    onSecondaryContainer = CultivationDarkOnSecondaryContainer,
+    tertiary = CultivationDarkTertiary,
+    onTertiary = CultivationDarkOnTertiary,
+    tertiaryContainer = CultivationDarkTertiaryContainer,
+    onTertiaryContainer = CultivationDarkOnTertiaryContainer,
+    background = CultivationDarkBackground,
+    onBackground = CultivationDarkOnBackground,
+    surface = CultivationDarkSurface,
+    onSurface = CultivationDarkOnBackground,
+    surfaceVariant = CultivationDarkSurfaceElevated,
+    onSurfaceVariant = CultivationDarkOnSurfaceVariant,
+    outline = CultivationDarkOutline,
+    outlineVariant = CultivationDarkOutlineVariant,
+    error = SemanticWarningDark,
+    onError = Color(0xFF3E1800),
+    errorContainer = Color(0xFF4C2512),
+    onErrorContainer = Color(0xFFFFDBC7)
+)
+
+fun shouldForceNightDark(
+    autoDarkOnK3OrSleep: Boolean,
+    todayShift: ShiftType,
+    hourOfDay: Int = LocalTime.now().hour
+): Boolean {
+    if (!autoDarkOnK3OrSleep) return false
+    return todayShift == ShiftType.K3 || hourOfDay >= 22 || hourOfDay < 6
+}
+
 @Composable
-fun resolveIsDarkTheme(themeMode: ThemeMode): Boolean {
+fun resolveIsDarkTheme(
+    themeMode: ThemeMode,
+    autoDarkOnK3OrSleep: Boolean = false,
+    todayShift: ShiftType = ShiftType.K1
+): Boolean {
+    if (shouldForceNightDark(autoDarkOnK3OrSleep, todayShift)) return true
     return when (themeMode) {
         ThemeMode.LIGHT -> false
         ThemeMode.DARK -> true
@@ -185,25 +287,52 @@ fun resolveIsDarkTheme(themeMode: ThemeMode): Boolean {
     }
 }
 
+fun resolveIsDarkNonCompose(
+    context: Context,
+    themeMode: ThemeMode,
+    autoDarkOnK3OrSleep: Boolean = false,
+    todayShift: ShiftType = ShiftType.K1
+): Boolean {
+    if (shouldForceNightDark(autoDarkOnK3OrSleep, todayShift)) return true
+    return when (themeMode) {
+        ThemeMode.LIGHT -> false
+        ThemeMode.DARK -> true
+        ThemeMode.SYSTEM -> {
+            val nightMask = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+            nightMask == Configuration.UI_MODE_NIGHT_YES
+        }
+    }
+}
+
 @Composable
 fun ShiftHealthTheme(
     themeStyle: ThemeStyle = ThemeStyle.NATURE,
-    natureThemeMode: ThemeMode = ThemeMode.SYSTEM,
+    natureThemeMode: ThemeMode = ThemeMode.LIGHT,
     warriorThemeMode: ThemeMode = ThemeMode.DARK,
+    cultivationThemeMode: ThemeMode = ThemeMode.DARK,
+    autoDarkOnK3OrSleep: Boolean = false,
+    todayShift: ShiftType = ShiftType.K1,
     content: @Composable () -> Unit
 ) {
     val activeMode = when (themeStyle) {
         ThemeStyle.NATURE -> natureThemeMode
         ThemeStyle.WARRIOR -> warriorThemeMode
+        ThemeStyle.CULTIVATION -> cultivationThemeMode
     }
-    val isDark = resolveIsDarkTheme(activeMode)
+    val isDark = resolveIsDarkTheme(
+        themeMode = activeMode,
+        autoDarkOnK3OrSleep = autoDarkOnK3OrSleep,
+        todayShift = todayShift
+    )
     val colorScheme = when (themeStyle) {
         ThemeStyle.NATURE -> if (isDark) NatureDarkColorScheme else NatureLightColorScheme
         ThemeStyle.WARRIOR -> if (isDark) WarriorDarkColorScheme else WarriorLightColorScheme
+        ThemeStyle.CULTIVATION -> if (isDark) CultivationDarkColorScheme else CultivationLightColorScheme
     }
     val gardenColors = when (themeStyle) {
         ThemeStyle.NATURE -> if (isDark) DarkGardenExtendedColors else LightGardenExtendedColors
         ThemeStyle.WARRIOR -> if (isDark) WarriorDarkExtendedColors else WarriorLightExtendedColors
+        ThemeStyle.CULTIVATION -> if (isDark) CultivationDarkExtendedColors else CultivationLightExtendedColors
     }
 
     CompositionLocalProvider(LocalGardenColors provides gardenColors) {

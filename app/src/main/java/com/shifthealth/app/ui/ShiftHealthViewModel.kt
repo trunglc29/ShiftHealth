@@ -17,6 +17,7 @@ import com.shifthealth.app.model.BackupRestoreSummary
 import com.shifthealth.app.model.BedtimeAntiDisturbMode
 import com.shifthealth.app.model.BedtimeConfig
 import com.shifthealth.app.model.CleanRateStats
+import com.shifthealth.app.model.CultivationTrackMode
 import com.shifthealth.app.model.DaySleepStat
 import com.shifthealth.app.model.DayWorkoutStat
 import com.shifthealth.app.model.HomeWorkoutType
@@ -67,6 +68,7 @@ data class ShiftHealthUiState(
     val sleepHistory: List<SleepSessionEntity> = emptyList(),
     val pendingRestSessions: List<SleepSessionEntity> = emptyList(),
     val sleepStreakStats: SleepStreakStats = SleepStreakStats(),
+    val hasGoodK3Sleep: Boolean = false,
     val disciplineStreaks: List<DisciplineStreakEntity> = emptyList(),
     val currentStreakStartMillis: Long = System.currentTimeMillis(),
     val bestHistoricalStreakMillis: Long = 0L,
@@ -133,6 +135,9 @@ class ShiftHealthViewModel(
         val confirmedSleeps = sleepSessions.filter { it.isConfirmed }
         val pendingSleeps = sleepSessions.filter { !it.isConfirmed }
         val sleepStreakStats = SleepAnalyzer.computeSleepStreakStats(confirmedSleeps)
+        val hasGoodK3Sleep = confirmedSleeps.any {
+            it.isGoodSleep && it.shiftContext.equals(ShiftType.K3.code, ignoreCase = true)
+        }
 
         val sleepByWakeDate = confirmedSleeps.groupBy { session ->
             Instant.ofEpochMilli(session.endTimeMillis).atZone(zone).toLocalDate()
@@ -191,6 +196,7 @@ class ShiftHealthViewModel(
             sleepHistory = confirmedSleeps,
             pendingRestSessions = pendingSleeps,
             sleepStreakStats = sleepStreakStats,
+            hasGoodK3Sleep = hasGoodK3Sleep,
             disciplineStreaks = disciplineStreaks,
             currentStreakStartMillis = activeStart,
             bestHistoricalStreakMillis = bestHistoricalMillis,
@@ -228,6 +234,7 @@ class ShiftHealthViewModel(
         viewModelScope.launch {
             repository.setManualShift(date, shift)
             bedtimeScheduler.scheduleNextBedtimeAlarm()
+            QuoteWidgetUpdater.updateAllWidgets(getApplication())
             refreshTickFlow.value = System.currentTimeMillis()
         }
     }
@@ -235,6 +242,7 @@ class ShiftHealthViewModel(
     fun toggleWorkoutForDate(date: LocalDate) {
         viewModelScope.launch {
             repository.toggleWorkoutCompleted(date)
+            QuoteWidgetUpdater.updateAllWidgets(getApplication())
         }
     }
 
@@ -323,30 +331,56 @@ class ShiftHealthViewModel(
     fun updateThemeStyle(themeStyle: ThemeStyle) {
         viewModelScope.launch {
             repository.updateThemeStyle(themeStyle)
+            QuoteWidgetUpdater.updateAllWidgets(getApplication())
         }
     }
 
     fun toggleThemeStyle() {
         viewModelScope.launch {
             repository.toggleThemeStyle()
+            QuoteWidgetUpdater.updateAllWidgets(getApplication())
         }
     }
 
     fun updateNatureThemeMode(themeMode: ThemeMode) {
         viewModelScope.launch {
             repository.updateNatureThemeMode(themeMode)
+            QuoteWidgetUpdater.updateAllWidgets(getApplication())
         }
     }
 
     fun updateWarriorThemeMode(themeMode: ThemeMode) {
         viewModelScope.launch {
             repository.updateWarriorThemeMode(themeMode)
+            QuoteWidgetUpdater.updateAllWidgets(getApplication())
+        }
+    }
+
+    fun updateCultivationThemeMode(themeMode: ThemeMode) {
+        viewModelScope.launch {
+            repository.updateCultivationThemeMode(themeMode)
+            QuoteWidgetUpdater.updateAllWidgets(getApplication())
+        }
+    }
+
+    fun updateAutoDarkOnK3OrSleep(enabled: Boolean) {
+        viewModelScope.launch {
+            repository.updateAutoDarkOnK3OrSleep(enabled)
+            QuoteWidgetUpdater.updateAllWidgets(getApplication())
+        }
+    }
+
+    fun updateCultivationTrackMode(mode: CultivationTrackMode) {
+        viewModelScope.launch {
+            repository.updateCultivationTrackMode(mode)
+            QuoteWidgetUpdater.updateAllWidgets(getApplication())
         }
     }
 
     fun updateActiveThemeMode(themeMode: ThemeMode) {
         viewModelScope.launch {
             repository.updateActiveThemeMode(themeMode)
+            QuoteWidgetUpdater.updateAllWidgets(getApplication())
         }
     }
 

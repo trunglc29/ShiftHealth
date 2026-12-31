@@ -38,7 +38,11 @@ class MainActivity : AppCompatActivity() {
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
             val openedQuoteId by openedWidgetQuoteIdFlow.collectAsStateWithLifecycle()
             val settings = uiState.settings
-            val isDark = resolveIsDarkTheme(settings.activeThemeMode)
+            val isDark = resolveIsDarkTheme(
+                themeMode = settings.activeThemeMode,
+                autoDarkOnK3OrSleep = settings.autoDarkOnK3OrSleep,
+                todayShift = uiState.todayShift
+            )
 
             LaunchedEffect(isDark, settings.themeStyle) {
                 if (isDark) {
@@ -66,7 +70,10 @@ class MainActivity : AppCompatActivity() {
             ShiftHealthTheme(
                 themeStyle = settings.themeStyle,
                 natureThemeMode = settings.natureThemeMode,
-                warriorThemeMode = settings.warriorThemeMode
+                warriorThemeMode = settings.warriorThemeMode,
+                cultivationThemeMode = settings.cultivationThemeMode,
+                autoDarkOnK3OrSleep = settings.autoDarkOnK3OrSleep,
+                todayShift = uiState.todayShift
             ) {
                 ShiftHealthNavHost(
                     viewModel = viewModel,

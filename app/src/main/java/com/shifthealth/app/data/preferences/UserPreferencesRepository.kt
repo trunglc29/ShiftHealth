@@ -12,6 +12,7 @@ import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.shifthealth.app.model.BedtimeAntiDisturbMode
 import com.shifthealth.app.model.BedtimeConfig
+import com.shifthealth.app.model.CultivationTrackMode
 import com.shifthealth.app.model.QuoteLanguageMode
 import com.shifthealth.app.model.RecoveryQuestState
 import com.shifthealth.app.model.ShiftType
@@ -74,6 +75,9 @@ class UserPreferencesRepository(private val context: Context) {
         val THEME_STYLE = stringPreferencesKey("theme_style")
         val NATURE_THEME_MODE = stringPreferencesKey("nature_theme_mode")
         val WARRIOR_THEME_MODE = stringPreferencesKey("warrior_theme_mode")
+        val CULTIVATION_THEME_MODE = stringPreferencesKey("cultivation_theme_mode")
+        val AUTO_DARK_K3_SLEEP = booleanPreferencesKey("auto_dark_k3_sleep")
+        val CULTIVATION_TRACK_MODE = stringPreferencesKey("cultivation_track_mode")
 
         val BEDTIME_ANTI_DISTURB_MODE = stringPreferencesKey("bedtime_anti_disturb_mode")
         val BEDTIME_IDLE_THRESHOLD_MINUTES = intPreferencesKey("bedtime_idle_threshold_minutes")
@@ -142,10 +146,14 @@ class UserPreferencesRepository(private val context: Context) {
             currentStreakStartTimeMillis = prefs[Keys.CURRENT_STREAK_START_TIME] ?: -1L,
             journeyStartDate = prefs[Keys.JOURNEY_START_DATE] ?: "2023-04-18",
             themeStyle = ThemeStyle.fromCode(prefs[Keys.THEME_STYLE]),
-            natureThemeMode = prefs[Keys.NATURE_THEME_MODE]?.let { ThemeMode.fromCode(it) }
-                ?: ThemeMode.fromCode(prefs[Keys.THEME_MODE], ThemeMode.SYSTEM),
+            natureThemeMode = prefs[Keys.NATURE_THEME_MODE]?.let { ThemeMode.fromCode(it, ThemeMode.LIGHT) }
+                ?: ThemeMode.fromCode(prefs[Keys.THEME_MODE], ThemeMode.LIGHT),
             warriorThemeMode = prefs[Keys.WARRIOR_THEME_MODE]?.let { ThemeMode.fromCode(it, ThemeMode.DARK) }
                 ?: ThemeMode.DARK,
+            cultivationThemeMode = prefs[Keys.CULTIVATION_THEME_MODE]?.let { ThemeMode.fromCode(it, ThemeMode.DARK) }
+                ?: ThemeMode.DARK,
+            autoDarkOnK3OrSleep = prefs[Keys.AUTO_DARK_K3_SLEEP] ?: false,
+            cultivationTrackMode = CultivationTrackMode.fromCode(prefs[Keys.CULTIVATION_TRACK_MODE]),
             bedtimeAntiDisturbMode = BedtimeAntiDisturbMode.fromCode(prefs[Keys.BEDTIME_ANTI_DISTURB_MODE]),
             bedtimeIdleThresholdMinutes = prefs[Keys.BEDTIME_IDLE_THRESHOLD_MINUTES] ?: 15,
             bedtimeRespectDnd = prefs[Keys.BEDTIME_RESPECT_DND] ?: true,
@@ -161,8 +169,8 @@ class UserPreferencesRepository(private val context: Context) {
                 triggeredAtMillis = prefs[Keys.RECOVERY_QUEST_TRIGGERED_AT] ?: 0L
             ),
             widgetSettings = WidgetSettings(
-                style = WidgetBackgroundStyle.fromCode(prefs[Keys.WIDGET_STYLE]),
-                opacityPercent = (prefs[Keys.WIDGET_OPACITY_PERCENT] ?: 45).coerceIn(0, 80),
+                style = WidgetBackgroundStyle.fromCode(prefs[Keys.WIDGET_STYLE], WidgetBackgroundStyle.AUTO_THEME),
+                opacityPercent = (prefs[Keys.WIDGET_OPACITY_PERCENT] ?: 65).coerceIn(0, 80),
                 showGardenDays = prefs[Keys.WIDGET_SHOW_GARDEN_DAYS] ?: false
             ),
             gardenAnimationsEnabled = prefs[Keys.GARDEN_ANIMATIONS_ENABLED] ?: true
@@ -256,7 +264,7 @@ class UserPreferencesRepository(private val context: Context) {
     suspend fun toggleThemeStyle() {
         context.shiftHealthDataStore.edit { prefs ->
             val current = ThemeStyle.fromCode(prefs[Keys.THEME_STYLE])
-            val next = if (current == ThemeStyle.NATURE) ThemeStyle.WARRIOR else ThemeStyle.NATURE
+            val next = current.next()
             prefs[Keys.THEME_STYLE] = next.code
         }
     }
@@ -274,6 +282,24 @@ class UserPreferencesRepository(private val context: Context) {
         }
     }
 
+    suspend fun updateCultivationThemeMode(themeMode: ThemeMode) {
+        context.shiftHealthDataStore.edit { prefs ->
+            prefs[Keys.CULTIVATION_THEME_MODE] = themeMode.code
+        }
+    }
+
+    suspend fun updateAutoDarkOnK3OrSleep(enabled: Boolean) {
+        context.shiftHealthDataStore.edit { prefs ->
+            prefs[Keys.AUTO_DARK_K3_SLEEP] = enabled
+        }
+    }
+
+    suspend fun updateCultivationTrackMode(mode: CultivationTrackMode) {
+        context.shiftHealthDataStore.edit { prefs ->
+            prefs[Keys.CULTIVATION_TRACK_MODE] = mode.code
+        }
+    }
+
     suspend fun updateActiveThemeMode(themeMode: ThemeMode) {
         context.shiftHealthDataStore.edit { prefs ->
             when (ThemeStyle.fromCode(prefs[Keys.THEME_STYLE])) {
@@ -283,6 +309,9 @@ class UserPreferencesRepository(private val context: Context) {
                 }
                 ThemeStyle.WARRIOR -> {
                     prefs[Keys.WARRIOR_THEME_MODE] = themeMode.code
+                }
+                ThemeStyle.CULTIVATION -> {
+                    prefs[Keys.CULTIVATION_THEME_MODE] = themeMode.code
                 }
             }
         }
@@ -475,6 +504,9 @@ class UserPreferencesRepository(private val context: Context) {
             prefs[Keys.THEME_STYLE] = settings.themeStyle.code
             prefs[Keys.NATURE_THEME_MODE] = settings.natureThemeMode.code
             prefs[Keys.WARRIOR_THEME_MODE] = settings.warriorThemeMode.code
+            prefs[Keys.CULTIVATION_THEME_MODE] = settings.cultivationThemeMode.code
+            prefs[Keys.AUTO_DARK_K3_SLEEP] = settings.autoDarkOnK3OrSleep
+            prefs[Keys.CULTIVATION_TRACK_MODE] = settings.cultivationTrackMode.code
             prefs[Keys.THEME_MODE] = settings.natureThemeMode.code
 
             prefs[Keys.QUOTE_LANGUAGE] = settings.quoteLanguage.code

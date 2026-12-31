@@ -6,6 +6,7 @@ import com.shifthealth.app.data.local.SleepSessionEntity
 import com.shifthealth.app.data.repository.ShiftHealthRepository
 import com.shifthealth.app.model.BackupRestoreSummary
 import com.shifthealth.app.model.BedtimeConfig
+import com.shifthealth.app.model.CultivationTrackMode
 import com.shifthealth.app.model.QuoteLanguageMode
 import com.shifthealth.app.model.RecoveryQuestState
 import com.shifthealth.app.model.ShiftType
@@ -58,6 +59,9 @@ class BackupManager(
                 put("themeStyle", settings.themeStyle.code)
                 put("natureThemeMode", settings.natureThemeMode.code)
                 put("warriorThemeMode", settings.warriorThemeMode.code)
+                put("cultivationThemeMode", settings.cultivationThemeMode.code)
+                put("autoDarkOnK3OrSleep", settings.autoDarkOnK3OrSleep)
+                put("cultivationTrackMode", settings.cultivationTrackMode.code)
                 put("themeMode", settings.natureThemeMode.code)
                 put("quoteLanguage", settings.quoteLanguage.code)
                 put("showQuoteTranslation", settings.showQuoteTranslation)
@@ -138,14 +142,14 @@ class BackupManager(
             }
             val restoredNatureThemeMode = when {
                 settingsObj.has("natureThemeMode") -> ThemeMode.fromCode(
-                    settingsObj.optString("natureThemeMode", ThemeMode.SYSTEM.code),
-                    ThemeMode.SYSTEM
+                    settingsObj.optString("natureThemeMode", ThemeMode.LIGHT.code),
+                    ThemeMode.LIGHT
                 )
                 settingsObj.has("themeMode") -> ThemeMode.fromCode(
-                    settingsObj.optString("themeMode", ThemeMode.SYSTEM.code),
-                    ThemeMode.SYSTEM
+                    settingsObj.optString("themeMode", ThemeMode.LIGHT.code),
+                    ThemeMode.LIGHT
                 )
-                else -> ThemeMode.SYSTEM
+                else -> ThemeMode.LIGHT
             }
             val restoredWarriorThemeMode = if (settingsObj.has("warriorThemeMode")) {
                 ThemeMode.fromCode(
@@ -155,6 +159,18 @@ class BackupManager(
             } else {
                 ThemeMode.DARK
             }
+            val restoredCultivationThemeMode = if (settingsObj.has("cultivationThemeMode")) {
+                ThemeMode.fromCode(
+                    settingsObj.optString("cultivationThemeMode", ThemeMode.DARK.code),
+                    ThemeMode.DARK
+                )
+            } else {
+                ThemeMode.DARK
+            }
+            val restoredAutoDarkOnK3OrSleep = settingsObj.optBoolean("autoDarkOnK3OrSleep", false)
+            val restoredCultivationTrackMode = CultivationTrackMode.fromCode(
+                settingsObj.optString("cultivationTrackMode", CultivationTrackMode.MARTIAL_HEART.code)
+            )
 
             UserSettings(
                 sleepThresholdMinutes = settingsObj.optInt(
@@ -188,6 +204,9 @@ class BackupManager(
                 themeStyle = restoredThemeStyle,
                 natureThemeMode = restoredNatureThemeMode,
                 warriorThemeMode = restoredWarriorThemeMode,
+                cultivationThemeMode = restoredCultivationThemeMode,
+                autoDarkOnK3OrSleep = restoredAutoDarkOnK3OrSleep,
+                cultivationTrackMode = restoredCultivationTrackMode,
                 quoteLanguage = QuoteLanguageMode.fromCode(
                     settingsObj.optString("quoteLanguage", QuoteLanguageMode.FOLLOW_APP.code)
                 ),
@@ -320,9 +339,10 @@ class BackupManager(
         if (obj == null) return WidgetSettings()
         return WidgetSettings(
             style = WidgetBackgroundStyle.fromCode(
-                obj.optString("style", WidgetBackgroundStyle.DARK_GLASS.code)
+                obj.optString("style", WidgetBackgroundStyle.AUTO_THEME.code),
+                WidgetBackgroundStyle.AUTO_THEME
             ),
-            opacityPercent = obj.optInt("opacityPercent", 45).coerceIn(0, 80),
+            opacityPercent = obj.optInt("opacityPercent", 65).coerceIn(0, 80),
             showGardenDays = obj.optBoolean("showGardenDays", false)
         )
     }

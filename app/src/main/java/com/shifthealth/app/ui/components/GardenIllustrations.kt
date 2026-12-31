@@ -11,6 +11,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,8 +20,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -44,7 +48,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.shifthealth.app.R
+import com.shifthealth.app.domain.CultivationRealms
 import com.shifthealth.app.domain.DisciplineMilestones
+import com.shifthealth.app.model.CultivationTrackMode
 import com.shifthealth.app.model.ThemeStyle
 import com.shifthealth.app.ui.theme.LocalGardenColors
 import kotlin.math.PI
@@ -82,15 +88,19 @@ fun plantStageForDays(completeDays: Long): PlantGrowthStage {
 }
 
 @Composable
-fun formatStageDisplayTitle(stage: PlantGrowthStage, isWarrior: Boolean): String {
+fun formatStageDisplayTitle(stage: PlantGrowthStage, themeStyle: ThemeStyle): String {
     val base = stringResource(stage.titleRes)
     if (stage.infiniteTierNumber < 2) return base
-    val tierFormatRes = if (isWarrior) {
-        R.string.warrior_infinite_tier_format
-    } else {
-        R.string.nature_infinite_tier_format
+    val tierFormatRes = when (themeStyle) {
+        ThemeStyle.NATURE -> R.string.nature_infinite_tier_format
+        ThemeStyle.WARRIOR, ThemeStyle.CULTIVATION -> R.string.warrior_infinite_tier_format
     }
     return stringResource(tierFormatRes, base, stage.infiniteTierNumber)
+}
+
+@Composable
+fun formatStageDisplayTitle(stage: PlantGrowthStage, isWarrior: Boolean): String {
+    return formatStageDisplayTitle(stage, if (isWarrior) ThemeStyle.WARRIOR else ThemeStyle.NATURE)
 }
 
 fun formatGoldenStarsSuffix(starCount: Int): String {
@@ -108,17 +118,83 @@ fun DisciplineGardenCard(
     weeklyWorkoutsDone: Int = 0,
     weeklyWorkoutGoal: Int = 4,
     goodSleepStreak: Int = 0,
+    totalGoodSleeps: Int = 0,
+    totalWorkoutsDone: Int = 0,
+    bestHistoricalCompleteDays: Long = 0L,
     isWorkoutDoneToday: Boolean = false,
     isLatestSleepGood: Boolean = false,
+    isMindDisturbed: Boolean = false,
+    cultivationTrackMode: CultivationTrackMode = CultivationTrackMode.MARTIAL_HEART,
+    onSelectCultivationTrack: (CultivationTrackMode) -> Unit = {},
     animationsEnabled: Boolean = true,
     modifier: Modifier = Modifier
 ) {
     val gardenColors = LocalGardenColors.current
     val isDark = gardenColors.isDark
-    val isWarrior = gardenColors.isWarrior
-    val stage = if (isWarrior) warriorStageForDays(completeDays) else plantStageForDays(completeDays)
-    val stageTitle = formatStageDisplayTitle(stage, isWarrior)
-    val starsText = formatGoldenStarsSuffix(stage.extraStarCount)
+    val themeStyle = gardenColors.themeStyle
+
+    val martialRealm = CultivationRealms.martialRealmForDays(completeDays)
+    val healthPoints = CultivationRealms.computeHealthCultivationPoints(
+        currentCompleteDays = completeDays,
+        totalGoodSleeps = totalGoodSleeps,
+        totalWorkoutsDone = totalWorkoutsDone,
+        bestHistoricalCompleteDays = bestHistoricalCompleteDays
+    )
+    val immortalRealm = CultivationRealms.immortalRealmForPoints(healthPoints)
+
+    val stageTitle: String
+    val stageDesc: String
+    val starsText: String
+    val cultVisualTier: Int
+    when (themeStyle) {
+        ThemeStyle.CULTIVATION -> {
+            if (cultivationTrackMode == CultivationTrackMode.IMMORTAL_DAO) {
+                val base = stringResource(immortalRealm.nameRes)
+                val withQiStar = if (immortalRealm.qiStarLevel != null) {
+                    stringResource(R.string.rtoc_qi_star_format, base, immortalRealm.qiStarLevel)
+                } else {
+                    base
+                }
+                stageTitle = if (immortalRealm.infiniteTierNumber >= 2) {
+                    stringResource(R.string.warrior_infinite_tier_format, withQiStar, immortalRealm.infiniteTierNumber)
+                } else {
+                    withQiStar
+                }
+                stageDesc = stringResource(
+                    R.string.rtoc_immortal_desc_format,
+                    stringResource(immortalRealm.groupRes),
+                    immortalRealm.currentPoints,
+                    immortalRealm.nextTargetPoints
+                )
+                starsText = formatGoldenStarsSuffix(immortalRealm.extraStarCount)
+                cultVisualTier = immortalRealm.visualTier
+            } else {
+                val base = stringResource(martialRealm.nameRes)
+                stageTitle = if (martialRealm.infiniteTierNumber >= 2) {
+                    stringResource(R.string.warrior_infinite_tier_format, base, martialRealm.infiniteTierNumber)
+                } else {
+                    base
+                }
+                stageDesc = "${stringResource(martialRealm.groupRes)} • ${stringResource(martialRealm.subNoteRes)}"
+                starsText = formatGoldenStarsSuffix(martialRealm.extraStarCount)
+                cultVisualTier = martialRealm.visualTier
+            }
+        }
+        ThemeStyle.WARRIOR -> {
+            val stage = warriorStageForDays(completeDays)
+            stageTitle = formatStageDisplayTitle(stage, ThemeStyle.WARRIOR)
+            stageDesc = stringResource(stage.descRes)
+            starsText = formatGoldenStarsSuffix(stage.extraStarCount)
+            cultVisualTier = stage.stageIndex
+        }
+        ThemeStyle.NATURE -> {
+            val stage = plantStageForDays(completeDays)
+            stageTitle = formatStageDisplayTitle(stage, ThemeStyle.NATURE)
+            stageDesc = stringResource(stage.descRes)
+            starsText = formatGoldenStarsSuffix(stage.extraStarCount)
+            cultVisualTier = stage.stageIndex
+        }
+    }
 
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -158,7 +234,7 @@ fun DisciplineGardenCard(
                         }
                     }
                     Text(
-                        text = stringResource(stage.descRes),
+                        text = stageDesc,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -167,11 +243,10 @@ fun DisciplineGardenCard(
                     color = if (isDark) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.primaryContainer,
                     shape = RoundedCornerShape(12.dp)
                 ) {
-                    val tagRes = when {
-                        isWarrior && isDark -> R.string.theme_warrior_night_tag
-                        isWarrior -> R.string.theme_warrior_day_tag
-                        isDark -> R.string.theme_garden_night_tag
-                        else -> R.string.theme_garden_day_tag
+                    val tagRes = when (themeStyle) {
+                        ThemeStyle.CULTIVATION -> if (isDark) R.string.theme_cultivation_night_tag else R.string.theme_cultivation_day_tag
+                        ThemeStyle.WARRIOR -> if (isDark) R.string.theme_warrior_night_tag else R.string.theme_warrior_day_tag
+                        ThemeStyle.NATURE -> if (isDark) R.string.theme_garden_night_tag else R.string.theme_garden_day_tag
                     }
                     Text(
                         text = stringResource(tagRes),
@@ -182,13 +257,91 @@ fun DisciplineGardenCard(
                 }
             }
 
+            if (themeStyle == ThemeStyle.CULTIVATION) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    val martialSelected = cultivationTrackMode == CultivationTrackMode.MARTIAL_HEART
+                    val immortalSelected = cultivationTrackMode == CultivationTrackMode.IMMORTAL_DAO
+                    Surface(
+                        color = if (martialSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+                        border = BorderStroke(
+                            1.dp,
+                            if (martialSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
+                        ),
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(10.dp))
+                            .clickable { onSelectCultivationTrack(CultivationTrackMode.MARTIAL_HEART) }
+                    ) {
+                        Text(
+                            text = stringResource(R.string.rtoc_track_martial),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = if (martialSelected) FontWeight.Bold else FontWeight.Medium,
+                            color = if (martialSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                        )
+                    }
+                    Surface(
+                        color = if (immortalSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+                        border = BorderStroke(
+                            1.dp,
+                            if (immortalSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
+                        ),
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(10.dp))
+                            .clickable { onSelectCultivationTrack(CultivationTrackMode.IMMORTAL_DAO) }
+                    ) {
+                        Text(
+                            text = stringResource(R.string.rtoc_track_immortal),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = if (immortalSelected) FontWeight.Bold else FontWeight.Medium,
+                            color = if (immortalSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                        )
+                    }
+                }
+            }
+
+            if (themeStyle == ThemeStyle.CULTIVATION && isMindDisturbed) {
+                Surface(
+                    color = gardenColors.warning.copy(alpha = 0.14f),
+                    border = BorderStroke(1.dp, gardenColors.warning.copy(alpha = 0.55f)),
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.WarningAmber,
+                            contentDescription = null,
+                            tint = gardenColors.warning,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Text(
+                            text = stringResource(R.string.rtoc_heart_demon_warning),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = gardenColors.warning
+                        )
+                    }
+                }
+            }
+
             Crossfade(
-                targetState = gardenColors.themeStyle,
+                targetState = themeStyle,
                 animationSpec = tween(durationMillis = 360),
                 label = "discipline_scene_crossfade"
             ) { style ->
-                if (style == ThemeStyle.WARRIOR) {
-                    LivingWarriorCanvas(
+                when (style) {
+                    ThemeStyle.WARRIOR -> LivingWarriorCanvas(
                         completeDays = completeDays,
                         weeklyWorkoutsDone = weeklyWorkoutsDone,
                         weeklyWorkoutGoal = weeklyWorkoutGoal,
@@ -202,8 +355,22 @@ fun DisciplineGardenCard(
                             .height(220.dp)
                             .clip(RoundedCornerShape(16.dp))
                     )
-                } else {
-                    LivingGardenCanvas(
+                    ThemeStyle.CULTIVATION -> LivingCultivationCanvas(
+                        visualTier = cultVisualTier,
+                        weeklyWorkoutsDone = weeklyWorkoutsDone,
+                        weeklyWorkoutGoal = weeklyWorkoutGoal,
+                        goodSleepStreak = goodSleepStreak,
+                        isWorkoutDoneToday = isWorkoutDoneToday,
+                        isLatestSleepGood = isLatestSleepGood,
+                        isMindDisturbed = isMindDisturbed,
+                        animationsEnabled = animationsEnabled,
+                        compact = false,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(220.dp)
+                            .clip(RoundedCornerShape(16.dp))
+                    )
+                    ThemeStyle.NATURE -> LivingGardenCanvas(
                         completeDays = completeDays,
                         weeklyWorkoutsDone = weeklyWorkoutsDone,
                         weeklyWorkoutGoal = weeklyWorkoutGoal,
@@ -474,7 +641,7 @@ fun CalmLotusBreathingCanvas(
     completed: Boolean,
     modifier: Modifier = Modifier
 ) {
-    val isWarrior = LocalGardenColors.current.isWarrior
+    val themeStyle = LocalGardenColors.current.themeStyle
     val primary = MaterialTheme.colorScheme.primary
     val secondary = MaterialTheme.colorScheme.secondary
     val tertiary = MaterialTheme.colorScheme.tertiary
@@ -483,119 +650,182 @@ fun CalmLotusBreathingCanvas(
         val maxR = size.minDimension / 2f
         val center = Offset(size.width / 2f, size.height / 2f)
 
-        if (isWarrior) {
-            // Fiery crimson & bronze-gold breathing rings for Warrior Calm Mode
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(
-                        primary.copy(alpha = 0.22f),
-                        tertiary.copy(alpha = 0.08f),
-                        Color.Transparent
-                    ),
-                    center = center,
-                    radius = maxR
-                ),
-                radius = maxR,
-                center = center
-            )
-
-            // Outer pulsing crimson-bronze battle ring
-            drawCircle(
-                color = secondary.copy(alpha = 0.28f),
-                radius = maxR * (0.72f + animatedScale * 0.24f),
-                center = center,
-                style = Stroke(width = 3.dp.toPx())
-            )
-            drawCircle(
-                color = primary.copy(alpha = 0.16f),
-                radius = maxR * (0.64f + animatedScale * 0.22f),
-                center = center
-            )
-
-            // 8 rhythmic flame-crest pulses orbiting smoothly
-            val flameCount = 8
-            val ringDist = maxR * 0.36f * animatedScale
-            val flameR = maxR * 0.26f * animatedScale
-            for (i in 0 until flameCount) {
-                val angleRad = (i * 45.0) * PI / 180.0
-                val px = center.x + (cos(angleRad) * ringDist).toFloat()
-                val py = center.y + (sin(angleRad) * ringDist).toFloat()
-                val lobeColor = when {
-                    completed -> secondary.copy(alpha = 0.44f)
-                    i % 2 == 0 -> primary.copy(alpha = 0.42f)
-                    else -> secondary.copy(alpha = 0.38f)
-                }
+        when (themeStyle) {
+            ThemeStyle.WARRIOR -> {
+                // Fiery crimson & bronze-gold breathing rings for Warrior Calm Mode
                 drawCircle(
-                    color = lobeColor,
-                    radius = flameR,
-                    center = Offset(px, py)
+                    brush = Brush.radialGradient(
+                        colors = listOf(
+                            primary.copy(alpha = 0.22f),
+                            tertiary.copy(alpha = 0.08f),
+                            Color.Transparent
+                        ),
+                        center = center,
+                        radius = maxR
+                    ),
+                    radius = maxR,
+                    center = center
+                )
+
+                drawCircle(
+                    color = secondary.copy(alpha = 0.28f),
+                    radius = maxR * (0.72f + animatedScale * 0.24f),
+                    center = center,
+                    style = Stroke(width = 3.dp.toPx())
+                )
+                drawCircle(
+                    color = primary.copy(alpha = 0.16f),
+                    radius = maxR * (0.64f + animatedScale * 0.22f),
+                    center = center
+                )
+
+                val flameCount = 8
+                val ringDist = maxR * 0.36f * animatedScale
+                val flameR = maxR * 0.26f * animatedScale
+                for (i in 0 until flameCount) {
+                    val angleRad = (i * 45.0) * PI / 180.0
+                    val px = center.x + (cos(angleRad) * ringDist).toFloat()
+                    val py = center.y + (sin(angleRad) * ringDist).toFloat()
+                    val lobeColor = when {
+                        completed -> secondary.copy(alpha = 0.44f)
+                        i % 2 == 0 -> primary.copy(alpha = 0.42f)
+                        else -> secondary.copy(alpha = 0.38f)
+                    }
+                    drawCircle(
+                        color = lobeColor,
+                        radius = flameR,
+                        center = Offset(px, py)
+                    )
+                }
+
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(
+                            (if (completed) secondary else tertiary).copy(alpha = 0.72f),
+                            primary.copy(alpha = 0.36f),
+                            Color.Transparent
+                        ),
+                        center = center,
+                        radius = maxR * 0.56f * animatedScale
+                    ),
+                    radius = maxR * 0.52f * animatedScale,
+                    center = center
+                )
+                drawCircle(
+                    color = secondary.copy(alpha = 0.65f),
+                    radius = maxR * 0.48f * animatedScale,
+                    center = center,
+                    style = Stroke(width = 2.dp.toPx())
                 )
             }
-
-            // Inner glowing ember-gold core
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(
-                        (if (completed) secondary else tertiary).copy(alpha = 0.72f),
-                        primary.copy(alpha = 0.36f),
-                        Color.Transparent
+            ThemeStyle.CULTIVATION -> {
+                // RTOC Star-Constellation & Jade-Gold Qi Ring (Vòng Tinh Văn 4-7-8)
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(
+                            primary.copy(alpha = 0.22f),
+                            tertiary.copy(alpha = 0.12f),
+                            Color.Transparent
+                        ),
+                        center = center,
+                        radius = maxR
                     ),
+                    radius = maxR,
+                    center = center
+                )
+                val outerR = maxR * (0.70f + animatedScale * 0.24f)
+                drawCircle(
+                    color = secondary.copy(alpha = 0.42f),
+                    radius = outerR,
                     center = center,
-                    radius = maxR * 0.56f * animatedScale
-                ),
-                radius = maxR * 0.52f * animatedScale,
-                center = center
-            )
-            drawCircle(
-                color = secondary.copy(alpha = 0.65f),
-                radius = maxR * 0.48f * animatedScale,
-                center = center,
-                style = Stroke(width = 2.dp.toPx())
-            )
-        } else {
-            // Original Nature Mode: Soft pastel lotus breathing rings
-            drawCircle(
-                color = primary.copy(alpha = 0.10f),
-                radius = maxR,
-                center = center
-            )
-            drawCircle(
-                color = secondary.copy(alpha = 0.14f),
-                radius = maxR * (0.72f + animatedScale * 0.24f),
-                center = center
-            )
-
-            val petalCount = 6
-            val petalDist = maxR * 0.34f * animatedScale
-            val petalRadius = maxR * 0.34f * animatedScale
-            for (i in 0 until petalCount) {
-                val angleRad = (i * 60.0) * PI / 180.0
-                val px = center.x + (cos(angleRad) * petalDist).toFloat()
-                val py = center.y + (sin(angleRad) * petalDist).toFloat()
-                val petalColor = when {
-                    completed -> primary.copy(alpha = 0.40f)
-                    i % 2 == 0 -> primary.copy(alpha = 0.38f)
-                    else -> secondary.copy(alpha = 0.42f)
+                    style = Stroke(width = 2.dp.toPx())
+                )
+                val octPath = Path().apply {
+                    val octR = maxR * (0.58f + animatedScale * 0.22f)
+                    for (i in 0 until 8) {
+                        val ang = (i * 45.0 - 22.5) * PI / 180.0
+                        val px = center.x + (cos(ang) * octR).toFloat()
+                        val py = center.y + (sin(ang) * octR).toFloat()
+                        if (i == 0) moveTo(px, py) else lineTo(px, py)
+                    }
+                    close()
+                }
+                drawPath(
+                    path = octPath,
+                    color = primary.copy(alpha = 0.52f),
+                    style = Stroke(width = 1.8.dp.toPx())
+                )
+                // 6 rhythmic starlight orbs orbiting gently
+                val nodeDist = maxR * 0.46f * animatedScale
+                for (i in 0 until 6) {
+                    val ang = (i * 60.0) * PI / 180.0
+                    val px = center.x + (cos(ang) * nodeDist).toFloat()
+                    val py = center.y + (sin(ang) * nodeDist).toFloat()
+                    drawCircle(
+                        color = (if (i % 2 == 0) primary else secondary).copy(alpha = 0.45f),
+                        radius = maxR * 0.18f * animatedScale,
+                        center = Offset(px, py)
+                    )
                 }
                 drawCircle(
-                    color = petalColor,
-                    radius = petalRadius,
-                    center = Offset(px, py)
+                    brush = Brush.radialGradient(
+                        colors = listOf(
+                            (if (completed) secondary else primary).copy(alpha = 0.68f),
+                            tertiary.copy(alpha = 0.28f),
+                            Color.Transparent
+                        ),
+                        center = center,
+                        radius = maxR * 0.52f * animatedScale
+                    ),
+                    radius = maxR * 0.48f * animatedScale,
+                    center = center
                 )
             }
+            ThemeStyle.NATURE -> {
+                // Original Nature Mode: Soft pastel lotus breathing rings
+                drawCircle(
+                    color = primary.copy(alpha = 0.10f),
+                    radius = maxR,
+                    center = center
+                )
+                drawCircle(
+                    color = secondary.copy(alpha = 0.14f),
+                    radius = maxR * (0.72f + animatedScale * 0.24f),
+                    center = center
+                )
 
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(
-                        (if (completed) primary else secondary).copy(alpha = 0.65f),
-                        (if (completed) primary else tertiary).copy(alpha = 0.25f)
+                val petalCount = 6
+                val petalDist = maxR * 0.34f * animatedScale
+                val petalRadius = maxR * 0.34f * animatedScale
+                for (i in 0 until petalCount) {
+                    val angleRad = (i * 60.0) * PI / 180.0
+                    val px = center.x + (cos(angleRad) * petalDist).toFloat()
+                    val py = center.y + (sin(angleRad) * petalDist).toFloat()
+                    val petalColor = when {
+                        completed -> primary.copy(alpha = 0.40f)
+                        i % 2 == 0 -> primary.copy(alpha = 0.38f)
+                        else -> secondary.copy(alpha = 0.42f)
+                    }
+                    drawCircle(
+                        color = petalColor,
+                        radius = petalRadius,
+                        center = Offset(px, py)
+                    )
+                }
+
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(
+                            (if (completed) primary else secondary).copy(alpha = 0.65f),
+                            (if (completed) primary else tertiary).copy(alpha = 0.25f)
+                        ),
+                        center = center,
+                        radius = maxR * 0.50f * animatedScale
                     ),
-                    center = center,
-                    radius = maxR * 0.50f * animatedScale
-                ),
-                radius = maxR * 0.48f * animatedScale,
-                center = center
-            )
+                    radius = maxR * 0.48f * animatedScale,
+                    center = center
+                )
+            }
         }
     }
 }

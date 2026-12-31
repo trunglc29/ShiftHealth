@@ -83,9 +83,15 @@ import com.shifthealth.app.model.ThemeMode
 import com.shifthealth.app.model.ThemeStyle
 import com.shifthealth.app.model.WidgetBackgroundStyle
 import com.shifthealth.app.ui.ShiftHealthUiState
+import com.shifthealth.app.ui.components.CultivationJadeSealIcon
 import com.shifthealth.app.ui.components.NatureLeafIcon
 import com.shifthealth.app.ui.components.SimpleTimePickerDialog
 import com.shifthealth.app.ui.components.WarriorShieldSwordIcon
+import com.shifthealth.app.ui.theme.CultivationDarkBackground
+import com.shifthealth.app.ui.theme.CultivationDarkPrimary
+import com.shifthealth.app.ui.theme.CultivationDarkSecondary
+import com.shifthealth.app.ui.theme.CultivationLightBackground
+import com.shifthealth.app.ui.theme.CultivationLightPrimary
 import com.shifthealth.app.ui.theme.DarkBackground
 import com.shifthealth.app.ui.theme.DarkPrimary
 import com.shifthealth.app.ui.theme.LightBackground
@@ -113,6 +119,8 @@ fun SettingsScreen(
     onUpdateThemeStyle: (ThemeStyle) -> Unit,
     onUpdateNatureThemeMode: (ThemeMode) -> Unit,
     onUpdateWarriorThemeMode: (ThemeMode) -> Unit,
+    onUpdateCultivationThemeMode: (ThemeMode) -> Unit,
+    onUpdateAutoDarkOnK3OrSleep: (Boolean) -> Unit,
     onUpdateQuoteLanguage: (QuoteLanguageMode) -> Unit,
     onUpdateShowQuoteTranslation: (Boolean) -> Unit,
     onUpdateWorkoutWeeklyGoal: (Int) -> Unit,
@@ -316,6 +324,55 @@ fun SettingsScreen(
                         onSelectMode = { mode -> onUpdateWarriorThemeMode(mode) }
                     )
 
+                    // Card 3: Cultivation RTOC Theme with its own Light / Dark / System brightness bar
+                    ThemeStyleOptionCard(
+                        title = stringResource(R.string.theme_style_cultivation_title),
+                        subtitle = stringResource(R.string.theme_style_cultivation_desc),
+                        isActiveStyle = settings.themeStyle == ThemeStyle.CULTIVATION,
+                        selectedMode = settings.cultivationThemeMode,
+                        lightLabel = stringResource(R.string.theme_cultivation_light),
+                        darkLabel = stringResource(R.string.theme_cultivation_dark),
+                        systemLabel = stringResource(R.string.theme_system),
+                        accentColor = CultivationLightPrimary,
+                        swatchColors = listOf(
+                            CultivationLightBackground,
+                            CultivationLightPrimary,
+                            CultivationDarkPrimary,
+                            CultivationDarkSecondary,
+                            CultivationDarkBackground
+                        ),
+                        iconContent = { tint ->
+                            CultivationJadeSealIcon(tint = tint, modifier = Modifier.size(20.dp))
+                        },
+                        onSelectStyle = { onUpdateThemeStyle(ThemeStyle.CULTIVATION) },
+                        onSelectMode = { mode -> onUpdateCultivationThemeMode(mode) }
+                    )
+
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.6f))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.settings_auto_dark_k3_title),
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = stringResource(R.string.settings_auto_dark_k3_desc),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Switch(
+                            checked = settings.autoDarkOnK3OrSleep,
+                            onCheckedChange = onUpdateAutoDarkOnK3OrSleep
+                        )
+                    }
+
                     HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.6f))
 
                     Row(
@@ -489,10 +546,12 @@ fun SettingsScreen(
         // 0D. Home Screen Quote Widget Settings Card
         item {
             val widgetStyleOptions = listOf(
+                WidgetBackgroundStyle.AUTO_THEME to R.string.settings_widget_style_auto_theme,
                 WidgetBackgroundStyle.DARK_GLASS to R.string.settings_widget_style_dark_glass,
-                WidgetBackgroundStyle.TRANSPARENT to R.string.settings_widget_style_transparent,
                 WidgetBackgroundStyle.LIGHT_GARDEN to R.string.settings_widget_style_light_garden,
-                WidgetBackgroundStyle.WARRIOR_RED to R.string.settings_widget_style_warrior_red
+                WidgetBackgroundStyle.WARRIOR_RED to R.string.settings_widget_style_warrior_red,
+                WidgetBackgroundStyle.CULTIVATION_STAR to R.string.settings_widget_style_cultivation_star,
+                WidgetBackgroundStyle.TRANSPARENT to R.string.settings_widget_style_transparent
             )
             val widgetSettings = settings.widgetSettings
             Card(
@@ -571,12 +630,18 @@ fun SettingsScreen(
                                             horizontalArrangement = Arrangement.Center,
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
-                                            if (style == WidgetBackgroundStyle.WARRIOR_RED) {
+                                            val dotColor = when (style) {
+                                                WidgetBackgroundStyle.WARRIOR_RED -> WarriorDarkPrimary
+                                                WidgetBackgroundStyle.CULTIVATION_STAR -> CultivationDarkPrimary
+                                                WidgetBackgroundStyle.AUTO_THEME -> MaterialTheme.colorScheme.primary
+                                                else -> null
+                                            }
+                                            if (dotColor != null) {
                                                 Box(
                                                     modifier = Modifier
                                                         .size(9.dp)
                                                         .clip(CircleShape)
-                                                        .background(WarriorDarkPrimary)
+                                                        .background(dotColor)
                                                 )
                                                 Spacer(modifier = Modifier.width(6.dp))
                                             }

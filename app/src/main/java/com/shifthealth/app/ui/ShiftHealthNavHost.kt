@@ -39,6 +39,7 @@ import com.shifthealth.app.R
 import com.shifthealth.app.domain.DisciplineQuoteRepository
 import com.shifthealth.app.model.ThemeMode
 import com.shifthealth.app.model.ThemeStyle
+import com.shifthealth.app.ui.components.CultivationJadeSealIcon
 import com.shifthealth.app.ui.components.QuoteDetailDialog
 import com.shifthealth.app.ui.components.WarriorShieldSwordIcon
 import com.shifthealth.app.ui.screens.DisciplineScreen
@@ -88,15 +89,19 @@ fun ShiftHealthNavHost(
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         bottomBar = {
-            val isWarrior = uiState.settings.themeStyle == ThemeStyle.WARRIOR
+            val activeThemeStyle = uiState.settings.themeStyle
             NavigationBar(
                 containerColor = MaterialTheme.colorScheme.surface,
                 tonalElevation = 2.dp
             ) {
                 ShiftHealthTab.entries.forEach { tab ->
                     val selected = currentRoute == tab.route
-                    val labelRes = if (tab == ShiftHealthTab.DISCIPLINE && isWarrior) {
-                        R.string.nav_battlefield
+                    val labelRes = if (tab == ShiftHealthTab.DISCIPLINE) {
+                        when (activeThemeStyle) {
+                            ThemeStyle.NATURE -> tab.labelRes
+                            ThemeStyle.WARRIOR -> R.string.nav_battlefield
+                            ThemeStyle.CULTIVATION -> R.string.nav_cultivation
+                        }
                     } else {
                         tab.labelRes
                     }
@@ -105,11 +110,21 @@ fun ShiftHealthNavHost(
                         selected = selected,
                         onClick = { navigateToTab(tab) },
                         icon = {
-                            if (tab == ShiftHealthTab.DISCIPLINE && isWarrior) {
-                                WarriorShieldSwordIcon(
-                                    tint = LocalContentColor.current,
-                                    modifier = Modifier.size(24.dp)
-                                )
+                            if (tab == ShiftHealthTab.DISCIPLINE) {
+                                when (activeThemeStyle) {
+                                    ThemeStyle.WARRIOR -> WarriorShieldSwordIcon(
+                                        tint = LocalContentColor.current,
+                                        modifier = Modifier.size(24.dp)
+                                    )
+                                    ThemeStyle.CULTIVATION -> CultivationJadeSealIcon(
+                                        tint = LocalContentColor.current,
+                                        modifier = Modifier.size(24.dp)
+                                    )
+                                    ThemeStyle.NATURE -> Icon(
+                                        imageVector = tab.icon,
+                                        contentDescription = label
+                                    )
+                                }
                             } else {
                                 Icon(
                                     imageVector = tab.icon,
@@ -266,6 +281,9 @@ fun ShiftHealthNavHost(
                     onDismissRecoveryQuest = {
                         viewModel.dismissRecoveryQuest()
                     },
+                    onSelectCultivationTrack = { mode ->
+                        viewModel.updateCultivationTrackMode(mode)
+                    },
                     onShowMessage = { msg ->
                         coroutineScope.launch {
                             snackbarHostState.currentSnackbarData?.dismiss()
@@ -289,6 +307,12 @@ fun ShiftHealthNavHost(
                     },
                     onUpdateWarriorThemeMode = { mode ->
                         viewModel.updateWarriorThemeMode(mode)
+                    },
+                    onUpdateCultivationThemeMode = { mode ->
+                        viewModel.updateCultivationThemeMode(mode)
+                    },
+                    onUpdateAutoDarkOnK3OrSleep = { enabled ->
+                        viewModel.updateAutoDarkOnK3OrSleep(enabled)
                     },
                     onUpdateQuoteLanguage = { mode ->
                         viewModel.updateQuoteLanguage(mode)

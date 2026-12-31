@@ -8,17 +8,24 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.LinearGradient
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.RectF
+import android.graphics.Shader
 import android.os.Bundle
 import android.view.View
 import android.widget.RemoteViews
 import com.shifthealth.app.MainActivity
 import com.shifthealth.app.R
 import com.shifthealth.app.ShiftHealthApplication
+import com.shifthealth.app.domain.CultivationRealms
 import com.shifthealth.app.domain.DisciplineQuote
 import com.shifthealth.app.domain.DisciplineQuoteRepository
+import com.shifthealth.app.model.CultivationTrackMode
+import com.shifthealth.app.model.ThemeStyle
 import com.shifthealth.app.model.WidgetBackgroundStyle
+import com.shifthealth.app.ui.theme.resolveIsDarkNonCompose
 import com.shifthealth.app.util.AppLanguage
 import com.shifthealth.app.util.LocaleHelper
 import kotlinx.coroutines.CoroutineScope
@@ -32,7 +39,19 @@ object QuoteWidgetUpdater {
     const val EXTRA_OPEN_QUOTE_ID = "extra_open_quote_id"
 
     private const val COMPACT_HEIGHT_THRESHOLD_DP = 110
+    private const val HIDE_ART_HEIGHT_THRESHOLD_DP = 72
     private const val COMPACT_MAX_CHARS = 95
+
+    private data class WidgetPalette(
+        val fillRgb: Int,
+        val borderRgb: Int,
+        val primaryText: Int,
+        val secondaryText: Int,
+        val sourceText: Int,
+        val badgeText: Int,
+        val refreshTint: Int,
+        val isTransparent: Boolean = false
+    )
 
     fun triggerAsyncUpdate(context: Context, forceShuffle: Boolean = false) {
         val appContext = context.applicationContext
@@ -64,6 +83,7 @@ object QuoteWidgetUpdater {
         if (appWidgetIds.isEmpty()) return
         val app = context.applicationContext as? ShiftHealthApplication ?: return
         val prefsRepo = app.container.preferencesRepository
+        val repo = app.container.repository
         val settings = prefsRepo.getUserSettings()
         val locContext = LocaleHelper.localizedContext(context)
         val appLanguage = LocaleHelper.getCurrentLanguage(locContext)
@@ -72,7 +92,17 @@ object QuoteWidgetUpdater {
             appLanguage = appLanguage
         )
 
-        val todayIso = LocalDate.now().toString()
+        val today = LocalDate.now()
+        val todayIso = today.toString()
+        val todayShift = runCatching { repo.getResolvedShiftForDate(today) }
+            .getOrDefault(settings.rotationAnchorShift)
+        val resolvedIsDark = resolveIsDarkNonCompose(
+            context = context,
+            themeMode = settings.activeThemeMode,
+            autoDarkOnK3OrSleep = settings.autoDarkOnK3OrSleep,
+            todayShift = todayShift
+        )
+
         val (savedQuoteId, savedQuoteDate) = prefsRepo.getWidgetQuoteState()
 
         val baseQuote: DisciplineQuote = when {
@@ -99,6 +129,23 @@ object QuoteWidgetUpdater {
         } else {
             0L
         }
+
+        val totalGoodSleeps = runCatching {
+            repo.getAllSleepSessions().count { it.isConfirmed && it.isGoodSleep }
+        }.getOrDefault(0)
+        val bestHistoricalDays = runCatching {
+            (repo.getAllDisciplineStreaks().maxOfOrNull { it.durationMillis } ?: 0L) / 86_400_000L
+        }.getOrDefault(0L)
+
+        val stageLabel = resolveStaticStageLabel(
+            locContext = locContext,
+            themeStyle = settings.themeStyle,
+            cultivationTrackMode = settings.cultivationTrackMode,
+            completeDays = currentGardenDays,
+            totalGoodSleeps = totalGoodSleeps,
+            totalWorkoutsDone = settings.completedWorkoutDates.size,
+            bestHistoricalDays = bestHistoricalDays
+        )
 
         for (widgetId in appWidgetIds) {
             val options: Bundle = appWidgetManager.getAppWidgetOptions(widgetId)
@@ -137,15 +184,201 @@ object QuoteWidgetUpdater {
                 effectiveQuoteLanguage = effectiveQuoteLanguage,
                 showTranslationSetting = settings.showQuoteTranslation,
                 isCompact = isCompact,
+                themeStyle = settings.themeStyle,
+                appIsDark = resolvedIsDark,
                 style = settings.widgetSettings.style,
                 opacityPercent = settings.widgetSettings.opacityPercent,
                 showGardenDays = settings.widgetSettings.showGardenDays,
                 gardenDays = currentGardenDays,
+                stageLabel = stageLabel,
                 widthDp = minWidthDp,
                 heightDp = minHeightDp
             )
 
             appWidgetManager.updateAppWidget(widgetId, views)
+        }
+    }
+
+    private fun resolveStaticStageLabel(
+        locContext: Context,
+        themeStyle: ThemeStyle,
+        cultivationTrackMode: CultivationTrackMode,
+        completeDays: Long,
+        totalGoodSleeps: Int,
+        totalWorkoutsDone: Int,
+        bestHistoricalDays: Long
+    ): String {
+        return when (themeStyle) {
+            ThemeStyle.NATURE -> {
+                val titleRes = when {
+                    completeDays <= 2L -> R.string.plant_stage_0_title
+                    completeDays <= 6L -> R.string.plant_stage_1_title
+                    completeDays <= 13L -> R.string.plant_stage_2_title
+                    completeDays <= 29L -> R.string.plant_stage_3_title
+                    completeDays <= 59L -> R.string.plant_stage_4_title
+                    completeDays <= 89L -> R.string.plant_stage_5_title
+                    completeDays <= 179L -> R.string.plant_stage_6_title
+                    completeDays <= 364L -> R.string.plant_stage_7_title
+                    else -> R.string.plant_stage_8_title
+                }
+                locContext.getString(titleRes)
+            }
+            ThemeStyle.WARRIOR -> {
+                val titleRes = when {
+                    completeDays <= 2L -> R.string.warrior_stage_0_title
+                    completeDays <= 6L -> R.string.warrior_stage_1_title
+                    completeDays <= 13L -> R.string.warrior_stage_2_title
+                    completeDays <= 29L -> R.string.warrior_stage_3_title
+                    completeDays <= 59L -> R.string.warrior_stage_4_title
+                    completeDays <= 89L -> R.string.warrior_stage_5_title
+                    completeDays <= 179L -> R.string.warrior_stage_6_title
+                    completeDays <= 364L -> R.string.warrior_stage_7_title
+                    else -> R.string.warrior_stage_8_title
+                }
+                locContext.getString(titleRes)
+            }
+            ThemeStyle.CULTIVATION -> {
+                if (cultivationTrackMode == CultivationTrackMode.IMMORTAL_DAO) {
+                    val pts = CultivationRealms.computeHealthCultivationPoints(
+                        currentCompleteDays = completeDays,
+                        totalGoodSleeps = totalGoodSleeps,
+                        totalWorkoutsDone = totalWorkoutsDone,
+                        bestHistoricalCompleteDays = bestHistoricalDays
+                    )
+                    val realm = CultivationRealms.immortalRealmForPoints(pts)
+                    val base = locContext.getString(realm.nameRes)
+                    if (realm.qiStarLevel != null) {
+                        locContext.getString(R.string.rtoc_qi_star_format, base, realm.qiStarLevel)
+                    } else {
+                        base
+                    }
+                } else {
+                    val realm = CultivationRealms.martialRealmForDays(completeDays)
+                    locContext.getString(realm.nameRes)
+                }
+            }
+        }
+    }
+
+    private fun resolveWidgetPalette(
+        style: WidgetBackgroundStyle,
+        themeStyle: ThemeStyle,
+        appIsDark: Boolean,
+        opacityPercent: Int
+    ): WidgetPalette {
+        val highOpacity = opacityPercent >= 30
+        return when (style) {
+            WidgetBackgroundStyle.TRANSPARENT -> WidgetPalette(
+                fillRgb = Color.TRANSPARENT,
+                borderRgb = Color.TRANSPARENT,
+                primaryText = Color.WHITE,
+                secondaryText = Color.parseColor("#EBEBEB"),
+                sourceText = Color.parseColor("#F2F2F2"),
+                badgeText = Color.parseColor("#8EE3AA"),
+                refreshTint = Color.parseColor("#F2F2F2"),
+                isTransparent = true
+            )
+            WidgetBackgroundStyle.AUTO_THEME -> when (themeStyle) {
+                ThemeStyle.NATURE -> if (appIsDark) {
+                    WidgetPalette(
+                        fillRgb = Color.parseColor("#16261F"),
+                        borderRgb = Color.parseColor("#294437"),
+                        primaryText = Color.parseColor("#E6EFE9"),
+                        secondaryText = Color.parseColor("#95AEA0"),
+                        sourceText = Color.parseColor("#E5C16C"),
+                        badgeText = Color.parseColor("#6CC497"),
+                        refreshTint = Color.parseColor("#E6EFE9")
+                    )
+                } else {
+                    WidgetPalette(
+                        fillRgb = Color.parseColor("#FFFFFF"),
+                        borderRgb = Color.parseColor("#D4E7DA"),
+                        primaryText = if (highOpacity) Color.parseColor("#1C2B22") else Color.WHITE,
+                        secondaryText = if (highOpacity) Color.parseColor("#556B5E") else Color.parseColor("#EBEBEB"),
+                        sourceText = if (highOpacity) Color.parseColor("#2E7D56") else Color.parseColor("#D8F1E2"),
+                        badgeText = if (highOpacity) Color.parseColor("#2E7D56") else Color.parseColor("#6CC497"),
+                        refreshTint = if (highOpacity) Color.parseColor("#2E7D56") else Color.WHITE
+                    )
+                }
+                ThemeStyle.WARRIOR -> if (appIsDark) {
+                    WidgetPalette(
+                        fillRgb = Color.parseColor("#1D1214"),
+                        borderRgb = Color.parseColor("#44262A"),
+                        primaryText = Color.parseColor("#F5ECEA"),
+                        secondaryText = Color.parseColor("#BBA3A1"),
+                        sourceText = Color.parseColor("#E5A94C"),
+                        badgeText = Color.parseColor("#E53935"),
+                        refreshTint = Color.parseColor("#F5ECEA")
+                    )
+                } else {
+                    WidgetPalette(
+                        fillRgb = Color.parseColor("#FFFFFF"),
+                        borderRgb = Color.parseColor("#E6CECA"),
+                        primaryText = if (highOpacity) Color.parseColor("#241414") else Color.WHITE,
+                        secondaryText = if (highOpacity) Color.parseColor("#6E5252") else Color.parseColor("#EBEBEB"),
+                        sourceText = if (highOpacity) Color.parseColor("#A66E24") else Color.parseColor("#FCE8C8"),
+                        badgeText = if (highOpacity) Color.parseColor("#B71C1C") else Color.parseColor("#E5A94C"),
+                        refreshTint = if (highOpacity) Color.parseColor("#B71C1C") else Color.WHITE
+                    )
+                }
+                ThemeStyle.CULTIVATION -> if (appIsDark) {
+                    WidgetPalette(
+                        fillRgb = Color.parseColor("#161E2C"),
+                        borderRgb = Color.parseColor("#2A3852"),
+                        primaryText = Color.parseColor("#E5E7EB"),
+                        secondaryText = Color.parseColor("#93A1B8"),
+                        sourceText = Color.parseColor("#D4AE6A"),
+                        badgeText = Color.parseColor("#6897D4"),
+                        refreshTint = Color.parseColor("#E5E7EB")
+                    )
+                } else {
+                    WidgetPalette(
+                        fillRgb = Color.parseColor("#FFFFFF"),
+                        borderRgb = Color.parseColor("#D2E1DC"),
+                        primaryText = if (highOpacity) Color.parseColor("#1A2624") else Color.WHITE,
+                        secondaryText = if (highOpacity) Color.parseColor("#586B68") else Color.parseColor("#EBEBEB"),
+                        sourceText = if (highOpacity) Color.parseColor("#C98E2B") else Color.parseColor("#FBF0D9"),
+                        badgeText = if (highOpacity) Color.parseColor("#1F7A6E") else Color.parseColor("#6897D4"),
+                        refreshTint = if (highOpacity) Color.parseColor("#1F7A6E") else Color.WHITE
+                    )
+                }
+            }
+            WidgetBackgroundStyle.LIGHT_GARDEN -> WidgetPalette(
+                fillRgb = Color.parseColor("#F4F9F5"),
+                borderRgb = Color.parseColor("#D4E7DA"),
+                primaryText = if (highOpacity) Color.parseColor("#1C2B22") else Color.WHITE,
+                secondaryText = if (highOpacity) Color.parseColor("#556B5E") else Color.parseColor("#EBEBEB"),
+                sourceText = if (highOpacity) Color.parseColor("#2E7D56") else Color.parseColor("#D8F1E2"),
+                badgeText = if (highOpacity) Color.parseColor("#2E7D56") else Color.parseColor("#6CC497"),
+                refreshTint = if (highOpacity) Color.parseColor("#2E7D56") else Color.WHITE
+            )
+            WidgetBackgroundStyle.WARRIOR_RED -> WidgetPalette(
+                fillRgb = Color.parseColor("#1D1214"),
+                borderRgb = Color.parseColor("#44262A"),
+                primaryText = Color.parseColor("#F5ECEA"),
+                secondaryText = Color.parseColor("#BBA3A1"),
+                sourceText = Color.parseColor("#E5A94C"),
+                badgeText = Color.parseColor("#E53935"),
+                refreshTint = Color.parseColor("#F5ECEA")
+            )
+            WidgetBackgroundStyle.CULTIVATION_STAR -> WidgetPalette(
+                fillRgb = Color.parseColor("#161E2C"),
+                borderRgb = Color.parseColor("#2A3852"),
+                primaryText = Color.parseColor("#E5E7EB"),
+                secondaryText = Color.parseColor("#93A1B8"),
+                sourceText = Color.parseColor("#D4AE6A"),
+                badgeText = Color.parseColor("#6897D4"),
+                refreshTint = Color.parseColor("#E5E7EB")
+            )
+            WidgetBackgroundStyle.DARK_GLASS -> WidgetPalette(
+                fillRgb = Color.parseColor("#16261F"),
+                borderRgb = Color.parseColor("#294437"),
+                primaryText = Color.parseColor("#E6EFE9"),
+                secondaryText = Color.parseColor("#95AEA0"),
+                sourceText = Color.parseColor("#E5C16C"),
+                badgeText = Color.parseColor("#6CC497"),
+                refreshTint = Color.parseColor("#E6EFE9")
+            )
         }
     }
 
@@ -158,65 +391,67 @@ object QuoteWidgetUpdater {
         effectiveQuoteLanguage: AppLanguage,
         showTranslationSetting: Boolean,
         isCompact: Boolean,
+        themeStyle: ThemeStyle,
+        appIsDark: Boolean,
         style: WidgetBackgroundStyle,
         opacityPercent: Int,
         showGardenDays: Boolean,
         gardenDays: Long,
+        stageLabel: String,
         widthDp: Int,
         heightDp: Int
     ): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_quote)
 
-        // Render rounded-corner glass/light/transparent background bitmap
+        val palette = resolveWidgetPalette(
+            style = style,
+            themeStyle = themeStyle,
+            appIsDark = appIsDark,
+            opacityPercent = opacityPercent
+        )
+
         val bgBitmap = renderBackgroundBitmap(
             context = context,
-            style = style,
+            palette = palette,
             opacityPercent = opacityPercent,
             widthDp = widthDp,
             heightDp = heightDp
         )
         views.setImageViewBitmap(R.id.widget_bg_image, bgBitmap)
 
-        // Text colors tuned for high readability across styles
-        val isLightReadable = style == WidgetBackgroundStyle.LIGHT_GARDEN && opacityPercent >= 30
-        val isWarriorRed = style == WidgetBackgroundStyle.WARRIOR_RED
-        val primaryTextColor = when {
-            isLightReadable -> Color.parseColor("#1E2D24")
-            isWarriorRed -> Color.parseColor("#F5ECEA")
-            style == WidgetBackgroundStyle.TRANSPARENT -> Color.WHITE
-            else -> Color.parseColor("#F5F2EB")
+        // 100% static subject/realm artwork synced to active Tri-Skin (zero animation)
+        val visualSkin = when (style) {
+            WidgetBackgroundStyle.WARRIOR_RED -> ThemeStyle.WARRIOR
+            WidgetBackgroundStyle.CULTIVATION_STAR -> ThemeStyle.CULTIVATION
+            else -> themeStyle
         }
-        val secondaryTextColor = when {
-            isLightReadable -> Color.parseColor("#475E50")
-            isWarriorRed -> Color.parseColor("#D8C2BF")
-            style == WidgetBackgroundStyle.TRANSPARENT -> Color.parseColor("#EBEBEB")
-            else -> Color.parseColor("#D6DDD4")
+        val artIsDark = when (style) {
+            WidgetBackgroundStyle.LIGHT_GARDEN -> false
+            WidgetBackgroundStyle.DARK_GLASS,
+            WidgetBackgroundStyle.WARRIOR_RED,
+            WidgetBackgroundStyle.CULTIVATION_STAR -> true
+            else -> appIsDark
         }
-        val sourceTextColor = when {
-            isLightReadable -> Color.parseColor("#2F7D4C")
-            isWarriorRed -> Color.parseColor("#E5A94C")
-            style == WidgetBackgroundStyle.TRANSPARENT -> Color.parseColor("#F2F2F2")
-            else -> Color.parseColor("#E6DEC8")
-        }
-        val badgeTextColor = when {
-            isLightReadable -> Color.parseColor("#2F7D4C")
-            isWarriorRed -> Color.parseColor("#FF8A65")
-            else -> Color.parseColor("#8EE3AA")
-        }
-        val refreshTint = when {
-            isLightReadable -> Color.parseColor("#355943")
-            isWarriorRed -> Color.parseColor("#F5ECEA")
-            else -> Color.parseColor("#E8E4DA")
+        if (heightDp >= HIDE_ART_HEIGHT_THRESHOLD_DP) {
+            views.setViewVisibility(R.id.widget_skin_art, View.VISIBLE)
+            val artBitmap = renderStaticSkinArtBitmap(
+                context = context,
+                skin = visualSkin,
+                isDark = artIsDark
+            )
+            views.setImageViewBitmap(R.id.widget_skin_art, artBitmap)
+        } else {
+            views.setViewVisibility(R.id.widget_skin_art, View.GONE)
         }
 
         val primaryQuoteText = "\u201C${quote.text(effectiveQuoteLanguage)}\u201D"
         val sourceText = "\u2014 ${quote.source(effectiveQuoteLanguage)}"
 
         views.setTextViewText(R.id.widget_quote_text, primaryQuoteText)
-        views.setTextColor(R.id.widget_quote_text, primaryTextColor)
+        views.setTextColor(R.id.widget_quote_text, palette.primaryText)
 
         views.setTextViewText(R.id.widget_quote_source, sourceText)
-        views.setTextColor(R.id.widget_quote_source, sourceTextColor)
+        views.setTextColor(R.id.widget_quote_source, palette.sourceText)
 
         val shouldShowTranslation = !isCompact &&
             showTranslationSetting &&
@@ -224,24 +459,23 @@ object QuoteWidgetUpdater {
         if (shouldShowTranslation) {
             views.setViewVisibility(R.id.widget_quote_translation, View.VISIBLE)
             views.setTextViewText(R.id.widget_quote_translation, quote.text(appLanguage))
-            views.setTextColor(R.id.widget_quote_translation, secondaryTextColor)
+            views.setTextColor(R.id.widget_quote_translation, palette.secondaryText)
         } else {
             views.setViewVisibility(R.id.widget_quote_translation, View.GONE)
         }
 
         if (showGardenDays) {
             views.setViewVisibility(R.id.widget_garden_days, View.VISIBLE)
-            val badgeIcon = if (isWarriorRed) "\u2694\uFE0F" else "\uD83C\uDF31"
-            val badgeText = "$badgeIcon ${locContext.getString(R.string.widget_garden_days_badge, gardenDays.toInt())}"
+            val daysText = locContext.getString(R.string.widget_garden_days_badge, gardenDays.toInt())
+            val badgeText = "$daysText \u2022 $stageLabel"
             views.setTextViewText(R.id.widget_garden_days, badgeText)
-            views.setTextColor(R.id.widget_garden_days, badgeTextColor)
+            views.setTextColor(R.id.widget_garden_days, palette.badgeText)
         } else {
             views.setViewVisibility(R.id.widget_garden_days, View.GONE)
         }
 
-        views.setInt(R.id.widget_btn_refresh, "setColorFilter", refreshTint)
+        views.setInt(R.id.widget_btn_refresh, "setColorFilter", palette.refreshTint)
 
-        // Tap quote body -> open ShiftHealth with full quote detail dialog
         val openAppIntent = Intent(context, MainActivity::class.java).apply {
             action = "com.shifthealth.app.ACTION_OPEN_QUOTE_$widgetId"
             putExtra(EXTRA_OPEN_QUOTE_ID, quote.id)
@@ -255,7 +489,6 @@ object QuoteWidgetUpdater {
         )
         views.setOnClickPendingIntent(R.id.widget_content_container, openPendingIntent)
 
-        // Tap refresh button -> shuffle immediately to another random quote
         val refreshIntent = Intent(context, QuoteWidgetProvider::class.java).apply {
             action = ACTION_REFRESH_QUOTE
             putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
@@ -273,55 +506,217 @@ object QuoteWidgetUpdater {
 
     private fun renderBackgroundBitmap(
         context: Context,
-        style: WidgetBackgroundStyle,
+        palette: WidgetPalette,
         opacityPercent: Int,
         widthDp: Int,
         heightDp: Int
     ): Bitmap {
         val density = context.resources.displayMetrics.density.coerceIn(1.5f, 3.0f)
-        // Keep bitmap memory lightweight while preserving exact aspect ratio & crisp 20dp corner radius
         val scale = if (widthDp * density > 720f) 720f / (widthDp * density) else 1f
         val pxW = (widthDp * density * scale).toInt().coerceIn(160, 720)
         val pxH = (heightDp * density * scale).toInt().coerceIn(64, 480)
         val cornerPx = 20f * density * scale
-        val strokePx = 1f * density * scale
+        val strokePx = 1.2f * density * scale
 
         val bitmap = Bitmap.createBitmap(pxW, pxH, Bitmap.Config.ARGB_8888)
-        if (style == WidgetBackgroundStyle.TRANSPARENT) {
+        if (palette.isTransparent) {
             return bitmap
         }
 
         val canvas = Canvas(bitmap)
         val rect = RectF(strokePx, strokePx, pxW - strokePx, pxH - strokePx)
-        val clampedPercent = opacityPercent.coerceIn(0, 80)
+        val clampedPercent = opacityPercent.coerceIn(0, 100)
         val fillAlpha = (clampedPercent * 255) / 100
 
         if (fillAlpha > 0) {
             val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                this.style = Paint.Style.FILL
-                color = when (style) {
-                    WidgetBackgroundStyle.DARK_GLASS -> Color.argb(fillAlpha, 18, 26, 22)
-                    WidgetBackgroundStyle.LIGHT_GARDEN -> Color.argb(fillAlpha, 244, 250, 245)
-                    WidgetBackgroundStyle.WARRIOR_RED -> Color.argb(fillAlpha, 29, 12, 14)
-                    WidgetBackgroundStyle.TRANSPARENT -> Color.TRANSPARENT
-                }
+                style = Paint.Style.FILL
+                color = Color.argb(
+                    fillAlpha,
+                    Color.red(palette.fillRgb),
+                    Color.green(palette.fillRgb),
+                    Color.blue(palette.fillRgb)
+                )
             }
             canvas.drawRoundRect(rect, cornerPx, cornerPx, fillPaint)
         }
 
-        // Subtle glass border
-        val borderAlpha = ((clampedPercent * 1.1f).toInt().coerceIn(16, 88))
+        val borderAlpha = ((clampedPercent * 1.4f).toInt().coerceIn(40, 210))
         val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            this.style = Paint.Style.STROKE
+            style = Paint.Style.STROKE
             strokeWidth = strokePx
-            color = when (style) {
-                WidgetBackgroundStyle.DARK_GLASS -> Color.argb(borderAlpha, 245, 242, 235)
-                WidgetBackgroundStyle.LIGHT_GARDEN -> Color.argb(borderAlpha + 25, 67, 160, 98)
-                WidgetBackgroundStyle.WARRIOR_RED -> Color.argb((borderAlpha + 35).coerceAtMost(140), 229, 57, 53)
-                WidgetBackgroundStyle.TRANSPARENT -> Color.TRANSPARENT
-            }
+            color = Color.argb(
+                borderAlpha,
+                Color.red(palette.borderRgb),
+                Color.green(palette.borderRgb),
+                Color.blue(palette.borderRgb)
+            )
         }
         canvas.drawRoundRect(rect, cornerPx, cornerPx, borderPaint)
+
+        return bitmap
+    }
+
+    /**
+     * Renders a crisp 100% static miniature emblem/scene Bitmap (120x120px) representing the active
+     * skin (NATURE / WARRIOR / CULTIVATION) in Light or Dark palette. Zero animation, ultra-low memory.
+     */
+    private fun renderStaticSkinArtBitmap(
+        context: Context,
+        skin: ThemeStyle,
+        isDark: Boolean
+    ): Bitmap {
+        val sizePx = (48f * context.resources.displayMetrics.density).toInt().coerceIn(96, 144)
+        val bitmap = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        val w = sizePx.toFloat()
+        val h = sizePx.toFloat()
+        val corner = w * 0.24f
+        val rect = RectF(1f, 1f, w - 1f, h - 1f)
+
+        val clipPath = Path().apply {
+            addRoundRect(rect, corner, corner, Path.Direction.CW)
+        }
+        canvas.save()
+        canvas.clipPath(clipPath)
+
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        when (skin) {
+            ThemeStyle.NATURE -> {
+                val skyTop = if (isDark) Color.parseColor("#0E1B16") else Color.parseColor("#E4F6EC")
+                val skyBot = if (isDark) Color.parseColor("#192F26") else Color.parseColor("#FFF8E7")
+                paint.shader = LinearGradient(0f, 0f, 0f, h, skyTop, skyBot, Shader.TileMode.CLAMP)
+                canvas.drawRect(0f, 0f, w, h, paint)
+                paint.shader = null
+
+                // Hill
+                paint.color = if (isDark) Color.parseColor("#1D382B") else Color.parseColor("#A6DFB6")
+                canvas.drawOval(RectF(-w * 0.2f, h * 0.66f, w * 1.2f, h * 1.25f), paint)
+
+                // Sun or Moon
+                paint.color = if (isDark) Color.parseColor("#E5C16C") else Color.parseColor("#FFE082")
+                canvas.drawCircle(w * 0.76f, h * 0.24f, w * 0.11f, paint)
+
+                // Stylized tree trunk & canopy
+                paint.color = if (isDark) Color.parseColor("#7B6756") else Color.parseColor("#8C6E58")
+                paint.strokeWidth = w * 0.08f
+                paint.strokeCap = Paint.Cap.ROUND
+                canvas.drawLine(w * 0.50f, h * 0.78f, w * 0.50f, h * 0.44f, paint)
+
+                paint.color = if (isDark) Color.parseColor("#6CC497") else Color.parseColor("#2E7D56")
+                canvas.drawCircle(w * 0.50f, h * 0.40f, w * 0.22f, paint)
+                paint.color = if (isDark) Color.parseColor("#E5C16C") else Color.parseColor("#E8829E")
+                canvas.drawCircle(w * 0.42f, h * 0.36f, w * 0.055f, paint)
+                canvas.drawCircle(w * 0.58f, h * 0.43f, w * 0.05f, paint)
+            }
+            ThemeStyle.WARRIOR -> {
+                val skyTop = if (isDark) Color.parseColor("#1A0B0E") else Color.parseColor("#FCE9E2")
+                val skyBot = if (isDark) Color.parseColor("#381216") else Color.parseColor("#F4C8B8")
+                paint.shader = LinearGradient(0f, 0f, 0f, h, skyTop, skyBot, Shader.TileMode.CLAMP)
+                canvas.drawRect(0f, 0f, w, h, paint)
+                paint.shader = null
+
+                // Blood moon / Dawn sun
+                paint.color = if (isDark) Color.parseColor("#C64848") else Color.parseColor("#D84315")
+                canvas.drawCircle(w * 0.74f, h * 0.25f, w * 0.13f, paint)
+
+                // Jagged rocky ridge
+                val ridge = Path().apply {
+                    moveTo(0f, h * 0.76f)
+                    lineTo(w * 0.28f, h * 0.66f)
+                    lineTo(w * 0.58f, h * 0.72f)
+                    lineTo(w * 0.84f, h * 0.64f)
+                    lineTo(w, h * 0.74f)
+                    lineTo(w, h)
+                    lineTo(0f, h)
+                    close()
+                }
+                paint.color = if (isDark) Color.parseColor("#28181B") else Color.parseColor("#6F4D47")
+                canvas.drawPath(ridge, paint)
+
+                // Slanted East Asian Dao Sword & Crimson Banner
+                paint.color = Color.parseColor("#E5A94C")
+                paint.strokeWidth = w * 0.06f
+                paint.strokeCap = Paint.Cap.ROUND
+                canvas.drawLine(w * 0.34f, h * 0.74f, w * 0.34f, h * 0.24f, paint)
+                val flag = Path().apply {
+                    moveTo(w * 0.36f, h * 0.26f)
+                    lineTo(w * 0.66f, h * 0.32f)
+                    lineTo(w * 0.60f, h * 0.42f)
+                    lineTo(w * 0.66f, h * 0.50f)
+                    lineTo(w * 0.36f, h * 0.52f)
+                    close()
+                }
+                paint.color = if (isDark) Color.parseColor("#E53935") else Color.parseColor("#B71C1C")
+                canvas.drawPath(flag, paint)
+
+                // Diagonal steel blade
+                paint.color = Color.parseColor("#ECE6E8")
+                paint.strokeWidth = w * 0.055f
+                canvas.drawLine(w * 0.64f, h * 0.74f, w * 0.78f, h * 0.42f, paint)
+            }
+            ThemeStyle.CULTIVATION -> {
+                val skyTop = if (isDark) Color.parseColor("#0A0F1A") else Color.parseColor("#E3F0EE")
+                val skyBot = if (isDark) Color.parseColor("#1B2740") else Color.parseColor("#FAF6EC")
+                paint.shader = LinearGradient(0f, 0f, 0f, h, skyTop, skyBot, Shader.TileMode.CLAMP)
+                canvas.drawRect(0f, 0f, w, h, paint)
+                paint.shader = null
+
+                // Ethereal Tu Di peak silhouette
+                val peak = Path().apply {
+                    moveTo(0f, h * 0.80f)
+                    lineTo(w * 0.34f, h * 0.44f)
+                    lineTo(w * 0.58f, h * 0.64f)
+                    lineTo(w * 0.82f, h * 0.48f)
+                    lineTo(w, h * 0.76f)
+                    lineTo(w, h)
+                    lineTo(0f, h)
+                    close()
+                }
+                paint.color = if (isDark) Color.parseColor("#1E283A") else Color.parseColor("#9AC2BB")
+                canvas.drawPath(peak, paint)
+
+                // Moon & 4-point Constellation Star (Tinh Tú)
+                paint.color = if (isDark) Color.parseColor("#6897D4") else Color.parseColor("#1F7A6E")
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = w * 0.045f
+                canvas.drawCircle(w * 0.50f, h * 0.44f, w * 0.24f, paint)
+
+                paint.style = Paint.Style.FILL
+                paint.color = if (isDark) Color.parseColor("#D4AE6A") else Color.parseColor("#C98E2B")
+                val cx = w * 0.50f
+                val cy = h * 0.44f
+                val sr = w * 0.17f
+                val ir = sr * 0.32f
+                val star = Path().apply {
+                    moveTo(cx, cy - sr)
+                    lineTo(cx + ir, cy - ir)
+                    lineTo(cx + sr, cy)
+                    lineTo(cx + ir, cy + ir)
+                    lineTo(cx, cy + sr)
+                    lineTo(cx - ir, cy + ir)
+                    lineTo(cx - sr, cy)
+                    lineTo(cx - ir, cy - ir)
+                    close()
+                }
+                canvas.drawPath(star, paint)
+            }
+        }
+
+        canvas.restore()
+
+        // Crisp subtle frame
+        val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = 1.5f
+            color = when (skin) {
+                ThemeStyle.NATURE -> if (isDark) Color.parseColor("#6CC497") else Color.parseColor("#2E7D56")
+                ThemeStyle.WARRIOR -> if (isDark) Color.parseColor("#E5A94C") else Color.parseColor("#B71C1C")
+                ThemeStyle.CULTIVATION -> if (isDark) Color.parseColor("#6897D4") else Color.parseColor("#1F7A6E")
+            }
+            alpha = 150
+        }
+        canvas.drawRoundRect(rect, corner, corner, borderPaint)
 
         return bitmap
     }

@@ -12,6 +12,7 @@ import com.shifthealth.app.data.preferences.UserPreferencesRepository
 import com.shifthealth.app.domain.ShiftRotationCalculator
 import com.shifthealth.app.model.BedtimeAntiDisturbMode
 import com.shifthealth.app.model.BedtimeConfig
+import com.shifthealth.app.model.CultivationTrackMode
 import com.shifthealth.app.model.QuoteLanguageMode
 import com.shifthealth.app.model.ShiftType
 import com.shifthealth.app.model.ThemeMode
@@ -231,6 +232,18 @@ class ShiftHealthRepository(
 
     suspend fun updateWarriorThemeMode(themeMode: ThemeMode) {
         preferences.updateWarriorThemeMode(themeMode)
+    }
+
+    suspend fun updateCultivationThemeMode(themeMode: ThemeMode) {
+        preferences.updateCultivationThemeMode(themeMode)
+    }
+
+    suspend fun updateAutoDarkOnK3OrSleep(enabled: Boolean) {
+        preferences.updateAutoDarkOnK3OrSleep(enabled)
+    }
+
+    suspend fun updateCultivationTrackMode(mode: CultivationTrackMode) {
+        preferences.updateCultivationTrackMode(mode)
     }
 
     suspend fun updateActiveThemeMode(themeMode: ThemeMode) {

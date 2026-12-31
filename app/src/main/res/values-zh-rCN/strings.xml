@@ -510,4 +510,131 @@
     <string name="workout_type_cardio_title">有氧与耐力</string>
     <string name="workout_type_cardio_desc">居家促进气血循环，驱散疲惫感</string>
     <string name="workout_type_cardio_exercises">• 3组 开合跳（45秒）\n• 3组 登山跑\n• 3组 原地高抬腿</string>
+
+    <!-- Tri-Skin Cultivation (RTOC) & Companion Allies -->
+    <string name="nav_cultivation">道途</string>
+    <string name="discipline_cultivation_title">修仙道途</string>
+    <string name="theme_style_cultivation_title">修仙 RTOC</string>
+    <string name="theme_style_cultivation_desc">活好此生 — 青云与星河，武道与仙道双脉境界</string>
+    <string name="theme_cultivation_light">浅色（青云）</string>
+    <string name="theme_cultivation_dark">深色（星河）</string>
+    <string name="theme_cultivation_day_tag">青云须弥峰</string>
+    <string name="theme_cultivation_night_tag">星河静坐</string>
+    <string name="settings_auto_dark_k3_title">K3夜班或睡前自动切深色</string>
+    <string name="settings_auto_dark_k3_desc">在K3夜班或 22:00 – 06:00 期间自动切换深色护眼模式</string>
+    <string name="settings_widget_style_auto_theme">跟随应用主题</string>
+    <string name="settings_widget_style_cultivation_star">修仙星河</string>
+
+    <string name="rtoc_track_martial">武道 / 心道</string>
+    <string name="rtoc_track_immortal">仙道（十七境）</string>
+    <string name="rtoc_heart_demon_warning">心魔滋扰 — 稳固道心</string>
+    <string name="rtoc_qi_star_format">%1$s（%2$d星）</string>
+    <string name="rtoc_immortal_desc_format">%1$s • 修为 %2$d / %3$d</string>
+
+    <string name="rtoc_group_mortal_martial">凡武</string>
+    <string name="rtoc_group_manifest_three_heavens">显化 · 越道三天境</string>
+    <string name="rtoc_group_heart_three_steps">御前三步 · 心族</string>
+    <string name="rtoc_group_martial_apex">武极 · 超越</string>
+    <string name="rtoc_group_immortal_minor">小境</string>
+    <string name="rtoc_group_immortal_middle">中境</string>
+    <string name="rtoc_group_immortal_grand">大境</string>
+    <string name="rtoc_group_immortal_transcendent">超越</string>
+
+    <string name="rtoc_martial_0_name">三流</string>
+    <string name="rtoc_martial_0_sub">立志筑基（0–1天）</string>
+    <string name="rtoc_martial_1_name">二流</string>
+    <string name="rtoc_martial_1_sub">调息稳步（2–3天）</string>
+    <string name="rtoc_martial_2_name">一流</string>
+    <string name="rtoc_martial_2_sub">内劲初成（4–6天）</string>
+    <string name="rtoc_martial_3_name">绝顶</string>
+    <string name="rtoc_martial_3_sub">剑气（7–13天）</string>
+    <string name="rtoc_martial_4_name">三花聚顶</string>
+    <string name="rtoc_martial_4_sub">剑丝（14–20天）</string>
+    <string name="rtoc_martial_5_name">五气朝元</string>
+    <string name="rtoc_martial_5_sub">剑罡（21–29天）</string>
+    <string name="rtoc_martial_6_name">登峰造极</string>
+    <string name="rtoc_martial_6_sub">罡球（30–44天）</string>
+    <string name="rtoc_martial_7_name">越道入天</string>
+    <string name="rtoc_martial_7_sub">心意显化（45–59天）</string>
+    <string name="rtoc_martial_8_name">越道踏天</string>
+    <string name="rtoc_martial_8_sub">踏云守定（60–89天）</string>
+    <string name="rtoc_martial_9_name">越道碎天</string>
+    <string name="rtoc_martial_9_sub">破妄见真（90–134天）</string>
+    <string name="rtoc_martial_10_name">第一步</string>
+    <string name="rtoc_martial_10_sub">坐脱立忘（135–179天）</string>
+    <string name="rtoc_martial_11_name">第二步</string>
+    <string name="rtoc_martial_11_sub">虚空粉碎（180–269天）</string>
+    <string name="rtoc_martial_12_name">第三步</string>
+    <string name="rtoc_martial_12_sub">断天 · 优昙婆罗花（270–364天）</string>
+    <string name="rtoc_martial_13_name">武极</string>
+    <string name="rtoc_martial_13_sub">活好此生（365+天）</string>
+
+    <string name="rtoc_immortal_0_name">炼气</string>
+    <string name="rtoc_immortal_1_name">筑气</string>
+    <string name="rtoc_immortal_2_name">结丹</string>
+    <string name="rtoc_immortal_3_name">元婴</string>
+    <string name="rtoc_immortal_4_name">天象</string>
+    <string name="rtoc_immortal_5_name">四轴</string>
+    <string name="rtoc_immortal_6_name">合体</string>
+    <string name="rtoc_immortal_7_name">碎星</string>
+    <string name="rtoc_immortal_8_name">圣气</string>
+    <string name="rtoc_immortal_9_name">入涅</string>
+    <string name="rtoc_immortal_10_name">尸解仙</string>
+    <string name="rtoc_immortal_11_name">上仙</string>
+    <string name="rtoc_immortal_12_name">大罗仙</string>
+    <string name="rtoc_immortal_13_name">仙君 / 天王</string>
+    <string name="rtoc_immortal_14_name">至上神</string>
+    <string name="rtoc_immortal_15_name">天尊</string>
+    <string name="rtoc_immortal_16_name">真帝</string>
+
+    <string name="allies_card_title">六位同行盟友</string>
+    <string name="allies_card_subtitle">随自律天数与K3夜班达标睡眠解锁</string>
+    <string name="ally_unlock_starter">初始解锁</string>
+    <string name="ally_unlock_7d">7天</string>
+    <string name="ally_unlock_14d_k3">14天 / K3达标眠</string>
+    <string name="ally_unlock_30d">30天</string>
+    <string name="ally_unlock_60d">60天</string>
+    <string name="ally_unlock_90d">90+天</string>
+
+    <string name="ally_0_nature_name">林间小狐</string>
+    <string name="ally_0_warrior_name">先锋将</string>
+    <string name="ally_0_cultivation_name">金永勋</string>
+    <string name="ally_0_nature_note">今日的每一步都在滋养未来的浓荫。</string>
+    <string name="ally_0_warrior_note">从第一天起守住阵脚，绝不后退半步。</string>
+    <string name="ally_0_cultivation_note">莫轻视今日——每一口平稳呼吸皆是道心。</string>
+
+    <string name="ally_1_nature_name">储果松鼠</string>
+    <string name="ally_1_warrior_name">记室书吏</string>
+    <string name="ally_1_cultivation_name">青门令</string>
+    <string name="ally_1_nature_note">每周稳步积累好睡眠与居家锻炼。</string>
+    <string name="ally_1_warrior_note">记录清晰有序，方能久守军心不乱。</string>
+    <string name="ally_1_cultivation_note">七日成韵，心静则剑气自生。</string>
+
+    <string name="ally_2_nature_name">夜读猫头鹰</string>
+    <string name="ally_2_warrior_name">值更校尉</string>
+    <string name="ally_2_cultivation_name">北向花</string>
+    <string name="ally_2_nature_note">K3夜班后断网深睡，让花园重焕生机。</string>
+    <string name="ally_2_warrior_note">夜更已稳，下K3班记得补足元气。</string>
+    <string name="ally_2_cultivation_note">静夜绽放——守护好K3后的每一段深眠。</string>
+
+    <string name="ally_3_nature_name">林间歌雀</string>
+    <string name="ally_3_warrior_name">耳目探马</string>
+    <string name="ally_3_cultivation_name">金妍</string>
+    <string name="ally_3_nature_note">三十日青翠——在疲惫前学会倾听身体。</string>
+    <string name="ally_3_warrior_note">提前察觉疲惫与诱惑，方能从容化解。</string>
+    <string name="ally_3_cultivation_note">清明觉察，可于微澜处稳住心境。</string>
+
+    <string name="ally_4_nature_name">笔记刺猬</string>
+    <string name="ally_4_warrior_name">军师谋士</string>
+    <string name="ally_4_cultivation_name">吴玄石</string>
+    <string name="ally_4_nature_note">六十日坚守，自律已成为自然习惯。</string>
+    <string name="ally_4_warrior_note">谋定而后动——顺应班次作息已胜半局。</string>
+    <string name="ally_4_cultivation_note">心如玄石稳固，倒班风浪难移其志。</string>
+
+    <string name="ally_5_nature_name">古树灵鹿</string>
+    <string name="ally_5_warrior_name">护国大将</string>
+    <string name="ally_5_cultivation_name">全明勋</string>
+    <string name="ally_5_nature_note">九十日成荫——以平和之心继续前行。</string>
+    <string name="ally_5_warrior_note">百日不辍之志，方铸护国大将气象。</string>
+    <string name="ally_5_cultivation_note">专注活好此生每日，清光自会圆满。</string>
 </resources>

@@ -84,21 +84,28 @@ import androidx.compose.ui.unit.sp
 import com.shifthealth.app.R
 import com.shifthealth.app.data.local.SleepSessionEntity
 import com.shifthealth.app.domain.BedtimeScheduler
+import com.shifthealth.app.domain.CultivationRealms
 import com.shifthealth.app.domain.DisciplineMilestones
 import com.shifthealth.app.domain.DisciplineQuoteRepository
+import com.shifthealth.app.model.CultivationTrackMode
 import com.shifthealth.app.model.QuoteLanguageMode
 import com.shifthealth.app.model.ShiftType
 import com.shifthealth.app.model.ThemeStyle
 import com.shifthealth.app.ui.ShiftHealthUiState
+import com.shifthealth.app.ui.components.ActiveCompanionStrip
 import com.shifthealth.app.ui.components.CalmModeDialog
+import com.shifthealth.app.ui.components.CultivationJadeSealIcon
 import com.shifthealth.app.ui.components.HealingMoonCard
+import com.shifthealth.app.ui.components.LivingCultivationCanvas
 import com.shifthealth.app.ui.components.LivingGardenCanvas
 import com.shifthealth.app.ui.components.LivingWarriorCanvas
 import com.shifthealth.app.ui.components.NatureLeafIcon
 import com.shifthealth.app.ui.components.OverviewBotanicalAccent
+import com.shifthealth.app.ui.components.OverviewCultivationAccent
 import com.shifthealth.app.ui.components.OverviewWarriorAccent
 import com.shifthealth.app.ui.components.PendingRestSessionsCard
 import com.shifthealth.app.ui.components.QuoteBotanicalWatermark
+import com.shifthealth.app.ui.components.QuoteCultivationWatermark
 import com.shifthealth.app.ui.components.QuoteDetailDialog
 import com.shifthealth.app.ui.components.QuoteLibraryDialog
 import com.shifthealth.app.ui.components.QuoteWarriorWatermark
@@ -197,9 +204,10 @@ fun OverviewScreen(
     val shieldRemHours = (shieldRemainingMillis / 3_600_000L).toInt()
     val shieldRemMinutes = ((shieldRemainingMillis % 3_600_000L) / 60_000L).toInt()
 
-    val isWarrior = settings.themeStyle == ThemeStyle.WARRIOR
+    val themeStyle = settings.themeStyle
     val bestOverallDays = (maxOf(uiState.bestHistoricalStreakMillis, elapsedMillis) / 86_400_000L).toInt()
-    val nextTarget = DisciplineMilestones.nextTarget(elapsedMillis, isWarrior)
+    val bestHistoricalCompleteDays = uiState.bestHistoricalStreakMillis / 86_400_000L
+    val nextTarget = DisciplineMilestones.nextTarget(elapsedMillis, themeStyle)
     val milestoneProgress = nextTarget.progress
 
     val effectiveQuoteLang = DisciplineQuoteRepository.resolveEffectiveLanguage(
@@ -214,35 +222,102 @@ fun OverviewScreen(
         0f
     }
 
-    val activeStage = if (isWarrior) {
-        warriorStageForDays(currentCompleteDays)
-    } else {
-        plantStageForDays(currentCompleteDays)
-    }
+    val martialRealm = CultivationRealms.martialRealmForElapsed(elapsedMillis)
+    val healthCultivationPoints = CultivationRealms.computeHealthCultivationPoints(
+        currentCompleteDays = currentCompleteDays,
+        totalGoodSleeps = uiState.sleepStreakStats.totalGoodSleeps,
+        totalWorkoutsDone = settings.completedWorkoutDates.size,
+        bestHistoricalCompleteDays = bestHistoricalCompleteDays
+    )
+    val immortalRealm = CultivationRealms.immortalRealmForPoints(healthCultivationPoints)
     val isWorkoutDoneToday = uiState.isWorkoutDoneToday ||
         (recoveryQuest.isActive && recoveryQuest.step1BodyDone)
     val isLatestSleepGood = uiState.latestSleep?.isGoodSleep == true
+    val isMindDisturbed = showAntiChaserShield || (uiState.latestSleep != null && !isLatestSleepGood)
 
-    val topGlowColors = when {
-        isWarrior && isDarkTheme -> listOf(
-            Color(0xFFE53935).copy(alpha = 0.10f),
-            Color(0xFFFF7043).copy(alpha = 0.04f),
-            Color.Transparent
-        )
-        isWarrior -> listOf(
-            Color(0xFFD84315).copy(alpha = 0.10f),
-            Color(0xFFE5A94C).copy(alpha = 0.05f),
-            Color.Transparent
-        )
-        isDarkTheme -> listOf(
-            Color(0xFF6DD8A0).copy(alpha = 0.10f),
-            Color.Transparent
-        )
-        else -> listOf(
-            Color(0xFFFFE598).copy(alpha = 0.13f),
-            Color(0xFFB5E8C3).copy(alpha = 0.08f),
-            Color.Transparent
-        )
+    val heroStageTitle: String
+    val heroStageStars: String
+    val cultVisualTier: Int
+    when (themeStyle) {
+        ThemeStyle.CULTIVATION -> {
+            if (settings.cultivationTrackMode == CultivationTrackMode.IMMORTAL_DAO) {
+                val base = stringResource(immortalRealm.nameRes)
+                val withQi = if (immortalRealm.qiStarLevel != null) {
+                    stringResource(R.string.rtoc_qi_star_format, base, immortalRealm.qiStarLevel)
+                } else {
+                    base
+                }
+                heroStageTitle = if (immortalRealm.infiniteTierNumber >= 2) {
+                    stringResource(R.string.warrior_infinite_tier_format, withQi, immortalRealm.infiniteTierNumber)
+                } else {
+                    withQi
+                }
+                heroStageStars = formatGoldenStarsSuffix(immortalRealm.extraStarCount)
+                cultVisualTier = immortalRealm.visualTier
+            } else {
+                val base = stringResource(martialRealm.nameRes)
+                heroStageTitle = if (martialRealm.infiniteTierNumber >= 2) {
+                    stringResource(R.string.warrior_infinite_tier_format, base, martialRealm.infiniteTierNumber)
+                } else {
+                    base
+                }
+                heroStageStars = formatGoldenStarsSuffix(martialRealm.extraStarCount)
+                cultVisualTier = martialRealm.visualTier
+            }
+        }
+        ThemeStyle.WARRIOR -> {
+            val stage = warriorStageForDays(currentCompleteDays)
+            heroStageTitle = formatStageDisplayTitle(stage, ThemeStyle.WARRIOR)
+            heroStageStars = formatGoldenStarsSuffix(stage.extraStarCount)
+            cultVisualTier = stage.stageIndex
+        }
+        ThemeStyle.NATURE -> {
+            val stage = plantStageForDays(currentCompleteDays)
+            heroStageTitle = formatStageDisplayTitle(stage, ThemeStyle.NATURE)
+            heroStageStars = formatGoldenStarsSuffix(stage.extraStarCount)
+            cultVisualTier = stage.stageIndex
+        }
+    }
+
+    val topGlowColors = when (themeStyle) {
+        ThemeStyle.WARRIOR -> if (isDarkTheme) {
+            listOf(
+                Color(0xFFC64848).copy(alpha = 0.11f),
+                Color(0xFFFF7043).copy(alpha = 0.04f),
+                Color.Transparent
+            )
+        } else {
+            listOf(
+                Color(0xFFD84315).copy(alpha = 0.10f),
+                Color(0xFFE5A94C).copy(alpha = 0.05f),
+                Color.Transparent
+            )
+        }
+        ThemeStyle.CULTIVATION -> if (isDarkTheme) {
+            listOf(
+                Color(0xFF6897D4).copy(alpha = 0.12f),
+                Color(0xFF9683C9).copy(alpha = 0.05f),
+                Color.Transparent
+            )
+        } else {
+            listOf(
+                Color(0xFF1F7A6E).copy(alpha = 0.11f),
+                Color(0xFFC98E2B).copy(alpha = 0.04f),
+                Color.Transparent
+            )
+        }
+        ThemeStyle.NATURE -> if (isDarkTheme) {
+            listOf(
+                Color(0xFF6CC497).copy(alpha = 0.11f),
+                Color.Transparent
+            )
+        } else {
+            listOf(
+                Color(0xFFE4F6EC).copy(alpha = 0.45f),
+                Color(0xFF2E7D56).copy(alpha = 0.08f),
+                Color.Transparent
+            )
+        }
     }
 
     Box(modifier = modifier.fillMaxSize()) {
@@ -273,10 +348,10 @@ fun OverviewScreen(
                     horizontalArrangement = Arrangement.spacedBy(5.dp),
                     modifier = Modifier.weight(1f)
                 ) {
-                    if (isWarrior) {
-                        OverviewWarriorAccent(modifier = Modifier.size(26.dp))
-                    } else {
-                        OverviewBotanicalAccent(modifier = Modifier.size(26.dp))
+                    when (themeStyle) {
+                        ThemeStyle.WARRIOR -> OverviewWarriorAccent(modifier = Modifier.size(26.dp))
+                        ThemeStyle.CULTIVATION -> OverviewCultivationAccent(modifier = Modifier.size(26.dp))
+                        ThemeStyle.NATURE -> OverviewBotanicalAccent(modifier = Modifier.size(26.dp))
                     }
                     Column {
                         Text(
@@ -343,8 +418,8 @@ fun OverviewScreen(
                             onClick = onOpenSettingsPermissions,
                             modifier = Modifier.size(32.dp),
                             colors = IconButtonDefaults.filledTonalIconButtonColors(
-                                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                                contentColor = MaterialTheme.colorScheme.tertiary
+                                containerColor = gardenColors.warning.copy(alpha = 0.16f),
+                                contentColor = gardenColors.warning
                             )
                         ) {
                             Icon(
@@ -355,7 +430,7 @@ fun OverviewScreen(
                         }
                     }
 
-                    // 1-Tap Theme Style Switch (Nature <-> Warrior, preserving each theme's Light/Dark mode)
+                    // 1-Tap Tri-Skin Switch (NATURE -> WARRIOR -> CULTIVATION, preserving each skin's Light/Dark mode)
                     FilledTonalIconButton(
                         onClick = onQuickToggleThemeStyle,
                         modifier = Modifier.size(32.dp),
@@ -364,13 +439,16 @@ fun OverviewScreen(
                             contentColor = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                     ) {
-                        if (isWarrior) {
-                            NatureLeafIcon(
+                        when (themeStyle) {
+                            ThemeStyle.NATURE -> NatureLeafIcon(
                                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                 modifier = Modifier.size(17.dp)
                             )
-                        } else {
-                            WarriorShieldSwordIcon(
+                            ThemeStyle.WARRIOR -> WarriorShieldSwordIcon(
+                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.size(17.dp)
+                            )
+                            ThemeStyle.CULTIVATION -> CultivationJadeSealIcon(
                                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                 modifier = Modifier.size(17.dp)
                             )
@@ -408,15 +486,20 @@ fun OverviewScreen(
                     .clickable { showQuoteDetail = true }
             ) {
                 Box(modifier = Modifier.fillMaxWidth()) {
-                    if (isWarrior) {
-                        QuoteWarriorWatermark(
+                    when (themeStyle) {
+                        ThemeStyle.WARRIOR -> QuoteWarriorWatermark(
                             color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier
                                 .align(Alignment.BottomEnd)
                                 .size(92.dp)
                         )
-                    } else {
-                        QuoteBotanicalWatermark(
+                        ThemeStyle.CULTIVATION -> QuoteCultivationWatermark(
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier
+                                .align(Alignment.BottomEnd)
+                                .size(92.dp)
+                        )
+                        ThemeStyle.NATURE -> QuoteBotanicalWatermark(
                             color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier
                                 .align(Alignment.BottomEnd)
@@ -532,10 +615,10 @@ fun OverviewScreen(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.fillMaxWidth()) {
-                    // Slim 24h Anti-Chaser Shield Strip when active
-                    if (showAntiChaserShield) {
+                    // Slim 24h Anti-Chaser Shield / RTOC Heart-Demon Warning Strip when active
+                    if (showAntiChaserShield || (themeStyle == ThemeStyle.CULTIVATION && isMindDisturbed)) {
                         Surface(
-                            color = MaterialTheme.colorScheme.tertiaryContainer,
+                            color = gardenColors.warning.copy(alpha = 0.14f),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clickable { showCalmMode = true }
@@ -553,20 +636,24 @@ fun OverviewScreen(
                                     modifier = Modifier.weight(1f)
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Rounded.Shield,
+                                        imageVector = if (themeStyle == ThemeStyle.CULTIVATION) Icons.Rounded.WarningAmber else Icons.Rounded.Shield,
                                         contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.tertiary,
+                                        tint = gardenColors.warning,
                                         modifier = Modifier.size(15.dp)
                                     )
                                     Text(
-                                        text = stringResource(
-                                            R.string.home_hero_shield_strip,
-                                            shieldRemHours,
-                                            shieldRemMinutes
-                                        ),
+                                        text = if (themeStyle == ThemeStyle.CULTIVATION) {
+                                            stringResource(R.string.rtoc_heart_demon_warning)
+                                        } else {
+                                            stringResource(
+                                                R.string.home_hero_shield_strip,
+                                                shieldRemHours,
+                                                shieldRemMinutes
+                                            )
+                                        },
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.SemiBold,
-                                        color = MaterialTheme.colorScheme.onTertiaryContainer,
+                                        color = gardenColors.warning,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
@@ -575,7 +662,7 @@ fun OverviewScreen(
                                     text = stringResource(R.string.discipline_calm_mode),
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.tertiary
+                                    color = gardenColors.warning
                                 )
                             }
                         }
@@ -588,7 +675,7 @@ fun OverviewScreen(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        // Left Column (~42%): Mini Garden / Battlefield Canvas + Stage Pill
+                        // Left Column (~42%): Mini Tri-Skin Canvas + Stage/Realm Pill
                         Column(
                             modifier = Modifier
                                 .weight(0.42f)
@@ -598,12 +685,12 @@ fun OverviewScreen(
                             verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             Crossfade(
-                                targetState = settings.themeStyle,
+                                targetState = themeStyle,
                                 animationSpec = tween(durationMillis = 360),
                                 label = "home_hero_scene_crossfade"
                             ) { style ->
-                                if (style == ThemeStyle.WARRIOR) {
-                                    LivingWarriorCanvas(
+                                when (style) {
+                                    ThemeStyle.WARRIOR -> LivingWarriorCanvas(
                                         completeDays = currentCompleteDays,
                                         weeklyWorkoutsDone = uiState.weeklyWorkoutsDone,
                                         weeklyWorkoutGoal = settings.workoutWeeklyGoal,
@@ -617,8 +704,22 @@ fun OverviewScreen(
                                             .height(148.dp)
                                             .clip(RoundedCornerShape(14.dp))
                                     )
-                                } else {
-                                    LivingGardenCanvas(
+                                    ThemeStyle.CULTIVATION -> LivingCultivationCanvas(
+                                        visualTier = cultVisualTier,
+                                        weeklyWorkoutsDone = uiState.weeklyWorkoutsDone,
+                                        weeklyWorkoutGoal = settings.workoutWeeklyGoal,
+                                        goodSleepStreak = uiState.sleepStreakStats.currentStreak,
+                                        isWorkoutDoneToday = isWorkoutDoneToday,
+                                        isLatestSleepGood = isLatestSleepGood,
+                                        isMindDisturbed = isMindDisturbed,
+                                        animationsEnabled = settings.gardenAnimationsEnabled,
+                                        compact = true,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(148.dp)
+                                            .clip(RoundedCornerShape(14.dp))
+                                    )
+                                    ThemeStyle.NATURE -> LivingGardenCanvas(
                                         completeDays = currentCompleteDays,
                                         weeklyWorkoutsDone = uiState.weeklyWorkoutsDone,
                                         weeklyWorkoutGoal = settings.workoutWeeklyGoal,
@@ -638,15 +739,13 @@ fun OverviewScreen(
                                 color = gardenColors.softGreenSurface,
                                 shape = RoundedCornerShape(10.dp)
                             ) {
-                                val stageTitle = formatStageDisplayTitle(activeStage, isWarrior)
-                                val starsSuffix = formatGoldenStarsSuffix(activeStage.extraStarCount)
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(3.dp),
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                                 ) {
                                     Text(
-                                        text = stageTitle,
+                                        text = heroStageTitle,
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.SemiBold,
                                         color = MaterialTheme.colorScheme.primary,
@@ -654,9 +753,9 @@ fun OverviewScreen(
                                         overflow = TextOverflow.Ellipsis,
                                         modifier = Modifier.weight(1f, fill = false)
                                     )
-                                    if (starsSuffix.isNotEmpty()) {
+                                    if (heroStageStars.isNotEmpty()) {
                                         Text(
-                                            text = starsSuffix,
+                                            text = heroStageStars,
                                             style = MaterialTheme.typography.labelSmall,
                                             fontWeight = FontWeight.Bold,
                                             color = gardenColors.gold,
@@ -802,6 +901,17 @@ fun OverviewScreen(
             }
         }
 
+        // 3B. ACTIVE COMPANION ALLY STRIP (Static emblem + short daily nudge)
+        item {
+            ActiveCompanionStrip(
+                bestOrCurrentDays = maxOf(currentCompleteDays, bestHistoricalCompleteDays),
+                hasGoodK3Sleep = uiState.hasGoodK3Sleep,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(14.dp))
+                    .clickable { onOpenGardenTab() }
+            )
+        }
+
         // 4. COMPACT 2-COLUMN HEALTH ROW (Today's Workout | Sleep & Healing Moon)
         item {
             Row(
@@ -855,13 +965,14 @@ fun OverviewScreen(
                             }
                             if (uiState.isWorkoutDoneToday) {
                                 Surface(
-                                    color = MaterialTheme.colorScheme.primaryContainer,
+                                    color = gardenColors.success.copy(alpha = 0.16f),
                                     shape = RoundedCornerShape(6.dp)
                                 ) {
                                     Text(
                                         text = stringResource(R.string.workout_done_badge),
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = gardenColors.success,
                                         modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp)
                                     )
                                 }
@@ -962,14 +1073,29 @@ fun OverviewScreen(
                             }
                             if (latestSleep?.isGoodSleep == true) {
                                 Surface(
-                                    color = MaterialTheme.colorScheme.primaryContainer,
+                                    color = gardenColors.success.copy(alpha = 0.16f),
                                     shape = RoundedCornerShape(6.dp)
                                 ) {
                                     Text(
                                         text = stringResource(R.string.home_health_sleep_early_ok),
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = gardenColors.success,
                                         modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp)
+                                    )
+                                }
+                            } else if (latestSleep != null) {
+                                Surface(
+                                    color = gardenColors.warning.copy(alpha = 0.15f),
+                                    shape = RoundedCornerShape(6.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.WarningAmber,
+                                        contentDescription = null,
+                                        tint = gardenColors.warning,
+                                        modifier = Modifier
+                                            .padding(horizontal = 4.dp, vertical = 2.dp)
+                                            .size(13.dp)
                                     )
                                 }
                             }

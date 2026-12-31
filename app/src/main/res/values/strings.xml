@@ -510,4 +510,131 @@
     <string name="workout_type_cardio_title">Cardio &amp; Bền bỉ</string>
     <string name="workout_type_cardio_desc">Đốt năng lượng dư thừa, lưu thông khí huyết toàn thân</string>
     <string name="workout_type_cardio_exercises">• 3 hiệp Jumping Jacks (45 giây)\n• 3 hiệp Leo núi Mountain Climbers\n• 3 hiệp Chạy nâng cao gối tại chỗ</string>
+
+    <!-- Tri-Skin Cultivation (RTOC) & Companion Allies -->
+    <string name="nav_cultivation">Đạo Lộ</string>
+    <string name="discipline_cultivation_title">Đạo Lộ Tự Chủ</string>
+    <string name="theme_style_cultivation_title">Tu Tiên RTOC</string>
+    <string name="theme_style_cultivation_desc">Sống trọn kiếp này — Thanh Vân &amp; Tinh Hà, 2 mạch Võ Đạo · Tiên Đạo</string>
+    <string name="theme_cultivation_light">Sáng (Thanh Vân)</string>
+    <string name="theme_cultivation_dark">Tối (Tinh Hà)</string>
+    <string name="theme_cultivation_day_tag">Thanh Vân đỉnh mây</string>
+    <string name="theme_cultivation_night_tag">Tinh Hà tĩnh tọa</string>
+    <string name="settings_auto_dark_k3_title">Tự chuyển Tối vào ca K3 / giờ ngủ</string>
+    <string name="settings_auto_dark_k3_desc">Tự động chuyển sang giao diện Tối khi làm ca đêm K3 hoặc từ 22:00 – 06:00</string>
+    <string name="settings_widget_style_auto_theme">Theo chủ đề App</string>
+    <string name="settings_widget_style_cultivation_star">Tu Tiên Tinh Hà</string>
+
+    <string name="rtoc_track_martial">Võ Đạo / Tâm Đạo</string>
+    <string name="rtoc_track_immortal">Tiên Đạo (17 Cảnh)</string>
+    <string name="rtoc_heart_demon_warning">Tâm Ma Quấy Nhiễu — Ổn Định Đạo Tâm</string>
+    <string name="rtoc_qi_star_format">%1$s (%2$d Tinh)</string>
+    <string name="rtoc_immortal_desc_format">%1$s • Tu vi %2$d / %3$d</string>
+
+    <string name="rtoc_group_mortal_martial">Phàm Võ</string>
+    <string name="rtoc_group_manifest_three_heavens">Hiện Hóa · Việt Đạo Tam Thiên Cảnh</string>
+    <string name="rtoc_group_heart_three_steps">Ngự Tiền Tam Bộ · Tâm Tộc</string>
+    <string name="rtoc_group_martial_apex">Võ Cực · Siêu Việt</string>
+    <string name="rtoc_group_immortal_minor">Tiểu Cảnh</string>
+    <string name="rtoc_group_immortal_middle">Trung Cảnh</string>
+    <string name="rtoc_group_immortal_grand">Đại Cảnh</string>
+    <string name="rtoc_group_immortal_transcendent">Siêu Việt</string>
+
+    <string name="rtoc_martial_0_name">Tam Lưu</string>
+    <string name="rtoc_martial_0_sub">Khởi tâm rèn cốt (0–1 ngày)</string>
+    <string name="rtoc_martial_1_name">Nhị Lưu</string>
+    <string name="rtoc_martial_1_sub">Vững nhịp hô hấp (2–3 ngày)</string>
+    <string name="rtoc_martial_2_name">Nhất Lưu</string>
+    <string name="rtoc_martial_2_sub">Nội kình sơ thành (4–6 ngày)</string>
+    <string name="rtoc_martial_3_name">Tuyệt Đỉnh</string>
+    <string name="rtoc_martial_3_sub">Kiếm Khí (7–13 ngày)</string>
+    <string name="rtoc_martial_4_name">Tam Hoa Tụ Đỉnh</string>
+    <string name="rtoc_martial_4_sub">Kiếm Ti (14–20 ngày)</string>
+    <string name="rtoc_martial_5_name">Ngũ Khí Triều Nguyên</string>
+    <string name="rtoc_martial_5_sub">Kiếm Cương (21–29 ngày)</string>
+    <string name="rtoc_martial_6_name">Đăng Phong Tạo Cực</string>
+    <string name="rtoc_martial_6_sub">Cương Cầu (30–44 ngày)</string>
+    <string name="rtoc_martial_7_name">Việt Đạo Nhập Thiên</string>
+    <string name="rtoc_martial_7_sub">Khởi ý hiện hóa (45–59 ngày)</string>
+    <string name="rtoc_martial_8_name">Việt Đạo Đạp Thiên</string>
+    <string name="rtoc_martial_8_sub">Đạp mây giữ định (60–89 ngày)</string>
+    <string name="rtoc_martial_9_name">Việt Đạo Toái Thiên</string>
+    <string name="rtoc_martial_9_sub">Phá vọng hiển chân (90–134 ngày)</string>
+    <string name="rtoc_martial_10_name">Đệ Nhất Bộ</string>
+    <string name="rtoc_martial_10_sub">Tọa Thoát Lập Vong (135–179 ngày)</string>
+    <string name="rtoc_martial_11_name">Đệ Nhị Bộ</string>
+    <string name="rtoc_martial_11_sub">Hư Không Phân Toái (180–269 ngày)</string>
+    <string name="rtoc_martial_12_name">Đệ Tam Bộ</string>
+    <string name="rtoc_martial_12_sub">Đoạn Thiên · Hoa Ưu Đàm Ba La (270–364 ngày)</string>
+    <string name="rtoc_martial_13_name">Võ Cực</string>
+    <string name="rtoc_martial_13_sub">Sống trọn kiếp này (365+ ngày)</string>
+
+    <string name="rtoc_immortal_0_name">Luyện Khí</string>
+    <string name="rtoc_immortal_1_name">Trúc Khí</string>
+    <string name="rtoc_immortal_2_name">Kết Đan</string>
+    <string name="rtoc_immortal_3_name">Nguyên Anh</string>
+    <string name="rtoc_immortal_4_name">Thiên Tượng</string>
+    <string name="rtoc_immortal_5_name">Tứ Trục</string>
+    <string name="rtoc_immortal_6_name">Hợp Thể</string>
+    <string name="rtoc_immortal_7_name">Toái Tinh</string>
+    <string name="rtoc_immortal_8_name">Thánh Khí</string>
+    <string name="rtoc_immortal_9_name">Nhập Niết</string>
+    <string name="rtoc_immortal_10_name">Thi Giải Tiên</string>
+    <string name="rtoc_immortal_11_name">Thượng Tiên</string>
+    <string name="rtoc_immortal_12_name">Đại La Tiên</string>
+    <string name="rtoc_immortal_13_name">Tiên Quân / Thiên Vương</string>
+    <string name="rtoc_immortal_14_name">Tối Thượng Thần</string>
+    <string name="rtoc_immortal_15_name">Thiên Tôn</string>
+    <string name="rtoc_immortal_16_name">Chân Đế</string>
+
+    <string name="allies_card_title">6 Đồng Minh Đồng Hành</string>
+    <string name="allies_card_subtitle">Mở khóa theo cột mốc kỷ luật &amp; giấc ngủ chuẩn ca K3</string>
+    <string name="ally_unlock_starter">Mở sẵn</string>
+    <string name="ally_unlock_7d">7 ngày</string>
+    <string name="ally_unlock_14d_k3">14 ngày / Đủ giấc K3</string>
+    <string name="ally_unlock_30d">30 ngày</string>
+    <string name="ally_unlock_60d">60 ngày</string>
+    <string name="ally_unlock_90d">90+ ngày</string>
+
+    <string name="ally_0_nature_name">Cáo Rừng</string>
+    <string name="ally_0_warrior_name">Tiền Phong Tướng</string>
+    <string name="ally_0_cultivation_name">Kim Vĩnh Huân</string>
+    <string name="ally_0_nature_note">Từng bước nhỏ hôm nay sẽ nuôi lớn tán cây bình an.</string>
+    <string name="ally_0_warrior_note">Giữ chặt khí thế ngay từ ngày đầu, không lùi một bước.</string>
+    <string name="ally_0_cultivation_note">Đừng coi nhẹ hôm nay — mỗi nhịp thở đều là đạo tâm.</string>
+
+    <string name="ally_1_nature_name">Sóc Tích Hạt</string>
+    <string name="ally_1_warrior_name">Thư Lại Ký Lục</string>
+    <string name="ally_1_cultivation_name">Thanh Môn Lệnh</string>
+    <string name="ally_1_nature_note">Tích góp đều đặn từng giấc ngủ và buổi tập mỗi tuần.</string>
+    <string name="ally_1_warrior_note">Ghi chép kỷ luật rõ ràng giúp tướng sĩ giữ vững trận tuyến.</string>
+    <string name="ally_1_cultivation_note">Bảy ngày thành nếp, tâm tĩnh thì kiếm khí tự hiển.</string>
+
+    <string name="ally_2_nature_name">Cú Đêm Đọc Sách</string>
+    <string name="ally_2_warrior_name">Hiệu Úy Trực Canh</string>
+    <string name="ally_2_cultivation_name">Bắc Hướng Hoa</string>
+    <string name="ally_2_nature_note">Sau ca đêm K3, tắt mạng ngủ sâu để khu vườn hồi sinh.</string>
+    <string name="ally_2_warrior_note">Canh đêm vững vàng, tan ca K3 nhớ nghỉ đủ dưỡng lực.</string>
+    <string name="ally_2_cultivation_note">Trong đêm tĩnh lặng vẫn nở hoa — giữ giấc chuẩn sau ca K3.</string>
+
+    <string name="ally_3_nature_name">Chim Chích Chòe</string>
+    <string name="ally_3_warrior_name">Thám Báo Nhĩ Mục</string>
+    <string name="ally_3_cultivation_name">Kim Nghiên</string>
+    <string name="ally_3_nature_note">Ba mươi ngày xanh tươi — lắng nghe cơ thể trước khi mệt.</string>
+    <string name="ally_3_warrior_note">Nhận diện sớm cám dỗ và sự mệt mỏi để ứng phó trước.</string>
+    <string name="ally_3_cultivation_note">Tỉnh thức và sáng suốt sẽ hóa giải mọi dao động nhỏ.</string>
+
+    <string name="ally_4_nature_name">Nhím Ghi Chép</string>
+    <string name="ally_4_warrior_name">Quân Sư Mưu Sĩ</string>
+    <string name="ally_4_cultivation_name">Ngô Huyền Thạch</string>
+    <string name="ally_4_nature_note">Hai tháng bền bỉ: kỷ luật đã trở thành thói quen tự nhiên.</string>
+    <string name="ally_4_warrior_note">Mưu định trước khi hành — ngủ đúng khung ca là thắng nửa trận.</string>
+    <string name="ally_4_cultivation_note">Tâm vững như huyền thạch, sóng gió xoay ca khó lay chuyển.</string>
+
+    <string name="ally_5_nature_name">Hươu Cổ Thụ</string>
+    <string name="ally_5_warrior_name">Đại Tướng Hộ Quốc</string>
+    <string name="ally_5_cultivation_name">Toàn Minh Huân</string>
+    <string name="ally_5_nature_note">Chín mươi ngày tỏa bóng — giữ tâm bình thản đi tiếp đường dài.</string>
+    <string name="ally_5_warrior_note">Khí phách đại tướng được rèn từ trăm ngày kiên định không dứt.</string>
+    <string name="ally_5_cultivation_note">Sống trọn vẹn từng ngày kiếp này, hào quang tự nhiên viên mãn.</string>
 </resources>

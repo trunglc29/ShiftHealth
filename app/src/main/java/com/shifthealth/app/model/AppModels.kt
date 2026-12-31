@@ -8,7 +8,14 @@ import java.time.ZonedDateTime
 
 enum class ThemeStyle(val code: String) {
     NATURE("NATURE"),
-    WARRIOR("WARRIOR");
+    WARRIOR("WARRIOR"),
+    CULTIVATION("CULTIVATION");
+
+    fun next(): ThemeStyle = when (this) {
+        NATURE -> WARRIOR
+        WARRIOR -> CULTIVATION
+        CULTIVATION -> NATURE
+    }
 
     companion object {
         fun fromCode(code: String?): ThemeStyle {
@@ -25,6 +32,17 @@ enum class ThemeMode(val code: String) {
     companion object {
         fun fromCode(code: String?, default: ThemeMode = SYSTEM): ThemeMode {
             return entries.firstOrNull { it.code.equals(code, ignoreCase = true) } ?: default
+        }
+    }
+}
+
+enum class CultivationTrackMode(val code: String) {
+    MARTIAL_HEART("MARTIAL_HEART"),
+    IMMORTAL_DAO("IMMORTAL_DAO");
+
+    companion object {
+        fun fromCode(code: String?): CultivationTrackMode {
+            return entries.firstOrNull { it.code.equals(code, ignoreCase = true) } ?: MARTIAL_HEART
         }
     }
 }
@@ -129,21 +147,23 @@ data class CleanRateStats(
 )
 
 enum class WidgetBackgroundStyle(val code: String) {
+    AUTO_THEME("AUTO_THEME"),
     DARK_GLASS("DARK_GLASS"),
     TRANSPARENT("TRANSPARENT"),
     LIGHT_GARDEN("LIGHT_GARDEN"),
-    WARRIOR_RED("WARRIOR_RED");
+    WARRIOR_RED("WARRIOR_RED"),
+    CULTIVATION_STAR("CULTIVATION_STAR");
 
     companion object {
-        fun fromCode(code: String?): WidgetBackgroundStyle {
-            return entries.firstOrNull { it.code.equals(code, ignoreCase = true) } ?: DARK_GLASS
+        fun fromCode(code: String?, default: WidgetBackgroundStyle = AUTO_THEME): WidgetBackgroundStyle {
+            return entries.firstOrNull { it.code.equals(code, ignoreCase = true) } ?: default
         }
     }
 }
 
 data class WidgetSettings(
-    val style: WidgetBackgroundStyle = WidgetBackgroundStyle.DARK_GLASS,
-    val opacityPercent: Int = 45,
+    val style: WidgetBackgroundStyle = WidgetBackgroundStyle.AUTO_THEME,
+    val opacityPercent: Int = 65,
     val showGardenDays: Boolean = false
 )
 
@@ -177,8 +197,11 @@ data class UserSettings(
     val currentStreakStartTimeMillis: Long = -1L,
     val journeyStartDate: String = "2023-04-18",
     val themeStyle: ThemeStyle = ThemeStyle.NATURE,
-    val natureThemeMode: ThemeMode = ThemeMode.SYSTEM,
+    val natureThemeMode: ThemeMode = ThemeMode.LIGHT,
     val warriorThemeMode: ThemeMode = ThemeMode.DARK,
+    val cultivationThemeMode: ThemeMode = ThemeMode.DARK,
+    val autoDarkOnK3OrSleep: Boolean = false,
+    val cultivationTrackMode: CultivationTrackMode = CultivationTrackMode.MARTIAL_HEART,
     val bedtimeAntiDisturbMode: BedtimeAntiDisturbMode = BedtimeAntiDisturbMode.SMART_IDLE,
     val bedtimeIdleThresholdMinutes: Int = 15,
     val bedtimeRespectDnd: Boolean = true,
@@ -194,6 +217,7 @@ data class UserSettings(
         get() = when (themeStyle) {
             ThemeStyle.NATURE -> natureThemeMode
             ThemeStyle.WARRIOR -> warriorThemeMode
+            ThemeStyle.CULTIVATION -> cultivationThemeMode
         }
 
     fun bedtimeFor(shift: ShiftType): BedtimeConfig = when (shift) {

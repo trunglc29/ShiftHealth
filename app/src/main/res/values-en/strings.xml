@@ -510,4 +510,131 @@
     <string name="workout_type_cardio_title">Cardio &amp; Endurance</string>
     <string name="workout_type_cardio_desc">Boost circulation and burn off shift fatigue at home</string>
     <string name="workout_type_cardio_exercises">• 3 sets Jumping Jacks (45s)\n• 3 sets Mountain Climbers\n• 3 sets High Knees in place</string>
+
+    <!-- Tri-Skin Cultivation (RTOC) & Companion Allies -->
+    <string name="nav_cultivation">Dao Path</string>
+    <string name="discipline_cultivation_title">Cultivation Dao Path</string>
+    <string name="theme_style_cultivation_title">RTOC Cultivation</string>
+    <string name="theme_style_cultivation_desc">Live this life fully — Azure Cloud &amp; Star River, Martial &amp; Immortal realms</string>
+    <string name="theme_cultivation_light">Light (Azure Cloud)</string>
+    <string name="theme_cultivation_dark">Dark (Star River)</string>
+    <string name="theme_cultivation_day_tag">Azure Cloud Peak</string>
+    <string name="theme_cultivation_night_tag">Star River Meditation</string>
+    <string name="settings_auto_dark_k3_title">Auto Dark on K3 shift / bedtime</string>
+    <string name="settings_auto_dark_k3_desc">Automatically switch to Dark palette on K3 night shift or during 22:00 – 06:00</string>
+    <string name="settings_widget_style_auto_theme">Follow App Theme</string>
+    <string name="settings_widget_style_cultivation_star">Star River (RTOC)</string>
+
+    <string name="rtoc_track_martial">Martial / Heart Dao</string>
+    <string name="rtoc_track_immortal">Immortal Dao (17)</string>
+    <string name="rtoc_heart_demon_warning">Heart Demon Disturbance — Steady Your Dao Heart</string>
+    <string name="rtoc_qi_star_format">%1$s (%2$d Star)</string>
+    <string name="rtoc_immortal_desc_format">%1$s • Cultivation %2$d / %3$d</string>
+
+    <string name="rtoc_group_mortal_martial">Mortal Martial</string>
+    <string name="rtoc_group_manifest_three_heavens">Manifestation · Three Heavens</string>
+    <string name="rtoc_group_heart_three_steps">Three Steps Before the Throne</string>
+    <string name="rtoc_group_martial_apex">Martial Pinnacle</string>
+    <string name="rtoc_group_immortal_minor">Minor Realm</string>
+    <string name="rtoc_group_immortal_middle">Middle Realm</string>
+    <string name="rtoc_group_immortal_grand">Grand Realm</string>
+    <string name="rtoc_group_immortal_transcendent">Transcendent</string>
+
+    <string name="rtoc_martial_0_name">Third-Rate</string>
+    <string name="rtoc_martial_0_sub">Forging foundation (0–1d)</string>
+    <string name="rtoc_martial_1_name">Second-Rate</string>
+    <string name="rtoc_martial_1_sub">Steady breath &amp; stance (2–3d)</string>
+    <string name="rtoc_martial_2_name">First-Rate</string>
+    <string name="rtoc_martial_2_sub">Inner strength awakens (4–6d)</string>
+    <string name="rtoc_martial_3_name">Peak Realm</string>
+    <string name="rtoc_martial_3_sub">Sword Qi (7–13d)</string>
+    <string name="rtoc_martial_4_name">Three Flowers</string>
+    <string name="rtoc_martial_4_sub">Sword Silk (14–20d)</string>
+    <string name="rtoc_martial_5_name">Five Energies</string>
+    <string name="rtoc_martial_5_sub">Sword Gang (21–29d)</string>
+    <string name="rtoc_martial_6_name">Ultimate Pinnacle</string>
+    <string name="rtoc_martial_6_sub">Qi Sphere (30–44d)</string>
+    <string name="rtoc_martial_7_name">Entering Heaven</string>
+    <string name="rtoc_martial_7_sub">Manifesting intent (45–59d)</string>
+    <string name="rtoc_martial_8_name">Treading Heaven</string>
+    <string name="rtoc_martial_8_sub">Unshaken poise (60–89d)</string>
+    <string name="rtoc_martial_9_name">Shattering Heaven</string>
+    <string name="rtoc_martial_9_sub">Shattering illusion (90–134d)</string>
+    <string name="rtoc_martial_10_name">First Step</string>
+    <string name="rtoc_martial_10_sub">Stillness Beyond Form (135–179d)</string>
+    <string name="rtoc_martial_11_name">Second Step</string>
+    <string name="rtoc_martial_11_sub">Shattering the Void (180–269d)</string>
+    <string name="rtoc_martial_12_name">Third Step</string>
+    <string name="rtoc_martial_12_sub">Severing Heaven · Udumbara Lotus (270–364d)</string>
+    <string name="rtoc_martial_13_name">Martial Apex</string>
+    <string name="rtoc_martial_13_sub">Living this life fully (365+d)</string>
+
+    <string name="rtoc_immortal_0_name">Qi Refining</string>
+    <string name="rtoc_immortal_1_name">Qi Building</string>
+    <string name="rtoc_immortal_2_name">Core Formation</string>
+    <string name="rtoc_immortal_3_name">Nascent Soul</string>
+    <string name="rtoc_immortal_4_name">Heavenly Being</string>
+    <string name="rtoc_immortal_5_name">Four-Axis</string>
+    <string name="rtoc_immortal_6_name">Integration</string>
+    <string name="rtoc_immortal_7_name">Star Shattering</string>
+    <string name="rtoc_immortal_8_name">Sacred Vessel</string>
+    <string name="rtoc_immortal_9_name">Entering Nirvana</string>
+    <string name="rtoc_immortal_10_name">Corpse-Release Immortal</string>
+    <string name="rtoc_immortal_11_name">True Immortal</string>
+    <string name="rtoc_immortal_12_name">Daluo Immortal</string>
+    <string name="rtoc_immortal_13_name">Immortal Lord / Heavenly King</string>
+    <string name="rtoc_immortal_14_name">Supreme Deity</string>
+    <string name="rtoc_immortal_15_name">Heavenly Venerable</string>
+    <string name="rtoc_immortal_16_name">True Emperor</string>
+
+    <string name="allies_card_title">6 Companion Allies</string>
+    <string name="allies_card_subtitle">Unlocked via streak milestones &amp; healthy K3 shift sleep</string>
+    <string name="ally_unlock_starter">Starter</string>
+    <string name="ally_unlock_7d">7 days</string>
+    <string name="ally_unlock_14d_k3">14d / Good K3 Sleep</string>
+    <string name="ally_unlock_30d">30 days</string>
+    <string name="ally_unlock_60d">60 days</string>
+    <string name="ally_unlock_90d">90+ days</string>
+
+    <string name="ally_0_nature_name">Forest Fox</string>
+    <string name="ally_0_warrior_name">Vanguard Officer</string>
+    <string name="ally_0_cultivation_name">Kim Young-hoon</string>
+    <string name="ally_0_nature_note">Small gentle steps today nourish a peaceful canopy.</string>
+    <string name="ally_0_warrior_note">Hold your resolve from day one — never step back.</string>
+    <string name="ally_0_cultivation_note">Treasure today — every steady breath tempers your Dao heart.</string>
+
+    <string name="ally_1_nature_name">Acorn Squirrel</string>
+    <string name="ally_1_warrior_name">Camp Chronicler</string>
+    <string name="ally_1_cultivation_name">Azure Gate Seal</string>
+    <string name="ally_1_nature_note">Store up good sleep and home workouts each week.</string>
+    <string name="ally_1_warrior_note">Clear discipline logs keep the frontline unbroken.</string>
+    <string name="ally_1_cultivation_note">Seven days form rhythm; calm mind reveals sword qi.</string>
+
+    <string name="ally_2_nature_name">Reading Night Owl</string>
+    <string name="ally_2_warrior_name">Night Watch Captain</string>
+    <string name="ally_2_cultivation_name">Buk Hyang-hwa</string>
+    <string name="ally_2_nature_note">After K3 night shift, go offline and rest deeply.</string>
+    <string name="ally_2_warrior_note">Night watch held strong — recover fully after K3.</string>
+    <string name="ally_2_cultivation_note">Blooming softly in the quiet night — guard your K3 rest.</string>
+
+    <string name="ally_3_nature_name">Forest Songbird</string>
+    <string name="ally_3_warrior_name">Eyes &amp; Ears Scout</string>
+    <string name="ally_3_cultivation_name">Kim Yeon</string>
+    <string name="ally_3_nature_note">Thirty bright days — listen to fatigue before burnout.</string>
+    <string name="ally_3_warrior_note">Spot temptation and fatigue early to stay ahead.</string>
+    <string name="ally_3_cultivation_note">Clear awareness dissolves ripples before they grow.</string>
+
+    <string name="ally_4_nature_name">Note Hedgehog</string>
+    <string name="ally_4_warrior_name">Grand Strategist</string>
+    <string name="ally_4_cultivation_name">Oh Hyun-seok</string>
+    <string name="ally_4_nature_note">Sixty steady days: discipline is now second nature.</string>
+    <string name="ally_4_warrior_note">Plan before acting — sleeping on shift schedule wins half the war.</string>
+    <string name="ally_4_cultivation_note">Steady as dark stone — rotating shifts cannot shake your center.</string>
+
+    <string name="ally_5_nature_name">Ancient Grove Stag</string>
+    <string name="ally_5_warrior_name">Protector General</string>
+    <string name="ally_5_cultivation_name">Jeon Myeong-hoon</string>
+    <string name="ally_5_nature_note">Ninety days of shade — walk the long road calmly.</string>
+    <string name="ally_5_warrior_note">A protector\'s aura is forged in a hundred unbroken days.</string>
+    <string name="ally_5_cultivation_note">Live this single life with clarity and radiance naturally follows.</string>
 </resources>

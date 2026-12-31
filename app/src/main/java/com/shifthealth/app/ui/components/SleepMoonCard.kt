@@ -63,6 +63,7 @@ import com.shifthealth.app.domain.DisciplineQuote
 import com.shifthealth.app.domain.DisciplineQuoteRepository
 import com.shifthealth.app.model.QuoteLanguageMode
 import com.shifthealth.app.model.SleepStreakStats
+import com.shifthealth.app.model.ThemeStyle
 import com.shifthealth.app.ui.theme.LocalGardenColors
 import com.shifthealth.app.util.AppLanguage
 import com.shifthealth.app.util.TimeFormatters
@@ -115,7 +116,7 @@ fun HealingMoonCard(
 
     Card(
         colors = CardDefaults.cardColors(
-            containerColor = if (isDark && !gardenColors.isWarrior) Color(0xFF16241E) else gardenColors.softGreenSurface
+            containerColor = if (isDark && gardenColors.themeStyle == ThemeStyle.NATURE) Color(0xFF16241E) else gardenColors.softGreenSurface
         ),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.35f)),
         shape = RoundedCornerShape(20.dp),
@@ -131,7 +132,7 @@ fun HealingMoonCard(
             HealingMoonIllustration(
                 stageLevel = stage.level,
                 isDark = isDark,
-                isWarrior = gardenColors.isWarrior,
+                themeStyle = gardenColors.themeStyle,
                 glowPulse = glowPulse,
                 fireflyPhase = fireflyPhase,
                 modifier = Modifier
@@ -197,28 +198,46 @@ fun HealingMoonCard(
 private fun HealingMoonIllustration(
     stageLevel: Int,
     isDark: Boolean,
-    isWarrior: Boolean = false,
+    themeStyle: ThemeStyle = ThemeStyle.NATURE,
     glowPulse: Float,
     fireflyPhase: Float,
     modifier: Modifier = Modifier
 ) {
-    val skyTop = when {
-        isWarrior && isDark -> Color(0xFF1A0B0E)
-        isWarrior -> Color(0xFF3E181C)
-        isDark -> Color(0xFF0E1B16)
-        else -> Color(0xFF203A30)
+    val skyTop = when (themeStyle) {
+        ThemeStyle.WARRIOR -> if (isDark) Color(0xFF1A0B0E) else Color(0xFF3E181C)
+        ThemeStyle.CULTIVATION -> if (isDark) Color(0xFF0A0F1A) else Color(0xFF1D4340)
+        ThemeStyle.NATURE -> if (isDark) Color(0xFF0E1B16) else Color(0xFF203A30)
     }
-    val skyBottom = when {
-        isWarrior && isDark -> Color(0xFF361317)
-        isWarrior -> Color(0xFF5A2429)
-        isDark -> Color(0xFF1C3028)
-        else -> Color(0xFF345447)
+    val skyBottom = when (themeStyle) {
+        ThemeStyle.WARRIOR -> if (isDark) Color(0xFF361317) else Color(0xFF5A2429)
+        ThemeStyle.CULTIVATION -> if (isDark) Color(0xFF1B2740) else Color(0xFF2F5E57)
+        ThemeStyle.NATURE -> if (isDark) Color(0xFF1C3028) else Color(0xFF345447)
     }
-    val moonCore = if (isWarrior) Color(0xFFFFE5D4) else Color(0xFFFFF5D6)
-    val moonWarm = if (isWarrior) Color(0xFFE5A94C) else Color(0xFFFFE09E)
-    val haloGreen = if (isWarrior) Color(0xFFE53935) else Color(0xFF7DD39A)
-    val haloPink = if (isWarrior) Color(0xFFE5A94C) else Color(0xFFF2A7BA)
-    val fireflyColor = if (isWarrior) Color(0xFFFFB74D) else Color(0xFFD7F9A9)
+    val moonCore = when (themeStyle) {
+        ThemeStyle.WARRIOR -> Color(0xFFFFE5D4)
+        ThemeStyle.CULTIVATION -> Color(0xFFEAF3FF)
+        ThemeStyle.NATURE -> Color(0xFFFFF5D6)
+    }
+    val moonWarm = when (themeStyle) {
+        ThemeStyle.WARRIOR -> Color(0xFFE5A94C)
+        ThemeStyle.CULTIVATION -> Color(0xFFD4AE6A)
+        ThemeStyle.NATURE -> Color(0xFFFFE09E)
+    }
+    val haloGreen = when (themeStyle) {
+        ThemeStyle.WARRIOR -> Color(0xFFE53935)
+        ThemeStyle.CULTIVATION -> Color(0xFF6897D4)
+        ThemeStyle.NATURE -> Color(0xFF7DD39A)
+    }
+    val haloPink = when (themeStyle) {
+        ThemeStyle.WARRIOR -> Color(0xFFE5A94C)
+        ThemeStyle.CULTIVATION -> Color(0xFF9683C9)
+        ThemeStyle.NATURE -> Color(0xFFF2A7BA)
+    }
+    val fireflyColor = when (themeStyle) {
+        ThemeStyle.WARRIOR -> Color(0xFFFFB74D)
+        ThemeStyle.CULTIVATION -> Color(0xFF9BC2F2)
+        ThemeStyle.NATURE -> Color(0xFFD7F9A9)
+    }
 
     Canvas(modifier = modifier) {
         val w = size.width

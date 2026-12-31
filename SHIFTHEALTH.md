@@ -3,7 +3,7 @@
 > Tài liệu ngữ cảnh rút gọn cho hội thoại mới. Đọc file này trước khi sửa mã nguồn.
 
 ## 1. Tổng quan ứng dụng & Tech Stack
-- **Ứng dụng:** `ShiftHealth` (`com.shifthealth.app`, v2.0.0) — Android Native siêu tiết kiệm pin theo dõi sức khỏe người làm **3 ca xoay vòng (`k1`/`k2`/`k3`/`Nghỉ`)**: tự động xác nhận giấc ngủ qua điều kiện **tắt màn hình + tắt Wi-Fi & 4G (Offline)**, nhắc đi ngủ thông minh chống đánh thức, Luyện tập tại nhà, Tự chủ 9 mốc + trần vô hạn (2 chủ đề `NATURE` Khu vườn & `WARRIOR` Chiến binh cổ trang Phương Đông có Sáng/Tối riêng), kho 220 châm ngôn kinh điển (14 nguồn) + Widget màn hình chính, tối ưu chạy nền trên Xiaomi/Redmi (HyperOS).
+- **Ứng dụng:** `ShiftHealth` (`com.shifthealth.app`, v2.0.0) — Android Native siêu tiết kiệm pin theo dõi sức khỏe người làm **3 ca xoay vòng (`k1`/`k2`/`k3`/`Nghỉ`)**: tự động xác nhận giấc ngủ qua điều kiện **tắt màn hình + tắt Wi-Fi & 4G (Offline)**, nhắc đi ngủ thông minh chống đánh thức, Luyện tập tại nhà, Tự chủ **Tri-Skin (`NATURE` Khu vườn · `WARRIOR` Chiến binh cổ trang Phương Đông · `CULTIVATION` Tu Tiên RTOC)** có Sáng/Tối riêng + tự chuyển Tối vào ca `K3`/giờ ngủ + 6 Đồng minh đồng hành, kho 220 châm ngôn kinh điển (14 nguồn) + Widget màn hình chính tĩnh đồng bộ 3 skin, tối ưu chạy nền trên Xiaomi/Redmi (HyperOS).
 - **Tech stack:** Kotlin `2.0.21`, Jetpack Compose BOM `2024.10.01`, Material 3, Navigation Compose `2.8.3`, AppCompat `1.7.0`, Room `2.6.1` (KSP `2.0.21-1.0.28`, DB version **3**), DataStore Preferences `1.1.1`, Coroutines `1.9.0`.
 - **SDK & Build:** `minSdk = 26`, `targetSdk = 34`, `compileSdk = 34`, AGP `8.7.2`, Java 17, Gradle `8.9`.
 - **Build & Deploy:** Máy local Windows **không cài Java/Gradle/Git**. Toàn bộ biên dịch chạy trên GitHub Actions (`.github/workflows/build-apk.yml` chạy `gradle assembleDebug --stacktrace`, upload artifact `ShiftHealth-debug-apk`).
@@ -17,7 +17,7 @@
 - **Data (`data/local/`, `data/preferences/`, `data/quotes/`, `data/repository/`):**
   - `ShiftHealthDatabase.kt` — Room DB **v3** (giữ nguyên bảng `daily_steps` cũ không sử dụng để nâng cấp không crash).
   - `SleepSessionEntity.kt` / `SleepSessionDao.kt` — Lưu phiên ngủ kèm `isGoodSleep`, `isConfirmed`.
-  - `UserPreferencesRepository.kt` — DataStore lưu lịch ca, giờ nhắc, `workoutWeeklyGoal` (mặc định `4`) & `completedWorkoutDates` (`HomeWorkoutType`: `PUSH_PULL`, `LEGS_CORE`, `STRETCH_MOBILITY`, `CARDIO_BRISK`), 3 khóa theme riêng (`themeStyle`: `NATURE` mặc định | `WARRIOR`; `natureThemeMode`: mặc định `SYSTEM`; `warriorThemeMode`: mặc định `DARK`), ngôn ngữ Quotes độc lập, cấu hình Widget, Recovery Quest, `gardenAnimationsEnabled`.
+  - `UserPreferencesRepository.kt` — DataStore lưu lịch ca, giờ nhắc, `workoutWeeklyGoal` (mặc định `4`) & `completedWorkoutDates` (`HomeWorkoutType`), Tri-Skin độc lập (`themeStyle`: `NATURE` | `WARRIOR` | `CULTIVATION`; `natureThemeMode` mặc định `LIGHT`, `warriorThemeMode` mặc định `DARK`, `cultivationThemeMode` mặc định `DARK`, `autoDarkOnK3OrSleep`, `cultivationTrackMode`), ngôn ngữ Quotes, Widget (`AUTO_THEME` mặc định), Recovery Quest, `gardenAnimationsEnabled`.
   - `ScreenStateStore.kt` — SharedPreferences lưu tức thì `idleStartTime`, `wasOfflineAtSleepStart`, `wasOfflineAtWake`, `lastScreenOffTimestamp`.
   - `MedicalQuotes.kt`, `CultivationQuotes.kt`, `PhilosophyQuotes.kt`, `VirtueDestinyQuotes.kt` — 220 câu châm ngôn chuẩn 3 ngôn ngữ (14 nguồn, 3 chủ đề).
 - **Domain & Util (`domain/`, `util/`):**
