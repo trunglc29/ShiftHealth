@@ -74,6 +74,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shifthealth.app.R
+import com.shifthealth.app.data.preferences.ScreenStateStore
 import com.shifthealth.app.model.BackupRestoreSummary
 import com.shifthealth.app.model.BedtimeAntiDisturbMode
 import com.shifthealth.app.model.BedtimeConfig
@@ -105,10 +106,12 @@ import com.shifthealth.app.ui.theme.WarriorLightPrimary
 import com.shifthealth.app.ui.theme.shiftColor
 import com.shifthealth.app.util.AppLanguage
 import com.shifthealth.app.util.LocaleHelper
+import com.shifthealth.app.util.NetworkUtils
 import com.shifthealth.app.util.PermissionHelper
 import com.shifthealth.app.util.TimeFormatters
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import kotlin.math.roundToInt
 
@@ -827,6 +830,57 @@ fun SettingsScreen(
                                 selected = settings.sleepThresholdMinutes == mins,
                                 onClick = { onUpdateSleepThreshold(mins) },
                                 label = { Text(TimeFormatters.formatDuration(context, mins)) }
+                            )
+                        }
+                    }
+
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.6f))
+
+                    // Compact Sleep Monitor Diagnostics (Service alive + Offline check + Last evaluation)
+                    val diag = remember(uiState.sleepHistory.size, uiState.pendingRestSessions.size) {
+                        ScreenStateStore.getDiagnosticInfo(context)
+                    }
+                    val isOfflineNow = remember(uiState.sleepHistory.size, uiState.todayShift) {
+                        NetworkUtils.isCompletelyOffline(context)
+                    }
+                    val zone = remember { ZoneId.systemDefault() }
+                    val serviceAliveText = if (diag.serviceLastAliveMillis > 0L) {
+                        TimeFormatters.formatDateTimeDisplay(diag.serviceLastAliveMillis, zone)
+                    } else {
+                        stringResource(R.string.sleep_diag_none)
+                    }
+                    val lastEvalText = if (diag.lastEvalMillis > 0L && diag.lastEvalCode.isNotBlank()) {
+                        "${TimeFormatters.formatDateTimeDisplay(diag.lastEvalMillis, zone)} • ${diag.lastEvalCode} (${diag.lastEvalDetail})"
+                    } else {
+                        stringResource(R.string.sleep_diag_no_eval)
+                    }
+                    Surface(
+                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                        ) {
+                            Text(
+                                text = stringResource(
+                                    R.string.sleep_diag_service_line,
+                                    serviceAliveText,
+                                    stringResource(
+                                        if (isOfflineNow) R.string.sleep_diag_net_offline
+                                        else R.string.sleep_diag_net_online
+                                    )
+                                ),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Text(
+                                text = stringResource(R.string.sleep_diag_last_eval_line, lastEvalText),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }

@@ -5,14 +5,30 @@ import android.content.Context
 data class IdleSleepSnapshot(
     val idleStartTimeMillis: Long = -1L,
     val wasOfflineAtSleepStart: Boolean = false,
-    val wasOfflineAtWake: Boolean = false
+    val wasOfflineAtWake: Boolean = false,
+    val wakeSnapshotCaptured: Boolean = false,
+    val firstWakeTimeMillis: Long = 0L
+)
+
+data class SleepDiagnosticInfo(
+    val lastScreenOffMillis: Long = 0L,
+    val activeIdleStartMillis: Long = -1L,
+    val wasOfflineAtStart: Boolean = false,
+    val lastEvalMillis: Long = 0L,
+    val lastEvalCode: String = "",
+    val lastEvalDetail: String = "",
+    val serviceLastAliveMillis: Long = 0L
 )
 
 /**
  * Synchronous SharedPreferences store dedicated to ultra-lightweight screen & offline tracking
  * for automatic sleep detection and smart bedtime reminders.
- * Uses immediate apply() so screen-off/screen-on/offline snapshots survive service restarts
- * with zero sensor polling and zero WakeLock overhead.
+ *
+ * Key reliability guarantees:
+ * 1. Protects an ongoing overnight sleep anchor (elapsed >= 20 min without unlock) against
+ *    accidental overwrites from brief lockscreen wakes (e.g., alarm snooze, Raise-to-Wake, checking time).
+ * 2. Preserves exact wake timestamp & offline status on first ACTION_SCREEN_ON.
+ * 3. Allows orphan sleep recovery on app launch / service restart if the OS killed the service overnight.
  */
 object ScreenStateStore {
     private const val PREFS_NAME = "shifthealth_screen_state"
@@ -21,21 +37,62 @@ object ScreenStateStore {
     private const val KEY_OFFLINE_AT_START = "was_offline_at_sleep_start"
     private const val KEY_OFFLINE_AT_WAKE = "was_offline_at_wake"
     private const val KEY_WAKE_CAPTURED = "wake_snapshot_captured"
+    private const val KEY_FIRST_WAKE_TS = "first_wake_timestamp"
+    private const val KEY_LAST_EVAL_TS = "last_eval_timestamp"
+    private const val KEY_LAST_EVAL_CODE = "last_eval_code"
+    private const val KEY_LAST_EVAL_DETAIL = "last_eval_detail"
+    private const val KEY_SERVICE_ALIVE_TS = "service_alive_timestamp"
+
+    // If the phone was already locked for >= 20 min without unlocking, a brief screen wake
+    // (alarm snooze / checking lockscreen clock) followed by screen-off must NOT wipe the sleep start!
+    private const val PROTECT_EXISTING_IDLE_THRESHOLD_MILLIS = 20L * 60_000L
 
     fun recordScreenOff(
         context: Context,
         timestampMillis: Long = System.currentTimeMillis(),
         isCompletelyOffline: Boolean
     ) {
-        context.applicationContext
-            .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit()
-            .putLong(KEY_LAST_SCREEN_OFF_TS, timestampMillis)
-            .putLong(KEY_IDLE_START_TS, timestampMillis)
-            .putBoolean(KEY_OFFLINE_AT_START, isCompletelyOffline)
-            .putBoolean(KEY_OFFLINE_AT_WAKE, false)
-            .putBoolean(KEY_WAKE_CAPTURED, false)
-            .apply()
+        val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val existingStart = prefs.getLong(KEY_IDLE_START_TS, -1L)
+        val elapsedSinceExisting = if (existingStart > 0L) timestampMillis - existingStart else -1L
+
+        val editor = prefs.edit().putLong(KEY_LAST_SCREEN_OFF_TS, timestampMillis)
+
+        if (existingStart > 0L && elapsedSinceExisting >= PROTECT_EXISTING_IDLE_THRESHOLD_MILLIS) {
+            // Preserve the original sleep-start anchor (e.g. 22:30) across alarm snooze / brief lockscreen glance!
+            val existingOfflineStart = prefs.getBoolean(KEY_OFFLINE_AT_START, false)
+            if (!existingOfflineStart && isCompletelyOffline) {
+                editor.putBoolean(KEY_OFFLINE_AT_START, true)
+            }
+            val existingOfflineWake = prefs.getBoolean(KEY_OFFLINE_AT_WAKE, false)
+            if (isCompletelyOffline && !existingOfflineWake) {
+                editor.putBoolean(KEY_OFFLINE_AT_WAKE, true)
+            }
+        } else {
+            editor
+                .putLong(KEY_IDLE_START_TS, timestampMillis)
+                .putBoolean(KEY_OFFLINE_AT_START, isCompletelyOffline)
+                .putBoolean(KEY_OFFLINE_AT_WAKE, false)
+                .putBoolean(KEY_WAKE_CAPTURED, false)
+                .putLong(KEY_FIRST_WAKE_TS, 0L)
+        }
+        editor.apply()
+    }
+
+    /**
+     * Seeds an idle anchor only if none is currently active (e.g. when BedtimeAlarmReceiver wakes
+     * and sees the screen is already off because HyperOS killed ShiftMonitorService earlier).
+     */
+    fun seedScreenOffIfMissing(
+        context: Context,
+        timestampMillis: Long = System.currentTimeMillis(),
+        isCompletelyOffline: Boolean
+    ) {
+        val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val existingStart = prefs.getLong(KEY_IDLE_START_TS, -1L)
+        if (existingStart <= 0L) {
+            recordScreenOff(context, timestampMillis, isCompletelyOffline)
+        }
     }
 
     /**
@@ -44,22 +101,44 @@ object ScreenStateStore {
      */
     fun recordScreenOn(
         context: Context,
+        timestampMillis: Long = System.currentTimeMillis(),
         isCompletelyOffline: Boolean
     ) {
         val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val idleStart = prefs.getLong(KEY_IDLE_START_TS, -1L)
         val alreadyCaptured = prefs.getBoolean(KEY_WAKE_CAPTURED, false)
         val editor = prefs.edit().putLong(KEY_LAST_SCREEN_OFF_TS, 0L)
-        if (idleStart > 0L && !alreadyCaptured) {
-            editor
-                .putBoolean(KEY_OFFLINE_AT_WAKE, isCompletelyOffline)
-                .putBoolean(KEY_WAKE_CAPTURED, true)
+        if (idleStart > 0L) {
+            if (!alreadyCaptured) {
+                editor
+                    .putBoolean(KEY_OFFLINE_AT_WAKE, isCompletelyOffline)
+                    .putBoolean(KEY_WAKE_CAPTURED, true)
+                    .putLong(KEY_FIRST_WAKE_TS, timestampMillis)
+            } else {
+                // Keep earliest offline=true if user snoozed offline, update wake time only if still offline
+                val prevWakeOffline = prefs.getBoolean(KEY_OFFLINE_AT_WAKE, false)
+                if (!prevWakeOffline && isCompletelyOffline) {
+                    editor.putBoolean(KEY_OFFLINE_AT_WAKE, true)
+                }
+            }
         }
         editor.apply()
     }
 
+    fun peekIdleSleepSnapshot(context: Context): IdleSleepSnapshot {
+        val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        return IdleSleepSnapshot(
+            idleStartTimeMillis = prefs.getLong(KEY_IDLE_START_TS, -1L),
+            wasOfflineAtSleepStart = prefs.getBoolean(KEY_OFFLINE_AT_START, false),
+            wasOfflineAtWake = prefs.getBoolean(KEY_OFFLINE_AT_WAKE, false),
+            wakeSnapshotCaptured = prefs.getBoolean(KEY_WAKE_CAPTURED, false),
+            firstWakeTimeMillis = prefs.getLong(KEY_FIRST_WAKE_TS, 0L)
+        )
+    }
+
     /**
-     * Consumes and clears the current idle sleep window on ACTION_USER_PRESENT.
+     * Consumes and clears the current idle sleep window on ACTION_USER_PRESENT
+     * or during orphan sleep recovery on app launch / service restart.
      */
     fun consumeIdleSleepSnapshot(
         context: Context,
@@ -69,6 +148,7 @@ object ScreenStateStore {
         val startTs = prefs.getLong(KEY_IDLE_START_TS, -1L)
         val offlineStart = prefs.getBoolean(KEY_OFFLINE_AT_START, false)
         val wakeCaptured = prefs.getBoolean(KEY_WAKE_CAPTURED, false)
+        val firstWakeTs = prefs.getLong(KEY_FIRST_WAKE_TS, 0L)
         val offlineWake = if (wakeCaptured) {
             prefs.getBoolean(KEY_OFFLINE_AT_WAKE, false)
         } else {
@@ -81,12 +161,54 @@ object ScreenStateStore {
             .putBoolean(KEY_OFFLINE_AT_START, false)
             .putBoolean(KEY_OFFLINE_AT_WAKE, false)
             .putBoolean(KEY_WAKE_CAPTURED, false)
+            .putLong(KEY_FIRST_WAKE_TS, 0L)
             .apply()
 
         return IdleSleepSnapshot(
             idleStartTimeMillis = startTs,
             wasOfflineAtSleepStart = offlineStart,
-            wasOfflineAtWake = offlineWake
+            wasOfflineAtWake = offlineWake,
+            wakeSnapshotCaptured = wakeCaptured,
+            firstWakeTimeMillis = firstWakeTs
+        )
+    }
+
+    fun recordEvaluationOutcome(
+        context: Context,
+        code: String,
+        detail: String,
+        timestampMillis: Long = System.currentTimeMillis()
+    ) {
+        context.applicationContext
+            .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putLong(KEY_LAST_EVAL_TS, timestampMillis)
+            .putString(KEY_LAST_EVAL_CODE, code)
+            .putString(KEY_LAST_EVAL_DETAIL, detail)
+            .apply()
+    }
+
+    fun markServiceAlive(
+        context: Context,
+        timestampMillis: Long = System.currentTimeMillis()
+    ) {
+        context.applicationContext
+            .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putLong(KEY_SERVICE_ALIVE_TS, timestampMillis)
+            .apply()
+    }
+
+    fun getDiagnosticInfo(context: Context): SleepDiagnosticInfo {
+        val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        return SleepDiagnosticInfo(
+            lastScreenOffMillis = prefs.getLong(KEY_LAST_SCREEN_OFF_TS, 0L),
+            activeIdleStartMillis = prefs.getLong(KEY_IDLE_START_TS, -1L),
+            wasOfflineAtStart = prefs.getBoolean(KEY_OFFLINE_AT_START, false),
+            lastEvalMillis = prefs.getLong(KEY_LAST_EVAL_TS, 0L),
+            lastEvalCode = prefs.getString(KEY_LAST_EVAL_CODE, "") ?: "",
+            lastEvalDetail = prefs.getString(KEY_LAST_EVAL_DETAIL, "") ?: "",
+            serviceLastAliveMillis = prefs.getLong(KEY_SERVICE_ALIVE_TS, 0L)
         )
     }
 
@@ -99,6 +221,7 @@ object ScreenStateStore {
             .putBoolean(KEY_OFFLINE_AT_START, false)
             .putBoolean(KEY_OFFLINE_AT_WAKE, false)
             .putBoolean(KEY_WAKE_CAPTURED, false)
+            .putLong(KEY_FIRST_WAKE_TS, 0L)
             .apply()
     }
 

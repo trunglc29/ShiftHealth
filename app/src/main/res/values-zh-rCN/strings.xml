@@ -637,4 +637,12 @@
     <string name="ally_5_nature_note">九十日成荫——以平和之心继续前行。</string>
     <string name="ally_5_warrior_note">百日不辍之志，方铸护国大将气象。</string>
     <string name="ally_5_cultivation_note">专注活好此生每日，清光自会圆满。</string>
+
+    <!-- Sleep Monitor Diagnostics -->
+    <string name="sleep_diag_service_line">后台活跃：%1$s • 网络：%2$s</string>
+    <string name="sleep_diag_last_eval_line">最近判定：%1$s</string>
+    <string name="sleep_diag_net_offline">离线 ✓</string>
+    <string name="sleep_diag_net_online">在线 (Wi-Fi/4G)</string>
+    <string name="sleep_diag_none">尚无记录</string>
+    <string name="sleep_diag_no_eval">暂无息屏检测记录</string>
 </resources>

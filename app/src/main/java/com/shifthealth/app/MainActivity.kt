@@ -11,13 +11,16 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import com.shifthealth.app.service.ShiftMonitorService
 import com.shifthealth.app.ui.ShiftHealthNavHost
 import com.shifthealth.app.ui.ShiftHealthViewModel
 import com.shifthealth.app.ui.theme.ShiftHealthTheme
 import com.shifthealth.app.ui.theme.resolveIsDarkTheme
 import com.shifthealth.app.widget.QuoteWidgetUpdater
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
 
@@ -93,6 +96,10 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        ShiftMonitorService.startOrRefresh(this)
+        lifecycleScope.launch(Dispatchers.IO) {
+            ShiftMonitorService.recoverOrphanSleepIfUnlocked(applicationContext)
+        }
         viewModel.refreshPermissionsAndSchedule()
     }
 

@@ -11,6 +11,7 @@ import com.shifthealth.app.domain.BedtimeScheduler
 import com.shifthealth.app.model.BedtimeAntiDisturbMode
 import com.shifthealth.app.model.ShiftType
 import com.shifthealth.app.model.UserSettings
+import com.shifthealth.app.service.ShiftMonitorService
 import com.shifthealth.app.util.NetworkUtils
 import com.shifthealth.app.util.NotificationHelper
 import kotlinx.coroutines.CoroutineScope
@@ -41,6 +42,17 @@ class BedtimeAlarmReceiver : BroadcastReceiver() {
                 val notificationManager =
                     context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
                 val isCompletelyOffline = NetworkUtils.isCompletelyOffline(context)
+
+                // If the screen is already off at bedtime and HyperOS killed the monitor service earlier,
+                // seed the sleep start anchor now and revive ShiftMonitorService safely (exact-alarm exempt).
+                if (!powerManager.isInteractive) {
+                    ScreenStateStore.seedScreenOffIfMissing(
+                        context = context,
+                        timestampMillis = nowMillis,
+                        isCompletelyOffline = isCompletelyOffline
+                    )
+                }
+                ShiftMonitorService.startOrRefresh(context)
 
                 val shouldNotify = shouldSendBedtimeNotification(
                     nowMillis = nowMillis,

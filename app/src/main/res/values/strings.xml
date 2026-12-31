@@ -637,4 +637,12 @@
     <string name="ally_5_nature_note">Chín mươi ngày tỏa bóng — giữ tâm bình thản đi tiếp đường dài.</string>
     <string name="ally_5_warrior_note">Khí phách đại tướng được rèn từ trăm ngày kiên định không dứt.</string>
     <string name="ally_5_cultivation_note">Sống trọn vẹn từng ngày kiếp này, hào quang tự nhiên viên mãn.</string>
+
+    <!-- Sleep Monitor Diagnostics -->
+    <string name="sleep_diag_service_line">Nền hoạt động: %1$s • Mạng: %2$s</string>
+    <string name="sleep_diag_last_eval_line">Phiên gần nhất: %1$s</string>
+    <string name="sleep_diag_net_offline">Offline ✓</string>
+    <string name="sleep_diag_net_online">Online (Wi-Fi/4G)</string>
+    <string name="sleep_diag_none">Chưa ghi nhận</string>
+    <string name="sleep_diag_no_eval">Chưa có phiên tắt màn hình nào</string>
 </resources>

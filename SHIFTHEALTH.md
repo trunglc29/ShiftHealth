@@ -13,7 +13,7 @@
 - **App Entry & Container:**
   - `MainActivity.kt` — `AppCompatActivity` edge-to-edge đồng bộ Light/Dark status/nav bar theo tổ hợp Chủ đề + Sáng/Tối hiện hành, bắt deep link `EXTRA_OPEN_QUOTE_ID` từ Widget.
   - `ShiftHealthApplication.kt` — `AppContainer` khởi tạo DB, Repository, `SleepAnalyzer`, `BedtimeScheduler`, `BackupManager` (không có cảm biến bước chân).
-  - `AndroidManifest.xml` — Quyền tối giản: `ACCESS_NETWORK_STATE`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_DATA_SYNC`, `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, `SCHEDULE_EXACT_ALARM`, `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`, `VIBRATE` (**đã gỡ hoàn toàn** `ACTIVITY_RECOGNITION`, `FOREGROUND_SERVICE_HEALTH`, `WAKE_LOCK`, `stepcounter`).
+  - `AndroidManifest.xml` — Quyền tối giản: `ACCESS_NETWORK_STATE`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`, `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, `SCHEDULE_EXACT_ALARM`, `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`, `VIBRATE` (**đã gỡ hoàn toàn** `ACTIVITY_RECOGNITION`, `FOREGROUND_SERVICE_HEALTH`, `FOREGROUND_SERVICE_DATA_SYNC`, `WAKE_LOCK`, `stepcounter`).
 - **Data (`data/local/`, `data/preferences/`, `data/quotes/`, `data/repository/`):**
   - `ShiftHealthDatabase.kt` — Room DB **v3** (giữ nguyên bảng `daily_steps` cũ không sử dụng để nâng cấp không crash).
   - `SleepSessionEntity.kt` / `SleepSessionDao.kt` — Lưu phiên ngủ kèm `isGoodSleep`, `isConfirmed`.
@@ -32,7 +32,7 @@
     - **Mở trần vô hạn (>365 ngày):** Mỗi `+180 ngày` vượt mốc 365 tăng thêm 1 Cảnh giới / Tầng và 1 ngôi sao vàng, thanh tiến độ tiếp tục chạy.
   - `BackupManager.kt` — Xuất/nhập JSON (`SCHEMA_VERSION = 2`), tương thích ngược tuyệt đối: bỏ qua `dailySteps`/`stepGoal` cũ và ánh xạ `themeMode` cũ sang `themeStyle = NATURE`, `natureThemeMode = giá trị cũ`, `warriorThemeMode = DARK`.
 - **Service, Receiver & Widget (`service/`, `receiver/`, `widget/`):**
-  - `ShiftMonitorService.kt` — Foreground Service siêu nhẹ (`dataSync`), **KHÔNG cảm biến, KHÔNG WakeLock, KHÔNG vòng lặp**, chỉ bắt `SCREEN_OFF` / `SCREEN_ON` / `USER_PRESENT` / `DATE_CHANGED`.
+  - `ShiftMonitorService.kt` — Foreground Service siêu nhẹ (`specialUse` — không bị giới hạn 6 giờ như `dataSync` trên Android 14/15), **KHÔNG cảm biến, KHÔNG WakeLock, KHÔNG vòng lặp**, bắt `SCREEN_OFF` / `SCREEN_ON` / `USER_PRESENT` / `DATE_CHANGED`, bảo vệ mốc bắt đầu ngủ qua lần sáng màn hình ngắn/snooze (>= 20p) và tự cứu phiên ngủ bị bỏ lỡ (Orphan Sleep Recovery) khi mở app hoặc khởi động lại.
   - `BedtimeAlarmReceiver.kt` — Bỏ qua nhắc ngay nếu đã bấm "Đi ngủ ngay" (6h), hoặc **màn hình tắt + Offline (`isCompletelyOffline`)**, hoặc DND / `SMART_IDLE`; luôn lên lịch chu kỳ kế tiếp.
   - `BootCompletedReceiver.kt` — Xóa trạng thái màn hình cũ, khôi phục báo thức, service và Widget sau reboot.
   - `QuoteWidgetProvider.kt` & `QuoteWidgetUpdater.kt` — AppWidget co giãn `4x1`–`4x3`, 4 kiểu nền (`DARK_GLASS`, `TRANSPARENT`, `LIGHT_GARDEN`, `WARRIOR_RED`), độ mờ 0–80%, tùy chọn ẩn/hiện số ngày.
