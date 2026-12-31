@@ -60,11 +60,12 @@
     <string name="shift_off_bedtime_desc">休息日就寝</string>
 
     <!-- Notifications -->
-    <string name="notif_monitor_channel_name">计步与睡眠监测</string>
-    <string name="notif_monitor_channel_desc">静音常驻通知，实时显示今日步数与当前班次</string>
+    <string name="notif_monitor_channel_name">睡眠与班次守护</string>
+    <string name="notif_monitor_channel_desc">超省电静音常驻通知，用于息屏断网自动识别睡眠</string>
     <string name="notif_bedtime_channel_name">按班次就寝提醒</string>
     <string name="notif_bedtime_channel_desc">根据 k1、k2、k3 及休息日准时提醒入睡</string>
     <string name="notif_monitor_steps">今日 %1$s / %2$s 步</string>
+    <string name="notif_monitor_sleep_guard">正在守护班次睡眠与智能就寝提醒（超低耗电）</string>
     <string name="notif_bedtime_title">该休息了 • %1$s</string>
     <string name="notif_bedtime_body_k1">%1$s。早点入睡，以充沛精力迎接明天 07:30 的早班。</string>
     <string name="notif_bedtime_body_k2">%1$s。放下手机，放松身心早点入眠。</string>
@@ -108,7 +109,7 @@
     <string name="stats_sleep_history_subtitle">支持夜班 k3 后的白天补觉记录</string>
     <string name="stats_add_manual">手动添加</string>
     <string name="stats_no_sleep_sessions_title">暂无睡眠记录</string>
-    <string name="stats_no_sleep_sessions_body">在非工作时段连续息屏满 %1$s 及以上时将自动记录睡眠。忘带手机时也可点击“手动添加”。</string>
+    <string name="stats_no_sleep_sessions_body">在班次睡眠窗口内连续息屏满 %1$s 及以上，且同时关闭 Wi-Fi 与 4G 流量（离线）时将自动记录为正式睡眠。也可随时点击“手动添加”。</string>
     <string name="stats_source_manual">手动</string>
     <string name="stats_source_auto">自动</string>
     <string name="stats_delete_sleep_title">删除此睡眠记录？</string>
@@ -224,7 +225,7 @@
     <string name="settings_step_goal_title">每日步数目标</string>
     <string name="settings_step_goal_value">%1$s 步</string>
     <string name="settings_sleep_threshold_title">睡眠识别时长阈值</string>
-    <string name="settings_sleep_threshold_desc">非工作时段连续息屏至少多长时间记为一次睡眠：</string>
+    <string name="settings_sleep_threshold_desc">睡眠窗口内连续息屏且关闭 Wi-Fi/4G（离线）至少多长时间记为正式睡眠：</string>
     <string name="settings_auto_rotate_title">自动三班倒轮班</string>
     <string name="settings_auto_rotate_subtitle">每 3 天自动轮换（k1 → k2 → k3）</string>
     <string name="settings_auto_rotate_start_label">从今天开始 3 天周期，首班设为：</string>
@@ -239,7 +240,7 @@
     <string name="settings_import_json">恢复备份</string>
     <string name="backup_export_success">数据备份导出成功！</string>
     <string name="backup_export_error">导出失败：%1$s</string>
-    <string name="backup_import_success">恢复成功：%1$d 天步数、%2$d 条睡眠、%3$d 条自律记录。</string>
+    <string name="backup_import_success">恢复成功：%1$d 次锻炼、%2$d 条睡眠、%3$d 条自律记录。</string>
     <string name="backup_import_error">备份文件无效或无法读取：%1$s</string>
 
     <!-- Permissions & HyperOS -->
@@ -251,13 +252,13 @@
     <string name="perm_activity_title">健身运动权限</string>
     <string name="perm_activity_desc">读取硬件计步传感器（不使用 GPS 省电）</string>
     <string name="perm_notif_title">通知权限</string>
-    <string name="perm_notif_desc">显示常驻计步状态栏与就寝提醒通知</string>
+    <string name="perm_notif_desc">显示轻量化睡眠守护通知与就寝提醒</string>
     <string name="perm_exact_alarm_title">精准闹钟权限</string>
     <string name="perm_exact_alarm_desc">在深度休眠（Doze）模式下也能准时提醒就寝</string>
     <string name="perm_battery_title">忽略电池优化</string>
-    <string name="perm_battery_desc">防止系统清理计步与睡眠监测后台服务</string>
+    <string name="perm_battery_desc">防止系统清理睡眠监测与班次就寝提醒后台服务</string>
     <string name="hyperos_guide_title">小米 / 红米（澎湃OS）专项设置</string>
-    <string name="hyperos_guide_body">• 自启动（Autostart）：为 ShiftHealth 开启自启动，重启后自动恢复计步与闹钟。\n• 多任务锁定：打开最近任务界面 → 长按 ShiftHealth 卡片 → 点击锁头图标，防止澎湃OS后台清理。\n• 省电策略：进入应用信息 → 省电策略 → 选择“无限制”。</string>
+    <string name="hyperos_guide_body">• 自启动（Autostart）：为 ShiftHealth 开启自启动，重启后自动恢复睡眠守护与闹钟。\n• 多任务锁定：打开最近任务界面 → 长按 ShiftHealth 卡片 → 点击锁头图标，防止澎湃OS后台清理。\n• 省电策略：进入应用信息 → 省电策略 → 选择“无限制”。</string>
     <string name="hyperos_open_autostart">打开自启动设置</string>
     <string name="hyperos_open_app_info">应用信息</string>
 
@@ -292,7 +293,7 @@
     <!-- Smart Bedtime Anti-Disturb -->
     <string name="bedtime_anti_disturb_title">已入睡防打扰模式</string>
     <string name="bedtime_anti_disturb_smart_title">智能防打扰（推荐）</string>
-    <string name="bedtime_anti_disturb_smart_desc">若息屏已达 %1$d 分钟及以上，自动跳过本次提醒</string>
+    <string name="bedtime_anti_disturb_smart_desc">若息屏且已关 Wi-Fi/4G 则立即跳过，或息屏满 %1$d 分钟后自动跳过提醒</string>
     <string name="bedtime_anti_disturb_screen_on_title">仅在亮屏使用时提醒</string>
     <string name="bedtime_anti_disturb_screen_on_desc">息屏状态下绝不发声、不震动、不亮屏</string>
     <string name="bedtime_anti_disturb_always_title">始终准时提醒</string>
@@ -386,7 +387,7 @@
     <string name="sleep_badge_14">14夜稳律</string>
     <string name="sleep_badge_30">30夜复元</string>
     <string name="sleep_pending_title">待确认休息记录</string>
-    <string name="sleep_pending_desc">息屏时段在常规睡眠窗口外（可能正在充电）。若确实入睡请确认：</string>
+    <string name="sleep_pending_desc">息屏期间仍开着 Wi-Fi/4G 或在常规睡眠窗口外。若确实入睡请确认：</string>
     <string name="sleep_pending_confirm">确认为睡眠</string>
     <string name="sleep_pending_dismiss">忽略</string>
 
@@ -477,4 +478,36 @@
     <string name="warrior_infinite_tier_format">%1$s • 第%2$d境</string>
     <string name="nature_infinite_tier_format">%1$s • 第%2$d层</string>
     <string name="milestone_infinite_hint">突破365天：开启无尽境界（每180天+1颗金星）</string>
+
+    <!-- Home Workout Tracker -->
+    <string name="home_health_workout_title">今日锻炼</string>
+    <string name="workout_done_badge">已练 ✓</string>
+    <string name="workout_week_ratio_short">%1$d/%2$d</string>
+    <string name="workout_sheet_title">居家锻炼</string>
+    <string name="workout_week_progress_pill">本周：%1$d/%2$d 次</string>
+    <string name="workout_duration_mins">约 %1$d 分钟</string>
+    <string name="workout_done_today_btn">今日已完成 ✓</string>
+    <string name="workout_mark_today_btn">标记今日已完成锻炼</string>
+    <string name="workout_completed_snackbar">太棒了！已记录今日居家锻炼。</string>
+    <string name="workout_unmarked_snackbar">已取消今日锻炼打卡。</string>
+    <string name="workout_last_7_days_label">近7天打卡（点击切换）：</string>
+    <string name="workout_weekly_goal_label">每周目标：</string>
+    <string name="workout_quick_done_btn">今日打卡</string>
+    <string name="stats_workout_title">近7天居家锻炼</string>
+    <string name="stats_workout_total_days">累计完成：%1$d 次锻炼</string>
+    <string name="settings_workout_goal_title">每周锻炼目标</string>
+    <string name="settings_workout_goal_value">每周 %1$d 次</string>
+    <string name="settings_workout_goal_desc">设置每周居家锻炼次数，同步点亮花园野花与战场火鼎</string>
+    <string name="workout_type_upper_title">上肢与俯卧撑</string>
+    <string name="workout_type_upper_desc">徒手强化胸、肩、手臂与核心稳定</string>
+    <string name="workout_type_upper_exercises">• 3组 俯卧撑（10–15次）\n• 3组 撑椅臂屈伸 / 上斜俯卧撑\n• 2组 平板支撑（45–60秒）</string>
+    <string name="workout_type_lower_title">下肢与核心</string>
+    <string name="workout_type_lower_desc">稳固下盘力量，紧致腹肌与腰背</string>
+    <string name="workout_type_lower_exercises">• 3组 徒手深蹲（15–20次）\n• 3组 交替箭步蹲（每侧12次）\n• 3组 卷腹或仰卧举腿</string>
+    <string name="workout_type_stretch_title">倒班拉伸与恢复</string>
+    <string name="workout_type_stretch_desc">缓解三班倒带来的肩颈僵硬与腰背疲劳</string>
+    <string name="workout_type_stretch_exercises">• 颈肩环绕与开胸拉伸（2分钟）\n• 猫牛式放松脊柱\n• 腿后侧拉伸与深呼吸恢复</string>
+    <string name="workout_type_cardio_title">有氧与耐力</string>
+    <string name="workout_type_cardio_desc">居家促进气血循环，驱散疲惫感</string>
+    <string name="workout_type_cardio_exercises">• 3组 开合跳（45秒）\n• 3组 登山跑\n• 3组 原地高抬腿</string>
 </resources>

@@ -60,11 +60,12 @@
     <string name="shift_off_bedtime_desc">Đi ngủ ngày nghỉ</string>
 
     <!-- Notifications -->
-    <string name="notif_monitor_channel_name">Theo dõi bước chân &amp; giấc ngủ</string>
-    <string name="notif_monitor_channel_desc">Thông báo cố định hiển thị số bước hôm nay và ca làm việc (không đổ chuông)</string>
+    <string name="notif_monitor_channel_name">Theo dõi giấc ngủ &amp; lịch ca</string>
+    <string name="notif_monitor_channel_desc">Thông báo gọn nhẹ giữ dịch vụ nhận diện giấc ngủ khi tắt màn hình và tắt Wi-Fi/4G (không đổ chuông)</string>
     <string name="notif_bedtime_channel_name">Nhắc nhở đi ngủ theo ca</string>
     <string name="notif_bedtime_channel_desc">Nhắc nhở đi ngủ đúng giờ tương ứng với từng ca k1, k2, k3 và ngày nghỉ</string>
     <string name="notif_monitor_steps">%1$s / %2$s bước hôm nay</string>
+    <string name="notif_monitor_sleep_guard">Đang bảo vệ giấc ngủ &amp; nhắc ngủ theo ca (siêu tiết kiệm pin)</string>
     <string name="notif_bedtime_title">Đã đến giờ đi ngủ • %1$s</string>
     <string name="notif_bedtime_body_k1">%1$s. Đi ngủ sớm để đủ sức cho ca sáng 07:30 ngày mai.</string>
     <string name="notif_bedtime_body_k2">%1$s. Thư giãn, tránh dùng điện thoại và nghỉ ngơi sớm.</string>
@@ -108,7 +109,7 @@
     <string name="stats_sleep_history_subtitle">Hỗ trợ ngủ ngày sau ca đêm k3</string>
     <string name="stats_add_manual">Thêm thủ công</string>
     <string name="stats_no_sleep_sessions_title">Chưa có phiên ngủ nào</string>
-    <string name="stats_no_sleep_sessions_body">Hệ thống sẽ tự động lưu giấc ngủ khi điện thoại tắt màn hình liên tục từ %1$s trở lên ngoài khung giờ ca làm việc. Bạn cũng có thể bấm \"Thêm thủ công\" nếu quên mang máy.</string>
+    <string name="stats_no_sleep_sessions_body">Hệ thống tự động ghi nhận giấc ngủ chính thức khi điện thoại tắt màn hình liên tục từ %1$s trở lên, đã tắt cả Wi-Fi &amp; 4G (Offline) trong khung giờ ngủ theo ca. Bạn cũng có thể bấm \"Thêm thủ công\" bất cứ lúc nào.</string>
     <string name="stats_source_manual">Thủ công</string>
     <string name="stats_source_auto">Tự động</string>
     <string name="stats_delete_sleep_title">Xóa phiên ngủ này?</string>
@@ -224,7 +225,7 @@
     <string name="settings_step_goal_title">Mục tiêu bước chân / ngày</string>
     <string name="settings_step_goal_value">%1$s bước</string>
     <string name="settings_sleep_threshold_title">Ngưỡng nhận diện giấc ngủ</string>
-    <string name="settings_sleep_threshold_desc">Tắt màn hình liên tục tối thiểu bao lâu (ngoài giờ ca làm việc) sẽ được tính là một giấc ngủ:</string>
+    <string name="settings_sleep_threshold_desc">Tắt màn hình &amp; tắt Wi-Fi/4G (Offline) liên tục tối thiểu bao lâu trong khung giờ ngủ sẽ được tính là giấc ngủ chính thức:</string>
     <string name="settings_auto_rotate_title">Tự động xoay vòng ca</string>
     <string name="settings_auto_rotate_subtitle">Xoay 3 ngày/ca (k1 → k2 → k3)</string>
     <string name="settings_auto_rotate_start_label">Bắt đầu chu kỳ 3 ngày từ hôm nay với ca:</string>
@@ -239,7 +240,7 @@
     <string name="settings_import_json">Khôi phục sao lưu</string>
     <string name="backup_export_success">Đã xuất sao lưu thành công!</string>
     <string name="backup_export_error">Lỗi khi xuất sao lưu: %1$s</string>
-    <string name="backup_import_success">Khôi phục thành công: %1$d ngày bước chân, %2$d giấc ngủ, %3$d chuỗi Tự chủ.</string>
+    <string name="backup_import_success">Khôi phục thành công: %1$d buổi luyện tập, %2$d giấc ngủ, %3$d chuỗi Tự chủ.</string>
     <string name="backup_import_error">Tệp sao lưu không hợp lệ hoặc không thể đọc: %1$s</string>
 
     <!-- Permissions & HyperOS -->
@@ -251,13 +252,13 @@
     <string name="perm_activity_title">Hoạt động thể chất</string>
     <string name="perm_activity_desc">Đọc cảm biến đếm bước chân phần cứng (không dùng GPS)</string>
     <string name="perm_notif_title">Quyền Thông báo</string>
-    <string name="perm_notif_desc">Hiển thị thanh bước chân cố định &amp; chuông nhắc đi ngủ</string>
+    <string name="perm_notif_desc">Hiển thị thông báo bảo vệ giấc ngủ nhẹ &amp; chuông nhắc đi ngủ</string>
     <string name="perm_exact_alarm_title">Báo thức chính xác</string>
     <string name="perm_exact_alarm_desc">Nhắc đi ngủ đúng phút kể cả khi máy ở chế độ ngủ sâu (Doze)</string>
     <string name="perm_battery_title">Bỏ tối ưu hóa pin</string>
-    <string name="perm_battery_desc">Ngăn hệ thống đóng dịch vụ đếm bước và nhận diện giấc ngủ</string>
+    <string name="perm_battery_desc">Ngăn hệ thống đóng dịch vụ theo dõi giấc ngủ và nhắc ngủ theo ca</string>
     <string name="hyperos_guide_title">Thiết lập riêng cho Xiaomi / Redmi (HyperOS)</string>
-    <string name="hyperos_guide_body">• Tự khởi chạy (Autostart): Bật cho ShiftHealth để tự khôi phục số bước và lịch nhắc sau khi khởi động lại máy.\n• Khóa đa nhiệm: Mở màn hình Ứng dụng gần đây → nhấn giữ thẻ ShiftHealth → chọn biểu tượng Ổ khóa để HyperOS không dọn khỏi bộ nhớ.\n• Tiết kiệm pin HyperOS: Vào Thông tin ứng dụng → Tiết kiệm pin → chọn \"Không hạn chế\".</string>
+    <string name="hyperos_guide_body">• Tự khởi chạy (Autostart): Bật cho ShiftHealth để tự khôi phục lịch nhắc ngủ và theo dõi giấc ngủ sau khi khởi động lại máy.\n• Khóa đa nhiệm: Mở màn hình Ứng dụng gần đây → nhấn giữ thẻ ShiftHealth → chọn biểu tượng Ổ khóa để HyperOS không dọn khỏi bộ nhớ.\n• Tiết kiệm pin HyperOS: Vào Thông tin ứng dụng → Tiết kiệm pin → chọn \"Không hạn chế\".</string>
     <string name="hyperos_open_autostart">Mở Tự khởi chạy</string>
     <string name="hyperos_open_app_info">Thông tin ứng dụng</string>
 
@@ -292,7 +293,7 @@
     <!-- Smart Bedtime Anti-Disturb -->
     <string name="bedtime_anti_disturb_title">Chế độ chống làm phiền khi đã ngủ</string>
     <string name="bedtime_anti_disturb_smart_title">Thông minh (khuyên dùng)</string>
-    <string name="bedtime_anti_disturb_smart_desc">Tự hủy nhắc nếu màn hình đã tắt từ %1$d phút trở lên</string>
+    <string name="bedtime_anti_disturb_smart_desc">Tự hủy nhắc ngay khi tắt màn hình kèm tắt Wi-Fi/4G, hoặc màn hình đã tắt từ %1$d phút trở lên</string>
     <string name="bedtime_anti_disturb_screen_on_title">Chỉ nhắc khi đang mở màn hình</string>
     <string name="bedtime_anti_disturb_screen_on_desc">Tuyệt đối không kêu, không rung khi màn hình đang tắt</string>
     <string name="bedtime_anti_disturb_always_title">Luôn nhắc đúng giờ</string>
@@ -386,7 +387,7 @@
     <string name="sleep_badge_14">14 đêm vững nhịp</string>
     <string name="sleep_badge_30">30 đêm phục hồi</string>
     <string name="sleep_pending_title">Phiên nghỉ chưa xác nhận</string>
-    <string name="sleep_pending_desc">Máy tắt màn hình ngoài khung giờ ngủ chính (có thể do cắm sạc). Xác nhận nếu bạn có ngủ:</string>
+    <string name="sleep_pending_desc">Máy tắt màn hình khi chưa tắt Wi-Fi/4G hoặc ngoài khung giờ ngủ chính. Xác nhận nếu bạn thực sự có ngủ:</string>
     <string name="sleep_pending_confirm">Xác nhận ngủ</string>
     <string name="sleep_pending_dismiss">Bỏ qua</string>
 
@@ -477,4 +478,36 @@
     <string name="warrior_infinite_tier_format">%1$s • Cảnh %2$d</string>
     <string name="nature_infinite_tier_format">%1$s • Tầng %2$d</string>
     <string name="milestone_infinite_hint">Vượt 365 ngày: Mở cảnh giới vô hạn (+1 sao mỗi 180 ngày)</string>
+
+    <!-- Home Workout Tracker -->
+    <string name="home_health_workout_title">Luyện tập</string>
+    <string name="workout_done_badge">Đã tập ✓</string>
+    <string name="workout_week_ratio_short">%1$d/%2$d</string>
+    <string name="workout_sheet_title">Luyện tập tại nhà</string>
+    <string name="workout_week_progress_pill">Tuần: %1$d/%2$d buổi</string>
+    <string name="workout_duration_mins">~%1$d phút</string>
+    <string name="workout_done_today_btn">Đã hoàn thành hôm nay ✓</string>
+    <string name="workout_mark_today_btn">Đánh dấu đã tập hôm nay</string>
+    <string name="workout_completed_snackbar">Tuyệt vời! Đã ghi nhận buổi tập hôm nay.</string>
+    <string name="workout_unmarked_snackbar">Đã bỏ đánh dấu buổi tập hôm nay.</string>
+    <string name="workout_last_7_days_label">7 ngày gần nhất (chạm để bật/tắt):</string>
+    <string name="workout_weekly_goal_label">Mục tiêu buổi/tuần:</string>
+    <string name="workout_quick_done_btn">Tập xong</string>
+    <string name="stats_workout_title">Luyện tập 7 ngày</string>
+    <string name="stats_workout_total_days">Tổng tích lũy: %1$d buổi tập</string>
+    <string name="settings_workout_goal_title">Mục tiêu luyện tập hàng tuần</string>
+    <string name="settings_workout_goal_value">%1$d buổi / tuần</string>
+    <string name="settings_workout_goal_desc">Chọn số buổi tập tại nhà mỗi tuần để nuôi hoa vườn &amp; thắp đỉnh lửa chiến trường</string>
+    <string name="workout_type_upper_title">Thân trên &amp; Hít đất</string>
+    <string name="workout_type_upper_desc">Tăng sức mạnh ngực, vai, tay không cần dụng cụ</string>
+    <string name="workout_type_upper_exercises">• 3 hiệp Hít đất (10–15 cái)\n• 3 hiệp Chống đẩy nghiêng / Dips ghế\n• 2 hiệp Plank giữ 45–60 giây</string>
+    <string name="workout_type_lower_title">Chân &amp; Bụng Core</string>
+    <string name="workout_type_lower_desc">Vững hạ bàn, săn chắc cơ bụng và lưng dưới</string>
+    <string name="workout_type_lower_exercises">• 3 hiệp Squat (15–20 cái)\n• 3 hiệp Lunge đổi chân (12 cái/bên)\n• 3 hiệp Gập bụng hoặc Nâng chân</string>
+    <string name="workout_type_stretch_title">Giãn cơ &amp; Phục hồi ca</string>
+    <string name="workout_type_stretch_desc">Giải tỏa đau mỏi cổ vai gáy &amp; thắt lưng cho người làm 3 ca</string>
+    <string name="workout_type_stretch_exercises">• Xoay khớp cổ vai &amp; mở ngực 2 phút\n• Tư thế Mèo–Bò giãn cột sống\n• Giãn gân kheo &amp; thở sâu phục hồi</string>
+    <string name="workout_type_cardio_title">Cardio &amp; Bền bỉ</string>
+    <string name="workout_type_cardio_desc">Đốt năng lượng dư thừa, lưu thông khí huyết toàn thân</string>
+    <string name="workout_type_cardio_exercises">• 3 hiệp Jumping Jacks (45 giây)\n• 3 hiệp Leo núi Mountain Climbers\n• 3 hiệp Chạy nâng cao gối tại chỗ</string>
 </resources>

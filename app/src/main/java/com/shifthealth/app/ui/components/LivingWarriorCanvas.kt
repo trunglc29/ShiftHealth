@@ -58,16 +58,17 @@ fun warriorStageForDays(completeDays: Long): PlantGrowthStage {
  * rendered purely via Jetpack Compose Canvas.
  *
  * Features jagged rocky battlefield terrain studded with slanted ancient East Asian
- * swords/sabers with fluttering red tassels, bronze fire braziers linked to daily steps,
- * serrated rectangular war banners, 9 East Asian warrior ranks (Militia -> Emperor +
- * infinite realms beyond 365 days), workout blade qi, good-sleep clear blood moon/dawn sun,
- * and rising embers respecting [animationsEnabled].
+ * swords/sabers with fluttering red tassels, bronze fire braziers linked to home workout
+ * progress & good sleep streaks, serrated rectangular war banners, 9 East Asian warrior ranks
+ * (Militia -> Emperor + infinite realms beyond 365 days), workout blade qi, good-sleep clear
+ * blood moon/dawn sun, and rising embers respecting [animationsEnabled].
  */
 @Composable
 fun LivingWarriorCanvas(
     completeDays: Long,
-    todaySteps: Int = 0,
-    stepGoal: Int = 8000,
+    weeklyWorkoutsDone: Int = 0,
+    weeklyWorkoutGoal: Int = 4,
+    goodSleepStreak: Int = 0,
     isWorkoutDoneToday: Boolean = false,
     isLatestSleepGood: Boolean = false,
     animationsEnabled: Boolean = true,
@@ -77,12 +78,18 @@ fun LivingWarriorCanvas(
     val isDark = LocalGardenColors.current.isDark
     val stage = warriorStageForDays(completeDays)
 
-    val stepRatio = if (stepGoal > 0) (todaySteps.toFloat() / stepGoal.toFloat()).coerceIn(0f, 1.5f) else 0f
+    val workoutRatio = if (weeklyWorkoutGoal > 0) {
+        (weeklyWorkoutsDone.toFloat() / weeklyWorkoutGoal.toFloat()).coerceIn(0f, 1f)
+    } else 0f
+    val sleepRatio = (goodSleepStreak.toFloat() / 4f).coerceIn(0f, 1f)
+    val vitalityRatio = (workoutRatio * 0.60f + sleepRatio * 0.40f +
+        (if (isWorkoutDoneToday) 0.12f else 0f) +
+        (if (isLatestSleepGood) 0.08f else 0f)).coerceIn(0f, 1f)
     val litBraziersCount = when {
-        stepRatio >= 1.0f -> 4
-        stepRatio >= 0.75f -> 3
-        stepRatio >= 0.50f -> 2
-        stepRatio >= 0.25f -> 1
+        vitalityRatio >= 0.90f -> 4
+        vitalityRatio >= 0.65f -> 3
+        vitalityRatio >= 0.40f -> 2
+        vitalityRatio >= 0.20f -> 1
         else -> 0
     }
 

@@ -14,9 +14,7 @@ import com.shifthealth.app.model.BedtimeAntiDisturbMode
 import com.shifthealth.app.model.BedtimeConfig
 import com.shifthealth.app.model.QuoteLanguageMode
 import com.shifthealth.app.model.RecoveryQuestState
-import com.shifthealth.app.model.ScreenOffSnapshot
 import com.shifthealth.app.model.ShiftType
-import com.shifthealth.app.model.StepSensorState
 import com.shifthealth.app.model.ThemeMode
 import com.shifthealth.app.model.ThemeStyle
 import com.shifthealth.app.model.UserSettings
@@ -34,8 +32,9 @@ private val Context.shiftHealthDataStore: DataStore<Preferences> by preferencesD
 class UserPreferencesRepository(private val context: Context) {
 
     private object Keys {
-        val STEP_GOAL = intPreferencesKey("step_goal")
         val SLEEP_THRESHOLD_MINUTES = intPreferencesKey("sleep_threshold_minutes")
+        val WORKOUT_WEEKLY_GOAL = intPreferencesKey("workout_weekly_goal")
+        val COMPLETED_WORKOUT_DATES = stringSetPreferencesKey("completed_workout_dates")
 
         val AUTO_ROTATE_ENABLED = booleanPreferencesKey("auto_rotate_enabled")
         val ROTATION_ANCHOR_DATE = stringPreferencesKey("rotation_anchor_date")
@@ -67,12 +66,6 @@ class UserPreferencesRepository(private val context: Context) {
         val TIGHT_K2_K1_BEDTIME_MINUTE = intPreferencesKey("tight_k2_k1_bedtime_minute")
 
         val GOOD_SLEEP_NOTIF_ENABLED = booleanPreferencesKey("good_sleep_notif_enabled")
-
-        val LAST_SENSOR_DATE = stringPreferencesKey("last_sensor_date")
-        val LAST_RAW_SENSOR_STEPS = longPreferencesKey("last_raw_sensor_steps")
-
-        val SCREEN_OFF_TIMESTAMP = longPreferencesKey("screen_off_timestamp")
-        val IDLE_START_RAW_STEPS = longPreferencesKey("idle_start_raw_steps")
 
         val CURRENT_STREAK_START_TIME = longPreferencesKey("current_streak_start_time")
         val JOURNEY_START_DATE = stringPreferencesKey("journey_start_date")
@@ -108,8 +101,9 @@ class UserPreferencesRepository(private val context: Context) {
 
     val userSettingsFlow: Flow<UserSettings> = context.shiftHealthDataStore.data.map { prefs ->
         UserSettings(
-            stepGoal = prefs[Keys.STEP_GOAL] ?: 8000,
             sleepThresholdMinutes = prefs[Keys.SLEEP_THRESHOLD_MINUTES] ?: 180,
+            workoutWeeklyGoal = (prefs[Keys.WORKOUT_WEEKLY_GOAL] ?: 4).coerceIn(1, 7),
+            completedWorkoutDates = prefs[Keys.COMPLETED_WORKOUT_DATES] ?: emptySet(),
             autoRotateEnabled = prefs[Keys.AUTO_ROTATE_ENABLED] ?: false,
             rotationAnchorDate = prefs[Keys.ROTATION_ANCHOR_DATE] ?: LocalDate.now().toString(),
             rotationAnchorShift = ShiftType.fromCode(prefs[Keys.ROTATION_ANCHOR_SHIFT]),
@@ -177,15 +171,26 @@ class UserPreferencesRepository(private val context: Context) {
 
     suspend fun getUserSettings(): UserSettings = userSettingsFlow.first()
 
-    suspend fun updateStepGoal(goal: Int) {
-        context.shiftHealthDataStore.edit { prefs ->
-            prefs[Keys.STEP_GOAL] = goal.coerceIn(1000, 50000)
-        }
-    }
-
     suspend fun updateSleepThresholdMinutes(minutes: Int) {
         context.shiftHealthDataStore.edit { prefs ->
             prefs[Keys.SLEEP_THRESHOLD_MINUTES] = minutes.coerceIn(120, 300)
+        }
+    }
+
+    suspend fun updateWorkoutWeeklyGoal(goal: Int) {
+        context.shiftHealthDataStore.edit { prefs ->
+            prefs[Keys.WORKOUT_WEEKLY_GOAL] = goal.coerceIn(1, 7)
+        }
+    }
+
+    suspend fun toggleWorkoutCompleted(dateIso: String) {
+        context.shiftHealthDataStore.edit { prefs ->
+            val current = prefs[Keys.COMPLETED_WORKOUT_DATES] ?: emptySet()
+            prefs[Keys.COMPLETED_WORKOUT_DATES] = if (dateIso in current) {
+                current - dateIso
+            } else {
+                current + dateIso
+            }
         }
     }
 
@@ -428,8 +433,9 @@ class UserPreferencesRepository(private val context: Context) {
 
     suspend fun restoreAllSettings(settings: UserSettings) {
         context.shiftHealthDataStore.edit { prefs ->
-            prefs[Keys.STEP_GOAL] = settings.stepGoal.coerceIn(1000, 50000)
             prefs[Keys.SLEEP_THRESHOLD_MINUTES] = settings.sleepThresholdMinutes.coerceIn(120, 300)
+            prefs[Keys.WORKOUT_WEEKLY_GOAL] = settings.workoutWeeklyGoal.coerceIn(1, 7)
+            prefs[Keys.COMPLETED_WORKOUT_DATES] = settings.completedWorkoutDates
             prefs[Keys.AUTO_ROTATE_ENABLED] = settings.autoRotateEnabled
             prefs[Keys.ROTATION_ANCHOR_DATE] = settings.rotationAnchorDate
             prefs[Keys.ROTATION_ANCHOR_SHIFT] = settings.rotationAnchorShift.code
@@ -484,65 +490,6 @@ class UserPreferencesRepository(private val context: Context) {
             prefs[Keys.WIDGET_OPACITY_PERCENT] = settings.widgetSettings.opacityPercent.coerceIn(0, 80)
             prefs[Keys.WIDGET_SHOW_GARDEN_DAYS] = settings.widgetSettings.showGardenDays
             prefs[Keys.GARDEN_ANIMATIONS_ENABLED] = settings.gardenAnimationsEnabled
-
-            // Reset hardware step anchor on backup restore so cumulative sensor steps are never added
-            prefs[Keys.LAST_RAW_SENSOR_STEPS] = -1L
-            prefs[Keys.LAST_SENSOR_DATE] = ""
-        }
-    }
-
-    suspend fun getStepSensorState(): StepSensorState {
-        val prefs = context.shiftHealthDataStore.data.first()
-        return StepSensorState(
-            lastSensorDate = prefs[Keys.LAST_SENSOR_DATE] ?: "",
-            lastRawSensorSteps = prefs[Keys.LAST_RAW_SENSOR_STEPS] ?: -1L
-        )
-    }
-
-    suspend fun saveStepSensorState(state: StepSensorState) {
-        context.shiftHealthDataStore.edit { prefs ->
-            prefs[Keys.LAST_SENSOR_DATE] = state.lastSensorDate
-            prefs[Keys.LAST_RAW_SENSOR_STEPS] = state.lastRawSensorSteps
-        }
-    }
-
-    suspend fun resetStepSensorAnchor() {
-        context.shiftHealthDataStore.edit { prefs ->
-            prefs[Keys.LAST_RAW_SENSOR_STEPS] = -1L
-            prefs[Keys.LAST_SENSOR_DATE] = ""
-        }
-    }
-
-    suspend fun getScreenOffSnapshot(): ScreenOffSnapshot {
-        val prefs = context.shiftHealthDataStore.data.first()
-        return ScreenOffSnapshot(
-            screenOffTimestamp = prefs[Keys.SCREEN_OFF_TIMESTAMP] ?: -1L,
-            idleStartRawSteps = prefs[Keys.IDLE_START_RAW_STEPS] ?: -1L
-        )
-    }
-
-    suspend fun setScreenOffSnapshot(timestampMillis: Long, rawSteps: Long) {
-        context.shiftHealthDataStore.edit { prefs ->
-            prefs[Keys.SCREEN_OFF_TIMESTAMP] = timestampMillis
-            prefs[Keys.IDLE_START_RAW_STEPS] = rawSteps
-        }
-    }
-
-    suspend fun getScreenOffTimestamp(): Long {
-        val prefs = context.shiftHealthDataStore.data.first()
-        return prefs[Keys.SCREEN_OFF_TIMESTAMP] ?: -1L
-    }
-
-    suspend fun setScreenOffTimestamp(timestampMillis: Long) {
-        context.shiftHealthDataStore.edit { prefs ->
-            prefs[Keys.SCREEN_OFF_TIMESTAMP] = timestampMillis
-        }
-    }
-
-    suspend fun clearScreenOffTimestamp() {
-        context.shiftHealthDataStore.edit { prefs ->
-            prefs[Keys.SCREEN_OFF_TIMESTAMP] = -1L
-            prefs[Keys.IDLE_START_RAW_STEPS] = -1L
         }
     }
 }

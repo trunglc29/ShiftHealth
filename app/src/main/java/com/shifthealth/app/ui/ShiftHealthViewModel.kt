@@ -18,7 +18,8 @@ import com.shifthealth.app.model.BedtimeAntiDisturbMode
 import com.shifthealth.app.model.BedtimeConfig
 import com.shifthealth.app.model.CleanRateStats
 import com.shifthealth.app.model.DaySleepStat
-import com.shifthealth.app.model.DayStepStat
+import com.shifthealth.app.model.DayWorkoutStat
+import com.shifthealth.app.model.HomeWorkoutType
 import com.shifthealth.app.model.IronWillImportResult
 import com.shifthealth.app.model.NextBedtimeInfo
 import com.shifthealth.app.model.PermissionCheckState
@@ -50,7 +51,6 @@ import kotlin.math.roundToInt
 
 data class ShiftHealthUiState(
     val todayDate: LocalDate = LocalDate.now(),
-    val todaySteps: Int = 0,
     val settings: UserSettings = UserSettings(),
     val todayShift: ShiftType = ShiftType.K1,
     val tomorrowShift: ShiftType = ShiftType.K1,
@@ -59,7 +59,10 @@ data class ShiftHealthUiState(
     val upcoming7DayShifts: List<Pair<LocalDate, ShiftType>> = emptyList(),
     val latestSleep: SleepSessionEntity? = null,
     val nextBedtime: NextBedtimeInfo? = null,
-    val last7DaySteps: List<DayStepStat> = emptyList(),
+    val isWorkoutDoneToday: Boolean = false,
+    val weeklyWorkoutsDone: Int = 0,
+    val last7DayWorkouts: List<DayWorkoutStat> = emptyList(),
+    val todayRecommendedWorkout: HomeWorkoutType = HomeWorkoutType.PUSH_PULL,
     val last7DaySleep: List<DaySleepStat> = emptyList(),
     val sleepHistory: List<SleepSessionEntity> = emptyList(),
     val pendingRestSessions: List<SleepSessionEntity> = emptyList(),
@@ -85,15 +88,11 @@ class ShiftHealthViewModel(
     private val permissionFlow = MutableStateFlow(PermissionHelper.checkAll(application))
     private val refreshTickFlow = MutableStateFlow(0L)
 
-    private val todayStart = LocalDate.now()
-    private val sevenDaysAgo = todayStart.minusDays(6)
-
     private val coreDataFlow = combine(
         repository.userSettingsFlow,
-        repository.allManualShiftsFlow,
-        repository.observeStepsFromDate(sevenDaysAgo)
-    ) { settings, manualShifts, stepEntities ->
-        Triple(settings, manualShifts, stepEntities)
+        repository.allManualShiftsFlow
+    ) { settings, manualShifts ->
+        Pair(settings, manualShifts)
     }
 
     private val auxDataFlow = combine(
@@ -108,7 +107,7 @@ class ShiftHealthViewModel(
     val uiState: StateFlow<ShiftHealthUiState> = combine(
         coreDataFlow,
         auxDataFlow
-    ) { (settings, manualShifts, stepEntities), (sleepSessions, disciplineStreaks, permissions) ->
+    ) { (settings, manualShifts), (sleepSessions, disciplineStreaks, permissions) ->
         val today = LocalDate.now()
         val tomorrow = today.plusDays(1)
         val zone = ZoneId.systemDefault()
@@ -116,18 +115,20 @@ class ShiftHealthViewModel(
         val todayShift = ShiftRotationCalculator.resolveShift(today, manualShifts, settings)
         val tomorrowShift = ShiftRotationCalculator.resolveShift(tomorrow, manualShifts, settings)
 
-        val stepMap = stepEntities.associateBy { it.date }
-        val todaySteps = stepMap[today.toString()]?.steps ?: 0
-
         val last7Days = (6L downTo 0L).map { today.minusDays(it) }
-        val stepStats = last7Days.map { date ->
-            val entity = stepMap[date.toString()]
-            DayStepStat(
+        val completedWorkouts = settings.completedWorkoutDates
+        val workoutStats = last7Days.map { date ->
+            DayWorkoutStat(
                 date = date,
-                steps = entity?.steps ?: 0,
-                goal = entity?.goal ?: settings.stepGoal
+                completed = date.toString() in completedWorkouts
             )
         }
+        val mondayOfWeek = today.minusDays((today.dayOfWeek.value - 1).toLong())
+        val weeklyWorkoutsDone = (0L..6L).count { offset ->
+            mondayOfWeek.plusDays(offset).toString() in completedWorkouts
+        }
+        val isWorkoutDoneToday = today.toString() in completedWorkouts
+        val todayRecommendedWorkout = HomeWorkoutType.recommendedFor(today, todayShift)
 
         val confirmedSleeps = sleepSessions.filter { it.isConfirmed }
         val pendingSleeps = sleepSessions.filter { !it.isConfirmed }
@@ -174,7 +175,6 @@ class ShiftHealthViewModel(
 
         ShiftHealthUiState(
             todayDate = today,
-            todaySteps = todaySteps,
             settings = settings,
             todayShift = todayShift,
             tomorrowShift = tomorrowShift,
@@ -183,7 +183,10 @@ class ShiftHealthViewModel(
             upcoming7DayShifts = upcomingShifts,
             latestSleep = confirmedSleeps.firstOrNull(),
             nextBedtime = nextBedtime,
-            last7DaySteps = stepStats,
+            isWorkoutDoneToday = isWorkoutDoneToday,
+            weeklyWorkoutsDone = weeklyWorkoutsDone,
+            last7DayWorkouts = workoutStats,
+            todayRecommendedWorkout = todayRecommendedWorkout,
             last7DaySleep = sleepStats,
             sleepHistory = confirmedSleeps,
             pendingRestSessions = pendingSleeps,
@@ -204,7 +207,6 @@ class ShiftHealthViewModel(
 
     init {
         viewModelScope.launch(Dispatchers.IO) {
-            container.stepCounterEngine.ensureTodayInitialized()
             IronWillParser.seedFromAssetsIfEmpty(getApplication(), repository)
             bedtimeScheduler.scheduleNextBedtimeAlarm()
         }
@@ -230,16 +232,15 @@ class ShiftHealthViewModel(
         }
     }
 
-    fun updateStepGoal(goal: Int) {
+    fun toggleWorkoutForDate(date: LocalDate) {
         viewModelScope.launch {
-            repository.updateStepGoal(goal)
+            repository.toggleWorkoutCompleted(date)
         }
     }
 
-    fun updateTodayStepsManually(newSteps: Int) {
+    fun updateWorkoutWeeklyGoal(goal: Int) {
         viewModelScope.launch {
-            container.stepCounterEngine.setManualStepsForToday(newSteps)
-            refreshTickFlow.value = System.currentTimeMillis()
+            repository.updateWorkoutWeeklyGoal(goal)
         }
     }
 
@@ -598,9 +599,7 @@ class ShiftHealthViewModel(
         viewModelScope.launch {
             val result = withContext(Dispatchers.IO) {
                 runCatching {
-                    val summary = backupManager.importFromJsonString(jsonText)
-                    container.stepCounterEngine.resetAnchorForRestore()
-                    summary
+                    backupManager.importFromJsonString(jsonText)
                 }
             }
             if (result.isSuccess) {

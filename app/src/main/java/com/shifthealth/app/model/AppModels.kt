@@ -1,5 +1,8 @@
 package com.shifthealth.app.model
 
+import androidx.annotation.StringRes
+import com.shifthealth.app.R
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.ZonedDateTime
 
@@ -22,6 +25,55 @@ enum class ThemeMode(val code: String) {
     companion object {
         fun fromCode(code: String?, default: ThemeMode = SYSTEM): ThemeMode {
             return entries.firstOrNull { it.code.equals(code, ignoreCase = true) } ?: default
+        }
+    }
+}
+
+enum class HomeWorkoutType(
+    val code: String,
+    @StringRes val titleRes: Int,
+    @StringRes val descRes: Int,
+    @StringRes val exercisesRes: Int,
+    val defaultMinutes: Int
+) {
+    PUSH_PULL(
+        code = "PUSH_PULL",
+        titleRes = R.string.workout_type_upper_title,
+        descRes = R.string.workout_type_upper_desc,
+        exercisesRes = R.string.workout_type_upper_exercises,
+        defaultMinutes = 15
+    ),
+    LEGS_CORE(
+        code = "LEGS_CORE",
+        titleRes = R.string.workout_type_lower_title,
+        descRes = R.string.workout_type_lower_desc,
+        exercisesRes = R.string.workout_type_lower_exercises,
+        defaultMinutes = 15
+    ),
+    STRETCH_MOBILITY(
+        code = "STRETCH_MOBILITY",
+        titleRes = R.string.workout_type_stretch_title,
+        descRes = R.string.workout_type_stretch_desc,
+        exercisesRes = R.string.workout_type_stretch_exercises,
+        defaultMinutes = 10
+    ),
+    CARDIO_BRISK(
+        code = "CARDIO_BRISK",
+        titleRes = R.string.workout_type_cardio_title,
+        descRes = R.string.workout_type_cardio_desc,
+        exercisesRes = R.string.workout_type_cardio_exercises,
+        defaultMinutes = 15
+    );
+
+    companion object {
+        fun recommendedFor(date: LocalDate, shift: ShiftType): HomeWorkoutType {
+            if (shift == ShiftType.K3) return STRETCH_MOBILITY
+            return when (date.dayOfWeek) {
+                DayOfWeek.MONDAY, DayOfWeek.THURSDAY -> PUSH_PULL
+                DayOfWeek.TUESDAY, DayOfWeek.FRIDAY -> LEGS_CORE
+                DayOfWeek.WEDNESDAY, DayOfWeek.SATURDAY -> STRETCH_MOBILITY
+                DayOfWeek.SUNDAY -> CARDIO_BRISK
+            }
         }
     }
 }
@@ -101,11 +153,6 @@ data class SleepStreakStats(
     val totalGoodSleeps: Int = 0
 )
 
-data class ScreenOffSnapshot(
-    val screenOffTimestamp: Long = -1L,
-    val idleStartRawSteps: Long = -1L
-)
-
 data class BedtimeConfig(
     val enabled: Boolean,
     val hour: Int,
@@ -113,8 +160,9 @@ data class BedtimeConfig(
 )
 
 data class UserSettings(
-    val stepGoal: Int = 8000,
     val sleepThresholdMinutes: Int = 180,
+    val workoutWeeklyGoal: Int = 4,
+    val completedWorkoutDates: Set<String> = emptySet(),
     val autoRotateEnabled: Boolean = false,
     val rotationAnchorDate: String = LocalDate.now().toString(),
     val rotationAnchorShift: ShiftType = ShiftType.K1,
@@ -156,21 +204,15 @@ data class UserSettings(
     }
 }
 
-data class StepSensorState(
-    val lastSensorDate: String = "",
-    val lastRawSensorSteps: Long = -1L
-)
-
 data class NextBedtimeInfo(
     val triggerAt: ZonedDateTime,
     val shiftType: ShiftType,
     val reason: String
 )
 
-data class DayStepStat(
+data class DayWorkoutStat(
     val date: LocalDate,
-    val steps: Int,
-    val goal: Int
+    val completed: Boolean
 )
 
 data class DaySleepStat(
@@ -179,15 +221,12 @@ data class DaySleepStat(
 )
 
 data class PermissionCheckState(
-    val activityRecognitionGranted: Boolean = false,
     val postNotificationsGranted: Boolean = false,
     val exactAlarmGranted: Boolean = false,
-    val ignoringBatteryOptimizations: Boolean = false,
-    val hasStepCounterSensor: Boolean = true
+    val ignoringBatteryOptimizations: Boolean = false
 ) {
     val allCorePermissionsGranted: Boolean
-        get() = activityRecognitionGranted &&
-            postNotificationsGranted &&
+        get() = postNotificationsGranted &&
             exactAlarmGranted &&
             ignoringBatteryOptimizations
 }
@@ -200,7 +239,7 @@ data class IronWillImportResult(
 )
 
 data class BackupRestoreSummary(
-    val stepDaysCount: Int,
+    val workoutDaysCount: Int,
     val sleepSessionsCount: Int,
     val disciplineStreaksCount: Int
 )

@@ -31,14 +31,15 @@ import kotlin.math.sin
 /**
  * 5-Layer Living Botanical Scene rendered purely via Jetpack Compose Canvas.
  * Supports both Compact Hero size (Home) and Full Panoramic size (Garden tab),
- * responds live to daily steps, workout/movement completion, and good sleep,
+ * responds live to home workout weekly progress and good sleep streaks,
  * and respects [animationsEnabled] for zero-overhead battery saving when turned off.
  */
 @Composable
 fun LivingGardenCanvas(
     completeDays: Long,
-    todaySteps: Int = 0,
-    stepGoal: Int = 8000,
+    weeklyWorkoutsDone: Int = 0,
+    weeklyWorkoutGoal: Int = 4,
+    goodSleepStreak: Int = 0,
     isWorkoutDoneToday: Boolean = false,
     isLatestSleepGood: Boolean = false,
     animationsEnabled: Boolean = true,
@@ -48,12 +49,18 @@ fun LivingGardenCanvas(
     val isDark = LocalGardenColors.current.isDark
     val stage = plantStageForDays(completeDays)
 
-    val stepRatio = if (stepGoal > 0) (todaySteps.toFloat() / stepGoal.toFloat()).coerceIn(0f, 1.5f) else 0f
+    val workoutRatio = if (weeklyWorkoutGoal > 0) {
+        (weeklyWorkoutsDone.toFloat() / weeklyWorkoutGoal.toFloat()).coerceIn(0f, 1f)
+    } else 0f
+    val sleepRatio = (goodSleepStreak.toFloat() / 4f).coerceIn(0f, 1f)
+    val vitalityRatio = (workoutRatio * 0.60f + sleepRatio * 0.40f +
+        (if (isWorkoutDoneToday) 0.12f else 0f) +
+        (if (isLatestSleepGood) 0.08f else 0f)).coerceIn(0f, 1f)
     val flowerTierCount = when {
-        stepRatio >= 1.0f -> 16
-        stepRatio >= 0.75f -> 12
-        stepRatio >= 0.50f -> 9
-        stepRatio >= 0.25f -> 6
+        vitalityRatio >= 0.90f -> 16
+        vitalityRatio >= 0.65f -> 12
+        vitalityRatio >= 0.40f -> 9
+        vitalityRatio >= 0.20f -> 6
         else -> 3
     }
 

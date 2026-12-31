@@ -1,11 +1,15 @@
 package com.shifthealth.app.ui.screens
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -18,9 +22,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.DeleteOutline
-import androidx.compose.material.icons.rounded.DirectionsWalk
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.FitnessCenter
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -38,8 +43,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.shifthealth.app.R
 import com.shifthealth.app.data.local.SleepSessionEntity
@@ -53,11 +61,13 @@ import com.shifthealth.app.ui.components.SleepMilestoneBadgesCard
 import com.shifthealth.app.ui.components.WeeklyBarChart
 import com.shifthealth.app.ui.theme.LocalGardenColors
 import com.shifthealth.app.util.TimeFormatters
+import java.time.LocalDate
 import java.util.Locale
 
 @Composable
 fun StatisticsScreen(
     uiState: ShiftHealthUiState,
+    onToggleWorkoutForDate: (LocalDate) -> Unit,
     onSaveSleepSession: (existingId: Long?, startMillis: Long, endMillis: Long, shift: ShiftType, note: String) -> Unit,
     onDeleteSleepSession: (SleepSessionEntity) -> Unit,
     onConfirmPendingSleep: (SleepSessionEntity) -> Unit,
@@ -72,20 +82,6 @@ fun StatisticsScreen(
 
     val hourUnit = stringResource(R.string.unit_hour_short)
 
-    val stepEntries = uiState.last7DaySteps.map { stat ->
-        val shortText = when {
-            stat.steps <= 0 -> "0"
-            stat.steps >= 1000 -> String.format(Locale.US, "%.1fk", stat.steps / 1000f)
-            else -> stat.steps.toString()
-        }
-        BarChartEntry(
-            label = TimeFormatters.shortDayOfWeek(context, stat.date),
-            value = stat.steps.toFloat(),
-            valueText = shortText,
-            highlight = stat.date == uiState.todayDate
-        )
-    }
-
     val sleepEntries = uiState.last7DaySleep.map { stat ->
         val hours = stat.totalMinutes / 60f
         val text = if (stat.totalMinutes <= 0) "0$hourUnit" else "${String.format(Locale.US, "%.1f", hours)}$hourUnit"
@@ -97,15 +93,14 @@ fun StatisticsScreen(
         )
     }
 
-    val avgSteps = if (uiState.last7DaySteps.isNotEmpty()) {
-        uiState.last7DaySteps.sumOf { it.steps } / uiState.last7DaySteps.size
-    } else 0
-    val daysMetGoal = uiState.last7DaySteps.count { it.steps >= it.goal && it.goal > 0 }
-
     val nonZeroSleepDays = uiState.last7DaySleep.filter { it.totalMinutes > 0 }
     val avgSleepMinutes = if (nonZeroSleepDays.isNotEmpty()) {
         nonZeroSleepDays.sumOf { it.totalMinutes } / nonZeroSleepDays.size
     } else 0
+
+    val workoutGoal = uiState.settings.workoutWeeklyGoal.coerceAtLeast(1)
+    val workoutProgress = (uiState.weeklyWorkoutsDone.toFloat() / workoutGoal.toFloat()).coerceIn(0f, 1f)
+    val totalWorkoutsAllTime = uiState.settings.completedWorkoutDates.size
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -120,65 +115,7 @@ fun StatisticsScreen(
             )
         }
 
-        item {
-            Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                shape = RoundedCornerShape(20.dp)
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.DirectionsWalk,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Text(
-                                text = stringResource(R.string.stats_steps_title),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                        }
-                        Text(
-                            text = stringResource(R.string.stats_steps_avg, TimeFormatters.formatNumber(avgSteps)),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
-
-                    WeeklyBarChart(
-                        entries = stepEntries,
-                        targetValue = uiState.settings.stepGoal.toFloat(),
-                        barColor = MaterialTheme.colorScheme.primary,
-                        targetLabel = stringResource(
-                            R.string.stats_steps_target_label,
-                            TimeFormatters.formatNumber(uiState.settings.stepGoal)
-                        )
-                    )
-
-                    Text(
-                        text = stringResource(R.string.stats_steps_days_met, daysMetGoal),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = if (daysMetGoal >= 4) gardenColors.success else MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-        }
-
+        // 1. Weekly Sleep Chart
         item {
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -237,12 +174,177 @@ fun StatisticsScreen(
             }
         }
 
+        // 2. Healing Moon & Sleep Badges
         item {
             HealingMoonCard(stats = uiState.sleepStreakStats)
         }
 
         item {
             SleepMilestoneBadgesCard(stats = uiState.sleepStreakStats)
+        }
+
+        // 3. Home Workout 7-Day Card
+        item {
+            Card(
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                shape = RoundedCornerShape(20.dp)
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.FitnessCenter,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Text(
+                                text = stringResource(R.string.stats_workout_title),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
+                        Text(
+                            text = stringResource(
+                                R.string.workout_week_progress_pill,
+                                uiState.weeklyWorkoutsDone,
+                                workoutGoal
+                            ),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+
+                    // Horizontal weekly goal bar
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(8.dp)
+                            .clip(RoundedCornerShape(4.dp))
+                            .background(MaterialTheme.colorScheme.primaryContainer)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxHeight()
+                                .fillMaxWidth(workoutProgress)
+                                .clip(RoundedCornerShape(4.dp))
+                                .background(
+                                    Brush.horizontalGradient(
+                                        colors = listOf(
+                                            MaterialTheme.colorScheme.primary,
+                                            MaterialTheme.colorScheme.secondary
+                                        )
+                                    )
+                                )
+                        )
+                    }
+
+                    // 7-day interactive workout strip
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        uiState.last7DayWorkouts.forEach { dayStat ->
+                            val isToday = dayStat.date == uiState.todayDate
+                            Surface(
+                                color = if (dayStat.completed) {
+                                    MaterialTheme.colorScheme.primaryContainer
+                                } else {
+                                    MaterialTheme.colorScheme.surfaceVariant
+                                },
+                                border = BorderStroke(
+                                    width = if (isToday) 1.5.dp else 1.dp,
+                                    color = if (dayStat.completed || isToday) {
+                                        MaterialTheme.colorScheme.primary
+                                    } else {
+                                        MaterialTheme.colorScheme.outline
+                                    }
+                                ),
+                                shape = RoundedCornerShape(12.dp),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .clickable { onToggleWorkoutForDate(dayStat.date) }
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(vertical = 8.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(3.dp)
+                                ) {
+                                    Text(
+                                        text = TimeFormatters.shortDayOfWeek(context, dayStat.date),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = if (dayStat.completed) {
+                                            MaterialTheme.colorScheme.onPrimaryContainer
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurfaceVariant
+                                        }
+                                    )
+                                    Text(
+                                        text = if (dayStat.completed) "✓" else "·",
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.Bold,
+                                        color = if (dayStat.completed) {
+                                            MaterialTheme.colorScheme.primary
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurfaceVariant
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = stringResource(R.string.stats_workout_total_days, totalWorkoutsAllTime),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (uiState.weeklyWorkoutsDone >= workoutGoal) {
+                                gardenColors.success
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            }
+                        )
+                        FilledTonalButton(
+                            onClick = { onToggleWorkoutForDate(uiState.todayDate) },
+                            shape = RoundedCornerShape(12.dp),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                        ) {
+                            Icon(
+                                imageVector = if (uiState.isWorkoutDoneToday) Icons.Rounded.Check else Icons.Rounded.FitnessCenter,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                text = stringResource(
+                                    if (uiState.isWorkoutDoneToday) R.string.workout_done_badge
+                                    else R.string.workout_quick_done_btn
+                                ),
+                                style = MaterialTheme.typography.labelMedium
+                            )
+                        }
+                    }
+                }
+            }
         }
 
         if (uiState.pendingRestSessions.isNotEmpty()) {

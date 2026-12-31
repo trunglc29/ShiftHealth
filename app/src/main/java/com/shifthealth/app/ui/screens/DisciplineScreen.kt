@@ -315,13 +315,14 @@ fun DisciplineScreen(
             }
         }
 
-        // 2. Full Panoramic 5-Layer Living Botanical Garden Card
+        // 2. Full Panoramic 5-Layer Living Botanical Garden / Battlefield Card
         item {
             DisciplineGardenCard(
                 completeDays = currentCompleteDays,
-                todaySteps = uiState.todaySteps,
-                stepGoal = settings.stepGoal,
-                isWorkoutDoneToday = uiState.todaySteps >= settings.stepGoal ||
+                weeklyWorkoutsDone = uiState.weeklyWorkoutsDone,
+                weeklyWorkoutGoal = settings.workoutWeeklyGoal,
+                goodSleepStreak = uiState.sleepStreakStats.currentStreak,
+                isWorkoutDoneToday = uiState.isWorkoutDoneToday ||
                     (recoveryQuest.isActive && recoveryQuest.step1BodyDone),
                 isLatestSleepGood = uiState.latestSleep?.isGoodSleep == true,
                 animationsEnabled = settings.gardenAnimationsEnabled

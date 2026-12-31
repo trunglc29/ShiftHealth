@@ -31,9 +31,9 @@ import androidx.compose.material.icons.rounded.Backup
 import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.DirectionsWalk
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.ErrorOutline
+import androidx.compose.material.icons.rounded.FitnessCenter
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Palette
@@ -115,7 +115,7 @@ fun SettingsScreen(
     onUpdateWarriorThemeMode: (ThemeMode) -> Unit,
     onUpdateQuoteLanguage: (QuoteLanguageMode) -> Unit,
     onUpdateShowQuoteTranslation: (Boolean) -> Unit,
-    onUpdateStepGoal: (Int) -> Unit,
+    onUpdateWorkoutWeeklyGoal: (Int) -> Unit,
     onUpdateSleepThreshold: (Int) -> Unit,
     onUpdateAutoRotation: (enabled: Boolean, anchorDate: LocalDate, anchorShift: ShiftType) -> Unit,
     onUpdateBedtime: (ShiftType, BedtimeConfig) -> Unit,
@@ -140,9 +140,6 @@ fun SettingsScreen(
     val permissions = uiState.permissions
     val currentLanguage = LocaleHelper.getCurrentLanguage(context)
 
-    var stepSliderValue by remember(settings.stepGoal) {
-        mutableFloatStateOf(settings.stepGoal.toFloat())
-    }
     var widgetOpacitySlider by remember(settings.widgetSettings.opacityPercent) {
         mutableFloatStateOf(settings.widgetSettings.opacityPercent.toFloat())
     }
@@ -150,15 +147,6 @@ fun SettingsScreen(
     var editingTransitionBedtime by remember { mutableStateOf<String?>(null) }
     var backupStatusText by remember { mutableStateOf<String?>(null) }
     var backupStatusIsError by remember { mutableStateOf(false) }
-
-    val activityPermissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission()
-    ) { granted ->
-        onPermissionsChanged()
-        if (!granted) {
-            PermissionHelper.openAppDetailsSettings(context)
-        }
-    }
 
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
@@ -215,7 +203,7 @@ fun SettingsScreen(
                         backupStatusIsError = false
                         backupStatusText = context.getString(
                             R.string.backup_import_success,
-                            summary.stepDaysCount,
+                            summary.workoutDaysCount,
                             summary.sleepSessionsCount,
                             summary.disciplineStreaksCount
                         )
@@ -663,7 +651,7 @@ fun SettingsScreen(
             }
         }
 
-        // 1. Step Goal Card
+        // 1. Weekly Home Workout Goal Card
         item {
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -686,51 +674,42 @@ fun SettingsScreen(
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Icon(
-                                imageVector = Icons.Rounded.DirectionsWalk,
+                                imageVector = Icons.Rounded.FitnessCenter,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(20.dp)
                             )
                             Text(
-                                stringResource(R.string.settings_step_goal_title),
+                                stringResource(R.string.settings_workout_goal_title),
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                         }
                         Text(
                             text = stringResource(
-                                R.string.settings_step_goal_value,
-                                TimeFormatters.formatNumber(stepSliderValue.roundToInt())
+                                R.string.settings_workout_goal_value,
+                                settings.workoutWeeklyGoal
                             ),
                             style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.primary
                         )
                     }
 
-                    Slider(
-                        value = stepSliderValue,
-                        onValueChange = { raw ->
-                            stepSliderValue = ((raw / 500f).roundToInt() * 500f).coerceIn(2000f, 20000f)
-                        },
-                        onValueChangeFinished = {
-                            onUpdateStepGoal(stepSliderValue.roundToInt())
-                        },
-                        valueRange = 2000f..20000f,
-                        steps = 35
+                    Text(
+                        text = stringResource(R.string.settings_workout_goal_desc),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        listOf(6000, 8000, 10000, 12000).forEach { preset ->
+                        listOf(2, 3, 4, 5, 6, 7).forEach { target ->
                             FilterChip(
-                                selected = settings.stepGoal == preset,
-                                onClick = {
-                                    stepSliderValue = preset.toFloat()
-                                    onUpdateStepGoal(preset)
-                                },
-                                label = { Text("${preset / 1000}k") },
+                                selected = settings.workoutWeeklyGoal == target,
+                                onClick = { onUpdateWorkoutWeeklyGoal(target) },
+                                label = { Text("$target") },
                                 modifier = Modifier.weight(1f)
                             )
                         }
@@ -1232,21 +1211,6 @@ fun SettingsScreen(
                             )
                         }
                     }
-
-                    PermissionStatusRow(
-                        title = stringResource(R.string.perm_activity_title),
-                        subtitle = stringResource(R.string.perm_activity_desc),
-                        granted = permissions.activityRecognitionGranted,
-                        onFix = {
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                                activityPermissionLauncher.launch(Manifest.permission.ACTIVITY_RECOGNITION)
-                            } else {
-                                PermissionHelper.openAppDetailsSettings(context)
-                            }
-                        }
-                    )
-
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.6f))
 
                     PermissionStatusRow(
                         title = stringResource(R.string.perm_notif_title),

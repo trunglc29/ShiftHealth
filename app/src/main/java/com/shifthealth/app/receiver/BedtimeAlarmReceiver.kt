@@ -11,6 +11,7 @@ import com.shifthealth.app.domain.BedtimeScheduler
 import com.shifthealth.app.model.BedtimeAntiDisturbMode
 import com.shifthealth.app.model.ShiftType
 import com.shifthealth.app.model.UserSettings
+import com.shifthealth.app.util.NetworkUtils
 import com.shifthealth.app.util.NotificationHelper
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -39,11 +40,13 @@ class BedtimeAlarmReceiver : BroadcastReceiver() {
                 val powerManager = context.getSystemService(Context.POWER_SERVICE) as PowerManager
                 val notificationManager =
                     context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+                val isCompletelyOffline = NetworkUtils.isCompletelyOffline(context)
 
                 val shouldNotify = shouldSendBedtimeNotification(
                     nowMillis = nowMillis,
                     settings = settings,
                     isInteractive = powerManager.isInteractive,
+                    isCompletelyOffline = isCompletelyOffline,
                     lastScreenOffMillis = lastScreenOffMillis,
                     interruptionFilter = notificationManager.currentInterruptionFilter
                 )
@@ -71,6 +74,7 @@ class BedtimeAlarmReceiver : BroadcastReceiver() {
             nowMillis: Long,
             settings: UserSettings,
             isInteractive: Boolean,
+            isCompletelyOffline: Boolean,
             lastScreenOffMillis: Long,
             interruptionFilter: Int
         ): Boolean {
@@ -79,14 +83,20 @@ class BedtimeAlarmReceiver : BroadcastReceiver() {
                 return false
             }
 
-            // 2. Respect Do Not Disturb (DND) when enabled
+            // 2. Smart Offline Sleep Guard: if screen is OFF AND both Wi-Fi & 4G are OFF,
+            // the user has already gone to bed -> skip bedtime alert immediately!
+            if (!isInteractive && isCompletelyOffline) {
+                return false
+            }
+
+            // 3. Respect Do Not Disturb (DND) when enabled
             val isDndActive = interruptionFilter != NotificationManager.INTERRUPTION_FILTER_ALL &&
                 interruptionFilter != NotificationManager.INTERRUPTION_FILTER_UNKNOWN
             if (settings.bedtimeRespectDnd && isDndActive) {
                 return false
             }
 
-            // 3. Respect Screen & Smart Idle mode
+            // 4. Respect Screen & Smart Idle mode
             return when (settings.bedtimeAntiDisturbMode) {
                 BedtimeAntiDisturbMode.ONLY_WHEN_SCREEN_ON -> isInteractive
                 BedtimeAntiDisturbMode.SMART_IDLE -> {

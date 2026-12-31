@@ -24,9 +24,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Alarm
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.DarkMode
-import androidx.compose.material.icons.rounded.DirectionsWalk
-import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.FitnessCenter
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.MenuBook
@@ -129,7 +129,8 @@ fun OverviewScreen(
     onOpenStatistics: () -> Unit,
     onOpenGardenTab: () -> Unit,
     onSkipNextBedtime: () -> Unit,
-    onUpdateTodaySteps: (Int) -> Unit,
+    onToggleWorkoutForDate: (LocalDate) -> Unit,
+    onUpdateWorkoutWeeklyGoal: (Int) -> Unit,
     onConfirmPendingSleep: (SleepSessionEntity) -> Unit,
     onDismissPendingSleep: (SleepSessionEntity) -> Unit,
     onResetCurrentStreak: (resetTimeMillis: Long, note: String) -> Unit,
@@ -172,7 +173,7 @@ fun OverviewScreen(
 
     var showShiftSheet by remember { mutableStateOf(false) }
     var showSleepQuickSheet by remember { mutableStateOf(false) }
-    var showEditStepsDialog by remember { mutableStateOf(false) }
+    var showWorkoutQuickSheet by remember { mutableStateOf(false) }
     var showQuoteDetail by remember { mutableStateOf(false) }
     var showQuoteLibrary by remember { mutableStateOf(false) }
     var showCalmMode by remember { mutableStateOf(false) }
@@ -207,19 +208,18 @@ fun OverviewScreen(
     )
     val showCompanionTranslation = settings.showQuoteTranslation && effectiveQuoteLang != appLanguage
 
-    val stepProgress = if (settings.stepGoal > 0) {
-        (uiState.todaySteps.toFloat() / settings.stepGoal.toFloat()).coerceIn(0f, 1f)
+    val workoutProgress = if (settings.workoutWeeklyGoal > 0) {
+        (uiState.weeklyWorkoutsDone.toFloat() / settings.workoutWeeklyGoal.toFloat()).coerceIn(0f, 1f)
     } else {
         0f
     }
-    val stepPercent = (stepProgress * 100f).toInt().coerceIn(0, 999)
 
     val activeStage = if (isWarrior) {
         warriorStageForDays(currentCompleteDays)
     } else {
         plantStageForDays(currentCompleteDays)
     }
-    val isWorkoutDoneToday = uiState.todaySteps >= settings.stepGoal ||
+    val isWorkoutDoneToday = uiState.isWorkoutDoneToday ||
         (recoveryQuest.isActive && recoveryQuest.step1BodyDone)
     val isLatestSleepGood = uiState.latestSleep?.isGoodSleep == true
 
@@ -605,8 +605,9 @@ fun OverviewScreen(
                                 if (style == ThemeStyle.WARRIOR) {
                                     LivingWarriorCanvas(
                                         completeDays = currentCompleteDays,
-                                        todaySteps = uiState.todaySteps,
-                                        stepGoal = settings.stepGoal,
+                                        weeklyWorkoutsDone = uiState.weeklyWorkoutsDone,
+                                        weeklyWorkoutGoal = settings.workoutWeeklyGoal,
+                                        goodSleepStreak = uiState.sleepStreakStats.currentStreak,
                                         isWorkoutDoneToday = isWorkoutDoneToday,
                                         isLatestSleepGood = isLatestSleepGood,
                                         animationsEnabled = settings.gardenAnimationsEnabled,
@@ -619,8 +620,9 @@ fun OverviewScreen(
                                 } else {
                                     LivingGardenCanvas(
                                         completeDays = currentCompleteDays,
-                                        todaySteps = uiState.todaySteps,
-                                        stepGoal = settings.stepGoal,
+                                        weeklyWorkoutsDone = uiState.weeklyWorkoutsDone,
+                                        weeklyWorkoutGoal = settings.workoutWeeklyGoal,
+                                        goodSleepStreak = uiState.sleepStreakStats.currentStreak,
                                         isWorkoutDoneToday = isWorkoutDoneToday,
                                         isLatestSleepGood = isLatestSleepGood,
                                         animationsEnabled = settings.gardenAnimationsEnabled,
@@ -800,21 +802,26 @@ fun OverviewScreen(
             }
         }
 
-        // 4. COMPACT 2-COLUMN HEALTH ROW (Today's Steps | Sleep & Healing Moon)
+        // 4. COMPACT 2-COLUMN HEALTH ROW (Today's Workout | Sleep & Healing Moon)
         item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                // Left Tile: Steps with horizontal green-pink gradient bar + edit pencil
+                // Left Tile: Today's Home Workout + Weekly Progress Bar -> opens Quick Workout BottomSheet
+                val recommendedWorkout = uiState.todayRecommendedWorkout
                 Card(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                    border = BorderStroke(
+                        1.dp,
+                        if (uiState.isWorkoutDoneToday) MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)
+                        else MaterialTheme.colorScheme.outline
+                    ),
                     shape = RoundedCornerShape(18.dp),
                     modifier = Modifier
                         .weight(1f)
                         .clip(RoundedCornerShape(18.dp))
-                        .clickable { showEditStepsDialog = true }
+                        .clickable { showWorkoutQuickSheet = true }
                 ) {
                     Column(
                         modifier = Modifier
@@ -833,47 +840,42 @@ fun OverviewScreen(
                                 modifier = Modifier.weight(1f)
                             ) {
                                 Icon(
-                                    imageVector = Icons.Rounded.DirectionsWalk,
+                                    imageVector = Icons.Rounded.FitnessCenter,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Text(
-                                    text = stringResource(R.string.home_health_steps_title),
+                                    text = stringResource(R.string.home_health_workout_title),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
                             }
-                            Icon(
-                                imageVector = Icons.Rounded.Edit,
-                                contentDescription = stringResource(R.string.steps_edit_content_desc),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
-                                modifier = Modifier.size(15.dp)
-                            )
+                            if (uiState.isWorkoutDoneToday) {
+                                Surface(
+                                    color = MaterialTheme.colorScheme.primaryContainer,
+                                    shape = RoundedCornerShape(6.dp)
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.workout_done_badge),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp)
+                                    )
+                                }
+                            }
                         }
 
-                        Row(
-                            verticalAlignment = Alignment.Bottom,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            Text(
-                                text = TimeFormatters.formatNumber(uiState.todaySteps),
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                maxLines = 1
-                            )
-                            Text(
-                                text = "/ ${TimeFormatters.formatNumber(settings.stepGoal)}",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.padding(bottom = 2.dp)
-                            )
-                        }
+                        Text(
+                            text = stringResource(recommendedWorkout.titleRes),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
 
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -890,7 +892,7 @@ fun OverviewScreen(
                                 Box(
                                     modifier = Modifier
                                         .fillMaxHeight()
-                                        .fillMaxWidth(stepProgress)
+                                        .fillMaxWidth(workoutProgress)
                                         .clip(RoundedCornerShape(4.dp))
                                         .background(
                                             Brush.horizontalGradient(
@@ -903,7 +905,11 @@ fun OverviewScreen(
                                 )
                             }
                             Text(
-                                text = "$stepPercent%",
+                                text = stringResource(
+                                    R.string.workout_week_ratio_short,
+                                    uiState.weeklyWorkoutsDone,
+                                    settings.workoutWeeklyGoal
+                                ),
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.primary
@@ -1225,17 +1231,6 @@ fun OverviewScreen(
             HealingMoonCard(stats = uiState.sleepStreakStats)
         }
 
-        if (!uiState.permissions.hasStepCounterSensor) {
-            item {
-                Text(
-                    text = stringResource(R.string.overview_no_step_sensor),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = gardenColors.warning,
-                    modifier = Modifier.padding(horizontal = 4.dp)
-                )
-            }
-        }
-
         item { Spacer(modifier = Modifier.height(6.dp)) }
         }
     }
@@ -1358,15 +1353,224 @@ fun OverviewScreen(
         }
     }
 
-    if (showEditStepsDialog) {
-        EditTodayStepsDialog(
-            currentSteps = uiState.todaySteps,
-            onDismiss = { showEditStepsDialog = false },
-            onSave = { newSteps ->
-                onUpdateTodaySteps(newSteps)
-                showEditStepsDialog = false
+    if (showWorkoutQuickSheet) {
+        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        val recommended = uiState.todayRecommendedWorkout
+        ModalBottomSheet(
+            onDismissRequest = { showWorkoutQuickSheet = false },
+            sheetState = sheetState,
+            containerColor = MaterialTheme.colorScheme.surface
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 18.dp, vertical = 8.dp)
+                    .padding(bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.FitnessCenter,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                        Text(
+                            text = stringResource(R.string.workout_sheet_title),
+                            style = MaterialTheme.typography.titleLarge,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                    Surface(
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Text(
+                            text = stringResource(
+                                R.string.workout_week_progress_pill,
+                                uiState.weeklyWorkoutsDone,
+                                settings.workoutWeeklyGoal
+                            ),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                        )
+                    }
+                }
+
+                // Today's recommended home workout routine
+                Surface(
+                    color = gardenColors.softGreenSurface,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)),
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = stringResource(recommended.titleRes),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            Text(
+                                text = stringResource(R.string.workout_duration_mins, recommended.defaultMinutes),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Text(
+                            text = stringResource(recommended.descRes),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Text(
+                            text = stringResource(recommended.exercisesRes),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                }
+
+                // 1-Tap Mark Today Completed button
+                Button(
+                    onClick = {
+                        onToggleWorkoutForDate(today)
+                        val msg = context.getString(
+                            if (uiState.isWorkoutDoneToday) R.string.workout_unmarked_snackbar
+                            else R.string.workout_completed_snackbar
+                        )
+                        onShowMessage(msg)
+                    },
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (uiState.isWorkoutDoneToday) {
+                            MaterialTheme.colorScheme.secondaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.primary
+                        },
+                        contentColor = if (uiState.isWorkoutDoneToday) {
+                            MaterialTheme.colorScheme.onSecondaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.onPrimary
+                        }
+                    ),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(
+                        imageVector = if (uiState.isWorkoutDoneToday) Icons.Rounded.Check else Icons.Rounded.FitnessCenter,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = stringResource(
+                            if (uiState.isWorkoutDoneToday) R.string.workout_done_today_btn
+                            else R.string.workout_mark_today_btn
+                        )
+                    )
+                }
+
+                // Interactive 7-day check strip
+                Text(
+                    text = stringResource(R.string.workout_last_7_days_label),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    uiState.last7DayWorkouts.forEach { dayStat ->
+                        val isTodayCell = dayStat.date == today
+                        Surface(
+                            color = if (dayStat.completed) {
+                                MaterialTheme.colorScheme.primaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.surfaceVariant
+                            },
+                            border = BorderStroke(
+                                width = if (isTodayCell) 1.5.dp else 1.dp,
+                                color = if (dayStat.completed || isTodayCell) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.outline
+                                }
+                            ),
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(12.dp))
+                                .clickable { onToggleWorkoutForDate(dayStat.date) }
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(vertical = 8.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Text(
+                                    text = TimeFormatters.shortDayOfWeek(context, dayStat.date),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = if (dayStat.completed) {
+                                        MaterialTheme.colorScheme.onPrimaryContainer
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    }
+                                )
+                                Text(
+                                    text = if (dayStat.completed) "✓" else "·",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (dayStat.completed) {
+                                        MaterialTheme.colorScheme.primary
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    }
+                                )
+                            }
+                        }
+                    }
+                }
+
+                // Weekly goal selector
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = stringResource(R.string.workout_weekly_goal_label),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        listOf(3, 4, 5, 6).forEach { target ->
+                            FilterChip(
+                                selected = settings.workoutWeeklyGoal == target,
+                                onClick = { onUpdateWorkoutWeeklyGoal(target) },
+                                label = { Text("$target") }
+                            )
+                        }
+                    }
+                }
             }
-        )
+        }
     }
 
     if (showQuoteDetail) {
@@ -1426,71 +1630,6 @@ fun OverviewScreen(
             }
         )
     }
-}
-
-@Composable
-private fun EditTodayStepsDialog(
-    currentSteps: Int,
-    onDismiss: () -> Unit,
-    onSave: (Int) -> Unit
-) {
-    var inputText by remember(currentSteps) { mutableStateOf(currentSteps.toString()) }
-    val parsed = inputText.trim().toIntOrNull()
-    val isValid = parsed != null && parsed in 0..200_000
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.steps_edit_title)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(
-                    text = stringResource(R.string.steps_edit_desc),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                OutlinedTextField(
-                    value = inputText,
-                    onValueChange = { raw ->
-                        if (raw.length <= 6 && raw.all { it.isDigit() }) {
-                            inputText = raw
-                        }
-                    },
-                    label = { Text(stringResource(R.string.steps_edit_field_label)) },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    singleLine = true,
-                    shape = RoundedCornerShape(14.dp),
-                    modifier = Modifier.fillMaxWidth()
-                )
-                if (!isValid && inputText.isNotEmpty()) {
-                    Text(
-                        text = stringResource(R.string.steps_edit_invalid),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.tertiary
-                    )
-                }
-                OutlinedButton(
-                    onClick = { inputText = "0" },
-                    shape = RoundedCornerShape(14.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(stringResource(R.string.steps_edit_reset_zero))
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(
-                enabled = isValid,
-                onClick = { parsed?.let { onSave(it) } }
-            ) {
-                Text(stringResource(R.string.action_save))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.action_cancel))
-            }
-        }
-    )
 }
 
 @Composable

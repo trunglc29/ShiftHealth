@@ -6,8 +6,6 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.hardware.Sensor
-import android.hardware.SensorManager
 import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
@@ -16,17 +14,6 @@ import androidx.core.content.ContextCompat
 import com.shifthealth.app.model.PermissionCheckState
 
 object PermissionHelper {
-
-    fun isActivityRecognitionGranted(context: Context): Boolean {
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            ContextCompat.checkSelfPermission(
-                context,
-                Manifest.permission.ACTIVITY_RECOGNITION
-            ) == PackageManager.PERMISSION_GRANTED
-        } else {
-            true
-        }
-    }
 
     fun isPostNotificationsGranted(context: Context): Boolean {
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -53,18 +40,11 @@ object PermissionHelper {
         return powerManager.isIgnoringBatteryOptimizations(context.packageName)
     }
 
-    fun hasHardwareStepCounter(context: Context): Boolean {
-        val sensorManager = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
-        return sensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER) != null
-    }
-
     fun checkAll(context: Context): PermissionCheckState {
         return PermissionCheckState(
-            activityRecognitionGranted = isActivityRecognitionGranted(context),
             postNotificationsGranted = isPostNotificationsGranted(context),
             exactAlarmGranted = isExactAlarmGranted(context),
-            ignoringBatteryOptimizations = isIgnoringBatteryOptimizations(context),
-            hasStepCounterSensor = hasHardwareStepCounter(context)
+            ignoringBatteryOptimizations = isIgnoringBatteryOptimizations(context)
         )
     }
 

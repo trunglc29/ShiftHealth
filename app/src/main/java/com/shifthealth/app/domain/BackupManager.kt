@@ -1,6 +1,5 @@
 package com.shifthealth.app.domain
 
-import com.shifthealth.app.data.local.DailyStepsEntity
 import com.shifthealth.app.data.local.DisciplineStreakEntity
 import com.shifthealth.app.data.local.ShiftScheduleEntity
 import com.shifthealth.app.data.local.SleepSessionEntity
@@ -23,12 +22,11 @@ class BackupManager(
     private val repository: ShiftHealthRepository
 ) {
     companion object {
-        private const val SCHEMA_VERSION = 1
+        private const val SCHEMA_VERSION = 2
     }
 
     suspend fun exportToJsonString(): String {
         val settings = repository.preferences.getUserSettings()
-        val steps = repository.getAllSteps()
         val sleeps = repository.getAllSleepSessions()
         val shifts = repository.getAllShiftSchedules()
         val streaks = repository.getAllDisciplineStreaks()
@@ -39,8 +37,11 @@ class BackupManager(
             put("exportedAtMillis", System.currentTimeMillis())
 
             put("settings", JSONObject().apply {
-                put("stepGoal", settings.stepGoal)
                 put("sleepThresholdMinutes", settings.sleepThresholdMinutes)
+                put("workoutWeeklyGoal", settings.workoutWeeklyGoal)
+                put("completedWorkoutDates", JSONArray().apply {
+                    settings.completedWorkoutDates.sorted().forEach { put(it) }
+                })
                 put("autoRotateEnabled", settings.autoRotateEnabled)
                 put("rotationAnchorDate", settings.rotationAnchorDate)
                 put("rotationAnchorShift", settings.rotationAnchorShift.code)
@@ -76,17 +77,6 @@ class BackupManager(
                     put("showGardenDays", settings.widgetSettings.showGardenDays)
                 })
                 put("gardenAnimationsEnabled", settings.gardenAnimationsEnabled)
-            })
-
-            put("dailySteps", JSONArray().apply {
-                steps.forEach { item ->
-                    put(JSONObject().apply {
-                        put("date", item.date)
-                        put("steps", item.steps)
-                        put("goal", item.goal)
-                        put("lastUpdatedMillis", item.lastUpdatedMillis)
-                    })
-                }
             })
 
             put("sleepSessions", JSONArray().apply {
@@ -128,6 +118,10 @@ class BackupManager(
         return root.toString(2)
     }
 
+    /**
+     * Backward-compatible JSON restore: safely ignores legacy `dailySteps` / `stepGoal` fields
+     * from older backups while restoring all sleep, shift, workout, theme, quote & discipline data.
+     */
     suspend fun importFromJsonString(jsonText: String): BackupRestoreSummary {
         val root = JSONObject(jsonText)
         if (root.optString("app") != "ShiftHealth") {
@@ -163,11 +157,15 @@ class BackupManager(
             }
 
             UserSettings(
-                stepGoal = settingsObj.optInt("stepGoal", currentDefaults.stepGoal),
                 sleepThresholdMinutes = settingsObj.optInt(
                     "sleepThresholdMinutes",
                     currentDefaults.sleepThresholdMinutes
                 ),
+                workoutWeeklyGoal = settingsObj.optInt(
+                    "workoutWeeklyGoal",
+                    currentDefaults.workoutWeeklyGoal
+                ).coerceIn(1, 7),
+                completedWorkoutDates = jsonToStringSet(settingsObj.optJSONArray("completedWorkoutDates")),
                 autoRotateEnabled = settingsObj.optBoolean("autoRotateEnabled", false),
                 rotationAnchorDate = settingsObj.optString("rotationAnchorDate", LocalDate.now().toString()),
                 rotationAnchorShift = ShiftType.fromCode(settingsObj.optString("rotationAnchorShift", "K1")),
@@ -201,22 +199,6 @@ class BackupManager(
             )
         } else {
             currentDefaults
-        }
-
-        val stepsList = mutableListOf<DailyStepsEntity>()
-        val stepsArray = root.optJSONArray("dailySteps")
-        if (stepsArray != null) {
-            for (i in 0 until stepsArray.length()) {
-                val obj = stepsArray.getJSONObject(i)
-                stepsList.add(
-                    DailyStepsEntity(
-                        date = obj.getString("date"),
-                        steps = obj.optInt("steps", 0).coerceAtLeast(0),
-                        goal = obj.optInt("goal", restoredSettings.stepGoal),
-                        lastUpdatedMillis = obj.optLong("lastUpdatedMillis", System.currentTimeMillis())
-                    )
-                )
-            }
         }
 
         val sleepsList = mutableListOf<SleepSessionEntity>()
@@ -284,16 +266,13 @@ class BackupManager(
 
         repository.replaceAllDataFromBackup(
             settings = restoredSettings,
-            steps = stepsList,
             sleeps = sleepsList,
             shifts = shiftsList,
             streaks = streaksList
         )
-        // Always reset hardware step sensor anchor (-1L) after restore so old device steps are never added
-        repository.preferences.resetStepSensorAnchor()
 
         return BackupRestoreSummary(
-            stepDaysCount = stepsList.size,
+            workoutDaysCount = restoredSettings.completedWorkoutDates.size,
             sleepSessionsCount = sleepsList.size,
             disciplineStreaksCount = streaksList.size
         )

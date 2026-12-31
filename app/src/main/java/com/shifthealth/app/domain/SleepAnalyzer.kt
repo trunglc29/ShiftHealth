@@ -14,7 +14,7 @@ import java.time.ZoneId
 sealed interface SleepEvaluationResult {
     data object Invalid : SleepEvaluationResult
     data class TooShort(val durationMinutes: Int) : SleepEvaluationResult
-    data class ExcludedMoving(val durationMinutes: Int, val stepsDelta: Long) : SleepEvaluationResult
+    data class ExcludedOnline(val durationMinutes: Int) : SleepEvaluationResult
     data class ExcludedDuringWorkShift(
         val durationMinutes: Int,
         val overlapMinutes: Int,
@@ -38,7 +38,6 @@ class SleepAnalyzer(
 ) {
     companion object {
         private const val MAX_AUTO_SLEEP_MINUTES = 20 * 60
-        private const val MAX_IDLE_STEPS_DELTA = 25L
         private const val WORK_OVERLAP_EXCLUSION_RATIO = 0.20
         private const val GOOD_SLEEP_LATE_GRACE_MILLIS = 15L * 60_000L
         private const val GOOD_SLEEP_EARLY_WINDOW_MILLIS = 4L * 3_600_000L
@@ -81,8 +80,8 @@ class SleepAnalyzer(
     suspend fun evaluateIdleWindow(
         startMillis: Long,
         endMillis: Long,
-        idleStartRawSteps: Long = -1L,
-        endRawSteps: Long = -1L,
+        wasOfflineAtStart: Boolean,
+        wasOfflineAtWake: Boolean,
         zoneId: ZoneId = ZoneId.systemDefault()
     ): SleepEvaluationResult {
         if (startMillis <= 0L || endMillis <= startMillis) {
@@ -105,18 +104,7 @@ class SleepAnalyzer(
             return SleepEvaluationResult.Invalid
         }
 
-        // LAYER 1: No movement check (stepsDelta <= 25)
-        if (idleStartRawSteps >= 0L && endRawSteps >= 0L) {
-            val stepsDelta = if (endRawSteps >= idleStartRawSteps) {
-                endRawSteps - idleStartRawSteps
-            } else {
-                // Hardware counter rebooted to 0 during idle
-                endRawSteps
-            }
-            if (stepsDelta > MAX_IDLE_STEPS_DELTA) {
-                return SleepEvaluationResult.ExcludedMoving(durationMinutes, stepsDelta)
-            }
-        }
+        val isConfirmedOffline = wasOfflineAtStart && wasOfflineAtWake
 
         val startZdt = Instant.ofEpochMilli(startMillis).atZone(zoneId)
         val endZdt = Instant.ofEpochMilli(endMillis).atZone(zoneId)
@@ -128,7 +116,7 @@ class SleepAnalyzer(
             return shiftCache.getOrPut(date) { repository.getResolvedShiftForDate(date) }
         }
 
-        // LAYER 2: Work shift exclusion (check D-1 through endDate+1 to capture k3 = D-1 23:30..D 07:30)
+        // Condition 3: Work shift exclusion (check D-1 through endDate+1 to capture k3 = D-1 23:30..D 07:30)
         var totalOverlapMillis = 0L
         var primaryOverlapShift: ShiftType? = null
         var maxSingleShiftOverlap = 0L
@@ -167,7 +155,7 @@ class SleepAnalyzer(
             return SleepEvaluationResult.Invalid
         }
 
-        // LAYER 3: Match against Potential Sleep Windows for (anchorDate -> anchorDate+1) pairs
+        // Condition 4: Match against Potential Sleep Windows for (anchorDate -> anchorDate+1) pairs
         val candidateWindows = mutableListOf<PotentialSleepWindow>()
         var anchor = startDate.minusDays(1)
         while (!anchor.isAfter(endDate)) {
@@ -203,6 +191,23 @@ class SleepAnalyzer(
                 return SleepEvaluationResult.TooShort(durationMinutes)
             }
 
+            // Condition 2: Must be completely offline (Wi-Fi & 4G off) at BOTH screen-off and wake
+            // to auto-confirm as Official Sleep; otherwise keep as optional PendingConfirmation
+            if (!isConfirmedOffline) {
+                val pendingSession = SleepSessionEntity(
+                    startTimeMillis = startMillis,
+                    endTimeMillis = endMillis,
+                    durationMinutes = durationMinutes,
+                    isManual = false,
+                    shiftContext = matchedWindow.shiftContext.code,
+                    note = "",
+                    isGoodSleep = false,
+                    isConfirmed = false
+                )
+                val insertedId = repository.addSleepSession(pendingSession)
+                return SleepEvaluationResult.PendingConfirmation(pendingSession.copy(id = insertedId))
+            }
+
             val isGoodSleep = evaluateGoodSleepForWindow(
                 startMillis = startMillis,
                 durationMinutes = durationMinutes,
@@ -226,7 +231,12 @@ class SleepAnalyzer(
             )
         }
 
-        // Outside potential sleep windows (e.g., phone left charging on desk in afternoon)
+        // Outside potential sleep windows:
+        // If Wi-Fi/4G was still ON, ignore cleanly (e.g., phone resting on desk).
+        // If completely offline and >= threshold (e.g., daytime nap in airplane mode), offer PendingConfirmation.
+        if (!isConfirmedOffline) {
+            return SleepEvaluationResult.ExcludedOnline(durationMinutes)
+        }
         if (durationMinutes < baseThresholdMinutes) {
             return SleepEvaluationResult.TooShort(durationMinutes)
         }

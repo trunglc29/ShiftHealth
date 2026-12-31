@@ -60,11 +60,12 @@
     <string name="shift_off_bedtime_desc">Day off bedtime</string>
 
     <!-- Notifications -->
-    <string name="notif_monitor_channel_name">Step &amp; Sleep Monitor</string>
-    <string name="notif_monitor_channel_desc">Silent persistent notification showing daily steps and current shift</string>
+    <string name="notif_monitor_channel_name">Sleep &amp; Shift Monitor</string>
+    <string name="notif_monitor_channel_desc">Silent lightweight notification keeping offline sleep detection active</string>
     <string name="notif_bedtime_channel_name">Shift Bedtime Reminders</string>
     <string name="notif_bedtime_channel_desc">Exact bedtime reminders tailored for k1, k2, k3 and off days</string>
     <string name="notif_monitor_steps">%1$s / %2$s steps today</string>
+    <string name="notif_monitor_sleep_guard">Protecting shift sleep &amp; smart bedtime (ultra-low battery)</string>
     <string name="notif_bedtime_title">Time for Bed • %1$s</string>
     <string name="notif_bedtime_body_k1">%1$s. Sleep early to stay refreshed for tomorrow\'s 07:30 shift.</string>
     <string name="notif_bedtime_body_k2">%1$s. Put away screens and get restful sleep soon.</string>
@@ -108,7 +109,7 @@
     <string name="stats_sleep_history_subtitle">Supports daytime recovery sleep after k3</string>
     <string name="stats_add_manual">Add Manual</string>
     <string name="stats_no_sleep_sessions_title">No sleep sessions yet</string>
-    <string name="stats_no_sleep_sessions_body">Continuous screen-off sessions of %1$s or more outside shift hours are detected automatically. You can also tap \"Add Manual\" anytime.</string>
+    <string name="stats_no_sleep_sessions_body">Official sleep is recorded automatically when the screen stays off for %1$s or more with both Wi-Fi &amp; 4G turned off (Offline) during your shift sleep window. You can also tap \"Add Manual\" anytime.</string>
     <string name="stats_source_manual">Manual</string>
     <string name="stats_source_auto">Auto</string>
     <string name="stats_delete_sleep_title">Delete this sleep session?</string>
@@ -224,7 +225,7 @@
     <string name="settings_step_goal_title">Daily Step Goal</string>
     <string name="settings_step_goal_value">%1$s steps</string>
     <string name="settings_sleep_threshold_title">Sleep Detection Threshold</string>
-    <string name="settings_sleep_threshold_desc">Minimum continuous screen-off duration (outside shift hours) counted as sleep:</string>
+    <string name="settings_sleep_threshold_desc">Minimum continuous screen-off &amp; offline (Wi-Fi/4G off) duration inside a sleep window counted as sleep:</string>
     <string name="settings_auto_rotate_title">Auto-Rotate Shifts</string>
     <string name="settings_auto_rotate_subtitle">Rotate every 3 days (k1 → k2 → k3)</string>
     <string name="settings_auto_rotate_start_label">Start 3-day cycle from today with:</string>
@@ -239,7 +240,7 @@
     <string name="settings_import_json">Restore Backup</string>
     <string name="backup_export_success">Backup exported successfully!</string>
     <string name="backup_export_error">Export failed: %1$s</string>
-    <string name="backup_import_success">Restored: %1$d step days, %2$d sleep sessions, %3$d discipline records.</string>
+    <string name="backup_import_success">Restored: %1$d workout days, %2$d sleep sessions, %3$d discipline records.</string>
     <string name="backup_import_error">Invalid or unreadable backup file: %1$s</string>
 
     <!-- Permissions & HyperOS -->
@@ -251,13 +252,13 @@
     <string name="perm_activity_title">Physical Activity</string>
     <string name="perm_activity_desc">Reads hardware step counter sensor (no GPS used)</string>
     <string name="perm_notif_title">Notifications</string>
-    <string name="perm_notif_desc">Shows persistent step monitor &amp; bedtime reminder alerts</string>
+    <string name="perm_notif_desc">Shows lightweight sleep guard &amp; bedtime reminder alerts</string>
     <string name="perm_exact_alarm_title">Exact Alarms</string>
     <string name="perm_exact_alarm_desc">Fires bedtime reminders on time even in Doze mode</string>
     <string name="perm_battery_title">Ignore Battery Optimizations</string>
-    <string name="perm_battery_desc">Prevents Android from stopping step &amp; sleep monitoring</string>
+    <string name="perm_battery_desc">Prevents Android from stopping shift sleep &amp; bedtime monitoring</string>
     <string name="hyperos_guide_title">Xiaomi / Redmi (HyperOS) Checklist</string>
-    <string name="hyperos_guide_body">• Autostart: Enable for ShiftHealth so steps &amp; alarms recover after reboot.\n• Lock in Recents: Open Recents → long-press ShiftHealth → tap the Lock icon so HyperOS won\'t clear it.\n• Battery Saver: Open App Info → Battery saver → select \"No restrictions\".</string>
+    <string name="hyperos_guide_body">• Autostart: Enable for ShiftHealth so sleep tracking &amp; alarms recover after reboot.\n• Lock in Recents: Open Recents → long-press ShiftHealth → tap the Lock icon so HyperOS won\'t clear it.\n• Battery Saver: Open App Info → Battery saver → select \"No restrictions\".</string>
     <string name="hyperos_open_autostart">Open Autostart</string>
     <string name="hyperos_open_app_info">App Info</string>
 
@@ -292,7 +293,7 @@
     <!-- Smart Bedtime Anti-Disturb -->
     <string name="bedtime_anti_disturb_title">Anti-Disturb Mode When Already Asleep</string>
     <string name="bedtime_anti_disturb_smart_title">Smart Idle (Recommended)</string>
-    <string name="bedtime_anti_disturb_smart_desc">Auto-skip if screen has been off for %1$d minutes or more</string>
+    <string name="bedtime_anti_disturb_smart_desc">Auto-skip immediately if screen &amp; Wi-Fi/4G are off, or screen has been off for %1$d+ min</string>
     <string name="bedtime_anti_disturb_screen_on_title">Only when screen is on</string>
     <string name="bedtime_anti_disturb_screen_on_desc">Never alert or vibrate while the screen is off</string>
     <string name="bedtime_anti_disturb_always_title">Always remind on time</string>
@@ -386,7 +387,7 @@
     <string name="sleep_badge_14">14 Steady Nights</string>
     <string name="sleep_badge_30">30 Recovery Nights</string>
     <string name="sleep_pending_title">Unconfirmed Rest Sessions</string>
-    <string name="sleep_pending_desc">Screen was off outside your main sleep window (possibly charging). Confirm if you slept:</string>
+    <string name="sleep_pending_desc">Screen was off while Wi-Fi/4G remained on or outside your main sleep window. Confirm if you slept:</string>
     <string name="sleep_pending_confirm">Confirm sleep</string>
     <string name="sleep_pending_dismiss">Dismiss</string>
 
@@ -477,4 +478,36 @@
     <string name="warrior_infinite_tier_format">%1$s • Realm %2$d</string>
     <string name="nature_infinite_tier_format">%1$s • Tier %2$d</string>
     <string name="milestone_infinite_hint">Beyond 365d: Uncapped realms (+1 gold star every 180 days)</string>
+
+    <!-- Home Workout Tracker -->
+    <string name="home_health_workout_title">Workout</string>
+    <string name="workout_done_badge">Done ✓</string>
+    <string name="workout_week_ratio_short">%1$d/%2$d</string>
+    <string name="workout_sheet_title">Home Workout</string>
+    <string name="workout_week_progress_pill">Week: %1$d/%2$d</string>
+    <string name="workout_duration_mins">~%1$d min</string>
+    <string name="workout_done_today_btn">Completed Today ✓</string>
+    <string name="workout_mark_today_btn">Mark Today\'s Workout Done</string>
+    <string name="workout_completed_snackbar">Great job! Today\'s workout has been logged.</string>
+    <string name="workout_unmarked_snackbar">Removed today\'s workout check.</string>
+    <string name="workout_last_7_days_label">Last 7 days (tap to toggle):</string>
+    <string name="workout_weekly_goal_label">Weekly goal:</string>
+    <string name="workout_quick_done_btn">Log Today</string>
+    <string name="stats_workout_title">7-Day Home Workout</string>
+    <string name="stats_workout_total_days">Total completed: %1$d sessions</string>
+    <string name="settings_workout_goal_title">Weekly Workout Goal</string>
+    <string name="settings_workout_goal_value">%1$d sessions / week</string>
+    <string name="settings_workout_goal_desc">Choose your weekly home workout target to bloom flowers &amp; light battlefield braziers</string>
+    <string name="workout_type_upper_title">Upper Body &amp; Push</string>
+    <string name="workout_type_upper_desc">Build chest, shoulder &amp; arm strength with zero equipment</string>
+    <string name="workout_type_upper_exercises">• 3 sets Push-ups (10–15 reps)\n• 3 sets Chair Dips / Incline Push-ups\n• 2 sets Plank hold (45–60s)</string>
+    <string name="workout_type_lower_title">Legs &amp; Core</string>
+    <string name="workout_type_lower_desc">Strengthen lower body stability, abs &amp; lower back</string>
+    <string name="workout_type_lower_exercises">• 3 sets Bodyweight Squats (15–20 reps)\n• 3 sets Alternating Lunges (12/leg)\n• 3 sets Crunches or Leg Raises</string>
+    <string name="workout_type_stretch_title">Shift Recovery Stretch</string>
+    <string name="workout_type_stretch_desc">Release neck, shoulder &amp; spine tension for rotating shift workers</string>
+    <string name="workout_type_stretch_exercises">• Neck &amp; shoulder mobility rolls (2 min)\n• Cat-Cow spine decompression\n• Hamstring stretch &amp; deep recovery breathing</string>
+    <string name="workout_type_cardio_title">Cardio &amp; Endurance</string>
+    <string name="workout_type_cardio_desc">Boost circulation and burn off shift fatigue at home</string>
+    <string name="workout_type_cardio_exercises">• 3 sets Jumping Jacks (45s)\n• 3 sets Mountain Climbers\n• 3 sets High Knees in place</string>
 </resources>

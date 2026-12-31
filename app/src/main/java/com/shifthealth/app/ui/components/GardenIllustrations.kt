@@ -105,8 +105,9 @@ fun formatGoldenStarsSuffix(starCount: Int): String {
 @Composable
 fun DisciplineGardenCard(
     completeDays: Long,
-    todaySteps: Int = 0,
-    stepGoal: Int = 8000,
+    weeklyWorkoutsDone: Int = 0,
+    weeklyWorkoutGoal: Int = 4,
+    goodSleepStreak: Int = 0,
     isWorkoutDoneToday: Boolean = false,
     isLatestSleepGood: Boolean = false,
     animationsEnabled: Boolean = true,
@@ -189,8 +190,9 @@ fun DisciplineGardenCard(
                 if (style == ThemeStyle.WARRIOR) {
                     LivingWarriorCanvas(
                         completeDays = completeDays,
-                        todaySteps = todaySteps,
-                        stepGoal = stepGoal,
+                        weeklyWorkoutsDone = weeklyWorkoutsDone,
+                        weeklyWorkoutGoal = weeklyWorkoutGoal,
+                        goodSleepStreak = goodSleepStreak,
                         isWorkoutDoneToday = isWorkoutDoneToday,
                         isLatestSleepGood = isLatestSleepGood,
                         animationsEnabled = animationsEnabled,
@@ -203,8 +205,9 @@ fun DisciplineGardenCard(
                 } else {
                     LivingGardenCanvas(
                         completeDays = completeDays,
-                        todaySteps = todaySteps,
-                        stepGoal = stepGoal,
+                        weeklyWorkoutsDone = weeklyWorkoutsDone,
+                        weeklyWorkoutGoal = weeklyWorkoutGoal,
+                        goodSleepStreak = goodSleepStreak,
                         isWorkoutDoneToday = isWorkoutDoneToday,
                         isLatestSleepGood = isLatestSleepGood,
                         animationsEnabled = animationsEnabled,

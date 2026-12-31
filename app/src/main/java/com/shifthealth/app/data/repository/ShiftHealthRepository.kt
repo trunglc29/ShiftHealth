@@ -156,13 +156,12 @@ class ShiftHealthRepository(
         preferences.updateCurrentStreakStartTime(startTimeMillis)
     }
 
-    suspend fun updateStepGoal(goal: Int) {
-        preferences.updateStepGoal(goal)
-        val today = LocalDate.now()
-        val existing = dailyStepsDao.getByDate(today.toString())
-        if (existing != null) {
-            dailyStepsDao.upsert(existing.copy(goal = goal))
-        }
+    suspend fun updateWorkoutWeeklyGoal(goal: Int) {
+        preferences.updateWorkoutWeeklyGoal(goal)
+    }
+
+    suspend fun toggleWorkoutCompleted(date: LocalDate) {
+        preferences.toggleWorkoutCompleted(date.toString())
     }
 
     suspend fun updateSleepThresholdMinutes(minutes: Int) {
@@ -280,17 +279,14 @@ class ShiftHealthRepository(
 
     suspend fun replaceAllDataFromBackup(
         settings: UserSettings,
-        steps: List<DailyStepsEntity>,
         sleeps: List<SleepSessionEntity>,
         shifts: List<ShiftScheduleEntity>,
         streaks: List<DisciplineStreakEntity>
     ) {
-        dailyStepsDao.deleteAll()
         sleepSessionDao.deleteAll()
         shiftScheduleDao.deleteAll()
         disciplineStreakDao.deleteAll()
 
-        if (steps.isNotEmpty()) dailyStepsDao.insertAll(steps)
         if (sleeps.isNotEmpty()) sleepSessionDao.insertAll(sleeps)
         if (shifts.isNotEmpty()) shiftScheduleDao.insertAll(shifts)
         if (streaks.isNotEmpty()) disciplineStreakDao.insertAll(streaks)

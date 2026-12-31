@@ -176,19 +176,11 @@ fun ShiftHealthNavHost(
                             )
                         }
                     },
-                    onUpdateTodaySteps = { newSteps ->
-                        viewModel.updateTodayStepsManually(newSteps)
-                        val msg = context.getString(
-                            R.string.steps_edit_saved_snackbar,
-                            TimeFormatters.formatNumber(newSteps)
-                        )
-                        coroutineScope.launch {
-                            snackbarHostState.currentSnackbarData?.dismiss()
-                            snackbarHostState.showSnackbar(
-                                message = msg,
-                                duration = SnackbarDuration.Short
-                            )
-                        }
+                    onToggleWorkoutForDate = { date ->
+                        viewModel.toggleWorkoutForDate(date)
+                    },
+                    onUpdateWorkoutWeeklyGoal = { goal ->
+                        viewModel.updateWorkoutWeeklyGoal(goal)
                     },
                     onConfirmPendingSleep = { session ->
                         viewModel.confirmPendingSleep(session)
@@ -226,6 +218,9 @@ fun ShiftHealthNavHost(
             composable(ShiftHealthTab.STATISTICS.route) {
                 StatisticsScreen(
                     uiState = uiState,
+                    onToggleWorkoutForDate = { date ->
+                        viewModel.toggleWorkoutForDate(date)
+                    },
                     onSaveSleepSession = { existingId, startMillis, endMillis, shift, note ->
                         viewModel.saveSleepSession(existingId, startMillis, endMillis, shift, note)
                     },
@@ -301,8 +296,8 @@ fun ShiftHealthNavHost(
                     onUpdateShowQuoteTranslation = { show ->
                         viewModel.updateShowQuoteTranslation(show)
                     },
-                    onUpdateStepGoal = { goal ->
-                        viewModel.updateStepGoal(goal)
+                    onUpdateWorkoutWeeklyGoal = { goal ->
+                        viewModel.updateWorkoutWeeklyGoal(goal)
                     },
                     onUpdateSleepThreshold = { mins ->
                         viewModel.updateSleepThresholdMinutes(mins)

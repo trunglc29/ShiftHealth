@@ -29,15 +29,7 @@ class BootCompletedReceiver : BroadcastReceiver() {
                     Intent.ACTION_BOOT_COMPLETED,
                     "android.intent.action.QUICKBOOT_POWERON",
                     "com.htc.intent.action.QUICKBOOT_POWERON" -> {
-                        // Lock pre-reboot steps safely into carryOver before hardware counter resets to 0
-                        container.stepCounterEngine.onDeviceRebooted()
-                        container.preferencesRepository.clearScreenOffTimestamp()
-                        ScreenStateStore.recordScreenActive(context)
-                    }
-                    Intent.ACTION_MY_PACKAGE_REPLACED,
-                    Intent.ACTION_TIME_CHANGED,
-                    Intent.ACTION_TIMEZONE_CHANGED -> {
-                        container.stepCounterEngine.ensureTodayInitialized()
+                        ScreenStateStore.clearAll(context)
                     }
                 }
                 container.bedtimeScheduler.scheduleNextBedtimeAlarm()

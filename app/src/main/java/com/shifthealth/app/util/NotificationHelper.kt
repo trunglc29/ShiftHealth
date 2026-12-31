@@ -64,8 +64,6 @@ object NotificationHelper {
 
     fun buildMonitorNotification(
         context: Context,
-        stepsToday: Int,
-        stepGoal: Int,
         todayShift: ShiftType
     ): Notification {
         val loc = LocaleHelper.localizedContext(context)
@@ -79,14 +77,12 @@ object NotificationHelper {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val stepsFormatted = TimeFormatters.formatNumber(stepsToday)
-        val goalFormatted = TimeFormatters.formatNumber(stepGoal)
         val shiftTitle = "${loc.getString(todayShift.fullLabelRes)} (${loc.getString(todayShift.timeRangeRes)})"
 
         return NotificationCompat.Builder(context, CHANNEL_MONITOR_ID)
             .setSmallIcon(R.drawable.ic_stat_shifthealth)
             .setContentTitle(shiftTitle)
-            .setContentText(loc.getString(R.string.notif_monitor_steps, stepsFormatted, goalFormatted))
+            .setContentText(loc.getString(R.string.notif_monitor_sleep_guard))
             .setOngoing(true)
             .setSilent(true)
             .setOnlyAlertOnce(true)

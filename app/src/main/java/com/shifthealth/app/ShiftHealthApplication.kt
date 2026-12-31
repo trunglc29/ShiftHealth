@@ -7,7 +7,6 @@ import com.shifthealth.app.data.repository.ShiftHealthRepository
 import com.shifthealth.app.domain.BackupManager
 import com.shifthealth.app.domain.BedtimeScheduler
 import com.shifthealth.app.domain.SleepAnalyzer
-import com.shifthealth.app.domain.StepCounterEngine
 import com.shifthealth.app.util.NotificationHelper
 
 class AppContainer(application: Application) {
@@ -22,7 +21,6 @@ class AppContainer(application: Application) {
         preferences = preferencesRepository
     )
 
-    val stepCounterEngine: StepCounterEngine = StepCounterEngine(repository)
     val sleepAnalyzer: SleepAnalyzer = SleepAnalyzer(repository)
     val bedtimeScheduler: BedtimeScheduler = BedtimeScheduler(application, repository)
     val backupManager: BackupManager = BackupManager(repository)
