@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Healthy — Pure IELTS 6.5, Lịch Ca & Tập Luyện (PC)</title>
+  <title>Healthy — Lộ trình Pure IELTS 6.5, Lịch Ca & Tập Luyện (PC)</title>
   <link rel="icon" type="image/png" href="favicon.png" />
   <link rel="apple-touch-icon" href="favicon.png" />
   <link rel="stylesheet" href="styles.css" />
@@ -13,23 +13,26 @@
 
   <header class="topbar">
     <div class="brand">
-      <div class="brand-mark" id="brandMark" aria-hidden="true"></div>
+      <img src="favicon.png" alt="Healthy" class="brand-logo" />
       <div>
-        <h1>Healthy</h1>
+        <div class="brand-title-row">
+          <h1>Healthy</h1>
+          <span class="shift-pill" id="headerShiftPill">Ca 1 (K1) · 07:30 – 15:30</span>
+        </div>
         <p class="sub" id="todayDateLabel">—</p>
       </div>
     </div>
 
     <div class="topbar-actions">
       <div class="shift-group">
-        <label for="todayShiftSelect">Hôm nay:</label>
+        <label for="todayShiftSelect" id="lblTodayShift">Hôm nay:</label>
         <select id="todayShiftSelect">
           <option value="K1">K1 (07:30–15:30)</option>
           <option value="K2">K2 (15:30–23:30)</option>
           <option value="K3">K3 (23:30–07:30)</option>
-          <option value="OFF">OFF (Ngày nghỉ)</option>
+          <option value="OFF">OFF</option>
         </select>
-        <label for="yesterdayShiftSelect" class="muted-label">Hôm qua:</label>
+        <label for="yesterdayShiftSelect" class="muted-label" id="lblYesterdayShift">Hôm qua:</label>
         <select id="yesterdayShiftSelect">
           <option value="K1">K1</option>
           <option value="K2">K2</option>
@@ -38,165 +41,244 @@
         </select>
       </div>
 
-      <button class="btn-chip" id="btnCycleSkin" title="Đổi chủ đề Tri-Skin">
+      <select id="langSelect" class="lang-select" aria-label="Language">
+        <option value="vi">VI</option>
+        <option value="en">EN</option>
+        <option value="zh">中文</option>
+      </select>
+
+      <button class="btn-chip" id="btnCycleSkin" title="Tri-Skin">
+        <span id="skinIcon">🌿</span>
         <span id="skinLabel">Nature</span>
       </button>
-      <button class="btn-chip" id="btnToggleMode" title="Đảo Sáng / Tối cho chủ đề hiện tại">
+      <button class="btn-chip" id="btnToggleMode" title="Light / Dark">
+        <span id="modeIcon">☀</span>
         <span id="modeLabel">Sáng</span>
       </button>
-      <button class="btn-primary" id="btnSyncNow">Đồng bộ Gist</button>
-      <button class="btn-ghost" id="btnOpenSyncModal">Cấu hình</button>
+      <button class="btn-primary" id="btnSyncNow">Đồng bộ</button>
+      <button class="btn-ghost" id="btnOpenSyncModal">Gist</button>
     </div>
   </header>
 
   <main class="container">
-    <!-- Status Summary Row -->
+    <!-- Summary Strip (Synced with Android) -->
     <section class="summary-grid">
       <article class="card stat-card">
-        <span class="stat-label">Chuỗi Kỷ Luật</span>
+        <span class="stat-label" id="lblStatStreak">Chuỗi Kỷ Luật</span>
         <strong class="stat-value" id="streakDaysVal">0 ngày</strong>
-        <span class="stat-sub" id="streakBestVal">Kỷ lục: 0 ngày</span>
+        <span class="stat-sub" id="streakMetaVal">—</span>
       </article>
       <article class="card stat-card">
-        <span class="stat-label">Giấc Ngủ Hôm Nay</span>
-        <strong class="stat-value" id="sleepVal">Chưa ghi nhận</strong>
-        <span class="stat-sub" id="sleepStatusVal">Đồng bộ từ điện thoại</span>
+        <span class="stat-label" id="lblStatSleep">Giấc Ngủ Hôm Nay</span>
+        <strong class="stat-value" id="sleepVal">—</strong>
+        <span class="stat-sub" id="sleepStatusVal">—</span>
       </article>
       <article class="card stat-card">
-        <span class="stat-label">Tiếng Anh Hôm Nay</span>
+        <span class="stat-label" id="lblStatEnglish">Tiếng Anh Hôm Nay</span>
         <strong class="stat-value" id="engProgressVal">0 / 0</strong>
         <span class="stat-sub" id="engWindowShort">—</span>
       </article>
       <article class="card stat-card">
-        <span class="stat-label">Tập Luyện Hôm Nay</span>
+        <span class="stat-label" id="lblStatWorkout">Tập Luyện Hôm Nay</span>
         <strong class="stat-value" id="woProgressVal">0 / 0</strong>
-        <span class="stat-sub" id="syncTimeVal">Chưa đồng bộ Gist</span>
+        <span class="stat-sub" id="syncTimeVal">—</span>
       </article>
     </section>
 
-    <!-- Strict Area Separator Tabs -->
+    <!-- Strict 2-Area Segmented Switch (Identical to Phone) -->
     <nav class="area-tabs" role="tablist">
       <button class="area-tab active" data-area="ENGLISH" id="tabEnglish">
-        Khu 1 · Tiếng Anh (Pure IELTS 6.5)
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/></svg>
+        <span id="tabEnglishText">Tiếng Anh (6.5)</span>
       </button>
       <button class="area-tab" data-area="WORKOUT" id="tabWorkout">
-        Khu 2 · Tập Thể Dục (Dây Kháng Lực)
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6.5 6.5 11 11"/><path d="m21 21-1-1"/><path d="m3 3 1 1"/><path d="m18 22 4-4"/><path d="m2 6 4-4"/><path d="m3 10 7-7"/><path d="m14 21 7-7"/></svg>
+        <span id="tabWorkoutText">Tập luyện</span>
       </button>
     </nav>
 
+    <!-- CARD 1 (TOP POSITION — ZERO SCROLLING): 3-Column Quick Shortcuts Grid -->
+    <section class="card quick-shortcuts-card">
+      <div class="card-head compact-head">
+        <div class="title-with-ico">
+          <span class="bolt-ico" aria-hidden="true">⚡</span>
+          <h2 id="quickShortcutsTitle">Lối tắt mở nhanh (1 chạm mở ngay)</h2>
+        </div>
+        <button type="button" class="btn-manage" id="btnOpenManageShortcuts">
+          <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+          <span id="btnManageText">Quản lý</span>
+        </button>
+      </div>
+      <div class="quick-grid" id="quickShortcutsGrid"></div>
+    </section>
+
     <!-- AREA 1: ENGLISH -->
     <section id="areaEnglish" class="two-col">
+      <!-- Left / Primary Column: Today's Checklist + 7-Day History -->
       <div class="col-main">
-        <!-- Daily English Checklist -->
-        <article class="card">
+        <article class="card" id="englishChecklistCard">
           <div class="card-head">
-            <div>
-              <h2>Checklist Tiếng Anh hôm nay</h2>
-              <p class="muted" id="englishWindowHint">—</p>
+            <div class="title-with-ico">
+              <svg class="ico primary-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              <h2 id="englishChecklistTitle">Danh sách học Tiếng Anh hôm nay</h2>
             </div>
-            <div class="head-badges">
-              <span class="pill" id="englishDurationPill">—</span>
-              <button class="btn-chip" id="btnSwapDayAB">Đổi Ngày A ↔ B</button>
-            </div>
+            <span class="pill" id="englishDurationPill">—</span>
           </div>
+          <p class="muted window-hint" id="englishWindowHint">—</p>
+          <div class="day-ab-row" id="dayAbRow">
+            <span class="day-ab-label" id="dayAbLabel">—</span>
+            <button type="button" class="btn-outline-sm" id="btnSwapDayAB">Đổi Ngày A ↔ B</button>
+          </div>
+          <hr class="divider" />
           <div id="englishTaskList" class="task-list"></div>
         </article>
 
-        <!-- English Shortcuts Library -->
+        <!-- Compact 7-Day Synced Activity Strip -->
         <article class="card">
-          <div class="card-head">
-            <div>
-              <h2>Thanh Lối tắt Tiếng Anh (PC)</h2>
-              <p class="muted">Mở nhanh đúng bộ công cụ học Pure IELTS 6.5 (Anki · DOL · Study4 · Gemini · EGU)</p>
-            </div>
+          <div class="card-head compact-head">
+            <h2 id="history7dTitle">Nhật ký 7 ngày gần nhất (đồng bộ Android ↔ PC)</h2>
+            <span class="muted" id="history7dSub">Giấc ngủ · Tiếng Anh · Tập luyện</span>
           </div>
-          <div class="shortcut-grid" id="englishShortcutsGrid"></div>
+          <div class="history-strip" id="historyStrip"></div>
         </article>
       </div>
 
+      <!-- Right / Side Column: Collapsible Pure IELTS 6.5 Roadmap -->
       <div class="col-side">
-        <!-- 3-Stage Pure IELTS 6.5 Roadmap -->
         <article class="card">
-          <div class="card-head">
-            <div>
-              <h2>Lộ trình Pure IELTS 6.5</h2>
-              <p class="muted">Mục tiêu thực chiến: L 7.0 · R 7.0 · W 6.0 · S 6.0 (6–7 tháng)</p>
+          <div class="card-head roadmap-head" id="roadmapHeaderToggle" role="button" tabindex="0">
+            <div class="title-with-ico">
+              <svg class="ico primary-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+              <h2 id="roadmapTitle">Lộ trình Pure IELTS 6.5</h2>
+            </div>
+            <div class="head-badges">
+              <span class="pill" id="stageRangePill">A2 → B1+ • Tuần 1–8</span>
+              <button type="button" class="icon-toggle-btn" id="btnToggleRoadmap" aria-label="Toggle roadmap">▲</button>
             </div>
           </div>
-          <div class="stage-pills" id="stagePills">
-            <button class="stage-pill" data-stage="1">Chặng 1</button>
-            <button class="stage-pill" data-stage="2">Chặng 2</button>
-            <button class="stage-pill" data-stage="3">Chặng 3</button>
+
+          <div id="roadmapCollapsedView" class="collapsed-summary hidden">
+            <div class="milestone-header">
+              <span id="roadmapCollapsedText">—</span>
+              <strong id="roadmapCollapsedPct">0%</strong>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" id="roadmapCollapsedBar"></div></div>
           </div>
-          <div class="stage-box" id="stageDetailBox"></div>
-          <div class="milestone-header">
-            <span>Tiêu chí tốt nghiệp chặng</span>
-            <strong id="milestoneCountLabel">0/0</strong>
+
+          <div id="roadmapExpandedView">
+            <p class="muted roadmap-target" id="roadmapTargetSub">—</p>
+            <div class="stage-pills" id="stagePills">
+              <button type="button" class="stage-pill" data-stage="1" id="stageBtn1">Chặng 1</button>
+              <button type="button" class="stage-pill" data-stage="2" id="stageBtn2">Chặng 2</button>
+              <button type="button" class="stage-pill" data-stage="3" id="stageBtn3">Chặng 3</button>
+            </div>
+            <div class="stage-box" id="stageDetailBox"></div>
+            <div class="milestone-header">
+              <span id="milestoneCriteriaLabel">Tiêu chí hoàn thành Chặng</span>
+              <strong id="milestoneCountLabel">0/0</strong>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" id="milestoneProgressBar"></div></div>
+            <div id="milestoneList" class="milestone-list"></div>
           </div>
-          <div class="progress-bar"><div class="progress-fill" id="milestoneProgressBar"></div></div>
-          <div id="milestoneList" class="milestone-list"></div>
         </article>
       </div>
     </section>
 
     <!-- AREA 2: WORKOUT (100% SEPARATE) -->
-    <section id="areaWorkout" class="two-col hidden">
-      <div class="col-main">
-        <article class="card">
-          <div class="card-head">
-            <div>
-              <h2>Lịch tập Dây kháng lực hôm nay</h2>
-              <p class="muted" id="workoutShiftHint">Tách biệt hoàn toàn với khu Tiếng Anh</p>
-            </div>
-            <span class="pill" id="workoutBadgePill">0/0</span>
+    <section id="areaWorkout" class="single-col hidden">
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h2 id="workoutChecklistTitle">Lịch tập Dây kháng lực hôm nay</h2>
+            <p class="muted" id="workoutShiftHint">—</p>
           </div>
-          <div id="workoutTaskList" class="task-list"></div>
-        </article>
-      </div>
-      <div class="col-side">
-        <article class="card">
-          <div class="card-head">
-            <div>
-              <h2>Thư viện & Lối tắt Tập luyện</h2>
-              <p class="muted">Quản lý độc lập các link hướng dẫn & giáo án dây kháng lực trên PC</p>
-            </div>
-          </div>
-          <div class="shortcut-grid" id="workoutShortcutsGrid"></div>
-          <form id="addWorkoutLinkForm" class="inline-form">
-            <input type="text" id="newWoTitle" placeholder="Tên bài / giáo án..." required />
-            <input type="url" id="newWoUrl" placeholder="https://..." required />
-            <button type="submit" class="btn-chip">+ Thêm link tập</button>
-          </form>
-        </article>
-      </div>
+          <span class="pill" id="workoutBadgePill">0/0</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="workoutProgressBar"></div></div>
+        <hr class="divider" />
+        <div id="workoutTaskList" class="task-list"></div>
+      </article>
     </section>
   </main>
 
-  <!-- Sync & Backup Modal -->
+  <!-- Hidden file input for 1-tap local PDF binding on PC -->
+  <input type="file" id="hiddenPdfFileInput" accept="application/pdf" hidden />
+
+  <!-- Manage Shortcuts Modal (Matches Android Manage BottomSheet) -->
+  <dialog id="manageShortcutsModal" class="modal">
+    <div class="modal-card">
+      <div class="card-head compact-head">
+        <h2 id="manageModalTitle">Quản lý lối tắt</h2>
+        <button type="button" class="btn-ghost" id="btnCloseManageModal">Đóng</button>
+      </div>
+      <p class="muted" id="manageModalSub">Sắp xếp thứ tự, đổi tên, gắn file PDF cục bộ hoặc đổi đường dẫn.</p>
+      <div id="manageShortcutsList" class="manage-list"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-primary" id="btnAddFromManage">+ Thêm lối tắt mới</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Add / Edit Shortcut Modal -->
+  <dialog id="shortcutEditorModal" class="modal">
+    <form method="dialog" class="modal-card" id="shortcutEditorForm">
+      <div class="card-head compact-head">
+        <h2 id="editorModalTitle">Thêm lối tắt mới</h2>
+        <button type="button" class="btn-ghost" id="btnCloseEditorModal">Hủy</button>
+      </div>
+      <label class="field">
+        <span id="lblEditorName">Tên hiển thị</span>
+        <input type="text" id="editorTitleInput" placeholder="VD: Cambridge Grammar PDF" required />
+      </label>
+      <label class="field">
+        <span id="lblEditorType">Loại lối tắt</span>
+        <select id="editorTypeSelect">
+          <option value="CHROME_URL">Web / Chrome URL</option>
+          <option value="LOCAL_PDF">PDF cục bộ (lưu trong trình duyệt)</option>
+        </select>
+      </label>
+      <label class="field" id="editorUrlField">
+        <span id="lblEditorUrl">Đường dẫn URL</span>
+        <input type="url" id="editorUrlInput" placeholder="https://..." />
+      </label>
+      <div class="field hidden" id="editorPdfField">
+        <span id="lblEditorPdf">File PDF trên máy tính (lưu an toàn bằng IndexedDB)</span>
+        <div class="pdf-pick-row">
+          <button type="button" class="btn-chip" id="btnPickEditorPdf">Chọn file PDF</button>
+          <span class="muted" id="editorPdfStatus">—</span>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="submit" class="btn-primary" id="btnSaveShortcut">Lưu</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Gist Sync & Backup Modal -->
   <dialog id="syncModal" class="modal">
     <form method="dialog" class="modal-card" id="syncForm">
-      <div class="card-head">
-        <h2>Đồng bộ Private GitHub Gist</h2>
+      <div class="card-head compact-head">
+        <h2 id="syncModalTitle">Đồng bộ Private GitHub Gist</h2>
         <button type="button" class="btn-ghost" id="btnCloseSyncModal">Đóng</button>
       </div>
-      <p class="muted">
-        Dùng 1 Secret Gist chứa duy nhất file <code>healthy-sync.json</code> (&lt; 50 KB). Token chỉ lưu cục bộ trong <code>localStorage</code> trình duyệt, tuyệt đối không ghi vào mã nguồn.
+      <p class="muted" id="syncModalDesc">
+        Dùng 1 Secret Gist chứa file <code>healthy-sync.json</code> (&lt; 50 KB). Token chỉ lưu cục bộ trong <code>localStorage</code> trình duyệt, không lưu vào mã nguồn.
       </p>
       <label class="field">
-        <span>GitHub Personal Access Token (chỉ cần quyền <code>gist</code>)</span>
+        <span id="lblGistToken">GitHub Token (chỉ cần quyền <code>gist</code>)</span>
         <input type="password" id="gistTokenInput" placeholder="ghp_..." autocomplete="off" />
       </label>
       <label class="field">
-        <span>Gist ID (để trống để tự tạo Secret Gist mới)</span>
-        <input type="text" id="gistIdInput" placeholder="Ví dụ: a1b2c3d4e5f6..." />
+        <span id="lblGistId">Gist ID (để trống để tự tạo Secret Gist mới)</span>
+        <input type="text" id="gistIdInput" placeholder="1400f39c1e771ce34b82697bb51a378e" />
       </label>
       <div class="modal-actions">
         <button type="button" class="btn-ghost" id="btnExportJson">Xuất JSON</button>
-        <label class="btn-ghost file-btn">
+        <label class="btn-ghost file-btn" id="lblImportJson">
           Nhập JSON
           <input type="file" id="importJsonInput" accept="application/json" hidden />
         </label>
-        <button type="button" class="btn-primary" id="btnSaveAndSync">Lưu & Đồng bộ ngay</button>
+        <button type="button" class="btn-primary" id="btnSaveAndSync">Lưu &amp; Đồng bộ ngay</button>
       </div>
       <p class="sync-msg" id="syncModalMsg"></p>
     </form>
