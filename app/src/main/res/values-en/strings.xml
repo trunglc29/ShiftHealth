@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">ShiftHealth</string>
+    <string name="app_name">Healthy</string>
 
     <!-- Bottom Navigation -->
     <string name="nav_overview">Home</string>
@@ -258,7 +258,7 @@
     <string name="perm_battery_title">Ignore Battery Optimizations</string>
     <string name="perm_battery_desc">Prevents Android from stopping shift sleep &amp; bedtime monitoring</string>
     <string name="hyperos_guide_title">Xiaomi / Redmi (HyperOS) Checklist</string>
-    <string name="hyperos_guide_body">• Autostart: Enable for ShiftHealth so sleep tracking &amp; alarms recover after reboot.\n• Lock in Recents: Open Recents → long-press ShiftHealth → tap the Lock icon so HyperOS won\'t clear it.\n• Battery Saver: Open App Info → Battery saver → select \"No restrictions\".</string>
+    <string name="hyperos_guide_body">• Autostart: Enable for Healthy so sleep tracking &amp; alarms recover after reboot.\n• Lock in Recents: Open Recents → long-press Healthy → tap the Lock icon so HyperOS won\'t clear it.\n• Battery Saver: Open App Info → Battery saver → select \"No restrictions\".</string>
     <string name="hyperos_open_autostart">Open Autostart</string>
     <string name="hyperos_open_app_info">App Info</string>
 
@@ -392,7 +392,7 @@
     <string name="sleep_pending_dismiss">Dismiss</string>
 
     <!-- Home Screen Quote Widget -->
-    <string name="widget_quote_label">ShiftHealth — Daily Quote</string>
+    <string name="widget_quote_label">Healthy — Daily Quote</string>
     <string name="widget_quote_description">Displays concise self-cultivation quotes with auto-sizing text and language sync</string>
     <string name="widget_refresh_cd">Refresh quote</string>
     <string name="widget_garden_days_badge">%1$dd</string>
@@ -450,7 +450,7 @@
     <string name="theme_style_warrior_desc">Crimson battlefield with a warrior evolving through discipline</string>
     <string name="theme_active_badge">Active</string>
     <string name="theme_nature_light">Light (Dawn)</string>
-    <string name="theme_nature_dark">Dark (Moon)</string>
+    <string name="theme_nature_dark">Dark (Moss Forest)</string>
     <string name="theme_warrior_light">Light (Arena)</string>
     <string name="theme_warrior_dark">Dark (Crimson)</string>
     <string name="theme_warrior_day_tag">Battlefield Dawn</string>
@@ -515,15 +515,15 @@
     <string name="nav_cultivation">Dao Path</string>
     <string name="discipline_cultivation_title">Cultivation Dao Path</string>
     <string name="theme_style_cultivation_title">RTOC Cultivation</string>
-    <string name="theme_style_cultivation_desc">Live this life fully — Azure Cloud &amp; Star River, Martial &amp; Immortal realms</string>
-    <string name="theme_cultivation_light">Light (Azure Cloud)</string>
-    <string name="theme_cultivation_dark">Dark (Star River)</string>
-    <string name="theme_cultivation_day_tag">Azure Cloud Peak</string>
-    <string name="theme_cultivation_night_tag">Star River Meditation</string>
+    <string name="theme_style_cultivation_desc">Live this life fully — Azure Cloud Jade &amp; Purple Mist Tu Di, Martial &amp; Immortal realms</string>
+    <string name="theme_cultivation_light">Light (Jade Cloud)</string>
+    <string name="theme_cultivation_dark">Dark (Purple Mist)</string>
+    <string name="theme_cultivation_day_tag">Jade Cloud Scroll</string>
+    <string name="theme_cultivation_night_tag">Purple Mist Tu Di</string>
     <string name="settings_auto_dark_k3_title">Auto Dark on K3 shift / bedtime</string>
     <string name="settings_auto_dark_k3_desc">Automatically switch to Dark palette on K3 night shift or during 22:00 – 06:00</string>
     <string name="settings_widget_style_auto_theme">Follow App Theme</string>
-    <string name="settings_widget_style_cultivation_star">Star River (RTOC)</string>
+    <string name="settings_widget_style_cultivation_star">Purple Mist (RTOC)</string>
 
     <string name="rtoc_track_martial">Martial / Heart Dao</string>
     <string name="rtoc_track_immortal">Immortal Dao (17)</string>
@@ -645,4 +645,53 @@
     <string name="sleep_diag_net_online">Online (Wi-Fi/4G)</string>
     <string name="sleep_diag_none">Not recorded</string>
     <string name="sleep_diag_no_eval">No screen-off session yet</string>
+
+    <!-- Healthy Pure IELTS 6.5 Roadmap, Separate English/Workout Shortcuts & Private Gist Sync -->
+    <string name="nav_study">Study &amp; Fit</string>
+    <string name="study_screen_title">Roadmap &amp; Library</string>
+    <string name="study_area_english">English (6.5)</string>
+    <string name="study_area_workout">Workout</string>
+    <string name="ielts_roadmap_title">Pure IELTS 6.5 Roadmap</string>
+    <string name="ielts_roadmap_target_sub">Practical target: L 7.0 · R 7.0 · W 6.0 · S 6.0 (6–7 months)</string>
+    <string name="ielts_stage_chip">Stage %1$d</string>
+    <string name="ielts_graduation_criteria_title">Stage Graduation Criteria</string>
+    <string name="english_today_checklist_title">Today\'s English Checklist</string>
+    <string name="english_day_a_label">Active: Day A (Grammar + Writing)</string>
+    <string name="english_day_b_label">Active: Day B (Reading + Speaking)</string>
+    <string name="english_swap_day_ab">Swap A ↔ B</string>
+    <string name="shortcuts_english_library_title">English Shortcuts &amp; Library</string>
+    <string name="shortcuts_english_library_sub">Quick-launch Anki, Chrome (DOL/Study4/NotebookLM), Gemini &amp; study PDFs</string>
+    <string name="shortcuts_add_english_btn">Add Study PDF / Link</string>
+    <string name="workout_area_today_title">Today\'s Resistance Band Workout</string>
+    <string name="shortcuts_workout_library_title">Workout Shortcuts &amp; Library</string>
+    <string name="shortcuts_workout_library_sub">Independently manage resistance-band PDF guides, mobility &amp; workout links</string>
+    <string name="shortcuts_add_workout_btn">Add Workout PDF / Link</string>
+    <string name="shortcut_pdf_saved_msg">PDF linked successfully ✓</string>
+    <string name="shortcut_app_not_installed">App %1$s not found — please pick an installed package</string>
+    <string name="shortcut_not_found_msg">Shortcut not found</string>
+    <string name="shortcut_pdf_missing_body">This PDF has not been selected yet or was moved / permission revoked. Please re-select the PDF file.</string>
+    <string name="shortcut_pdf_safe_copy_title">Keep safe internal copy in app</string>
+    <string name="shortcut_pdf_safe_copy_desc">Store a local FileProvider copy so it stays readable even if the original file is deleted</string>
+    <string name="shortcut_pdf_repick_btn">Re-select PDF</string>
+    <string name="shortcut_pick_pdf_btn">Pick PDF File</string>
+    <string name="shortcut_pdf_internal_ready">PDF • Safe internal copy ✓</string>
+    <string name="shortcut_pdf_linked_ready">PDF • Linked ✓</string>
+    <string name="shortcut_pdf_tap_to_pick">Tap to pick a PDF from storage</string>
+    <string name="shortcut_dialog_add_title">Add Shortcut</string>
+    <string name="shortcut_dialog_edit_title">Edit Shortcut</string>
+    <string name="shortcut_field_name">Display Title</string>
+    <string name="shortcut_pick_installed_app">Pick from Installed Apps</string>
+
+    <string name="gist_sync_card_title">Private GitHub Gist Sync</string>
+    <string name="gist_sync_card_desc">2-way Android ↔ PC Web sync via healthy-sync.json (event-driven, zero background drain)</string>
+    <string name="gist_token_label">GitHub Token (gist scope only)</string>
+    <string name="gist_id_label">Gist ID (leave blank to auto-create Secret Gist)</string>
+    <string name="gist_id_hint">Auto-filled after first sync</string>
+    <string name="gist_config_saved">Gist sync config saved locally</string>
+    <string name="gist_sync_now_btn">Sync Now</string>
+    <string name="gist_sync_btn_short">Sync</string>
+    <string name="gist_sync_created_msg">Created Secret Gist (%1$s) and synced ✓</string>
+    <string name="gist_sync_success_msg">2-way sync succeeded (%1$d daily logs) ✓</string>
+    <string name="gist_sync_success_short">Gist synced (%1$d days) ✓</string>
+    <string name="gist_last_sync_label">Last synced: %1$s</string>
 </resources>

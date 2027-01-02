@@ -6,7 +6,9 @@ import com.shifthealth.app.data.preferences.UserPreferencesRepository
 import com.shifthealth.app.data.repository.ShiftHealthRepository
 import com.shifthealth.app.domain.BackupManager
 import com.shifthealth.app.domain.BedtimeScheduler
+import com.shifthealth.app.domain.GistSyncManager
 import com.shifthealth.app.domain.SleepAnalyzer
+import com.shifthealth.app.domain.SleepWindowScheduler
 import com.shifthealth.app.util.NotificationHelper
 
 class AppContainer(application: Application) {
@@ -23,7 +25,9 @@ class AppContainer(application: Application) {
 
     val sleepAnalyzer: SleepAnalyzer = SleepAnalyzer(repository)
     val bedtimeScheduler: BedtimeScheduler = BedtimeScheduler(application, repository)
+    val sleepWindowScheduler: SleepWindowScheduler = SleepWindowScheduler(application, repository)
     val backupManager: BackupManager = BackupManager(repository)
+    val gistSyncManager: GistSyncManager = GistSyncManager(repository)
 }
 
 class ShiftHealthApplication : Application() {

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">ShiftHealth</string>
+    <string name="app_name">Healthy</string>
 
     <!-- Bottom Navigation -->
     <string name="nav_overview">Trang chủ</string>
@@ -258,7 +258,7 @@
     <string name="perm_battery_title">Bỏ tối ưu hóa pin</string>
     <string name="perm_battery_desc">Ngăn hệ thống đóng dịch vụ theo dõi giấc ngủ và nhắc ngủ theo ca</string>
     <string name="hyperos_guide_title">Thiết lập riêng cho Xiaomi / Redmi (HyperOS)</string>
-    <string name="hyperos_guide_body">• Tự khởi chạy (Autostart): Bật cho ShiftHealth để tự khôi phục lịch nhắc ngủ và theo dõi giấc ngủ sau khi khởi động lại máy.\n• Khóa đa nhiệm: Mở màn hình Ứng dụng gần đây → nhấn giữ thẻ ShiftHealth → chọn biểu tượng Ổ khóa để HyperOS không dọn khỏi bộ nhớ.\n• Tiết kiệm pin HyperOS: Vào Thông tin ứng dụng → Tiết kiệm pin → chọn \"Không hạn chế\".</string>
+    <string name="hyperos_guide_body">• Tự khởi chạy (Autostart): Bật cho Healthy để tự khôi phục lịch nhắc ngủ và theo dõi giấc ngủ sau khi khởi động lại máy.\n• Khóa đa nhiệm: Mở màn hình Ứng dụng gần đây → nhấn giữ thẻ Healthy → chọn biểu tượng Ổ khóa để HyperOS không dọn khỏi bộ nhớ.\n• Tiết kiệm pin HyperOS: Vào Thông tin ứng dụng → Tiết kiệm pin → chọn \"Không hạn chế\".</string>
     <string name="hyperos_open_autostart">Mở Tự khởi chạy</string>
     <string name="hyperos_open_app_info">Thông tin ứng dụng</string>
 
@@ -392,7 +392,7 @@
     <string name="sleep_pending_dismiss">Bỏ qua</string>
 
     <!-- Home Screen Quote Widget -->
-    <string name="widget_quote_label">ShiftHealth — Châm ngôn</string>
+    <string name="widget_quote_label">Healthy — Châm ngôn</string>
     <string name="widget_quote_description">Hiển thị châm ngôn tu thân cô đọng, tự động co giãn chữ và đồng bộ ngôn ngữ</string>
     <string name="widget_refresh_cd">Đổi câu châm ngôn</string>
     <string name="widget_garden_days_badge">%1$d ngày</string>
@@ -450,7 +450,7 @@
     <string name="theme_style_warrior_desc">Chiến trường rực lửa, chiến binh tiến hóa theo kỷ luật</string>
     <string name="theme_active_badge">Đang dùng</string>
     <string name="theme_nature_light">Sáng (Ban mai)</string>
-    <string name="theme_nature_dark">Tối (Đêm trăng)</string>
+    <string name="theme_nature_dark">Tối (Rừng rêu)</string>
     <string name="theme_warrior_light">Sáng (Sa trường)</string>
     <string name="theme_warrior_dark">Tối (Huyết chiến)</string>
     <string name="theme_warrior_day_tag">Sa trường bình minh</string>
@@ -515,15 +515,15 @@
     <string name="nav_cultivation">Đạo Lộ</string>
     <string name="discipline_cultivation_title">Đạo Lộ Tự Chủ</string>
     <string name="theme_style_cultivation_title">Tu Tiên RTOC</string>
-    <string name="theme_style_cultivation_desc">Sống trọn kiếp này — Thanh Vân &amp; Tinh Hà, 2 mạch Võ Đạo · Tiên Đạo</string>
+    <string name="theme_style_cultivation_desc">Sống trọn kiếp này — Thanh Vân Ngọc Giản &amp; Tử Khí Tu Di, 2 mạch Võ Đạo · Tiên Đạo</string>
     <string name="theme_cultivation_light">Sáng (Thanh Vân)</string>
-    <string name="theme_cultivation_dark">Tối (Tinh Hà)</string>
-    <string name="theme_cultivation_day_tag">Thanh Vân đỉnh mây</string>
-    <string name="theme_cultivation_night_tag">Tinh Hà tĩnh tọa</string>
+    <string name="theme_cultivation_dark">Tối (Tử Khí)</string>
+    <string name="theme_cultivation_day_tag">Thanh Vân Ngọc Giản</string>
+    <string name="theme_cultivation_night_tag">Tử Khí Tu Di</string>
     <string name="settings_auto_dark_k3_title">Tự chuyển Tối vào ca K3 / giờ ngủ</string>
     <string name="settings_auto_dark_k3_desc">Tự động chuyển sang giao diện Tối khi làm ca đêm K3 hoặc từ 22:00 – 06:00</string>
     <string name="settings_widget_style_auto_theme">Theo chủ đề App</string>
-    <string name="settings_widget_style_cultivation_star">Tu Tiên Tinh Hà</string>
+    <string name="settings_widget_style_cultivation_star">Tử Khí Tu Di</string>
 
     <string name="rtoc_track_martial">Võ Đạo / Tâm Đạo</string>
     <string name="rtoc_track_immortal">Tiên Đạo (17 Cảnh)</string>
@@ -645,4 +645,53 @@
     <string name="sleep_diag_net_online">Online (Wi-Fi/4G)</string>
     <string name="sleep_diag_none">Chưa ghi nhận</string>
     <string name="sleep_diag_no_eval">Chưa có phiên tắt màn hình nào</string>
+
+    <!-- Healthy Pure IELTS 6.5 Roadmap, Separate English/Workout Shortcuts & Private Gist Sync -->
+    <string name="nav_study">Học &amp; Tập</string>
+    <string name="study_screen_title">Lộ trình &amp; Thư viện</string>
+    <string name="study_area_english">Tiếng Anh (6.5)</string>
+    <string name="study_area_workout">Tập thể dục</string>
+    <string name="ielts_roadmap_title">Lộ trình Pure IELTS 6.5</string>
+    <string name="ielts_roadmap_target_sub">Mục tiêu thực chiến: L 7.0 · R 7.0 · W 6.0 · S 6.0 (6–7 tháng)</string>
+    <string name="ielts_stage_chip">Chặng %1$d</string>
+    <string name="ielts_graduation_criteria_title">Tiêu chí tốt nghiệp chặng</string>
+    <string name="english_today_checklist_title">Checklist Tiếng Anh hôm nay</string>
+    <string name="english_day_a_label">Đang áp dụng: Ngày A (Ngữ pháp + Viết)</string>
+    <string name="english_day_b_label">Đang áp dụng: Ngày B (Đọc + Nói)</string>
+    <string name="english_swap_day_ab">Đổi A ↔ B</string>
+    <string name="shortcuts_english_library_title">Thanh Lối tắt &amp; Thư viện Tiếng Anh</string>
+    <string name="shortcuts_english_library_sub">Mở thẳng Anki, Chrome (DOL/Study4/NotebookLM), Gemini &amp; PDF sách học</string>
+    <string name="shortcuts_add_english_btn">Thêm PDF / Link học</string>
+    <string name="workout_area_today_title">Lịch tập Dây kháng lực hôm nay</string>
+    <string name="shortcuts_workout_library_title">Thanh Lối tắt &amp; Thư viện Tập luyện</string>
+    <string name="shortcuts_workout_library_sub">Quản lý độc lập PDF giáo án dây kháng lực, giãn cơ &amp; link tập luyện</string>
+    <string name="shortcuts_add_workout_btn">Thêm PDF / Link tập</string>
+    <string name="shortcut_pdf_saved_msg">Đã gắn file PDF thành công ✓</string>
+    <string name="shortcut_app_not_installed">Chưa tìm thấy ứng dụng %1$s — hãy chọn lại gói ứng dụng đã cài</string>
+    <string name="shortcut_not_found_msg">Không tìm thấy lối tắt tương ứng</string>
+    <string name="shortcut_pdf_missing_body">File PDF này chưa được chọn hoặc đã bị di chuyển / thu hồi quyền đọc. Vui lòng chọn lại file PDF trên máy.</string>
+    <string name="shortcut_pdf_safe_copy_title">Lưu bản sao an toàn trong app</string>
+    <string name="shortcut_pdf_safe_copy_desc">Giữ bản sao nội bộ qua FileProvider để vẫn mở được kể cả khi xóa file gốc</string>
+    <string name="shortcut_pdf_repick_btn">Chọn lại file PDF</string>
+    <string name="shortcut_pick_pdf_btn">Chọn file PDF</string>
+    <string name="shortcut_pdf_internal_ready">PDF • Bản sao an toàn ✓</string>
+    <string name="shortcut_pdf_linked_ready">PDF • Đã liên kết ✓</string>
+    <string name="shortcut_pdf_tap_to_pick">Chạm để chọn file PDF trên máy</string>
+    <string name="shortcut_dialog_add_title">Thêm lối tắt mới</string>
+    <string name="shortcut_dialog_edit_title">Chỉnh sửa lối tắt</string>
+    <string name="shortcut_field_name">Tên hiển thị</string>
+    <string name="shortcut_pick_installed_app">Chọn từ danh sách App đã cài</string>
+
+    <string name="gist_sync_card_title">Đồng bộ Private GitHub Gist</string>
+    <string name="gist_sync_card_desc">Đồng bộ 2 chiều Android ↔ Web PC qua file healthy-sync.json (chỉ chạy khi bấm, không hao pin nền)</string>
+    <string name="gist_token_label">GitHub Token (chỉ cần quyền gist)</string>
+    <string name="gist_id_label">Gist ID (để trống để tự tạo Secret Gist)</string>
+    <string name="gist_id_hint">Tự điền sau lần đồng bộ đầu tiên</string>
+    <string name="gist_config_saved">Đã lưu cấu hình đồng bộ Gist cục bộ</string>
+    <string name="gist_sync_now_btn">Đồng bộ ngay</string>
+    <string name="gist_sync_btn_short">Đồng bộ</string>
+    <string name="gist_sync_created_msg">Đã tạo Secret Gist mới (%1$s) và đồng bộ thành công ✓</string>
+    <string name="gist_sync_success_msg">Đồng bộ 2 chiều thành công (%1$d ngày nhật ký) ✓</string>
+    <string name="gist_sync_success_short">Đã đồng bộ Gist (%1$d ngày) ✓</string>
+    <string name="gist_last_sync_label">Đồng bộ gần nhất: %1$s</string>
 </resources>

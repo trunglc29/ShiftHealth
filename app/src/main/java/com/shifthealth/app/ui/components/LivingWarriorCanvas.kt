@@ -76,6 +76,8 @@ fun LivingWarriorCanvas(
     modifier: Modifier = Modifier
 ) {
     val isDark = LocalGardenColors.current.isDark
+    val isResumed = rememberIsAppResumed()
+    val shouldAnimate = animationsEnabled && isResumed
     val stage = warriorStageForDays(completeDays)
 
     val workoutRatio = if (weeklyWorkoutGoal > 0) {
@@ -95,7 +97,7 @@ fun LivingWarriorCanvas(
 
     val slowPhase: Float
     val swayRad: Float
-    if (animationsEnabled) {
+    if (shouldAnimate) {
         val transition = rememberInfiniteTransition(label = "living_warrior_transition")
         val animatedSlow by transition.animateFloat(
             initialValue = 0f,
@@ -126,38 +128,38 @@ fun LivingWarriorCanvas(
     val bannerPath = remember { Path() }
     val warriorPath = remember { Path() }
 
-    // Dual-mode East Asian Battlefield Palettes
+    // Dual-mode East Asian Battlefield Palettes (Mahogany crimson-brown night & warm dawn)
     val skyTop = if (isDark) {
-        if (isLatestSleepGood) Color(0xFF17090C) else Color(0xFF1A0B0E)
+        if (isLatestSleepGood) Color(0xFF281216) else Color(0xFF2B1418)
     } else {
-        if (isLatestSleepGood) Color(0xFFFEEFE8) else Color(0xFFFCE9E2)
+        if (isLatestSleepGood) Color(0xFFFEEFE8) else Color(0xFFFCE9E0)
     }
     val skyBottom = if (isDark) {
-        if (isLatestSleepGood) Color(0xFF3E1419) else Color(0xFF381216)
+        if (isLatestSleepGood) Color(0xFF4D1C22) else Color(0xFF471A1F)
     } else {
         if (isLatestSleepGood) Color(0xFFF6CEBE) else Color(0xFFF4C8B8)
     }
 
-    val farMountainColor = if (isDark) Color(0xFF271115) else Color(0xFFDDA89B)
-    val midMountainColor = if (isDark) Color(0xFF1E0D11) else Color(0xFFC28277)
-    val rockTopColor = if (isDark) Color(0xFF2B181B) else Color(0xFF8B655E)
-    val rockMidColor = if (isDark) Color(0xFF1E1013) else Color(0xFF6F4D47)
-    val rockDeepColor = if (isDark) Color(0xFF12090B) else Color(0xFF523733)
-    val rockEdgeHighlight = if (isDark) Color(0xFF4B2B30) else Color(0xFFB38B82)
+    val farMountainColor = if (isDark) Color(0xFF36181D) else Color(0xFFDDA89B)
+    val midMountainColor = if (isDark) Color(0xFF2A1317) else Color(0xFFC28277)
+    val rockTopColor = if (isDark) Color(0xFF3A2125) else Color(0xFF8B655E)
+    val rockMidColor = if (isDark) Color(0xFF2B171B) else Color(0xFF6F4D47)
+    val rockDeepColor = if (isDark) Color(0xFF1F1013) else Color(0xFF523733)
+    val rockEdgeHighlight = if (isDark) Color(0xFF5E363D) else Color(0xFFB38B82)
 
-    val crimsonBanner = if (isDark) Color(0xFFB71C1C) else Color(0xFFA31616)
-    val crimsonBright = if (isDark) Color(0xFFE53935) else Color(0xFFC62828)
-    val crimsonDeep = if (isDark) Color(0xFF7B1115) else Color(0xFF7F1215)
-    val bronzeGold = if (isDark) Color(0xFFE5A94C) else Color(0xFFB87B28)
+    val crimsonBanner = if (isDark) Color(0xFFC64848) else Color(0xFFA31616)
+    val crimsonBright = if (isDark) Color(0xFFE04844) else Color(0xFFB71C1C)
+    val crimsonDeep = if (isDark) Color(0xFF8A2226) else Color(0xFF7F1215)
+    val bronzeGold = if (isDark) Color(0xFFE5A94C) else Color(0xFFA86F24)
     val brightGold = if (isDark) Color(0xFFFFD57A) else Color(0xFFE5AD48)
-    val flameOrange = if (isDark) Color(0xFFFF7043) else Color(0xFFE65100)
+    val flameOrange = if (isDark) Color(0xFFFF784E) else Color(0xFFD84315)
     val flameCore = if (isDark) Color(0xFFFFE082) else Color(0xFFFFCC80)
-    val armorDark = if (isDark) Color(0xFF2B2023) else Color(0xFF36272A)
-    val armorSteel = if (isDark) Color(0xFF6A5C61) else Color(0xFF5C4C50)
-    val armorHighlight = if (isDark) Color(0xFF9F8F95) else Color(0xFF8C7B80)
+    val armorDark = if (isDark) Color(0xFF332327) else Color(0xFF36272A)
+    val armorSteel = if (isDark) Color(0xFF75656A) else Color(0xFF5C4C50)
+    val armorHighlight = if (isDark) Color(0xFFA8979D) else Color(0xFF8C7B80)
     val bladeSteel = if (isDark) Color(0xFFECE6E8) else Color(0xFFDED7D9)
-    val jadeColor = if (isDark) Color(0xFF80CBC4) else Color(0xFF4DB6AC)
-    val emberCrackColor = if (isDark) Color(0xFFFF5722) else Color(0xFFC84A20)
+    val jadeColor = if (isDark) Color(0xFF66B58B) else Color(0xFF2E7D52)
+    val emberCrackColor = if (isDark) Color(0xFFFF6E40) else Color(0xFFC84A20)
 
     Canvas(modifier = modifier) {
         val w = size.width

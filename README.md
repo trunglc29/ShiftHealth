@@ -1,50 +1,38 @@
-# ShiftHealth — Quản lý 3 ca, Giấc ngủ Offline, Luyện tập & Tự chủ (VI / EN / 中文)
+# Healthy — Quản lý 3 Ca, Giấc ngủ Offline, Pure IELTS 6.5, Tập luyện & Tự chủ (Android + PC Web)
 
-Ứng dụng Android Native (**Kotlin + Jetpack Compose + Material 3**, siêu tiết kiệm pin, đa ngôn ngữ **Tiếng Việt / English / 简体中文**) dành cho người làm việc **3 ca xoay vòng (`k1`, `k2`, `k3`, `Nghỉ`)**, tối ưu chạy nền bền bỉ trên **Xiaomi / Redmi (HyperOS / MIUI)**.
+Hệ thống đồng bộ gọn nhẹ gồm 2 thành phần trong cùng 1 repository:
+1. **Ứng dụng Android Native (`Healthy`, `app/`)** — Kotlin + Jetpack Compose + Material 3 + Room/DataStore + Home-screen Widget tĩnh, nâng cấp đè trực tiếp từ ShiftHealth (`applicationId = com.shifthealth.app` giữ nguyên 100% dữ liệu từ 2023), siêu tiết kiệm pin trên **Xiaomi / Redmi (HyperOS)**.
+2. **Trang Web PC Tĩnh (`docs/`)** — Thuần HTML5/CSS3/JS (không React/npm/build), mở trực tiếp qua **GitHub Pages** (`/docs`), đồng bộ 2 chiều theo sự kiện với Android qua **Private GitHub Gist (`healthy-sync.json`)**.
 
-## Tính năng chính
+## Tính năng nổi bật
 
-1. **Quản lý 3 ca xoay vòng (`k1`, `k2`, `k3`, `Nghỉ`)**:
-   - `k1`: 07:30 – 15:30 | `k2`: 15:30 – 23:30 | `k3`: **23:30 hôm trước – 07:30 hôm nay** (công tính sang ngày mới) | `Nghỉ`.
-   - Đổi nhanh ca Hôm nay / Ngày mai ngay trên Thanh tiêu đề Trang chủ hoặc bật chế độ tự động xoay vòng theo lịch ca.
+1. **Lộ trình Pure IELTS 6.5 (3 Chặng · 6–7 tháng) & Checklist thích nghi theo Ca (`K1/K2/K3/Nghỉ`):**
+   - Theo dõi 3 chặng (`A2→B1+`, `5.0→6.0`, `6.0→Pure 6.5+`) với checkbox tiêu chí tốt nghiệp.
+   - Checklist hằng ngày tự thích nghi theo Ca (`K1`, `K2` — tự dời `11:00–14:00` khi hôm qua đi `K3`, `K3` 30p bảo vệ giấc ngủ, `Nghỉ` 3.5–4h) × Chặng × luân phiên **Ngày A (Ngữ pháp + Viết)** ↔ **Ngày B (Đọc + Nói)**.
+   - **2 Thư viện Lối tắt & PDF tách biệt hoàn toàn:**
+     - **Tiếng Anh (`ENGLISH`):** Anki, DOL English Tự học (Chrome), Study4 (Chrome), Gemini, PDF *English Grammar in Use*, NotebookLM + thêm không giới hạn PDF/Link/App.
+     - **Tập luyện (`WORKOUT`):** Giáo án PDF dây kháng lực + lịch tập 4 nhóm bài tại nhà + thêm không giới hạn PDF/Link tập luyện.
+   - Trích PDF bền vững bằng `OpenDocument` (`takePersistableUriPermission`) kèm tùy chọn lưu bản sao an toàn trong app (`FileProvider`).
 
-2. **Theo dõi giấc ngủ thông minh qua tín hiệu Offline (Siêu tiết kiệm pin)**:
-   - **Không dùng cảm biến bước chân, không GPS, không WakeLock, không vòng lặp nền.**
-   - Tự động xác nhận giấc ngủ trọn vẹn khi thỏa đồng thời 4 điều kiện: tắt màn hình đủ ngưỡng tùy chỉnh (2–5 giờ), **đã tắt cả Wi-Fi lẫn 4G/dữ liệu di động (Offline)** lúc đi ngủ lẫn lúc mở máy, không trùng giờ làm ca, và nằm trong **Khung giờ ngủ tiềm năng** của cặp ca (hỗ trợ ngủ bù ban ngày sau `k3`, giấc đệm `k1→k3`, xoay gấp `k2→k1`).
-   - Hỗ trợ **Vầng Trăng Dưỡng Sinh**, 4 huy hiệu giấc ngủ, biểu đồ 7 ngày, xác nhận nhanh phiên chờ duyệt và Thêm / Sửa / Xóa thủ công.
+2. **Quản lý 3 ca xoay vòng & Giấc ngủ Offline siêu tiết kiệm pin (0 Foreground Service):**
+   - Quy ước `K1` (07:30–15:30), `K2` (15:30–23:30), `K3` (**23:30 hôm trước – 07:30 hôm nay**), `Nghỉ`.
+   - **Đã gỡ bỏ hoàn toàn Foreground Service chạy liên tục, cảm biến bước chân và WakeLock.** Theo dõi giấc ngủ Offline (tắt Wi-Fi & 4G) chỉ dùng `AlarmManager` trong đúng cửa sổ giờ ngủ + tự phục hồi phiên ngủ khi mở lại app.
+   - Nhắc đi ngủ thông minh tự hủy nếu phát hiện màn hình đã tắt & Offline.
 
-3. **Nhắc đi ngủ thông minh chống đánh thức**:
-   - Dùng `AlarmManager.setExactAndAllowWhileIdle()` xuyên chế độ ngủ sâu (Doze), tùy chỉnh giờ riêng cho từng ca và chuyển ca đặc biệt.
-   - **Tự động hủy nhắc lập tức** nếu tới giờ hẹn mà màn hình đang tắt & đã Offline (tức bạn đã lên giường đi ngủ), tránh đánh thức giữa giấc; hỗ trợ nút *"Đi ngủ ngay"* (tạm hoãn 6 giờ) và tôn trọng chế độ Không làm phiền (DND).
+3. **Tri-Skin thẩm mỹ cao (6 bảng màu không xanh dương/cyan/đen tuyền `#000`):**
+   - Chuyển đổi 1 chạm giữa **Khu Vườn (`NATURE`)**, **Chiến Binh Phương Đông (`WARRIOR`)**, **Tu Tiên RTOC (`CULTIVATION`)** — mỗi chủ đề lưu chế độ Sáng/Tối/Hệ thống độc lập + tùy chọn tự tối khi vào ca `K3`/giờ ngủ.
+   - Cảnh quan Compose Canvas 5 lớp **dừng 100% animation khi ẩn nền/tắt màn hình**, 6 Đồng minh đồng hành, 220 châm ngôn cổ văn (14 nguồn) và **Home-screen Widget 100% tĩnh** đồng bộ cả 6 bảng màu.
 
-4. **Luyện tập tại nhà gọn nhẹ**:
-   - 4 nhóm bài tập nhanh tại nhà (**Đẩy & Kéo**, **Chân & Cốt lõi**, **Giãn cơ & Linh hoạt**, **Cardio nhanh**), theo dõi tiến độ tuần trên Trang chủ & Thống kê, tùy chỉnh mục tiêu buổi/tuần và liên kết trực tiếp với ánh sáng/hoa trên khung cảnh.
-
-5. **Tự chủ 9 mốc tiến hóa + Trần vô hạn & 2 Chủ đề có Sáng/Tối riêng**:
-   - Hai chủ đề chuyển đổi 1 chạm trên Top Bar, mỗi chủ đề lưu **chế độ Sáng / Tối / Hệ thống độc lập**:
-     - **Khu vườn thiên nhiên (`NATURE`)** *(Ban mai / Đêm trăng)*: 9 cấp tiến hóa *Hạt Mầm → Chồi Non → Trúc Non → Cây Non → Cây Nở Hoa → Khóm Trúc → Cổ Thụ → Linh Thụ → Thế Giới Thụ*.
-     - **Chiến binh Phương Đông (`WARRIOR`)** *(Sa trường bình minh / Đêm huyết chiến)*: 100% tạo hình cổ trang Á Đông thuần Compose `Canvas` qua 9 cấp *Dân Binh → Bộ Binh → Tiên Phong → Hiệu Úy → Tướng Quân → Đại Tướng → Nguyên Soái → Thân Vương → Hoàng Đế*.
-   - **Mở trần vô hạn (>365 ngày):** Cứ mỗi `+180 ngày` vượt mốc 365 tự động nâng Cảnh giới / Tầng và thêm ngôi sao vàng.
-   - Đầy đủ công cụ đồng hành: đồng hồ thời gian thực, tỷ lệ sạch 30 ngày, **Lá chắn 24 giờ** chống tái phạm dây chuyền, **Nhiệm vụ Tưới mầm**, chế độ **Định tâm 4-7-8**, **Nhập lịch sử hàng loạt (Bulk Import)** từ Iron Will (316+ mốc từ 2023) kèm tìm kiếm/lọc theo năm.
-
-6. **Kho 220 Châm ngôn kinh điển & Widget màn hình chính**:
-   - **220 câu châm ngôn** tuyển chọn từ **14 nguồn cổ thư & danh y** (*Hoàng Đế Nội Kinh*, *Thọ Khang Bảo Giám*, *Dục Hải Hồi Cuồng*, *Liễu Phàm Tứ Huấn*, *Bị Cấp Thiên Kim Yếu Phương*, *Tăng Quốc Phiên*, *Tư Mã Ý*, v.v.) phân theo **3 chủ đề**, hỗ trợ **ngôn ngữ Châm ngôn độc lập** (VI / EN / ZH) và đối chiếu song ngữ.
-   - **Widget Châm ngôn** co giãn (`4x1`–`4x3`) với **4 phong cách nền** (*Kính tối*, *Trong suốt*, *Vườn sáng*, *Chiến binh Đỏ*), chỉnh độ mờ 0–80% và ẩn/hiện số ngày.
-
-7. **Đa ngôn ngữ tức thì & Sao lưu JSON tương thích ngược**:
-   - Chuyển đổi trực tiếp giữa **Tiếng Việt**, **English**, **中文 (简体)** (đồng bộ 460 chuỗi giao diện).
-   - Room Database Migration an toàn + **Xuất / Khôi phục toàn bộ dữ liệu ra file JSON** (tương thích ngược với các file sao lưu cũ).
+4. **Đồng bộ 2 chiều Android ↔ PC Web qua Private GitHub Gist (`healthy-sync.json`):**
+   - Nhẹ < 50 KB, chỉ chạy khi bấm đồng bộ (không polling nền). Token chỉ lưu cục bộ trên máy bạn, tuyệt đối không lưu cứng trong mã nguồn hay xuất ra file sao lưu JSON.
 
 ---
 
-## Tải file APK từ GitHub Actions
-1. Vào tab **Actions** trên repository GitHub → chọn workflow **Build ShiftHealth Debug APK**.
-2. Mở lần build thành công mới nhất (dấu tích xanh) → cuộn xuống mục **Artifacts** → tải **`ShiftHealth-debug-apk`**.
-3. Giải nén file `.zip`, chép `app-debug.apk` sang điện thoại Xiaomi/Redmi và cài đặt.
+## Bật Trang Web PC trên GitHub Pages (`/docs`)
+1. Vào repository trên GitHub → **Settings → Pages**.
+2. Ở mục **Build and deployment**, chọn **Source: Deploy from a branch**, **Branch: `main`**, **Folder: `/docs`** → bấm **Save**.
+3. Sau ~1 phút mở trang PC tại `https://trunglc29.github.io/ShiftHealth/`, nhập GitHub Personal Access Token (chỉ cần quyền `gist`) để đồng bộ 2 chiều với ứng dụng **Healthy** trên điện thoại.
 
-## Lưu ý cấu hình trên Xiaomi / Redmi (HyperOS)
-Vào tab **Cài đặt → Kiểm tra quyền hoạt động** để bật đủ **3 quyền cốt lõi**:
-1. **Thông báo** (thanh trạng thái nền siêu nhẹ & chuông nhắc đi ngủ).
-2. **Báo thức chính xác** (nhắc ngủ đúng phút xuyên chế độ Doze).
-3. **Bỏ tối ưu hóa pin** → chọn **Không hạn chế**.
-4. Bật **Tự khởi chạy (Autostart)** và **Khóa đa nhiệm** (nhấn giữ thẻ ShiftHealth trong Ứng dụng gần đây → bấm biểu tượng Ổ khóa).
+## Tải file APK từ GitHub Actions
+1. Vào tab **Actions** → chọn workflow **Build ShiftHealth Debug APK**.
+2. Mở lần build xanh mới nhất → tải **`ShiftHealth-debug-apk`**, giải nén `app-debug.apk` và cài đè trực tiếp (giữ nguyên toàn bộ dữ liệu cũ).

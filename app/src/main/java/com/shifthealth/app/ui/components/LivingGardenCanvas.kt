@@ -47,6 +47,8 @@ fun LivingGardenCanvas(
     modifier: Modifier = Modifier
 ) {
     val isDark = LocalGardenColors.current.isDark
+    val isResumed = rememberIsAppResumed()
+    val shouldAnimate = animationsEnabled && isResumed
     val stage = plantStageForDays(completeDays)
 
     val workoutRatio = if (weeklyWorkoutGoal > 0) {
@@ -64,10 +66,10 @@ fun LivingGardenCanvas(
         else -> 3
     }
 
-    // Single lightweight InfiniteTransition only when animations are enabled
+    // Single lightweight InfiniteTransition only when animations are enabled AND Activity is RESUMED
     val slowPhase: Float
     val swayRad: Float
-    if (animationsEnabled) {
+    if (shouldAnimate) {
         val transition = rememberInfiniteTransition(label = "living_garden_transition")
         val animatedSlow by transition.animateFloat(
             initialValue = 0f,
@@ -100,22 +102,22 @@ fun LivingGardenCanvas(
     val floraPath = remember { Path() }
     val treePath = remember { Path() }
 
-    // Palette tuned for soft pastel botanical harmony in Light & Dark modes
+    // Palette tuned for soft pastel botanical harmony (Nature Light & Moss-Forest Dark)
     val skyTop = if (isDark) {
-        if (isLatestSleepGood) Color(0xFF0C1A15) else Color(0xFF0E1B16)
+        if (isLatestSleepGood) Color(0xFF172B21) else Color(0xFF1A2E24)
     } else {
-        if (isLatestSleepGood) Color(0xFFDDF5EA) else Color(0xFFE4F6EC)
+        if (isLatestSleepGood) Color(0xFFE0F3DE) else Color(0xFFE6F4E4)
     }
     val skyBottom = if (isDark) {
-        if (isLatestSleepGood) Color(0xFF1A3329) else Color(0xFF192F26)
+        if (isLatestSleepGood) Color(0xFF284535) else Color(0xFF253F31)
     } else {
-        if (isLatestSleepGood) Color(0xFFFFFAEC) else Color(0xFFFFF8E7)
+        if (isLatestSleepGood) Color(0xFFFFFAEB) else Color(0xFFFFF8E5)
     }
 
-    val farHillColor = if (isDark) Color(0xFF1D382B) else Color(0xFFC7EBD1)
-    val midHillColor = if (isDark) Color(0xFF172D22) else Color(0xFFA6DFB6)
-    val meadowTop = if (isDark) Color(0xFF214030) else Color(0xFF8CD39F)
-    val meadowBottom = if (isDark) Color(0xFF15291F) else Color(0xFF6BC084)
+    val farHillColor = if (isDark) Color(0xFF233E2F) else Color(0xFFC4E8C9)
+    val midHillColor = if (isDark) Color(0xFF1D3528) else Color(0xFFA1DAAC)
+    val meadowTop = if (isDark) Color(0xFF274936) else Color(0xFF8CD39F)
+    val meadowBottom = if (isDark) Color(0xFF1A3325) else Color(0xFF6BC084)
 
     val trunkColor = if (isDark) Color(0xFF7B6756) else Color(0xFF8C6E58)
     val stemColor = if (isDark) Color(0xFF6BC48B) else Color(0xFF3E945B)

@@ -211,7 +211,11 @@ data class UserSettings(
     val favoriteQuoteIds: Set<String> = emptySet(),
     val recoveryQuest: RecoveryQuestState = RecoveryQuestState(),
     val widgetSettings: WidgetSettings = WidgetSettings(),
-    val gardenAnimationsEnabled: Boolean = true
+    val gardenAnimationsEnabled: Boolean = true,
+    val roadmap: RoadmapState = RoadmapState(),
+    val dailyLogs: Map<String, DailyLogEntry> = emptyMap(),
+    val shortcuts: List<ShortcutItem> = emptyList(),
+    val gistSync: GistSyncConfig = GistSyncConfig()
 ) {
     val activeThemeMode: ThemeMode
         get() = when (themeStyle) {

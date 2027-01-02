@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">ShiftHealth</string>
+    <string name="app_name">Healthy</string>
 
     <!-- Bottom Navigation -->
     <string name="nav_overview">首页</string>
@@ -258,7 +258,7 @@
     <string name="perm_battery_title">忽略电池优化</string>
     <string name="perm_battery_desc">防止系统清理睡眠监测与班次就寝提醒后台服务</string>
     <string name="hyperos_guide_title">小米 / 红米（澎湃OS）专项设置</string>
-    <string name="hyperos_guide_body">• 自启动（Autostart）：为 ShiftHealth 开启自启动，重启后自动恢复睡眠守护与闹钟。\n• 多任务锁定：打开最近任务界面 → 长按 ShiftHealth 卡片 → 点击锁头图标，防止澎湃OS后台清理。\n• 省电策略：进入应用信息 → 省电策略 → 选择“无限制”。</string>
+    <string name="hyperos_guide_body">• 自启动（Autostart）：为 Healthy 开启自启动，重启后自动恢复睡眠守护与闹钟。\n• 多任务锁定：打开最近任务界面 → 长按 Healthy 卡片 → 点击锁头图标，防止澎湃OS后台清理。\n• 省电策略：进入应用信息 → 省电策略 → 选择“无限制”。</string>
     <string name="hyperos_open_autostart">打开自启动设置</string>
     <string name="hyperos_open_app_info">应用信息</string>
 
@@ -392,7 +392,7 @@
     <string name="sleep_pending_dismiss">忽略</string>
 
     <!-- Home Screen Quote Widget -->
-    <string name="widget_quote_label">ShiftHealth — 每日箴言</string>
+    <string name="widget_quote_label">Healthy — 每日箴言</string>
     <string name="widget_quote_description">在桌面展示修身箴言，自动缩放字号并同步语言</string>
     <string name="widget_refresh_cd">换一句箴言</string>
     <string name="widget_garden_days_badge">%1$d天</string>
@@ -450,7 +450,7 @@
     <string name="theme_style_warrior_desc">铁血战场，战士随自律天数不断进阶</string>
     <string name="theme_active_badge">使用中</string>
     <string name="theme_nature_light">浅色（晨园）</string>
-    <string name="theme_nature_dark">深色（月夜）</string>
+    <string name="theme_nature_dark">深色（苔林夜）</string>
     <string name="theme_warrior_light">浅色（沙场）</string>
     <string name="theme_warrior_dark">深色（血战）</string>
     <string name="theme_warrior_day_tag">沙场破晓</string>
@@ -515,15 +515,15 @@
     <string name="nav_cultivation">道途</string>
     <string name="discipline_cultivation_title">修仙道途</string>
     <string name="theme_style_cultivation_title">修仙 RTOC</string>
-    <string name="theme_style_cultivation_desc">活好此生 — 青云与星河，武道与仙道双脉境界</string>
+    <string name="theme_style_cultivation_desc">活好此生 — 青云玉简与紫气须弥，武道与仙道双脉境界</string>
     <string name="theme_cultivation_light">浅色（青云）</string>
-    <string name="theme_cultivation_dark">深色（星河）</string>
-    <string name="theme_cultivation_day_tag">青云须弥峰</string>
-    <string name="theme_cultivation_night_tag">星河静坐</string>
+    <string name="theme_cultivation_dark">深色（紫气）</string>
+    <string name="theme_cultivation_day_tag">青云玉简</string>
+    <string name="theme_cultivation_night_tag">紫气须弥</string>
     <string name="settings_auto_dark_k3_title">K3夜班或睡前自动切深色</string>
     <string name="settings_auto_dark_k3_desc">在K3夜班或 22:00 – 06:00 期间自动切换深色护眼模式</string>
     <string name="settings_widget_style_auto_theme">跟随应用主题</string>
-    <string name="settings_widget_style_cultivation_star">修仙星河</string>
+    <string name="settings_widget_style_cultivation_star">紫气须弥</string>
 
     <string name="rtoc_track_martial">武道 / 心道</string>
     <string name="rtoc_track_immortal">仙道（十七境）</string>
@@ -645,4 +645,53 @@
     <string name="sleep_diag_net_online">在线 (Wi-Fi/4G)</string>
     <string name="sleep_diag_none">尚无记录</string>
     <string name="sleep_diag_no_eval">暂无息屏检测记录</string>
+
+    <!-- Healthy Pure IELTS 6.5 Roadmap, Separate English/Workout Shortcuts & Private Gist Sync -->
+    <string name="nav_study">学练</string>
+    <string name="study_screen_title">路线与资料库</string>
+    <string name="study_area_english">英语 (6.5)</string>
+    <string name="study_area_workout">居家锻炼</string>
+    <string name="ielts_roadmap_title">Pure 雅思 6.5 三阶段路线</string>
+    <string name="ielts_roadmap_target_sub">实战目标：听 7.0 · 读 7.0 · 写 6.0 · 说 6.0（6–7个月）</string>
+    <string name="ielts_stage_chip">第 %1$d 阶段</string>
+    <string name="ielts_graduation_criteria_title">阶段过关标准</string>
+    <string name="english_today_checklist_title">今日英语清单</string>
+    <string name="english_day_a_label">当前：A日（语法 + 写作）</string>
+    <string name="english_day_b_label">当前：B日（阅读 + 口语）</string>
+    <string name="english_swap_day_ab">切换 A ↔ B</string>
+    <string name="shortcuts_english_library_title">英语快捷入口与资料库</string>
+    <string name="shortcuts_english_library_sub">一键直达 Anki、Chrome (DOL/Study4/NotebookLM)、Gemini 与教材 PDF</string>
+    <string name="shortcuts_add_english_btn">添加学习 PDF / 链接</string>
+    <string name="workout_area_today_title">今日弹力带训练清单</string>
+    <string name="shortcuts_workout_library_title">锻炼快捷入口与资料库</string>
+    <string name="shortcuts_workout_library_sub">独立管理弹力带训练 PDF 教案、拉伸与锻炼链接</string>
+    <string name="shortcuts_add_workout_btn">添加锻炼 PDF / 链接</string>
+    <string name="shortcut_pdf_saved_msg">已成功绑定 PDF 文件 ✓</string>
+    <string name="shortcut_app_not_installed">未找到应用 %1$s — 请重新选择已安装的应用</string>
+    <string name="shortcut_not_found_msg">未找到对应快捷方式</string>
+    <string name="shortcut_pdf_missing_body">该 PDF 尚未选择，或文件已被移动 / 权限失效，请重新选择设备中的 PDF。</string>
+    <string name="shortcut_pdf_safe_copy_title">在应用内保存安全副本</string>
+    <string name="shortcut_pdf_safe_copy_desc">通过 FileProvider 保存本地副本，原文件删除后仍可正常打开</string>
+    <string name="shortcut_pdf_repick_btn">重新选择 PDF</string>
+    <string name="shortcut_pick_pdf_btn">选择 PDF 文件</string>
+    <string name="shortcut_pdf_internal_ready">PDF • 应用内安全副本 ✓</string>
+    <string name="shortcut_pdf_linked_ready">PDF • 已关联 ✓</string>
+    <string name="shortcut_pdf_tap_to_pick">点击从设备选择 PDF 文件</string>
+    <string name="shortcut_dialog_add_title">添加快捷入口</string>
+    <string name="shortcut_dialog_edit_title">编辑快捷入口</string>
+    <string name="shortcut_field_name">显示名称</string>
+    <string name="shortcut_pick_installed_app">从已安装应用中选择</string>
+
+    <string name="gist_sync_card_title">Private GitHub Gist 同步</string>
+    <string name="gist_sync_card_desc">通过 healthy-sync.json 实现 Android ↔ PC 网页双向同步（仅按需触发，零后台耗电）</string>
+    <string name="gist_token_label">GitHub Token（仅需 gist 权限）</string>
+    <string name="gist_id_label">Gist ID（留空则自动创建私密 Gist）</string>
+    <string name="gist_id_hint">首次同步后自动填入</string>
+    <string name="gist_config_saved">已在本地保存 Gist 同步配置</string>
+    <string name="gist_sync_now_btn">立即同步</string>
+    <string name="gist_sync_btn_short">同步</string>
+    <string name="gist_sync_created_msg">已新建私密 Gist (%1$s) 并完成同步 ✓</string>
+    <string name="gist_sync_success_msg">双向同步成功（合并 %1$d 天日志）✓</string>
+    <string name="gist_sync_success_short">Gist 已同步 (%1$d 天) ✓</string>
+    <string name="gist_last_sync_label">最近同步：%1$s</string>
 </resources>

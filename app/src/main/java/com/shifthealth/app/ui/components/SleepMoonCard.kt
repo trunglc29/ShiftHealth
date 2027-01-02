@@ -91,28 +91,38 @@ fun HealingMoonCard(
 ) {
     val gardenColors = LocalGardenColors.current
     val isDark = gardenColors.isDark
+    val isResumed = rememberIsAppResumed()
     val effectiveProgress = maxOf(stats.currentStreak, stats.totalGoodSleeps)
     val stage = moonStageForCount(effectiveProgress)
 
-    val infiniteTransition = rememberInfiniteTransition(label = "healing_moon_anim")
-    val glowPulse by infiniteTransition.animateFloat(
-        initialValue = 0.72f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 2800, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "moon_glow"
-    )
-    val fireflyPhase by infiniteTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 5600, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "moon_fireflies"
-    )
+    val glowPulse: Float
+    val fireflyPhase: Float
+    if (isResumed) {
+        val infiniteTransition = rememberInfiniteTransition(label = "healing_moon_anim")
+        val animGlow by infiniteTransition.animateFloat(
+            initialValue = 0.72f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 2800, easing = FastOutSlowInEasing),
+                repeatMode = RepeatMode.Reverse
+            ),
+            label = "moon_glow"
+        )
+        val animFirefly by infiniteTransition.animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 5600, easing = LinearEasing),
+                repeatMode = RepeatMode.Restart
+            ),
+            label = "moon_fireflies"
+        )
+        glowPulse = animGlow
+        fireflyPhase = animFirefly
+    } else {
+        glowPulse = 0.90f
+        fireflyPhase = 0.25f
+    }
 
     Card(
         colors = CardDefaults.cardColors(
@@ -204,38 +214,38 @@ private fun HealingMoonIllustration(
     modifier: Modifier = Modifier
 ) {
     val skyTop = when (themeStyle) {
-        ThemeStyle.WARRIOR -> if (isDark) Color(0xFF1A0B0E) else Color(0xFF3E181C)
-        ThemeStyle.CULTIVATION -> if (isDark) Color(0xFF0A0F1A) else Color(0xFF1D4340)
-        ThemeStyle.NATURE -> if (isDark) Color(0xFF0E1B16) else Color(0xFF203A30)
+        ThemeStyle.WARRIOR -> if (isDark) Color(0xFF2B1418) else Color(0xFF471A1F)
+        ThemeStyle.CULTIVATION -> if (isDark) Color(0xFF281D31) else Color(0xFF234034)
+        ThemeStyle.NATURE -> if (isDark) Color(0xFF1A2E24) else Color(0xFF234031)
     }
     val skyBottom = when (themeStyle) {
-        ThemeStyle.WARRIOR -> if (isDark) Color(0xFF361317) else Color(0xFF5A2429)
-        ThemeStyle.CULTIVATION -> if (isDark) Color(0xFF1B2740) else Color(0xFF2F5E57)
-        ThemeStyle.NATURE -> if (isDark) Color(0xFF1C3028) else Color(0xFF345447)
+        ThemeStyle.WARRIOR -> if (isDark) Color(0xFF471A1F) else Color(0xFF63262C)
+        ThemeStyle.CULTIVATION -> if (isDark) Color(0xFF3E293B) else Color(0xFF355C4C)
+        ThemeStyle.NATURE -> if (isDark) Color(0xFF253F31) else Color(0xFF365947)
     }
     val moonCore = when (themeStyle) {
         ThemeStyle.WARRIOR -> Color(0xFFFFE5D4)
-        ThemeStyle.CULTIVATION -> Color(0xFFEAF3FF)
+        ThemeStyle.CULTIVATION -> Color(0xFFFFF4DC)
         ThemeStyle.NATURE -> Color(0xFFFFF5D6)
     }
     val moonWarm = when (themeStyle) {
         ThemeStyle.WARRIOR -> Color(0xFFE5A94C)
-        ThemeStyle.CULTIVATION -> Color(0xFFD4AE6A)
-        ThemeStyle.NATURE -> Color(0xFFFFE09E)
+        ThemeStyle.CULTIVATION -> Color(0xFFD6A85C)
+        ThemeStyle.NATURE -> Color(0xFFE5BE67)
     }
     val haloGreen = when (themeStyle) {
-        ThemeStyle.WARRIOR -> Color(0xFFE53935)
-        ThemeStyle.CULTIVATION -> Color(0xFF6897D4)
-        ThemeStyle.NATURE -> Color(0xFF7DD39A)
+        ThemeStyle.WARRIOR -> Color(0xFFE04844)
+        ThemeStyle.CULTIVATION -> Color(0xFF66B58B)
+        ThemeStyle.NATURE -> Color(0xFF72C496)
     }
     val haloPink = when (themeStyle) {
         ThemeStyle.WARRIOR -> Color(0xFFE5A94C)
-        ThemeStyle.CULTIVATION -> Color(0xFF9683C9)
-        ThemeStyle.NATURE -> Color(0xFFF2A7BA)
+        ThemeStyle.CULTIVATION -> Color(0xFFB984C4)
+        ThemeStyle.NATURE -> Color(0xFFE598A8)
     }
     val fireflyColor = when (themeStyle) {
         ThemeStyle.WARRIOR -> Color(0xFFFFB74D)
-        ThemeStyle.CULTIVATION -> Color(0xFF9BC2F2)
+        ThemeStyle.CULTIVATION -> Color(0xFFEBD08A)
         ThemeStyle.NATURE -> Color(0xFFD7F9A9)
     }
 

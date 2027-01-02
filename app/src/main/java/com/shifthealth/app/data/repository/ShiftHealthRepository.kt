@@ -13,8 +13,12 @@ import com.shifthealth.app.domain.ShiftRotationCalculator
 import com.shifthealth.app.model.BedtimeAntiDisturbMode
 import com.shifthealth.app.model.BedtimeConfig
 import com.shifthealth.app.model.CultivationTrackMode
+import com.shifthealth.app.model.DailyLogEntry
 import com.shifthealth.app.model.QuoteLanguageMode
+import com.shifthealth.app.model.RoadmapState
 import com.shifthealth.app.model.ShiftType
+import com.shifthealth.app.model.ShortcutCategory
+import com.shifthealth.app.model.ShortcutItem
 import com.shifthealth.app.model.ThemeMode
 import com.shifthealth.app.model.ThemeStyle
 import com.shifthealth.app.model.UserSettings
@@ -289,6 +293,20 @@ class ShiftHealthRepository(
     suspend fun dismissRecoveryQuest() {
         preferences.dismissRecoveryQuest()
     }
+
+    suspend fun updateRoadmapStage(stage: Int) = preferences.updateRoadmapStage(stage)
+    suspend fun updateDayTypeOverride(override: String?) = preferences.updateDayTypeOverride(override)
+    suspend fun toggleRoadmapMilestone(milestoneId: String) = preferences.toggleRoadmapMilestone(milestoneId)
+    suspend fun applyMergedRoadmap(roadmap: RoadmapState) = preferences.applyMergedRoadmap(roadmap)
+    suspend fun toggleDailyTask(dateIso: String, taskId: String, category: ShortcutCategory) =
+        preferences.toggleDailyTask(dateIso, taskId, category)
+    suspend fun applyMergedDailyLogs(merged: Map<String, DailyLogEntry>) =
+        preferences.applyMergedDailyLogs(merged)
+    suspend fun saveShortcuts(shortcuts: List<ShortcutItem>) = preferences.saveShortcuts(shortcuts)
+    suspend fun updateGistSyncConfig(token: String, gistId: String) =
+        preferences.updateGistSyncConfig(token, gistId)
+    suspend fun updateGistSyncAfterSuccess(gistId: String, syncedAtMillis: Long) =
+        preferences.updateGistSyncAfterSuccess(gistId, syncedAtMillis)
 
     suspend fun replaceAllDataFromBackup(
         settings: UserSettings,

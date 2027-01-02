@@ -10,6 +10,7 @@ import com.shifthealth.app.ShiftHealthApplication
 import com.shifthealth.app.data.local.DisciplineStreakEntity
 import com.shifthealth.app.data.local.SleepSessionEntity
 import com.shifthealth.app.domain.BedtimeScheduler
+import com.shifthealth.app.domain.GistSyncResult
 import com.shifthealth.app.domain.IronWillParser
 import com.shifthealth.app.domain.ShiftRotationCalculator
 import com.shifthealth.app.domain.SleepAnalyzer
@@ -26,14 +27,16 @@ import com.shifthealth.app.model.NextBedtimeInfo
 import com.shifthealth.app.model.PermissionCheckState
 import com.shifthealth.app.model.QuoteLanguageMode
 import com.shifthealth.app.model.ShiftType
+import com.shifthealth.app.model.ShortcutCategory
+import com.shifthealth.app.model.ShortcutItem
 import com.shifthealth.app.model.SleepStreakStats
 import com.shifthealth.app.model.ThemeMode
 import com.shifthealth.app.model.ThemeStyle
 import com.shifthealth.app.model.UserSettings
 import com.shifthealth.app.model.WidgetBackgroundStyle
-import com.shifthealth.app.service.ShiftMonitorService
 import com.shifthealth.app.util.NotificationHelper
 import com.shifthealth.app.util.PermissionHelper
+import com.shifthealth.app.util.ShortcutLauncher
 import com.shifthealth.app.widget.QuoteWidgetUpdater
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -55,6 +58,7 @@ data class ShiftHealthUiState(
     val settings: UserSettings = UserSettings(),
     val todayShift: ShiftType = ShiftType.K1,
     val tomorrowShift: ShiftType = ShiftType.K1,
+    val yesterdayShift: ShiftType = ShiftType.K1,
     val todayIsManual: Boolean = false,
     val tomorrowIsManual: Boolean = false,
     val upcoming7DayShifts: List<Pair<LocalDate, ShiftType>> = emptyList(),
@@ -85,7 +89,9 @@ class ShiftHealthViewModel(
 
     private val repository = container.repository
     private val bedtimeScheduler = container.bedtimeScheduler
+    private val sleepWindowScheduler = container.sleepWindowScheduler
     private val backupManager = container.backupManager
+    private val gistSyncManager = container.gistSyncManager
 
     private val permissionFlow = MutableStateFlow(PermissionHelper.checkAll(application))
     private val refreshTickFlow = MutableStateFlow(0L)
@@ -112,10 +118,12 @@ class ShiftHealthViewModel(
     ) { (settings, manualShifts), (sleepSessions, disciplineStreaks, permissions) ->
         val today = LocalDate.now()
         val tomorrow = today.plusDays(1)
+        val yesterday = today.minusDays(1)
         val zone = ZoneId.systemDefault()
 
         val todayShift = ShiftRotationCalculator.resolveShift(today, manualShifts, settings)
         val tomorrowShift = ShiftRotationCalculator.resolveShift(tomorrow, manualShifts, settings)
+        val yesterdayShift = ShiftRotationCalculator.resolveShift(yesterday, manualShifts, settings)
 
         val last7Days = (6L downTo 0L).map { today.minusDays(it) }
         val completedWorkouts = settings.completedWorkoutDates
@@ -183,6 +191,7 @@ class ShiftHealthViewModel(
             settings = settings,
             todayShift = todayShift,
             tomorrowShift = tomorrowShift,
+            yesterdayShift = yesterdayShift,
             todayIsManual = manualShifts.containsKey(today.toString()),
             tomorrowIsManual = manualShifts.containsKey(tomorrow.toString()),
             upcoming7DayShifts = upcomingShifts,
@@ -215,6 +224,7 @@ class ShiftHealthViewModel(
         viewModelScope.launch(Dispatchers.IO) {
             IronWillParser.seedFromAssetsIfEmpty(getApplication(), repository)
             bedtimeScheduler.scheduleNextBedtimeAlarm()
+            sleepWindowScheduler.scheduleNextSleepCheck()
         }
     }
 
@@ -223,9 +233,9 @@ class ShiftHealthViewModel(
         NotificationHelper.createChannels(context)
         permissionFlow.value = PermissionHelper.checkAll(context)
         refreshTickFlow.value = System.currentTimeMillis()
-        ShiftMonitorService.startOrRefresh(context)
         viewModelScope.launch {
             bedtimeScheduler.scheduleNextBedtimeAlarm()
+            sleepWindowScheduler.scheduleNextSleepCheck()
             QuoteWidgetUpdater.updateAllWidgets(context)
         }
     }
@@ -234,6 +244,7 @@ class ShiftHealthViewModel(
         viewModelScope.launch {
             repository.setManualShift(date, shift)
             bedtimeScheduler.scheduleNextBedtimeAlarm()
+            sleepWindowScheduler.scheduleNextSleepCheck()
             QuoteWidgetUpdater.updateAllWidgets(getApplication())
             refreshTickFlow.value = System.currentTimeMillis()
         }
@@ -638,7 +649,96 @@ class ShiftHealthViewModel(
             }
             if (result.isSuccess) {
                 bedtimeScheduler.scheduleNextBedtimeAlarm()
-                ShiftMonitorService.startOrRefresh(getApplication())
+                sleepWindowScheduler.scheduleNextSleepCheck()
+                QuoteWidgetUpdater.updateAllWidgets(getApplication())
+                refreshTickFlow.value = System.currentTimeMillis()
+            }
+            onResult(result)
+        }
+    }
+
+    // ==================== IELTS 6.5 Roadmap, Shortcuts & Private Gist Sync ====================
+
+    fun updateRoadmapStage(stage: Int) {
+        viewModelScope.launch {
+            repository.updateRoadmapStage(stage)
+        }
+    }
+
+    fun updateDayTypeOverride(override: String?) {
+        viewModelScope.launch {
+            repository.updateDayTypeOverride(override)
+        }
+    }
+
+    fun toggleRoadmapMilestone(milestoneId: String) {
+        viewModelScope.launch {
+            repository.toggleRoadmapMilestone(milestoneId)
+        }
+    }
+
+    fun toggleDailyTask(date: LocalDate, taskId: String, category: ShortcutCategory) {
+        viewModelScope.launch {
+            repository.toggleDailyTask(date.toString(), taskId, category)
+        }
+    }
+
+    fun upsertShortcut(item: ShortcutItem) {
+        viewModelScope.launch {
+            val current = repository.preferences.getUserSettings().shortcuts.toMutableList()
+            val idx = current.indexOfFirst { it.id == item.id }
+            if (idx >= 0) {
+                current[idx] = item
+            } else {
+                val maxOrder = current.filter { it.category == item.category }.maxOfOrNull { it.sortOrder } ?: -1
+                current.add(item.copy(sortOrder = maxOrder + 1))
+            }
+            repository.saveShortcuts(current)
+        }
+    }
+
+    fun deleteShortcut(shortcutId: String) {
+        viewModelScope.launch {
+            val current = repository.preferences.getUserSettings().shortcuts
+            val target = current.firstOrNull { it.id == shortcutId }
+            if (target != null && target.copiedInternalPath.isNotBlank()) {
+                ShortcutLauncher.deleteInternalPdfCopy(target.copiedInternalPath)
+            }
+            repository.saveShortcuts(current.filterNot { it.id == shortcutId })
+        }
+    }
+
+    fun moveShortcut(shortcutId: String, moveUp: Boolean) {
+        viewModelScope.launch {
+            val all = repository.preferences.getUserSettings().shortcuts
+            val target = all.firstOrNull { it.id == shortcutId } ?: return@launch
+            val sameCat = all.filter { it.category == target.category }.sortedBy { it.sortOrder }.toMutableList()
+            val idx = sameCat.indexOfFirst { it.id == shortcutId }
+            val swapIdx = if (moveUp) idx - 1 else idx + 1
+            if (idx < 0 || swapIdx !in sameCat.indices) return@launch
+            val tmp = sameCat[idx]
+            sameCat[idx] = sameCat[swapIdx]
+            sameCat[swapIdx] = tmp
+            val reindexed = sameCat.mapIndexed { i, it -> it.copy(sortOrder = i) }
+            val otherCat = all.filter { it.category != target.category }
+            repository.saveShortcuts(otherCat + reindexed)
+        }
+    }
+
+    fun updateGistSyncConfig(token: String, gistId: String) {
+        viewModelScope.launch {
+            repository.updateGistSyncConfig(token, gistId)
+        }
+    }
+
+    fun syncWithGistNow(onResult: (Result<GistSyncResult>) -> Unit) {
+        viewModelScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                runCatching { gistSyncManager.syncNow() }
+            }
+            if (result.isSuccess) {
+                bedtimeScheduler.scheduleNextBedtimeAlarm()
+                sleepWindowScheduler.scheduleNextSleepCheck()
                 QuoteWidgetUpdater.updateAllWidgets(getApplication())
                 refreshTickFlow.value = System.currentTimeMillis()
             }

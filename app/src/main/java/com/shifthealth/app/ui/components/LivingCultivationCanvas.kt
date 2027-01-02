@@ -58,6 +58,8 @@ fun LivingCultivationCanvas(
     modifier: Modifier = Modifier
 ) {
     val isDark = LocalGardenColors.current.isDark
+    val isResumed = rememberIsAppResumed()
+    val shouldAnimate = animationsEnabled && isResumed
     val safeTier = visualTier.coerceIn(0, 8)
 
     val workoutRatio = if (weeklyWorkoutGoal > 0) {
@@ -77,7 +79,7 @@ fun LivingCultivationCanvas(
 
     val slowPhase: Float
     val swayRad: Float
-    if (animationsEnabled) {
+    if (shouldAnimate) {
         val transition = rememberInfiniteTransition(label = "living_cultivation_transition")
         val animatedSlow by transition.animateFloat(
             initialValue = 0f,
@@ -108,26 +110,26 @@ fun LivingCultivationCanvas(
     val pavilionPath = remember { Path() }
     val figurePath = remember { Path() }
 
-    // RTOC Dual Palette: Thanh Vân (Light) vs Tinh Hà (Dark)
-    val skyTop = if (isDark) Color(0xFF0A0F1A) else Color(0xFFE3F0EE)
-    val skyBottom = if (isDark) Color(0xFF1B2740) else Color(0xFFFAF6EC)
+    // RTOC Dual Palette (ZERO blue/cyan): Thanh Vân Ngọc Giản (Light) vs Tử Khí Tu Di (Dark)
+    val skyTop = if (isDark) Color(0xFF281D31) else Color(0xFFF7F1E1)
+    val skyBottom = if (isDark) Color(0xFF3E293B) else Color(0xFFE8F2E8)
 
-    val farPeakColor = if (isDark) Color(0xFF162238) else Color(0xFFC2DDD8)
-    val midPeakColor = if (isDark) Color(0xFF111B2E) else Color(0xFF9AC2BB)
-    val mistColor = if (isDark) Color(0xFF283C5E) else Color(0xFFF6FBF9)
+    val farPeakColor = if (isDark) Color(0xFF34243D) else Color(0xFFCDE0D3)
+    val midPeakColor = if (isDark) Color(0xFF2A1D33) else Color(0xFFA7C8B7)
+    val mistColor = if (isDark) Color(0xFF53395A) else Color(0xFFFAF6EC)
 
-    val stoneTop = if (isDark) Color(0xFF24344D) else Color(0xFF6B948D)
-    val stoneMid = if (isDark) Color(0xFF19253A) else Color(0xFF4F756E)
-    val stoneDeep = if (isDark) Color(0xFF0F1726) else Color(0xFF395853)
-    val mossColor = if (isDark) Color(0xFF3B6660) else Color(0xFF569D88)
+    val stoneTop = if (isDark) Color(0xFF3D2E48) else Color(0xFF6B8F7E)
+    val stoneMid = if (isDark) Color(0xFF2E2238) else Color(0xFF507263)
+    val stoneDeep = if (isDark) Color(0xFF211828) else Color(0xFF3A5649)
+    val mossColor = if (isDark) Color(0xFF477A62) else Color(0xFF4E9876)
 
-    val qiPrimary = if (isDark) Color(0xFF6897D4) else Color(0xFF1F7A6E)
-    val qiGlow = if (isDark) Color(0xFF9BC2F2) else Color(0xFF52B788)
-    val goldAccent = if (isDark) Color(0xFFD4AE6A) else Color(0xFFC98E2B)
-    val spiritViolet = if (isDark) Color(0xFF9683C9) else Color(0xFF6E5A9E)
-    val robeMain = if (isDark) Color(0xFF23324D) else Color(0xFF2B5B56)
-    val robeInner = if (isDark) Color(0xFFDDE7F5) else Color(0xFFF4F8F7)
-    val bladeLight = if (isDark) Color(0xFFE8F1FC) else Color(0xFFEAF7F5)
+    val qiPrimary = if (isDark) Color(0xFF66B58B) else Color(0xFF2C7A5B)
+    val qiGlow = if (isDark) Color(0xFF8CD6AE) else Color(0xFF5EC28E)
+    val goldAccent = if (isDark) Color(0xFFD6A85C) else Color(0xFFC68B2C)
+    val spiritViolet = if (isDark) Color(0xFFB984C4) else Color(0xFF8A568C)
+    val robeMain = if (isDark) Color(0xFF3A2847) else Color(0xFF2B5B4A)
+    val robeInner = if (isDark) Color(0xFFF2EDE6) else Color(0xFFFAF6EC)
+    val bladeLight = if (isDark) Color(0xFFFFF4DC) else Color(0xFFF5FAF4)
 
     Canvas(modifier = modifier) {
         val w = size.width
@@ -143,13 +145,13 @@ fun LivingCultivationCanvas(
         )
 
         if (isDark) {
-            // Diagonal Tinh Hà (Milky Way) starlit veil
+            // Diagonal Tử Khí Tu Di (Purple Mist & Gold Starlight) veil — ZERO blue/cyan
             drawLine(
                 brush = Brush.linearGradient(
                     colors = listOf(
                         Color.Transparent,
-                        Color(0xFF6897D4).copy(alpha = 0.14f),
-                        Color(0xFF9683C9).copy(alpha = 0.12f),
+                        Color(0xFFB984C4).copy(alpha = 0.16f),
+                        Color(0xFFD6A85C).copy(alpha = 0.12f),
                         Color.Transparent
                     ),
                     start = Offset(0f, h * 0.42f),
@@ -160,15 +162,15 @@ fun LivingCultivationCanvas(
                 strokeWidth = h * 0.22f
             )
 
-            // Crisp Moon (Trăng Thanh Tinh Hà)
+            // Warm Golden-Jade Crescent Moon (Trăng Tử Khí Tu Di)
             val moonCenter = Offset(w * 0.80f, h * 0.21f)
             val moonR = (if (compact) 11.dp else 16.dp).toPx()
-            val moonGlowAlpha = if (isLatestSleepGood) 0.40f else 0.26f
+            val moonGlowAlpha = if (isLatestSleepGood) 0.42f else 0.28f
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(
-                        Color(0xFFDCEBFF).copy(alpha = moonGlowAlpha * pulse),
-                        Color(0xFF6897D4).copy(alpha = 0.12f),
+                        Color(0xFFFFEFC8).copy(alpha = moonGlowAlpha * pulse),
+                        Color(0xFFD6A85C).copy(alpha = 0.14f),
                         Color.Transparent
                     ),
                     center = moonCenter,
@@ -177,14 +179,14 @@ fun LivingCultivationCanvas(
                 radius = moonR * 3.2f,
                 center = moonCenter
             )
-            drawCircle(color = Color(0xFFF0F6FF), radius = moonR, center = moonCenter)
+            drawCircle(color = Color(0xFFFFF6DF), radius = moonR, center = moonCenter)
             drawCircle(
-                color = skyTop.copy(alpha = 0.92f),
+                color = skyTop.copy(alpha = 0.94f),
                 radius = moonR * 0.84f,
                 center = Offset(moonCenter.x + moonR * 0.44f, moonCenter.y - moonR * 0.16f)
             )
 
-            // Twinkling stars
+            // Twinkling warm gold-jade stars
             val starCoords = listOf(
                 Triple(0.12f, 0.14f, 0.0f),
                 Triple(0.24f, 0.24f, 1.1f),
@@ -198,17 +200,17 @@ fun LivingCultivationCanvas(
             for ((fx, fy, offset) in starCoords) {
                 val tw = 0.42f + 0.58f * ((sin(swayRad + offset) + 1f) * 0.5f)
                 val pos = Offset(w * fx, h * fy)
-                drawCircle(color = Color(0xFFE6F0FF).copy(alpha = tw * 0.85f), radius = 1.4.dp.toPx(), center = pos)
+                drawCircle(color = Color(0xFFFBE7C0).copy(alpha = tw * 0.85f), radius = 1.4.dp.toPx(), center = pos)
             }
         } else {
-            // Luminous Thanh Vân dawn sun + serene clouds
+            // Luminous Thanh Vân Ngọc Giản dawn sun + serene clouds
             val sunCenter = Offset(w * 0.80f, h * 0.20f)
             val sunR = (if (compact) 14.dp else 20.dp).toPx()
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(
                         Color(0xFFFFF3D1).copy(alpha = if (isLatestSleepGood) 0.78f else 0.56f),
-                        Color(0xFFD7EFEA).copy(alpha = 0.25f),
+                        Color(0xFFDCF0E6).copy(alpha = 0.28f),
                         Color.Transparent
                     ),
                     center = sunCenter,
@@ -273,8 +275,8 @@ fun LivingCultivationCanvas(
             drawStonePavilion(
                 baseCenter = Offset(w * 0.84f, h * 0.565f),
                 scaleFactor = 1.0f,
-                roofColor = if (isDark) Color(0xFF2B3D5E) else Color(0xFF3E6964),
-                pillarColor = if (isDark) Color(0xFF93A8C7) else Color(0xFFE6F0EE),
+                roofColor = if (isDark) Color(0xFF473554) else Color(0xFF3E695A),
+                pillarColor = if (isDark) Color(0xFFD4C5DC) else Color(0xFFF2F5EE),
                 accentGold = goldAccent,
                 path = pavilionPath
             )
@@ -282,8 +284,8 @@ fun LivingCultivationCanvas(
             drawStonePavilion(
                 baseCenter = Offset(w * 0.83f, h * 0.57f),
                 scaleFactor = 0.68f,
-                roofColor = if (isDark) Color(0xFF2B3D5E) else Color(0xFF3E6964),
-                pillarColor = if (isDark) Color(0xFF93A8C7) else Color(0xFFE6F0EE),
+                roofColor = if (isDark) Color(0xFF473554) else Color(0xFF3E695A),
+                pillarColor = if (isDark) Color(0xFFD4C5DC) else Color(0xFFF2F5EE),
                 accentGold = goldAccent,
                 path = pavilionPath
             )
@@ -444,7 +446,7 @@ fun LivingCultivationCanvas(
                 drawUdumbaraLotusAura(
                     center = Offset(cx, shoulderY + 6.dp.toPx()),
                     radius = (if (safeTier >= 8) 46.dp else 38.dp).toPx(),
-                    petalColor = if (isDark) Color(0xFFE9F2FF) else Color(0xFFFFFFFF),
+                    petalColor = if (isDark) Color(0xFFFFF4DC) else Color(0xFFFFFFFF),
                     goldRim = goldAccent,
                     pulse = pulse,
                     path = figurePath

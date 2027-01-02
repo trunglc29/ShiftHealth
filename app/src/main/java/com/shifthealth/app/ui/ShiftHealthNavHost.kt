@@ -7,6 +7,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Park
+import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
@@ -46,6 +47,7 @@ import com.shifthealth.app.ui.screens.DisciplineScreen
 import com.shifthealth.app.ui.screens.OverviewScreen
 import com.shifthealth.app.ui.screens.SettingsScreen
 import com.shifthealth.app.ui.screens.StatisticsScreen
+import com.shifthealth.app.ui.screens.StudyWorkoutScreen
 import com.shifthealth.app.util.LocaleHelper
 import com.shifthealth.app.util.TimeFormatters
 
@@ -55,6 +57,7 @@ private enum class ShiftHealthTab(
     val icon: ImageVector
 ) {
     OVERVIEW("overview", R.string.nav_overview, Icons.Rounded.Home),
+    STUDY("study", R.string.nav_study, Icons.Rounded.School),
     DISCIPLINE("discipline", R.string.nav_discipline, Icons.Rounded.Park),
     STATISTICS("statistics", R.string.nav_statistics, Icons.Rounded.BarChart),
     SETTINGS("settings", R.string.nav_settings, Icons.Rounded.Settings)
@@ -230,6 +233,29 @@ fun ShiftHealthNavHost(
                 )
             }
 
+            composable(ShiftHealthTab.STUDY.route) {
+                StudyWorkoutScreen(
+                    uiState = uiState,
+                    onUpdateRoadmapStage = { stage -> viewModel.updateRoadmapStage(stage) },
+                    onUpdateDayTypeOverride = { ov -> viewModel.updateDayTypeOverride(ov) },
+                    onToggleRoadmapMilestone = { id -> viewModel.toggleRoadmapMilestone(id) },
+                    onToggleDailyTask = { date, taskId, cat -> viewModel.toggleDailyTask(date, taskId, cat) },
+                    onUpsertShortcut = { item -> viewModel.upsertShortcut(item) },
+                    onDeleteShortcut = { id -> viewModel.deleteShortcut(id) },
+                    onMoveShortcut = { id, up -> viewModel.moveShortcut(id, up) },
+                    onSyncGistNow = { onResult -> viewModel.syncWithGistNow(onResult) },
+                    onShowMessage = { msg ->
+                        coroutineScope.launch {
+                            snackbarHostState.currentSnackbarData?.dismiss()
+                            snackbarHostState.showSnackbar(
+                                message = msg,
+                                duration = SnackbarDuration.Short
+                            )
+                        }
+                    }
+                )
+            }
+
             composable(ShiftHealthTab.STATISTICS.route) {
                 StatisticsScreen(
                     uiState = uiState,
@@ -370,6 +396,12 @@ fun ShiftHealthNavHost(
                     },
                     onImportBackup = { jsonText, onResult ->
                         viewModel.importBackupJson(jsonText, onResult)
+                    },
+                    onUpdateGistSyncConfig = { token, gistId ->
+                        viewModel.updateGistSyncConfig(token, gistId)
+                    },
+                    onSyncGistNow = { onResult ->
+                        viewModel.syncWithGistNow(onResult)
                     }
                 )
             }

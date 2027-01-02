@@ -10,12 +10,19 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.shifthealth.app.domain.IeltsRoadmapEngine
 import com.shifthealth.app.model.BedtimeAntiDisturbMode
 import com.shifthealth.app.model.BedtimeConfig
 import com.shifthealth.app.model.CultivationTrackMode
+import com.shifthealth.app.model.DailyLogEntry
+import com.shifthealth.app.model.GistSyncConfig
 import com.shifthealth.app.model.QuoteLanguageMode
 import com.shifthealth.app.model.RecoveryQuestState
+import com.shifthealth.app.model.RoadmapState
 import com.shifthealth.app.model.ShiftType
+import com.shifthealth.app.model.ShortcutCategory
+import com.shifthealth.app.model.ShortcutItem
+import com.shifthealth.app.model.ShortcutType
 import com.shifthealth.app.model.ThemeMode
 import com.shifthealth.app.model.ThemeStyle
 import com.shifthealth.app.model.UserSettings
@@ -24,6 +31,8 @@ import com.shifthealth.app.model.WidgetSettings
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import org.json.JSONArray
+import org.json.JSONObject
 import java.time.LocalDate
 
 private val Context.shiftHealthDataStore: DataStore<Preferences> by preferencesDataStore(
@@ -101,6 +110,17 @@ class UserPreferencesRepository(private val context: Context) {
         val WIDGET_CURRENT_QUOTE_DATE = stringPreferencesKey("widget_current_quote_date")
 
         val GARDEN_ANIMATIONS_ENABLED = booleanPreferencesKey("garden_animations_enabled")
+
+        // Pure IELTS 6.5 Roadmap, Separate English/Workout Shortcuts, Daily Logs & Private Gist Sync
+        val ROADMAP_CURRENT_STAGE = intPreferencesKey("roadmap_current_stage")
+        val ROADMAP_DAY_TYPE_OVERRIDE = stringPreferencesKey("roadmap_day_type_override")
+        val ROADMAP_CHECKED_MILESTONES = stringSetPreferencesKey("roadmap_checked_milestones")
+        val ROADMAP_UPDATED_AT = longPreferencesKey("roadmap_updated_at")
+        val DAILY_LOGS_JSON = stringPreferencesKey("healthy_daily_logs_json")
+        val SHORTCUTS_JSON = stringPreferencesKey("healthy_shortcuts_json")
+        val GIST_SYNC_TOKEN = stringPreferencesKey("gist_sync_token")
+        val GIST_SYNC_ID = stringPreferencesKey("gist_sync_id")
+        val GIST_LAST_SYNC_MILLIS = longPreferencesKey("gist_last_sync_millis")
     }
 
     val userSettingsFlow: Flow<UserSettings> = context.shiftHealthDataStore.data.map { prefs ->
@@ -173,7 +193,20 @@ class UserPreferencesRepository(private val context: Context) {
                 opacityPercent = (prefs[Keys.WIDGET_OPACITY_PERCENT] ?: 65).coerceIn(0, 80),
                 showGardenDays = prefs[Keys.WIDGET_SHOW_GARDEN_DAYS] ?: false
             ),
-            gardenAnimationsEnabled = prefs[Keys.GARDEN_ANIMATIONS_ENABLED] ?: true
+            gardenAnimationsEnabled = prefs[Keys.GARDEN_ANIMATIONS_ENABLED] ?: true,
+            roadmap = RoadmapState(
+                currentStage = (prefs[Keys.ROADMAP_CURRENT_STAGE] ?: 1).coerceIn(1, 3),
+                dayTypeOverride = prefs[Keys.ROADMAP_DAY_TYPE_OVERRIDE]?.takeIf { it == "A" || it == "B" },
+                checkedMilestones = prefs[Keys.ROADMAP_CHECKED_MILESTONES] ?: emptySet(),
+                updatedAt = prefs[Keys.ROADMAP_UPDATED_AT] ?: 0L
+            ),
+            dailyLogs = decodeDailyLogs(prefs[Keys.DAILY_LOGS_JSON]),
+            shortcuts = decodeShortcuts(prefs[Keys.SHORTCUTS_JSON]),
+            gistSync = GistSyncConfig(
+                token = prefs[Keys.GIST_SYNC_TOKEN] ?: "",
+                gistId = prefs[Keys.GIST_SYNC_ID] ?: "",
+                lastSyncMillis = prefs[Keys.GIST_LAST_SYNC_MILLIS] ?: 0L
+            )
         )
     }
 
@@ -522,6 +555,224 @@ class UserPreferencesRepository(private val context: Context) {
             prefs[Keys.WIDGET_OPACITY_PERCENT] = settings.widgetSettings.opacityPercent.coerceIn(0, 80)
             prefs[Keys.WIDGET_SHOW_GARDEN_DAYS] = settings.widgetSettings.showGardenDays
             prefs[Keys.GARDEN_ANIMATIONS_ENABLED] = settings.gardenAnimationsEnabled
+
+            prefs[Keys.ROADMAP_CURRENT_STAGE] = settings.roadmap.currentStage.coerceIn(1, 3)
+            if (settings.roadmap.dayTypeOverride != null) {
+                prefs[Keys.ROADMAP_DAY_TYPE_OVERRIDE] = settings.roadmap.dayTypeOverride
+            } else {
+                prefs.remove(Keys.ROADMAP_DAY_TYPE_OVERRIDE)
+            }
+            prefs[Keys.ROADMAP_CHECKED_MILESTONES] = settings.roadmap.checkedMilestones
+            prefs[Keys.ROADMAP_UPDATED_AT] = settings.roadmap.updatedAt
+            prefs[Keys.DAILY_LOGS_JSON] = encodeDailyLogs(settings.dailyLogs)
+            if (settings.shortcuts.isNotEmpty()) {
+                prefs[Keys.SHORTCUTS_JSON] = encodeShortcuts(settings.shortcuts)
+            }
+            if (settings.gistSync.gistId.isNotBlank()) {
+                prefs[Keys.GIST_SYNC_ID] = settings.gistSync.gistId
+            }
         }
+    }
+
+    // ==================== Roadmap, Daily Logs, Shortcuts & Gist Sync ====================
+
+    suspend fun updateRoadmapStage(stage: Int) {
+        context.shiftHealthDataStore.edit { prefs ->
+            prefs[Keys.ROADMAP_CURRENT_STAGE] = stage.coerceIn(1, 3)
+            prefs[Keys.ROADMAP_UPDATED_AT] = System.currentTimeMillis()
+        }
+    }
+
+    suspend fun updateDayTypeOverride(override: String?) {
+        context.shiftHealthDataStore.edit { prefs ->
+            if (override == "A" || override == "B") {
+                prefs[Keys.ROADMAP_DAY_TYPE_OVERRIDE] = override
+            } else {
+                prefs.remove(Keys.ROADMAP_DAY_TYPE_OVERRIDE)
+            }
+            prefs[Keys.ROADMAP_UPDATED_AT] = System.currentTimeMillis()
+        }
+    }
+
+    suspend fun toggleRoadmapMilestone(milestoneId: String) {
+        context.shiftHealthDataStore.edit { prefs ->
+            val current = prefs[Keys.ROADMAP_CHECKED_MILESTONES] ?: emptySet()
+            prefs[Keys.ROADMAP_CHECKED_MILESTONES] = if (milestoneId in current) {
+                current - milestoneId
+            } else {
+                current + milestoneId
+            }
+            prefs[Keys.ROADMAP_UPDATED_AT] = System.currentTimeMillis()
+        }
+    }
+
+    suspend fun applyMergedRoadmap(roadmap: RoadmapState) {
+        context.shiftHealthDataStore.edit { prefs ->
+            prefs[Keys.ROADMAP_CURRENT_STAGE] = roadmap.currentStage.coerceIn(1, 3)
+            if (roadmap.dayTypeOverride == "A" || roadmap.dayTypeOverride == "B") {
+                prefs[Keys.ROADMAP_DAY_TYPE_OVERRIDE] = roadmap.dayTypeOverride
+            } else {
+                prefs.remove(Keys.ROADMAP_DAY_TYPE_OVERRIDE)
+            }
+            prefs[Keys.ROADMAP_CHECKED_MILESTONES] = roadmap.checkedMilestones
+            prefs[Keys.ROADMAP_UPDATED_AT] = roadmap.updatedAt
+        }
+    }
+
+    suspend fun toggleDailyTask(
+        dateIso: String,
+        taskId: String,
+        category: ShortcutCategory
+    ) {
+        context.shiftHealthDataStore.edit { prefs ->
+            val map = decodeDailyLogs(prefs[Keys.DAILY_LOGS_JSON]).toMutableMap()
+            val prev = map[dateIso] ?: DailyLogEntry(dateIso = dateIso)
+            val now = System.currentTimeMillis()
+            val updated = if (category == ShortcutCategory.ENGLISH) {
+                val nextIds = if (taskId in prev.englishDoneIds) prev.englishDoneIds - taskId else prev.englishDoneIds + taskId
+                prev.copy(englishDoneIds = nextIds, updatedAt = now)
+            } else {
+                val nextIds = if (taskId in prev.workoutDoneIds) prev.workoutDoneIds - taskId else prev.workoutDoneIds + taskId
+                prev.copy(workoutDoneIds = nextIds, updatedAt = now)
+            }
+            map[dateIso] = updated
+            prefs[Keys.DAILY_LOGS_JSON] = encodeDailyLogs(pruneOldDailyLogs(map))
+            if (category == ShortcutCategory.WORKOUT) {
+                val completedWorkouts = prefs[Keys.COMPLETED_WORKOUT_DATES] ?: emptySet()
+                prefs[Keys.COMPLETED_WORKOUT_DATES] = if (updated.workoutDoneIds.isNotEmpty()) {
+                    completedWorkouts + dateIso
+                } else {
+                    completedWorkouts - dateIso
+                }
+            }
+        }
+    }
+
+    suspend fun applyMergedDailyLogs(merged: Map<String, DailyLogEntry>) {
+        context.shiftHealthDataStore.edit { prefs ->
+            val pruned = pruneOldDailyLogs(merged)
+            prefs[Keys.DAILY_LOGS_JSON] = encodeDailyLogs(pruned)
+            val existingWorkouts = (prefs[Keys.COMPLETED_WORKOUT_DATES] ?: emptySet()).toMutableSet()
+            pruned.forEach { (dateIso, entry) ->
+                if (entry.workoutDoneIds.isNotEmpty()) {
+                    existingWorkouts.add(dateIso)
+                }
+            }
+            prefs[Keys.COMPLETED_WORKOUT_DATES] = existingWorkouts
+        }
+    }
+
+    suspend fun saveShortcuts(shortcuts: List<ShortcutItem>) {
+        context.shiftHealthDataStore.edit { prefs ->
+            prefs[Keys.SHORTCUTS_JSON] = encodeShortcuts(shortcuts)
+        }
+    }
+
+    suspend fun updateGistSyncConfig(token: String, gistId: String) {
+        context.shiftHealthDataStore.edit { prefs ->
+            prefs[Keys.GIST_SYNC_TOKEN] = token.trim()
+            prefs[Keys.GIST_SYNC_ID] = gistId.trim()
+        }
+    }
+
+    suspend fun updateGistSyncAfterSuccess(gistId: String, syncedAtMillis: Long) {
+        context.shiftHealthDataStore.edit { prefs ->
+            if (gistId.isNotBlank()) {
+                prefs[Keys.GIST_SYNC_ID] = gistId.trim()
+            }
+            prefs[Keys.GIST_LAST_SYNC_MILLIS] = syncedAtMillis
+        }
+    }
+
+    private fun pruneOldDailyLogs(map: Map<String, DailyLogEntry>): Map<String, DailyLogEntry> {
+        if (map.size <= 90) return map
+        return map.entries.sortedByDescending { it.key }.take(90).associate { it.key to it.value }
+    }
+
+    private fun encodeDailyLogs(map: Map<String, DailyLogEntry>): String {
+        val root = JSONObject()
+        map.forEach { (dateIso, entry) ->
+            root.put(dateIso, JSONObject().apply {
+                put("englishDoneIds", JSONArray().apply { entry.englishDoneIds.sorted().forEach { put(it) } })
+                put("workoutDoneIds", JSONArray().apply { entry.workoutDoneIds.sorted().forEach { put(it) } })
+                put("sleepMinutes", entry.sleepMinutes)
+                put("sleepStatus", entry.sleepStatus)
+                put("updatedAt", entry.updatedAt)
+            })
+        }
+        return root.toString()
+    }
+
+    private fun decodeDailyLogs(raw: String?): Map<String, DailyLogEntry> {
+        if (raw.isNullOrBlank()) return emptyMap()
+        return runCatching {
+            val root = JSONObject(raw)
+            val result = mutableMapOf<String, DailyLogEntry>()
+            val keys = root.keys()
+            while (keys.hasNext()) {
+                val dateIso = keys.next()
+                val obj = root.optJSONObject(dateIso) ?: continue
+                val eng = mutableSetOf<String>()
+                obj.optJSONArray("englishDoneIds")?.let { arr ->
+                    for (i in 0 until arr.length()) arr.optString(i).takeIf { it.isNotBlank() }?.let { eng.add(it) }
+                }
+                val wo = mutableSetOf<String>()
+                obj.optJSONArray("workoutDoneIds")?.let { arr ->
+                    for (i in 0 until arr.length()) arr.optString(i).takeIf { it.isNotBlank() }?.let { wo.add(it) }
+                }
+                result[dateIso] = DailyLogEntry(
+                    dateIso = dateIso,
+                    englishDoneIds = eng,
+                    workoutDoneIds = wo,
+                    sleepMinutes = obj.optInt("sleepMinutes", 0),
+                    sleepStatus = obj.optString("sleepStatus", "NONE"),
+                    updatedAt = obj.optLong("updatedAt", 0L)
+                )
+            }
+            result
+        }.getOrDefault(emptyMap())
+    }
+
+    private fun encodeShortcuts(list: List<ShortcutItem>): String {
+        val arr = JSONArray()
+        list.forEach { item ->
+            arr.put(JSONObject().apply {
+                put("id", item.id)
+                put("category", item.category.code)
+                put("title", item.title)
+                put("type", item.type.code)
+                put("targetValue", item.targetValue)
+                put("sortOrder", item.sortOrder)
+                put("copiedInternalPath", item.copiedInternalPath)
+            })
+        }
+        return arr.toString()
+    }
+
+    private fun decodeShortcuts(raw: String?): List<ShortcutItem> {
+        if (raw.isNullOrBlank()) return IeltsRoadmapEngine.defaultShortcuts()
+        return runCatching {
+            val arr = JSONArray(raw)
+            val parsed = mutableListOf<ShortcutItem>()
+            for (i in 0 until arr.length()) {
+                val obj = arr.optJSONObject(i) ?: continue
+                val id = obj.optString("id").trim()
+                val title = obj.optString("title").trim()
+                if (id.isNotBlank() && title.isNotBlank()) {
+                    parsed.add(
+                        ShortcutItem(
+                            id = id,
+                            category = ShortcutCategory.fromCode(obj.optString("category")),
+                            title = title,
+                            type = ShortcutType.fromCode(obj.optString("type")),
+                            targetValue = obj.optString("targetValue", ""),
+                            sortOrder = obj.optInt("sortOrder", i),
+                            copiedInternalPath = obj.optString("copiedInternalPath", "")
+                        )
+                    )
+                }
+            }
+            if (parsed.isEmpty()) IeltsRoadmapEngine.defaultShortcuts() else parsed
+        }.getOrElse { IeltsRoadmapEngine.defaultShortcuts() }
     }
 }

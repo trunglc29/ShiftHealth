@@ -283,38 +283,38 @@ fun OverviewScreen(
         ThemeStyle.WARRIOR -> if (isDarkTheme) {
             listOf(
                 Color(0xFFC64848).copy(alpha = 0.11f),
-                Color(0xFFFF7043).copy(alpha = 0.04f),
+                Color(0xFFFF784E).copy(alpha = 0.04f),
                 Color.Transparent
             )
         } else {
             listOf(
                 Color(0xFFD84315).copy(alpha = 0.10f),
-                Color(0xFFE5A94C).copy(alpha = 0.05f),
+                Color(0xFFA86F24).copy(alpha = 0.05f),
                 Color.Transparent
             )
         }
         ThemeStyle.CULTIVATION -> if (isDarkTheme) {
             listOf(
-                Color(0xFF6897D4).copy(alpha = 0.12f),
-                Color(0xFF9683C9).copy(alpha = 0.05f),
+                Color(0xFFD6A85C).copy(alpha = 0.11f),
+                Color(0xFFB984C4).copy(alpha = 0.06f),
                 Color.Transparent
             )
         } else {
             listOf(
-                Color(0xFF1F7A6E).copy(alpha = 0.11f),
-                Color(0xFFC98E2B).copy(alpha = 0.04f),
+                Color(0xFF2C7A5B).copy(alpha = 0.10f),
+                Color(0xFFC68B2C).copy(alpha = 0.04f),
                 Color.Transparent
             )
         }
         ThemeStyle.NATURE -> if (isDarkTheme) {
             listOf(
-                Color(0xFF6CC497).copy(alpha = 0.11f),
+                Color(0xFF72C496).copy(alpha = 0.11f),
                 Color.Transparent
             )
         } else {
             listOf(
-                Color(0xFFE4F6EC).copy(alpha = 0.45f),
-                Color(0xFF2E7D56).copy(alpha = 0.08f),
+                Color(0xFFE6F4E4).copy(alpha = 0.45f),
+                Color(0xFF2E7D52).copy(alpha = 0.08f),
                 Color.Transparent
             )
         }

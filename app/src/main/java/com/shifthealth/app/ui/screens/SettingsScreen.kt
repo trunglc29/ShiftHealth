@@ -31,6 +31,7 @@ import androidx.compose.material.icons.rounded.Backup
 import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.CloudSync
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.FitnessCenter
@@ -42,6 +43,7 @@ import androidx.compose.material.icons.rounded.Upload
 import androidx.compose.material.icons.rounded.Widgets
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
@@ -50,6 +52,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
@@ -69,12 +72,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shifthealth.app.R
 import com.shifthealth.app.data.preferences.ScreenStateStore
+import com.shifthealth.app.domain.GistSyncResult
 import com.shifthealth.app.model.BackupRestoreSummary
 import com.shifthealth.app.model.BedtimeAntiDisturbMode
 import com.shifthealth.app.model.BedtimeConfig
@@ -143,6 +148,8 @@ fun SettingsScreen(
     onPermissionsChanged: () -> Unit,
     onExportBackup: ((Result<String>) -> Unit) -> Unit,
     onImportBackup: (String, (Result<BackupRestoreSummary>) -> Unit) -> Unit,
+    onUpdateGistSyncConfig: (token: String, gistId: String) -> Unit,
+    onSyncGistNow: ((Result<GistSyncResult>) -> Unit) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -158,6 +165,11 @@ fun SettingsScreen(
     var editingTransitionBedtime by remember { mutableStateOf<String?>(null) }
     var backupStatusText by remember { mutableStateOf<String?>(null) }
     var backupStatusIsError by remember { mutableStateOf(false) }
+    var gistTokenInput by remember(settings.gistSync.token) { mutableStateOf(settings.gistSync.token) }
+    var gistIdInput by remember(settings.gistSync.gistId) { mutableStateOf(settings.gistSync.gistId) }
+    var gistSyncing by remember { mutableStateOf(false) }
+    var gistStatusText by remember { mutableStateOf<String?>(null) }
+    var gistStatusIsError by remember { mutableStateOf(false) }
 
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
@@ -1424,6 +1436,134 @@ fun SettingsScreen(
                                 }
                             }
                         }
+                    }
+                }
+            }
+        }
+
+        // 6. Private GitHub Gist Sync Card (Android <-> PC Web App via healthy-sync.json)
+        item {
+            Card(
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                shape = RoundedCornerShape(20.dp)
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.CloudSync,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Column {
+                            Text(
+                                text = stringResource(R.string.gist_sync_card_title),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = stringResource(R.string.gist_sync_card_desc),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+
+                    OutlinedTextField(
+                        value = gistTokenInput,
+                        onValueChange = { gistTokenInput = it },
+                        label = { Text(stringResource(R.string.gist_token_label)) },
+                        placeholder = { Text("ghp_... (scope: gist)") },
+                        visualTransformation = PasswordVisualTransformation(),
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    OutlinedTextField(
+                        value = gistIdInput,
+                        onValueChange = { gistIdInput = it },
+                        label = { Text(stringResource(R.string.gist_id_label)) },
+                        placeholder = { Text(stringResource(R.string.gist_id_hint)) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        OutlinedButton(
+                            onClick = {
+                                onUpdateGistSyncConfig(gistTokenInput, gistIdInput)
+                                gistStatusIsError = false
+                                gistStatusText = context.getString(R.string.gist_config_saved)
+                            },
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text(stringResource(R.string.action_save))
+                        }
+
+                        FilledTonalButton(
+                            enabled = !gistSyncing && gistTokenInput.isNotBlank(),
+                            onClick = {
+                                onUpdateGistSyncConfig(gistTokenInput, gistIdInput)
+                                gistSyncing = true
+                                gistStatusText = null
+                                onSyncGistNow { res ->
+                                    gistSyncing = false
+                                    res.onSuccess { info ->
+                                        gistIdInput = info.gistId
+                                        gistStatusIsError = false
+                                        gistStatusText = if (info.createdNewGist) {
+                                            context.getString(R.string.gist_sync_created_msg, info.gistId)
+                                        } else {
+                                            context.getString(R.string.gist_sync_success_msg, info.mergedDaysCount)
+                                        }
+                                    }.onFailure { err ->
+                                        gistStatusIsError = true
+                                        gistStatusText = err.localizedMessage ?: "Sync error"
+                                    }
+                                }
+                            },
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            if (gistSyncing) {
+                                CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                                Spacer(modifier = Modifier.width(6.dp))
+                            }
+                            Text(stringResource(R.string.gist_sync_now_btn))
+                        }
+                    }
+
+                    if (settings.gistSync.lastSyncMillis > 0L) {
+                        val zone = remember { ZoneId.systemDefault() }
+                        Text(
+                            text = stringResource(
+                                R.string.gist_last_sync_label,
+                                TimeFormatters.formatDateTimeDisplay(settings.gistSync.lastSyncMillis, zone)
+                            ),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+
+                    gistStatusText?.let { msg ->
+                        Text(
+                            text = msg,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (gistStatusIsError) gardenColors.warning else gardenColors.success
+                        )
                     }
                 }
             }

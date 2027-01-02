@@ -1,63 +1,46 @@
-# ShiftHealth — Project Context
+# Healthy (ShiftHealth) — Project Context
 
 > Tài liệu ngữ cảnh rút gọn cho hội thoại mới. Đọc file này trước khi sửa mã nguồn.
 
 ## 1. Tổng quan ứng dụng & Tech Stack
-- **Ứng dụng:** `ShiftHealth` (`com.shifthealth.app`, v2.0.0) — Android Native siêu tiết kiệm pin theo dõi sức khỏe người làm **3 ca xoay vòng (`k1`/`k2`/`k3`/`Nghỉ`)**: tự động xác nhận giấc ngủ qua điều kiện **tắt màn hình + tắt Wi-Fi & 4G (Offline)**, nhắc đi ngủ thông minh chống đánh thức, Luyện tập tại nhà, Tự chủ **Tri-Skin (`NATURE` Khu vườn · `WARRIOR` Chiến binh cổ trang Phương Đông · `CULTIVATION` Tu Tiên RTOC)** có Sáng/Tối riêng + tự chuyển Tối vào ca `K3`/giờ ngủ + 6 Đồng minh đồng hành, kho 220 châm ngôn kinh điển (14 nguồn) + Widget màn hình chính tĩnh đồng bộ 3 skin, tối ưu chạy nền trên Xiaomi/Redmi (HyperOS).
-- **Tech stack:** Kotlin `2.0.21`, Jetpack Compose BOM `2024.10.01`, Material 3, Navigation Compose `2.8.3`, AppCompat `1.7.0`, Room `2.6.1` (KSP `2.0.21-1.0.28`, DB version **3**), DataStore Preferences `1.1.1`, Coroutines `1.9.0`.
-- **SDK & Build:** `minSdk = 26`, `targetSdk = 34`, `compileSdk = 34`, AGP `8.7.2`, Java 17, Gradle `8.9`.
+- **Ứng dụng hiển thị:** **Healthy** (`applicationId = "com.shifthealth.app"` giữ nguyên tuyệt đối để cập nhật đè không mất dữ liệu, **v3.0.0**, `versionCode = 3`).
+- **2 thành phần đồng bộ trong cùng 1 repo (`https://github.com/trunglc29/ShiftHealth`, nhánh `main`):**
+  1. **Android Native (`app/`)**: Kotlin `2.0.21`, Jetpack Compose BOM `2024.10.01`, Material 3, Navigation Compose `2.8.3`, AppCompat `1.7.0`, Room `2.6.1` (KSP `2.0.21-1.0.28`, DB version **3**), DataStore Preferences `1.1.1`, Coroutines `1.9.0`, Lifecycle `2.8.7`. SDK: `minSdk = 26`, `targetSdk = 34`, `compileSdk = 34`, AGP `8.7.2`, Java 17, Gradle `8.9`.
+  2. **Trang Web PC Tĩnh (`docs/`)**: `docs/index.html`, `docs/styles.css`, `docs/app.js`, `docs/.nojekyll` — thuần HTML5/CSS3/JS (không React/npm/build step), deploy thẳng qua GitHub Pages từ `/docs`, đồng bộ 2 chiều với Android qua **Private GitHub Gist (`healthy-sync.json`)**.
 - **Build & Deploy:** Máy local Windows **không cài Java/Gradle/Git**. Toàn bộ biên dịch chạy trên GitHub Actions (`.github/workflows/build-apk.yml` chạy `gradle assembleDebug --stacktrace`, upload artifact `ShiftHealth-debug-apk`).
-- **Repository:** `https://github.com/trunglc29/ShiftHealth` (nhánh `main`).
 
-## 2. Bản đồ thư mục & Các file cốt lõi
+## 2. Tính năng cốt lõi & Bản đồ thư mục
 - **App Entry & Container:**
-  - `MainActivity.kt` — `AppCompatActivity` edge-to-edge đồng bộ Light/Dark status/nav bar theo tổ hợp Chủ đề + Sáng/Tối hiện hành, bắt deep link `EXTRA_OPEN_QUOTE_ID` từ Widget.
-  - `ShiftHealthApplication.kt` — `AppContainer` khởi tạo DB, Repository, `SleepAnalyzer`, `BedtimeScheduler`, `BackupManager` (không có cảm biến bước chân).
-  - `AndroidManifest.xml` — Quyền tối giản: `ACCESS_NETWORK_STATE`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`, `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, `SCHEDULE_EXACT_ALARM`, `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`, `VIBRATE` (**đã gỡ hoàn toàn** `ACTIVITY_RECOGNITION`, `FOREGROUND_SERVICE_HEALTH`, `FOREGROUND_SERVICE_DATA_SYNC`, `WAKE_LOCK`, `stepcounter`).
-- **Data (`data/local/`, `data/preferences/`, `data/quotes/`, `data/repository/`):**
-  - `ShiftHealthDatabase.kt` — Room DB **v3** (giữ nguyên bảng `daily_steps` cũ không sử dụng để nâng cấp không crash).
-  - `SleepSessionEntity.kt` / `SleepSessionDao.kt` — Lưu phiên ngủ kèm `isGoodSleep`, `isConfirmed`.
-  - `UserPreferencesRepository.kt` — DataStore lưu lịch ca, giờ nhắc, `workoutWeeklyGoal` (mặc định `4`) & `completedWorkoutDates` (`HomeWorkoutType`), Tri-Skin độc lập (`themeStyle`: `NATURE` | `WARRIOR` | `CULTIVATION`; `natureThemeMode` mặc định `LIGHT`, `warriorThemeMode` mặc định `DARK`, `cultivationThemeMode` mặc định `DARK`, `autoDarkOnK3OrSleep`, `cultivationTrackMode`), ngôn ngữ Quotes, Widget (`AUTO_THEME` mặc định), Recovery Quest, `gardenAnimationsEnabled`.
-  - `ScreenStateStore.kt` — SharedPreferences lưu tức thì `idleStartTime`, `wasOfflineAtSleepStart`, `wasOfflineAtWake`, `lastScreenOffTimestamp`.
-  - `MedicalQuotes.kt`, `CultivationQuotes.kt`, `PhilosophyQuotes.kt`, `VirtueDestinyQuotes.kt` — 220 câu châm ngôn chuẩn 3 ngôn ngữ (14 nguồn, 3 chủ đề).
-- **Domain & Util (`domain/`, `util/`):**
-  - `NetworkUtils.kt` — `isCompletelyOffline(context)` dùng `ConnectivityManager` (`ACCESS_NETWORK_STATE`), trả `true` khi không có cả `TRANSPORT_WIFI` lẫn `TRANSPORT_CELLULAR`.
-  - `ShiftRotationCalculator.kt` — Giải mã ca làm theo ngày và tính khung giờ làm việc 3 ca.
-  - `SleepAnalyzer.kt` — Đánh giá giấc ngủ theo 4 điều kiện đồng thời + tính `SleepStreakStats` (Vầng Trăng Dưỡng Sinh & 4 huy hiệu ngủ).
-  - `BedtimeScheduler.kt` — Tính & đặt `AlarmManager.setExactAndAllowWhileIdle()` theo từng ca + chuyển ca đặc biệt (`k1/Off→k3`, `k2→k1`).
-  - `DisciplineQuoteRepository.kt` — 14 `QuoteSource`, 3 `QuoteTopic`, bộ lọc đa tiêu chí & yêu thích.
-  - `IronWillParser.kt` & `DisciplineMilestone.kt` — Import lịch sử Iron Will (316 mốc từ 2023+) và **9 mốc tiến hóa** (`0–2`, `3–6`, `7–13`, `14–29`, `30–59`, `60–89`, `90–179`, `180–364`, `365+` ngày):
-    - `NATURE`: Hạt Mầm → Chồi Non → Trúc Non → Cây Non → Cây Nở Hoa → Khóm Trúc → Cổ Thụ → Linh Thụ → Thế Giới Thụ.
-    - `WARRIOR`: Dân Binh → Bộ Binh → Tiên Phong → Hiệu Úy → Tướng Quân → Đại Tướng → Nguyên Soái → Thân Vương → Hoàng Đế.
-    - **Mở trần vô hạn (>365 ngày):** Mỗi `+180 ngày` vượt mốc 365 tăng thêm 1 Cảnh giới / Tầng và 1 ngôi sao vàng, thanh tiến độ tiếp tục chạy.
-  - `BackupManager.kt` — Xuất/nhập JSON (`SCHEMA_VERSION = 2`), tương thích ngược tuyệt đối: bỏ qua `dailySteps`/`stepGoal` cũ và ánh xạ `themeMode` cũ sang `themeStyle = NATURE`, `natureThemeMode = giá trị cũ`, `warriorThemeMode = DARK`.
-- **Service, Receiver & Widget (`service/`, `receiver/`, `widget/`):**
-  - `ShiftMonitorService.kt` — Foreground Service siêu nhẹ (`specialUse` — không bị giới hạn 6 giờ như `dataSync` trên Android 14/15), **KHÔNG cảm biến, KHÔNG WakeLock, KHÔNG vòng lặp**, bắt `SCREEN_OFF` / `SCREEN_ON` / `USER_PRESENT` / `DATE_CHANGED`, bảo vệ mốc bắt đầu ngủ qua lần sáng màn hình ngắn/snooze (>= 20p) và tự cứu phiên ngủ bị bỏ lỡ (Orphan Sleep Recovery) khi mở app hoặc khởi động lại.
-  - `BedtimeAlarmReceiver.kt` — Bỏ qua nhắc ngay nếu đã bấm "Đi ngủ ngay" (6h), hoặc **màn hình tắt + Offline (`isCompletelyOffline`)**, hoặc DND / `SMART_IDLE`; luôn lên lịch chu kỳ kế tiếp.
-  - `BootCompletedReceiver.kt` — Xóa trạng thái màn hình cũ, khôi phục báo thức, service và Widget sau reboot.
-  - `QuoteWidgetProvider.kt` & `QuoteWidgetUpdater.kt` — AppWidget co giãn `4x1`–`4x3`, 4 kiểu nền (`DARK_GLASS`, `TRANSPARENT`, `LIGHT_GARDEN`, `WARRIOR_RED`), độ mờ 0–80%, tùy chọn ẩn/hiện số ngày.
-- **UI (`ui/`, `ui/screens/`, `ui/components/`, `ui/theme/`):**
-  - `OverviewScreen.kt` — Top Bar (đổi ca, đổi chủ đề `NATURE`↔`WARRIOR` 1 chạm, đổi Sáng/Tối riêng của chủ đề hiện hành), Quote Card, Hero 2 cột (`LivingGardenCanvas`/`LivingWarriorCanvas` Crossfade + đồng hồ Tự chủ), hàng 2 ô **Luyện tập hôm nay** (mở BottomSheet tập nhanh) & **Giấc ngủ & Vầng trăng**.
-  - `DisciplineScreen.kt` — Khung cảnh 9 mốc toàn cảnh, đồng hồ thực, tỷ lệ sạch 30 ngày, Lá chắn 24h, Nhiệm vụ Tưới mầm, lưới 9 huy hiệu + cảnh giới vô hạn, Calm Mode 4-7-8 (đổi màu theo chủ đề), lịch sử 2023+.
-  - `StatisticsScreen.kt` — Biểu đồ Giấc ngủ 7 ngày, Vầng Trăng Dưỡng Sinh + 4 huy hiệu ngủ, thẻ Luyện tập tại nhà 7 ngày, lịch sử ngủ CRUD.
-  - `SettingsScreen.kt` — 2 thẻ Chủ đề có thanh 3 nút Sáng/Tối/Hệ thống riêng, Ngôn ngữ, Quotes, Widget, Mục tiêu luyện tập tuần, Ngưỡng ngủ, Lịch ca & Nhắc ngủ, Checklist **3 quyền** (`POST_NOTIFICATIONS`, `SCHEDULE_EXACT_ALARM`, `Battery`), Backup JSON.
-  - `LivingGardenCanvas.kt` & `LivingWarriorCanvas.kt` — Thuần Compose `Canvas` (không PNG ngoài), thích ứng riêng Light/Dark, liên kết tiến độ Luyện tập tuần & chuỗi ngủ chuẩn.
-- **Resources (`res/`):** `values/strings.xml`, `values-en/strings.xml`, `values-zh-rCN/strings.xml` (**460 khóa đồng bộ 100%**); adaptive icon tông Xanh lá – Hồng – Đỏ – Vàng nâu (`ic_launcher_background.xml`, `ic_launcher_foreground.xml`, `values/colors.xml`).
+  - `MainActivity.kt` — `AppCompatActivity` edge-to-edge đồng bộ Light/Dark status/nav bar, nhận deep link `EXTRA_OPEN_QUOTE_ID` từ Widget, gắn Screen receiver nhẹ trong tiến trình & tự kiểm tra/khôi phục giấc ngủ (`SleepWindowScheduler.evaluatePendingSleepIfUnlocked`) trong `onResume`.
+  - `ShiftHealthApplication.kt` — `AppContainer` khởi tạo DB, Repository, `SleepAnalyzer`, `BedtimeScheduler`, `SleepWindowScheduler`, `BackupManager`, `GistSyncManager`.
+  - `AndroidManifest.xml` — Quyền tối giản: `ACCESS_NETWORK_STATE`, `INTERNET` (cho Gist Sync), `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, `SCHEDULE_EXACT_ALARM`, `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`, `VIBRATE`. **ĐÃ GỠ HOÀN TOÀN** `FOREGROUND_SERVICE` / `ShiftMonitorService` / cảm biến bước chân / `WAKE_LOCK`. Khai báo đầy đủ `<queries>` (`com.ichi2.anki`, `com.android.chrome`, `com.google.android.apps.bard`, `ACTION_MAIN/LAUNCHER`, `ACTION_VIEW` pdf/https) và `FileProvider` (`${applicationId}.fileprovider` → `res/xml/file_paths.xml`).
+- **Tối ưu pin nền tuyệt đối & Giấc ngủ Offline (`domain/SleepWindowScheduler.kt`, `receiver/SleepWindowAlarmReceiver.kt`):**
+  - Không còn Foreground Service chạy liên tục. Chỉ dùng `AlarmManager` đặt mốc kiểm tra nhẹ đúng trong cửa sổ giờ ngủ (mỗi 20p bên trong khung ngủ tiềm năng, tự dừng ngay khi đã xác nhận ngủ hoặc hết cửa sổ), kết hợp `ScreenStateStore` (bảo vệ mốc ngủ qua lần sáng màn hình ngắn/snooze >= 20p + Orphan Sleep Recovery khi mở app).
+  - Animation lớp 5 trên tất cả Compose Canvas dùng `rememberIsAppResumed()` (`ui/components/LifecycleMotion.kt`): **dừng 100%** khi Activity không ở `Lifecycle.State.RESUMED` hoặc khi `motionEnabled = false`.
+- **Lộ trình Pure IELTS 6.5 (3 Chặng) & Lối tắt tách biệt 2 mảng (`ENGLISH` / `WORKOUT`):**
+  - `model/HealthyRoadmapModels.kt`, `domain/IeltsRoadmapEngine.kt`, `util/ShortcutLauncher.kt`, `ui/screens/StudyWorkoutScreen.kt`.
+  - 3 chặng (`Chặng 1: A2→B1+`, `Chặng 2: 5.0→6.0`, `Chặng 3: 6.0→Pure 6.5+`) với checklist tiêu chí tốt nghiệp + checklist ngày tự thích nghi theo Ca (`K1`, `K2`, `K3→K2` dời `11:00–14:00`, `K3` 30p bảo vệ giấc ngủ, `OFF` 3.5–4h) × Chặng × Ngày A/B.
+  - 2 thư viện lối tắt & PDF tách biệt (`ShortcutCategory.ENGLISH` & `ShortcutCategory.WORKOUT`): mở Chrome ưu tiên (`com.android.chrome`), chọn app cài sẵn, trích PDF bền vững (`OpenDocument` + `takePersistableUriPermission`) + tùy chọn lưu bản sao an toàn qua `FileProvider` (`files/pdfs/`). **Không có DailyDictation.**
+- **Tri-Skin nâng tầm (6 bảng màu — CẤM xanh dương / cyan / đen tuyền `#000`):**
+  - `ui/theme/Color.kt`, `ui/theme/Theme.kt`, `LivingGardenCanvas.kt`, `LivingWarriorCanvas.kt`, `LivingCultivationCanvas.kt`, `SleepMoonCard.kt`, `QuoteWidgetUpdater.kt`.
+  - 3 chủ đề có Sáng/Tối riêng (`NATURE`: Khu Vườn Ban Mai / Rừng Rêu Đêm; `WARRIOR`: Sa Trường Bình Minh / Đêm Huyết Chiến đỏ nâu gỗ gụ; `CULTIVATION`: Thanh Vân Ngọc Giản / Tử Khí Tu Di tím mận-vàng kim-ngọc bích) + tự tối vào ca `K3`/giờ ngủ + 6 Đồng minh đồng hành + Widget màn hình chính **100% tĩnh** tự đồng bộ 6 bảng màu.
+  - `NATURE` & `WARRIOR`: giữ nguyên 9 mốc tiến hóa + mở trần vô hạn sau 365 ngày.
+  - `CULTIVATION` (RTOC): 2 mạch chuẩn Hán-Việt (Võ Đạo/Tâm Đạo đến **Võ Cực** & 17 Cảnh giới Tiên Đạo đến **Chân Đế**), mở trần vô hạn.
+- **Đồng bộ Private GitHub Gist (`domain/GistSyncManager.kt`):**
+  - Đồng bộ 2 chiều Android ↔ PC Web App qua 1 file `healthy-sync.json` (`schemaVersion = 1`) trên Secret Gist, chỉ chạy khi người dùng bấm đồng bộ (không polling nền). Token chỉ lưu cục bộ (DataStore / `localStorage`), **tuyệt đối không lưu cứng trong mã nguồn và không xuất ra file Backup JSON**.
+- **Data & Resources:**
+  - `ShiftHealthDatabase.kt` (Room **v3** giữ nguyên), `UserPreferencesRepository.kt` (DataStore `shifthealth_preferences` giữ nguyên, bổ sung `roadmap`, `dailyLogs`, `shortcuts`, `gistSync`), `BackupManager.kt` (tương thích ngược tuyệt đối với JSON cũ), 220 châm ngôn (14 nguồn), **626 khóa đồng bộ 100%** trên `values/strings.xml`, `values-en/strings.xml`, `values-zh-rCN/strings.xml`.
 
 ## 3. Các quy tắc bắt buộc KHÔNG ĐƯỢC PHÁ VỠ
-- **Quy ước công ca `k3`:** Ca `k3` của ngày `D` là **`23:30` ngày `D-1` → `07:30` ngày `D`** (công tính sang ngày mới).
-- **Siêu tiết kiệm pin:** Tuyệt đối KHÔNG đăng ký cảm biến `TYPE_STEP_COUNTER`, KHÔNG thêm `ACTIVITY_RECOGNITION`, KHÔNG giữ `WakeLock` hay vòng lặp polling trong Service.
-- **Giấc ngủ trọn vẹn & Offline:** Chụp `wasOfflineAtSleepStart` tại `SCREEN_OFF`, chụp `wasOfflineAtWake` tại `SCREEN_ON`, lưu trọn `endMillis - startMillis` tại `USER_PRESENT` (không trừ ngưỡng chờ). Chỉ tự xác nhận khi đạt cả 4 điều kiện (đủ ngưỡng + offline cả 2 đầu + trùng giờ làm <= 20% + trong vùng ngủ tiềm năng); trường hợp còn lại đưa về `PendingConfirmation`.
-- **Phong cách `WARRIOR` 100% cổ trang Phương Đông:** Chỉ dùng giáp vảy cá/giáp trụ, mũ trụ chỏm lông/kim quan/mũ bình thiên, kiếm/đại đao/trường thương, chiến kỳ chữ nhật răng cưa, nền đá chiến địa có kiếm cắm tua rua đỏ và đỉnh lửa thấp; **cấm** mô đất tròn giống nấm mồ, thanh chữ T/bia mộ, khiên tròn/kiếm chữ thập phương Tây.
-- **Room Migration tường minh:** Giữ nguyên **version 3**. Mọi thay đổi schema sau này phải viết `Migration(3, 4)` tường minh, **TUYỆT ĐỐI KHÔNG** dùng `fallbackToDestructiveMigration()`.
-- **Bảo toàn ID Châm ngôn & tương thích ngược JSON:** Không đổi `id` của 220 câu hiện có. Khi đọc JSON trong `BackupManager`, luôn dùng `opt*` và bỏ qua trường cũ không còn dùng.
+- **KHÔNG ĐỔI `applicationId` (`com.shifthealth.app`)**, Room DB v3 (`shifthealth.db`), hoặc DataStore name (`shifthealth_preferences`). Mọi thay đổi Room sau này phải viết `Migration(3, 4)` tường minh, **TUYỆT ĐỐI KHÔNG** dùng `fallbackToDestructiveMigration()`.
+- **Quy ước công ca `k3`:** Ca `k3` của ngày `D` là **`23:30` ngày `D-1` → `07:30` ngày `D`**.
+- **Pin nền cực thấp:** Không khôi phục Foreground Service chạy liên tục, không cảm biến bước chân, không WakeLock, không polling Gist nền, luôn dừng Canvas animation khi không `RESUMED`.
+- **Bảo mật & sạch sẽ:** Tuyệt đối không hardcode GitHub Token, không xuất Token ra Backup JSON, không thêm DailyDictation.
+- **Thẩm mỹ 6 bảng màu:** Tuyệt đối không dùng xanh dương/cyan/đen tuyền `#000`; `NATURE` không vẽ chậu cây cô lập; `WARRIOR` 100% cổ trang Phương Đông (cấm mộ phần/bia chữ T/khiên phương Tây); `CULTIVATION` chuẩn RTOC (cấm Luân Hồi Bàn/lò luyện đan/phất trần).
 - **Đa ngôn ngữ sạch:** Mọi chuỗi mới phải thêm đủ 3 file `strings.xml` (VI/EN/ZH-CN), khớp 100% khóa & format specifiers, escape `\'` và `&amp;`.
 
 ## 4. Quy trình đẩy code, build & lỗi cần tránh
-- **Đẩy code qua GitHub REST API:** Gọi `gh.cmd` (`C:\Users\ADMIN\.gemini\config\plugins\github\skills\github\scripts\gh.cmd`) **trực tiếp ở top-level** trong `run_command` (KHÔNG bọc trong `powershell -File` vì mất `GH_TOKEN`). Tránh ký tự `|` hoặc `==` bên trong `--jq` của `gh.cmd` trên Windows (chỉ dùng biểu thức ngắn như `--jq ".sha"` hoặc parse JSON bằng PowerShell).
+- **Đẩy code qua GitHub REST API:** Gọi `gh.cmd` (`C:\Users\ADMIN\.gemini\config\plugins\github\skills\github\scripts\gh.cmd`) **trực tiếp ở top-level** trong `run_command` (KHÔNG bọc trong `powershell -File`). Không dùng `|` hoặc `==` trong `--jq` của `gh.cmd`.
 - **Xóa file trên GitHub:** Dùng `POST /repos/trunglc29/ShiftHealth/git/trees` với `base_tree` và entry `{ "path": "...", "mode": "100644", "type": "blob", "sha": null }`.
-- **Lỗi biên dịch/CI đã từng gặp:**
-  - `Intent.ACTION_TIME_CHANGED` trong Kotlin tương ứng `android.intent.action.TIME_SET` trong `AndroidManifest.xml`.
-  - Trong `Canvas` (`DrawScope`), luôn import `androidx.compose.ui.unit.dp` khi dùng `.dp.toPx()`.
-  - Khi tải log GitHub Actions nếu bị 403 `blob.core.windows.net`, chạy lại lệnh xem log với `BypassSandbox: true`.
-- **Luôn cấp link tải APK sau mỗi lần cập nhật:** Sau khi `gh.cmd run watch <runId> -R trunglc29/ShiftHealth --exit-status` thành công, gọi `gh.cmd api repos/trunglc29/ShiftHealth/actions/runs/<runId>/artifacts` để lấy `artifactId` và luôn gửi cả link tải trực tiếp (`https://github.com/trunglc29/ShiftHealth/actions/runs/<runId>/artifacts/<artifactId>`) lẫn link trang Run.
+- **CI log 403 workaround:** Nếu `gh.cmd run view --log-failed` bị 403 `blob.core.windows.net`, chạy lại lệnh xem log với `BypassSandbox: true`.
+- **Luôn cấp link tải APK sau mỗi lần cập nhật:** Lấy `artifactId` từ `repos/trunglc29/ShiftHealth/actions/runs/<runId>/artifacts` và gửi cả link tải trực tiếp lẫn link Run.

@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="vi" data-skin="NATURE" data-mode="LIGHT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Healthy — Pure IELTS 6.5, Lịch Ca & Tập Luyện (PC)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="top-glow"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" id="brandMark" aria-hidden="true"></div>
+      <div>
+        <h1>Healthy</h1>
+        <p class="sub" id="todayDateLabel">—</p>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <div class="shift-group">
+        <label for="todayShiftSelect">Hôm nay:</label>
+        <select id="todayShiftSelect">
+          <option value="K1">K1 (07:30–15:30)</option>
+          <option value="K2">K2 (15:30–23:30)</option>
+          <option value="K3">K3 (23:30–07:30)</option>
+          <option value="OFF">OFF (Ngày nghỉ)</option>
+        </select>
+        <label for="yesterdayShiftSelect" class="muted-label">Hôm qua:</label>
+        <select id="yesterdayShiftSelect">
+          <option value="K1">K1</option>
+          <option value="K2">K2</option>
+          <option value="K3">K3</option>
+          <option value="OFF">OFF</option>
+        </select>
+      </div>
+
+      <button class="btn-chip" id="btnCycleSkin" title="Đổi chủ đề Tri-Skin">
+        <span id="skinLabel">Nature</span>
+      </button>
+      <button class="btn-chip" id="btnToggleMode" title="Đảo Sáng / Tối cho chủ đề hiện tại">
+        <span id="modeLabel">Sáng</span>
+      </button>
+      <button class="btn-primary" id="btnSyncNow">Đồng bộ Gist</button>
+      <button class="btn-ghost" id="btnOpenSyncModal">Cấu hình</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Status Summary Row -->
+    <section class="summary-grid">
+      <article class="card stat-card">
+        <span class="stat-label">Chuỗi Kỷ Luật</span>
+        <strong class="stat-value" id="streakDaysVal">0 ngày</strong>
+        <span class="stat-sub" id="streakBestVal">Kỷ lục: 0 ngày</span>
+      </article>
+      <article class="card stat-card">
+        <span class="stat-label">Giấc Ngủ Hôm Nay</span>
+        <strong class="stat-value" id="sleepVal">Chưa ghi nhận</strong>
+        <span class="stat-sub" id="sleepStatusVal">Đồng bộ từ điện thoại</span>
+      </article>
+      <article class="card stat-card">
+        <span class="stat-label">Tiếng Anh Hôm Nay</span>
+        <strong class="stat-value" id="engProgressVal">0 / 0</strong>
+        <span class="stat-sub" id="engWindowShort">—</span>
+      </article>
+      <article class="card stat-card">
+        <span class="stat-label">Tập Luyện Hôm Nay</span>
+        <strong class="stat-value" id="woProgressVal">0 / 0</strong>
+        <span class="stat-sub" id="syncTimeVal">Chưa đồng bộ Gist</span>
+      </article>
+    </section>
+
+    <!-- Strict Area Separator Tabs -->
+    <nav class="area-tabs" role="tablist">
+      <button class="area-tab active" data-area="ENGLISH" id="tabEnglish">
+        Khu 1 · Tiếng Anh (Pure IELTS 6.5)
+      </button>
+      <button class="area-tab" data-area="WORKOUT" id="tabWorkout">
+        Khu 2 · Tập Thể Dục (Dây Kháng Lực)
+      </button>
+    </nav>
+
+    <!-- AREA 1: ENGLISH -->
+    <section id="areaEnglish" class="two-col">
+      <div class="col-main">
+        <!-- Daily English Checklist -->
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>Checklist Tiếng Anh hôm nay</h2>
+              <p class="muted" id="englishWindowHint">—</p>
+            </div>
+            <div class="head-badges">
+              <span class="pill" id="englishDurationPill">—</span>
+              <button class="btn-chip" id="btnSwapDayAB">Đổi Ngày A ↔ B</button>
+            </div>
+          </div>
+          <div id="englishTaskList" class="task-list"></div>
+        </article>
+
+        <!-- English Shortcuts Library -->
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>Thanh Lối tắt Tiếng Anh (PC)</h2>
+              <p class="muted">Mở nhanh đúng bộ công cụ học Pure IELTS 6.5 (Anki · DOL · Study4 · Gemini · EGU)</p>
+            </div>
+          </div>
+          <div class="shortcut-grid" id="englishShortcutsGrid"></div>
+        </article>
+      </div>
+
+      <div class="col-side">
+        <!-- 3-Stage Pure IELTS 6.5 Roadmap -->
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>Lộ trình Pure IELTS 6.5</h2>
+              <p class="muted">Mục tiêu thực chiến: L 7.0 · R 7.0 · W 6.0 · S 6.0 (6–7 tháng)</p>
+            </div>
+          </div>
+          <div class="stage-pills" id="stagePills">
+            <button class="stage-pill" data-stage="1">Chặng 1</button>
+            <button class="stage-pill" data-stage="2">Chặng 2</button>
+            <button class="stage-pill" data-stage="3">Chặng 3</button>
+          </div>
+          <div class="stage-box" id="stageDetailBox"></div>
+          <div class="milestone-header">
+            <span>Tiêu chí tốt nghiệp chặng</span>
+            <strong id="milestoneCountLabel">0/0</strong>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" id="milestoneProgressBar"></div></div>
+          <div id="milestoneList" class="milestone-list"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- AREA 2: WORKOUT (100% SEPARATE) -->
+    <section id="areaWorkout" class="two-col hidden">
+      <div class="col-main">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>Lịch tập Dây kháng lực hôm nay</h2>
+              <p class="muted" id="workoutShiftHint">Tách biệt hoàn toàn với khu Tiếng Anh</p>
+            </div>
+            <span class="pill" id="workoutBadgePill">0/0</span>
+          </div>
+          <div id="workoutTaskList" class="task-list"></div>
+        </article>
+      </div>
+      <div class="col-side">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>Thư viện & Lối tắt Tập luyện</h2>
+              <p class="muted">Quản lý độc lập các link hướng dẫn & giáo án dây kháng lực trên PC</p>
+            </div>
+          </div>
+          <div class="shortcut-grid" id="workoutShortcutsGrid"></div>
+          <form id="addWorkoutLinkForm" class="inline-form">
+            <input type="text" id="newWoTitle" placeholder="Tên bài / giáo án..." required />
+            <input type="url" id="newWoUrl" placeholder="https://..." required />
+            <button type="submit" class="btn-chip">+ Thêm link tập</button>
+          </form>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- Sync & Backup Modal -->
+  <dialog id="syncModal" class="modal">
+    <form method="dialog" class="modal-card" id="syncForm">
+      <div class="card-head">
+        <h2>Đồng bộ Private GitHub Gist</h2>
+        <button type="button" class="btn-ghost" id="btnCloseSyncModal">Đóng</button>
+      </div>
+      <p class="muted">
+        Dùng 1 Secret Gist chứa duy nhất file <code>healthy-sync.json</code> (&lt; 50 KB). Token chỉ lưu cục bộ trong <code>localStorage</code> trình duyệt, tuyệt đối không ghi vào mã nguồn.
+      </p>
+      <label class="field">
+        <span>GitHub Personal Access Token (chỉ cần quyền <code>gist</code>)</span>
+        <input type="password" id="gistTokenInput" placeholder="ghp_..." autocomplete="off" />
+      </label>
+      <label class="field">
+        <span>Gist ID (để trống để tự tạo Secret Gist mới)</span>
+        <input type="text" id="gistIdInput" placeholder="Ví dụ: a1b2c3d4e5f6..." />
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost" id="btnExportJson">Xuất JSON</button>
+        <label class="btn-ghost file-btn">
+          Nhập JSON
+          <input type="file" id="importJsonInput" accept="application/json" hidden />
+        </label>
+        <button type="button" class="btn-primary" id="btnSaveAndSync">Lưu & Đồng bộ ngay</button>
+      </div>
+      <p class="sync-msg" id="syncModalMsg"></p>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>

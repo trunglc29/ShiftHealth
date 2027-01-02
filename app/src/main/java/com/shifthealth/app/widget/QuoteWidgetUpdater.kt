@@ -281,103 +281,103 @@ object QuoteWidgetUpdater {
             WidgetBackgroundStyle.AUTO_THEME -> when (themeStyle) {
                 ThemeStyle.NATURE -> if (appIsDark) {
                     WidgetPalette(
-                        fillRgb = Color.parseColor("#16261F"),
-                        borderRgb = Color.parseColor("#294437"),
-                        primaryText = Color.parseColor("#E6EFE9"),
-                        secondaryText = Color.parseColor("#95AEA0"),
-                        sourceText = Color.parseColor("#E5C16C"),
-                        badgeText = Color.parseColor("#6CC497"),
-                        refreshTint = Color.parseColor("#E6EFE9")
+                        fillRgb = Color.parseColor("#21362B"),
+                        borderRgb = Color.parseColor("#385747"),
+                        primaryText = Color.parseColor("#EDF3EB"),
+                        secondaryText = Color.parseColor("#A7C0B0"),
+                        sourceText = Color.parseColor("#E5BE67"),
+                        badgeText = Color.parseColor("#72C496"),
+                        refreshTint = Color.parseColor("#EDF3EB")
                     )
                 } else {
                     WidgetPalette(
                         fillRgb = Color.parseColor("#FFFFFF"),
-                        borderRgb = Color.parseColor("#D4E7DA"),
-                        primaryText = if (highOpacity) Color.parseColor("#1C2B22") else Color.WHITE,
-                        secondaryText = if (highOpacity) Color.parseColor("#556B5E") else Color.parseColor("#EBEBEB"),
-                        sourceText = if (highOpacity) Color.parseColor("#2E7D56") else Color.parseColor("#D8F1E2"),
-                        badgeText = if (highOpacity) Color.parseColor("#2E7D56") else Color.parseColor("#6CC497"),
-                        refreshTint = if (highOpacity) Color.parseColor("#2E7D56") else Color.WHITE
+                        borderRgb = Color.parseColor("#D5E4CE"),
+                        primaryText = if (highOpacity) Color.parseColor("#223026") else Color.WHITE,
+                        secondaryText = if (highOpacity) Color.parseColor("#586B5D") else Color.parseColor("#EBEBEB"),
+                        sourceText = if (highOpacity) Color.parseColor("#2E7D52") else Color.parseColor("#DAF0E2"),
+                        badgeText = if (highOpacity) Color.parseColor("#2E7D52") else Color.parseColor("#72C496"),
+                        refreshTint = if (highOpacity) Color.parseColor("#2E7D52") else Color.WHITE
                     )
                 }
                 ThemeStyle.WARRIOR -> if (appIsDark) {
                     WidgetPalette(
-                        fillRgb = Color.parseColor("#1D1214"),
-                        borderRgb = Color.parseColor("#44262A"),
-                        primaryText = Color.parseColor("#F5ECEA"),
-                        secondaryText = Color.parseColor("#BBA3A1"),
+                        fillRgb = Color.parseColor("#301B1E"),
+                        borderRgb = Color.parseColor("#573338"),
+                        primaryText = Color.parseColor("#F6ECEA"),
+                        secondaryText = Color.parseColor("#C4AAA7"),
                         sourceText = Color.parseColor("#E5A94C"),
-                        badgeText = Color.parseColor("#E53935"),
-                        refreshTint = Color.parseColor("#F5ECEA")
+                        badgeText = Color.parseColor("#E04844"),
+                        refreshTint = Color.parseColor("#F6ECEA")
                     )
                 } else {
                     WidgetPalette(
                         fillRgb = Color.parseColor("#FFFFFF"),
-                        borderRgb = Color.parseColor("#E6CECA"),
-                        primaryText = if (highOpacity) Color.parseColor("#241414") else Color.WHITE,
+                        borderRgb = Color.parseColor("#E5CFC9"),
+                        primaryText = if (highOpacity) Color.parseColor("#2C1919") else Color.WHITE,
                         secondaryText = if (highOpacity) Color.parseColor("#6E5252") else Color.parseColor("#EBEBEB"),
-                        sourceText = if (highOpacity) Color.parseColor("#A66E24") else Color.parseColor("#FCE8C8"),
+                        sourceText = if (highOpacity) Color.parseColor("#A86F24") else Color.parseColor("#FCE8C8"),
                         badgeText = if (highOpacity) Color.parseColor("#B71C1C") else Color.parseColor("#E5A94C"),
                         refreshTint = if (highOpacity) Color.parseColor("#B71C1C") else Color.WHITE
                     )
                 }
                 ThemeStyle.CULTIVATION -> if (appIsDark) {
                     WidgetPalette(
-                        fillRgb = Color.parseColor("#161E2C"),
-                        borderRgb = Color.parseColor("#2A3852"),
-                        primaryText = Color.parseColor("#E5E7EB"),
-                        secondaryText = Color.parseColor("#93A1B8"),
-                        sourceText = Color.parseColor("#D4AE6A"),
-                        badgeText = Color.parseColor("#6897D4"),
-                        refreshTint = Color.parseColor("#E5E7EB")
+                        fillRgb = Color.parseColor("#2E2336"),
+                        borderRgb = Color.parseColor("#503F5C"),
+                        primaryText = Color.parseColor("#F2EDE6"),
+                        secondaryText = Color.parseColor("#B8ACBF"),
+                        sourceText = Color.parseColor("#D6A85C"),
+                        badgeText = Color.parseColor("#66B58B"),
+                        refreshTint = Color.parseColor("#F2EDE6")
                     )
                 } else {
                     WidgetPalette(
                         fillRgb = Color.parseColor("#FFFFFF"),
-                        borderRgb = Color.parseColor("#D2E1DC"),
-                        primaryText = if (highOpacity) Color.parseColor("#1A2624") else Color.WHITE,
-                        secondaryText = if (highOpacity) Color.parseColor("#586B68") else Color.parseColor("#EBEBEB"),
-                        sourceText = if (highOpacity) Color.parseColor("#C98E2B") else Color.parseColor("#FBF0D9"),
-                        badgeText = if (highOpacity) Color.parseColor("#1F7A6E") else Color.parseColor("#6897D4"),
-                        refreshTint = if (highOpacity) Color.parseColor("#1F7A6E") else Color.WHITE
+                        borderRgb = Color.parseColor("#DCD8C8"),
+                        primaryText = if (highOpacity) Color.parseColor("#26241E") else Color.WHITE,
+                        secondaryText = if (highOpacity) Color.parseColor("#635E52") else Color.parseColor("#EBEBEB"),
+                        sourceText = if (highOpacity) Color.parseColor("#C68B2C") else Color.parseColor("#FBF0D9"),
+                        badgeText = if (highOpacity) Color.parseColor("#2C7A5B") else Color.parseColor("#66B58B"),
+                        refreshTint = if (highOpacity) Color.parseColor("#2C7A5B") else Color.WHITE
                     )
                 }
             }
             WidgetBackgroundStyle.LIGHT_GARDEN -> WidgetPalette(
-                fillRgb = Color.parseColor("#F4F9F5"),
-                borderRgb = Color.parseColor("#D4E7DA"),
-                primaryText = if (highOpacity) Color.parseColor("#1C2B22") else Color.WHITE,
-                secondaryText = if (highOpacity) Color.parseColor("#556B5E") else Color.parseColor("#EBEBEB"),
-                sourceText = if (highOpacity) Color.parseColor("#2E7D56") else Color.parseColor("#D8F1E2"),
-                badgeText = if (highOpacity) Color.parseColor("#2E7D56") else Color.parseColor("#6CC497"),
-                refreshTint = if (highOpacity) Color.parseColor("#2E7D56") else Color.WHITE
+                fillRgb = Color.parseColor("#F4F7F0"),
+                borderRgb = Color.parseColor("#D5E4CE"),
+                primaryText = if (highOpacity) Color.parseColor("#223026") else Color.WHITE,
+                secondaryText = if (highOpacity) Color.parseColor("#586B5D") else Color.parseColor("#EBEBEB"),
+                sourceText = if (highOpacity) Color.parseColor("#2E7D52") else Color.parseColor("#DAF0E2"),
+                badgeText = if (highOpacity) Color.parseColor("#2E7D52") else Color.parseColor("#72C496"),
+                refreshTint = if (highOpacity) Color.parseColor("#2E7D52") else Color.WHITE
             )
             WidgetBackgroundStyle.WARRIOR_RED -> WidgetPalette(
-                fillRgb = Color.parseColor("#1D1214"),
-                borderRgb = Color.parseColor("#44262A"),
-                primaryText = Color.parseColor("#F5ECEA"),
-                secondaryText = Color.parseColor("#BBA3A1"),
+                fillRgb = Color.parseColor("#301B1E"),
+                borderRgb = Color.parseColor("#573338"),
+                primaryText = Color.parseColor("#F6ECEA"),
+                secondaryText = Color.parseColor("#C4AAA7"),
                 sourceText = Color.parseColor("#E5A94C"),
-                badgeText = Color.parseColor("#E53935"),
-                refreshTint = Color.parseColor("#F5ECEA")
+                badgeText = Color.parseColor("#E04844"),
+                refreshTint = Color.parseColor("#F6ECEA")
             )
             WidgetBackgroundStyle.CULTIVATION_STAR -> WidgetPalette(
-                fillRgb = Color.parseColor("#161E2C"),
-                borderRgb = Color.parseColor("#2A3852"),
-                primaryText = Color.parseColor("#E5E7EB"),
-                secondaryText = Color.parseColor("#93A1B8"),
-                sourceText = Color.parseColor("#D4AE6A"),
-                badgeText = Color.parseColor("#6897D4"),
-                refreshTint = Color.parseColor("#E5E7EB")
+                fillRgb = Color.parseColor("#2E2336"),
+                borderRgb = Color.parseColor("#503F5C"),
+                primaryText = Color.parseColor("#F2EDE6"),
+                secondaryText = Color.parseColor("#B8ACBF"),
+                sourceText = Color.parseColor("#D6A85C"),
+                badgeText = Color.parseColor("#66B58B"),
+                refreshTint = Color.parseColor("#F2EDE6")
             )
             WidgetBackgroundStyle.DARK_GLASS -> WidgetPalette(
-                fillRgb = Color.parseColor("#16261F"),
-                borderRgb = Color.parseColor("#294437"),
-                primaryText = Color.parseColor("#E6EFE9"),
-                secondaryText = Color.parseColor("#95AEA0"),
-                sourceText = Color.parseColor("#E5C16C"),
-                badgeText = Color.parseColor("#6CC497"),
-                refreshTint = Color.parseColor("#E6EFE9")
+                fillRgb = Color.parseColor("#21362B"),
+                borderRgb = Color.parseColor("#385747"),
+                primaryText = Color.parseColor("#EDF3EB"),
+                secondaryText = Color.parseColor("#A7C0B0"),
+                sourceText = Color.parseColor("#E5BE67"),
+                badgeText = Color.parseColor("#72C496"),
+                refreshTint = Color.parseColor("#EDF3EB")
             )
         }
     }
@@ -583,18 +583,18 @@ object QuoteWidgetUpdater {
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
         when (skin) {
             ThemeStyle.NATURE -> {
-                val skyTop = if (isDark) Color.parseColor("#0E1B16") else Color.parseColor("#E4F6EC")
-                val skyBot = if (isDark) Color.parseColor("#192F26") else Color.parseColor("#FFF8E7")
+                val skyTop = if (isDark) Color.parseColor("#1A2E24") else Color.parseColor("#E6F4E4")
+                val skyBot = if (isDark) Color.parseColor("#253F31") else Color.parseColor("#FFF8E5")
                 paint.shader = LinearGradient(0f, 0f, 0f, h, skyTop, skyBot, Shader.TileMode.CLAMP)
                 canvas.drawRect(0f, 0f, w, h, paint)
                 paint.shader = null
 
                 // Hill
-                paint.color = if (isDark) Color.parseColor("#1D382B") else Color.parseColor("#A6DFB6")
+                paint.color = if (isDark) Color.parseColor("#233E2F") else Color.parseColor("#A1DAAC")
                 canvas.drawOval(RectF(-w * 0.2f, h * 0.66f, w * 1.2f, h * 1.25f), paint)
 
                 // Sun or Moon
-                paint.color = if (isDark) Color.parseColor("#E5C16C") else Color.parseColor("#FFE082")
+                paint.color = if (isDark) Color.parseColor("#E5BE67") else Color.parseColor("#FFE082")
                 canvas.drawCircle(w * 0.76f, h * 0.24f, w * 0.11f, paint)
 
                 // Stylized tree trunk & canopy
@@ -603,15 +603,16 @@ object QuoteWidgetUpdater {
                 paint.strokeCap = Paint.Cap.ROUND
                 canvas.drawLine(w * 0.50f, h * 0.78f, w * 0.50f, h * 0.44f, paint)
 
-                paint.color = if (isDark) Color.parseColor("#6CC497") else Color.parseColor("#2E7D56")
+                paint.color = if (isDark) Color.parseColor("#72C496") else Color.parseColor("#2E7D52")
                 canvas.drawCircle(w * 0.50f, h * 0.40f, w * 0.22f, paint)
-                paint.color = if (isDark) Color.parseColor("#E5C16C") else Color.parseColor("#E8829E")
+                paint.color = if (isDark) Color.parseColor("#E5BE67") else Color.parseColor("#F497B0")
                 canvas.drawCircle(w * 0.42f, h * 0.36f, w * 0.055f, paint)
+                paint.color = if (isDark) Color.parseColor("#E598A8") else Color.parseColor("#EF8585")
                 canvas.drawCircle(w * 0.58f, h * 0.43f, w * 0.05f, paint)
             }
             ThemeStyle.WARRIOR -> {
-                val skyTop = if (isDark) Color.parseColor("#1A0B0E") else Color.parseColor("#FCE9E2")
-                val skyBot = if (isDark) Color.parseColor("#381216") else Color.parseColor("#F4C8B8")
+                val skyTop = if (isDark) Color.parseColor("#2B1418") else Color.parseColor("#FCE9E0")
+                val skyBot = if (isDark) Color.parseColor("#471A1F") else Color.parseColor("#F4C8B8")
                 paint.shader = LinearGradient(0f, 0f, 0f, h, skyTop, skyBot, Shader.TileMode.CLAMP)
                 canvas.drawRect(0f, 0f, w, h, paint)
                 paint.shader = null
@@ -631,7 +632,7 @@ object QuoteWidgetUpdater {
                     lineTo(0f, h)
                     close()
                 }
-                paint.color = if (isDark) Color.parseColor("#28181B") else Color.parseColor("#6F4D47")
+                paint.color = if (isDark) Color.parseColor("#3B2226") else Color.parseColor("#6F4D47")
                 canvas.drawPath(ridge, paint)
 
                 // Slanted East Asian Dao Sword & Crimson Banner
@@ -647,7 +648,7 @@ object QuoteWidgetUpdater {
                     lineTo(w * 0.36f, h * 0.52f)
                     close()
                 }
-                paint.color = if (isDark) Color.parseColor("#E53935") else Color.parseColor("#B71C1C")
+                paint.color = if (isDark) Color.parseColor("#E04844") else Color.parseColor("#B71C1C")
                 canvas.drawPath(flag, paint)
 
                 // Diagonal steel blade
@@ -656,13 +657,13 @@ object QuoteWidgetUpdater {
                 canvas.drawLine(w * 0.64f, h * 0.74f, w * 0.78f, h * 0.42f, paint)
             }
             ThemeStyle.CULTIVATION -> {
-                val skyTop = if (isDark) Color.parseColor("#0A0F1A") else Color.parseColor("#E3F0EE")
-                val skyBot = if (isDark) Color.parseColor("#1B2740") else Color.parseColor("#FAF6EC")
+                val skyTop = if (isDark) Color.parseColor("#281D31") else Color.parseColor("#F7F1E1")
+                val skyBot = if (isDark) Color.parseColor("#3E293B") else Color.parseColor("#E8F2E8")
                 paint.shader = LinearGradient(0f, 0f, 0f, h, skyTop, skyBot, Shader.TileMode.CLAMP)
                 canvas.drawRect(0f, 0f, w, h, paint)
                 paint.shader = null
 
-                // Ethereal Tu Di peak silhouette
+                // Ethereal Tu Di peak silhouette (plum/jade, zero blue)
                 val peak = Path().apply {
                     moveTo(0f, h * 0.80f)
                     lineTo(w * 0.34f, h * 0.44f)
@@ -673,17 +674,17 @@ object QuoteWidgetUpdater {
                     lineTo(0f, h)
                     close()
                 }
-                paint.color = if (isDark) Color.parseColor("#1E283A") else Color.parseColor("#9AC2BB")
+                paint.color = if (isDark) Color.parseColor("#392C42") else Color.parseColor("#A7C8B7")
                 canvas.drawPath(peak, paint)
 
-                // Moon & 4-point Constellation Star (Tinh Tú)
-                paint.color = if (isDark) Color.parseColor("#6897D4") else Color.parseColor("#1F7A6E")
+                // Jade Ring & Golden 4-point Seal
+                paint.color = if (isDark) Color.parseColor("#66B58B") else Color.parseColor("#2C7A5B")
                 paint.style = Paint.Style.STROKE
                 paint.strokeWidth = w * 0.045f
                 canvas.drawCircle(w * 0.50f, h * 0.44f, w * 0.24f, paint)
 
                 paint.style = Paint.Style.FILL
-                paint.color = if (isDark) Color.parseColor("#D4AE6A") else Color.parseColor("#C98E2B")
+                paint.color = if (isDark) Color.parseColor("#D6A85C") else Color.parseColor("#C68B2C")
                 val cx = w * 0.50f
                 val cy = h * 0.44f
                 val sr = w * 0.17f
@@ -710,9 +711,9 @@ object QuoteWidgetUpdater {
             style = Paint.Style.STROKE
             strokeWidth = 1.5f
             color = when (skin) {
-                ThemeStyle.NATURE -> if (isDark) Color.parseColor("#6CC497") else Color.parseColor("#2E7D56")
+                ThemeStyle.NATURE -> if (isDark) Color.parseColor("#72C496") else Color.parseColor("#2E7D52")
                 ThemeStyle.WARRIOR -> if (isDark) Color.parseColor("#E5A94C") else Color.parseColor("#B71C1C")
-                ThemeStyle.CULTIVATION -> if (isDark) Color.parseColor("#6897D4") else Color.parseColor("#1F7A6E")
+                ThemeStyle.CULTIVATION -> if (isDark) Color.parseColor("#D6A85C") else Color.parseColor("#2C7A5B")
             }
             alpha = 150
         }

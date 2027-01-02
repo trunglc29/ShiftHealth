@@ -7,9 +7,15 @@ import com.shifthealth.app.data.repository.ShiftHealthRepository
 import com.shifthealth.app.model.BackupRestoreSummary
 import com.shifthealth.app.model.BedtimeConfig
 import com.shifthealth.app.model.CultivationTrackMode
+import com.shifthealth.app.model.DailyLogEntry
+import com.shifthealth.app.model.GistSyncConfig
 import com.shifthealth.app.model.QuoteLanguageMode
 import com.shifthealth.app.model.RecoveryQuestState
+import com.shifthealth.app.model.RoadmapState
 import com.shifthealth.app.model.ShiftType
+import com.shifthealth.app.model.ShortcutCategory
+import com.shifthealth.app.model.ShortcutItem
+import com.shifthealth.app.model.ShortcutType
 import com.shifthealth.app.model.ThemeMode
 import com.shifthealth.app.model.ThemeStyle
 import com.shifthealth.app.model.UserSettings
@@ -81,6 +87,43 @@ class BackupManager(
                     put("showGardenDays", settings.widgetSettings.showGardenDays)
                 })
                 put("gardenAnimationsEnabled", settings.gardenAnimationsEnabled)
+                put("roadmap", JSONObject().apply {
+                    put("currentStage", settings.roadmap.currentStage)
+                    if (settings.roadmap.dayTypeOverride != null) {
+                        put("dayTypeOverride", settings.roadmap.dayTypeOverride)
+                    }
+                    put("checkedMilestones", JSONArray().apply {
+                        settings.roadmap.checkedMilestones.sorted().forEach { put(it) }
+                    })
+                    put("updatedAt", settings.roadmap.updatedAt)
+                })
+                put("dailyLogs", JSONObject().apply {
+                    settings.dailyLogs.forEach { (dateIso, entry) ->
+                        put(dateIso, JSONObject().apply {
+                            put("englishDoneIds", JSONArray().apply { entry.englishDoneIds.sorted().forEach { put(it) } })
+                            put("workoutDoneIds", JSONArray().apply { entry.workoutDoneIds.sorted().forEach { put(it) } })
+                            put("sleepMinutes", entry.sleepMinutes)
+                            put("sleepStatus", entry.sleepStatus)
+                            put("updatedAt", entry.updatedAt)
+                        })
+                    }
+                })
+                put("shortcuts", JSONArray().apply {
+                    settings.shortcuts.forEach { item ->
+                        put(JSONObject().apply {
+                            put("id", item.id)
+                            put("category", item.category.code)
+                            put("title", item.title)
+                            put("type", item.type.code)
+                            put("targetValue", item.targetValue)
+                            put("sortOrder", item.sortOrder)
+                        })
+                    }
+                })
+                // Never export GitHub token in plain JSON backup for security; only optional gistId
+                if (settings.gistSync.gistId.isNotBlank()) {
+                    put("gistId", settings.gistSync.gistId)
+                }
             })
 
             put("sleepSessions", JSONArray().apply {
@@ -214,7 +257,14 @@ class BackupManager(
                 favoriteQuoteIds = jsonToStringSet(settingsObj.optJSONArray("favoriteQuoteIds")),
                 recoveryQuest = jsonToRecoveryQuest(settingsObj.optJSONObject("recoveryQuest")),
                 widgetSettings = jsonToWidgetSettings(settingsObj.optJSONObject("widgetSettings")),
-                gardenAnimationsEnabled = settingsObj.optBoolean("gardenAnimationsEnabled", true)
+                gardenAnimationsEnabled = settingsObj.optBoolean("gardenAnimationsEnabled", true),
+                roadmap = jsonToRoadmap(settingsObj.optJSONObject("roadmap")),
+                dailyLogs = jsonToDailyLogs(settingsObj.optJSONObject("dailyLogs")),
+                shortcuts = jsonToShortcuts(settingsObj.optJSONArray("shortcuts")),
+                gistSync = GistSyncConfig(
+                    token = "",
+                    gistId = settingsObj.optString("gistId", "")
+                )
             )
         } else {
             currentDefaults
@@ -345,5 +395,58 @@ class BackupManager(
             opacityPercent = obj.optInt("opacityPercent", 65).coerceIn(0, 80),
             showGardenDays = obj.optBoolean("showGardenDays", false)
         )
+    }
+
+    private fun jsonToRoadmap(obj: JSONObject?): RoadmapState {
+        if (obj == null) return RoadmapState()
+        val rawOverride = obj.optString("dayTypeOverride", "")
+        return RoadmapState(
+            currentStage = obj.optInt("currentStage", 1).coerceIn(1, 3),
+            dayTypeOverride = rawOverride.takeIf { it == "A" || it == "B" },
+            checkedMilestones = jsonToStringSet(obj.optJSONArray("checkedMilestones")),
+            updatedAt = obj.optLong("updatedAt", 0L)
+        )
+    }
+
+    private fun jsonToDailyLogs(obj: JSONObject?): Map<String, DailyLogEntry> {
+        if (obj == null) return emptyMap()
+        val result = mutableMapOf<String, DailyLogEntry>()
+        val keys = obj.keys()
+        while (keys.hasNext()) {
+            val dateIso = keys.next()
+            val entryObj = obj.optJSONObject(dateIso) ?: continue
+            result[dateIso] = DailyLogEntry(
+                dateIso = dateIso,
+                englishDoneIds = jsonToStringSet(entryObj.optJSONArray("englishDoneIds")),
+                workoutDoneIds = jsonToStringSet(entryObj.optJSONArray("workoutDoneIds")),
+                sleepMinutes = entryObj.optInt("sleepMinutes", 0),
+                sleepStatus = entryObj.optString("sleepStatus", "NONE"),
+                updatedAt = entryObj.optLong("updatedAt", 0L)
+            )
+        }
+        return result
+    }
+
+    private fun jsonToShortcuts(array: JSONArray?): List<ShortcutItem> {
+        if (array == null || array.length() == 0) return IeltsRoadmapEngine.defaultShortcuts()
+        val list = mutableListOf<ShortcutItem>()
+        for (i in 0 until array.length()) {
+            val obj = array.optJSONObject(i) ?: continue
+            val id = obj.optString("id").trim()
+            val title = obj.optString("title").trim()
+            if (id.isNotBlank() && title.isNotBlank()) {
+                list.add(
+                    ShortcutItem(
+                        id = id,
+                        category = ShortcutCategory.fromCode(obj.optString("category")),
+                        title = title,
+                        type = ShortcutType.fromCode(obj.optString("type")),
+                        targetValue = obj.optString("targetValue", ""),
+                        sortOrder = obj.optInt("sortOrder", i)
+                    )
+                )
+            }
+        }
+        return if (list.isEmpty()) IeltsRoadmapEngine.defaultShortcuts() else list
     }
 }
