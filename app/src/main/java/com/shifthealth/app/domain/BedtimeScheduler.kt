@@ -234,6 +234,18 @@ class BedtimeScheduler(
                                 reason = ShiftType.K3.code
                             )
                         }
+                        // Evening bedtime on day D after finishing K3 when tomorrow is K2 or OFF
+                        // (Tomorrow K1 already schedules pre-K1 bedtime on evening of D; tomorrow K3 works at 23:30)
+                        if ((nextShift == ShiftType.K2 || nextShift == ShiftType.OFF) && settings.offBedtime.enabled) {
+                            val targetDate = if (settings.offBedtime.hour >= 12) date else date.plusDays(1)
+                            consider(
+                                trigger = targetDate.atTime(
+                                    LocalTime.of(settings.offBedtime.hour, settings.offBedtime.minute)
+                                ).atZone(zone),
+                                shiftType = ShiftType.OFF,
+                                reason = ShiftType.OFF.code
+                            )
+                        }
                     }
 
                     ShiftType.OFF -> {
