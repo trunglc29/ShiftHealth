@@ -212,12 +212,12 @@
       stages: [
         {
           stage: 1, name: "Chặng 1 — Dựng nền", level: "A2 → B1+", weeks: "Tuần 1–8",
-          focus: "Anki (4000 Words Book 1 + Sổ lỗi), Sách PDF English Grammar in Use (4 nhóm: Thì, Mạo từ, Mệnh đề quan hệ, Bị động/Modals), DOL English (chép chính tả + Shadowing bài vừa chép), Gemini (sửa đoạn viết 60–80 từ & nói tự do 1 phút).",
+          focus: "Chuẩn âm IPA & âm cuối (-s/-ed), Anki (15–25 từ mới/ngày Book 1 + Sổ lỗi), Sách PDF English Grammar in Use (4 nhóm cốt lõi: Thì, Mạo từ, Mệnh đề quan hệ, Bị động/Modals), DOL English (chép chính tả tăng dần A2→B1 + Shadowing), Gemini (sửa đoạn 60–80 từ khóa band B1+ & nói 1 phút).",
           milestones: [
-            { id: "s1-book1", label: "Hoàn thành 4000 Words Book 1 trên Anki" },
+            { id: "s1-book1", label: "Hoàn thành 4000 Words Book 1 & nắm vững IPA / âm cuối" },
             { id: "s1-egu", label: "Hoàn thành 4 nhóm cốt lõi Sách Ngữ pháp (EGU)" },
-            { id: "s1-dictation", label: "Chép chính tả B1 đạt ≥ 85% trên DOL English" },
-            { id: "s1-entry50", label: "Bài kiểm tra thử đạt ~5.0" }
+            { id: "s1-dictation", label: "Chép chính tả A2→B1 đạt ≥ 85% trên DOL English" },
+            { id: "s1-entry50", label: "Bài kiểm tra thử đầu chặng 2 đạt ~5.0" }
           ]
         },
         {
@@ -257,12 +257,12 @@
         ]],
         offEvening: ["Phiên Tối — Chữa 100% lỗi sai + Speaking Live", "Chữa sâu mọi câu sai nạp vào Sổ lỗi + Phỏng vấn Speaking 20–30 phút trên Gemini Live"],
         k12Anki: ["Phiên 1 — Anki (Từ vựng & Sổ lỗi)", [
-          "Dọn Sổ lỗi + thẻ ôn + 25–30 từ mới Book 1",
-          "Dọn Sổ lỗi + thẻ ôn + 25–30 từ mới Book 2–3 / Collocations",
+          "Dọn Sổ lỗi + thẻ ôn trước + 15–25 từ mới Book 1 (giữ ≤ 30p tránh dồn thẻ)",
+          "Dọn Sổ lỗi + thẻ ôn + 20–25 từ mới Book 2–3 / Collocations 10 chủ đề",
           "Ôn duy trì 0 từ mới sách — chỉ nạp paraphrase & lỗi lặp từ đề Cambridge"
         ]],
         k12Listen: [
-          ["Phiên 2a — Chép chính tả + Shadowing 10p", "Chép chính tả B1 trên DOL English rồi Shadowing ngay chính bài vừa chép"],
+          ["Phiên 2a — IPA / Chép chính tả A2→B1 + Shadowing", "Chép chính tả từ A2 lên B1 trên DOL English rồi Shadowing 10p rõ âm cuối (-s/-ed)"],
           ["Phiên 2a — 1–2 Section Listening + Chữa lỗi", "Làm Section Listening trên DOL / Study4 và chép kỹ chỗ nghe sót"],
           ["Phiên 2a — Listening Full Test + Bẫy Paraphrase", "Làm đề Listening Cambridge bấm giờ trên Study4 / DOL + soi bẫy paraphrase"]
         ],
@@ -292,7 +292,31 @@
         MARTIAL: ["Tam Lưu", "Nhị Lưu", "Nhất Lưu", "Tuyệt Đỉnh", "Tam Hoa Tụ Đỉnh", "Ngũ Khí Triều Nguyên", "Đăng Phong Tạo Cực", "Việt Đạo Nhập Thiên", "Việt Đạo Đạp Thiên", "Việt Đạo Toái Thiên", "Đệ Nhất Bộ", "Đệ Nhị Bộ", "Đệ Tam Bộ", "Võ Cực"],
         IMMORTAL: ["Luyện Khí", "Trúc Khí", "Kết Đan", "Nguyên Anh", "Thiên Tượng", "Tứ Trục", "Hợp Thể", "Toái Tinh", "Thánh Khí", "Nhập Niết", "Thi Giải Tiên", "Thượng Tiên", "Đại La Tiên", "Tiên Quân / Thiên Vương", "Tối Thượng Thần", "Thiên Tôn", "Chân Đế"]
       },
-      tierLabel: t => `Cảnh ${t}`
+      tierLabel: t => `Cảnh ${t}`,
+      geminiBtn: "Prompt Gemini",
+      geminiTitle: s => `Bộ Prompt Gemini chuẩn Chặng ${s}`,
+      geminiSub: "Khóa đúng Band mục tiêu (không sửa lố từ C2 khó nhớ) & tự tạo thẻ Sổ lỗi Anki",
+      geminiCopyOnly: "Chép Prompt",
+      geminiCopyOpen: "Chép & Mở Gemini →",
+      geminiCopied: "Đã chép Prompt vào bộ nhớ tạm ✓",
+      geminiPrompts: {
+        titles: [
+          "1. Chấm & Sửa Writing + Tạo thẻ Anki",
+          "2. Luyện Speaking 1-1 (Gemini Live)",
+          "3. Giải phẫu Bẫy Reading / Listening"
+        ],
+        writing: [
+          "Mình đang ở trình độ A2 hướng lên B1+ (mục tiêu IELTS 6.5). Hãy sửa đoạn văn 60–80 từ dưới đây: 1) Chỉ rõ từng lỗi ngữ pháp (Thì, Mạo từ, Số ít/nhiều, Mệnh đề); 2) Viết lại bản chuẩn B1+ tự nhiên, dễ nhớ (TUYỆT ĐỐI KHÔNG dùng từ vựng C2 hoa mỹ); 3) Xuất 3 thẻ Anki ngắn dạng [Câu sai -> Câu đúng | Giải thích 1 dòng] để mình nạp vào Sổ lỗi:\n\n[Dán đoạn văn vào đây]",
+          "Đóng vai giám khảo IELTS, chấm bài Writing (mục tiêu Band 6.0 vững) theo 4 tiêu chí TR/TA, CC, LR, GRA: 1) Chỉ ra các lỗi làm tụt điểm xuống 5.0–5.5; 2) Nâng cấp từng câu sang Band 6.0–6.5 rõ ý, tự nhiên (không dùng từ C2 sáo rỗng); 3) Trích 5 thẻ Anki [Lỗi của mình -> Cách diễn đạt Band 6.5]:\n\n[Dán đề & bài viết vào đây]",
+          "Đóng vai giám khảo IELTS chấm khắt khe bài Full Writing này (mục tiêu Pure 6.5+): 1) Chấm điểm chi tiết 4 tiêu chí & chỉ rõ câu nào đang kéo điểm xuống dưới 6.0; 2) Viết lại các câu yếu lên chuẩn Band 6.5–7.0 học thuật tự nhiên; 3) Liệt kê 5 lỗi lặp/Collocation cần đưa ngay vào 01. Error Log trên Anki:\n\n[Dán đề & bài viết vào đây]"
+        ],
+        speaking: [
+          "Mình đang ở trình độ A2–B1 luyện lên IELTS 6.5. Hãy trò chuyện tiếng Anh chậm rãi với mình về chủ đề quen thuộc từng câu một. Sau mỗi câu mình nói, hãy sửa ngắn gọn lỗi ngữ pháp/âm cuối rồi gợi ý 1 cách nói B1+ tự nhiên hơn trước khi hỏi câu tiếp theo.",
+          "Hãy đóng vai người hướng dẫn IELTS Speaking (mục tiêu Band 6.0). Hỏi mình 4 câu Part 1 rồi cho 1 đề Cue Card Part 2 để mình nói liên tục 2 phút. Sau khi mình trả lời xong, hãy nhận xét cách mở rộng ý (Idea expansion) và sửa 3 lỗi diễn đạt sang cụm từ Band 6.0–6.5 dễ dùng.",
+          "Hãy đóng vai giám khảo thi thử Full IELTS Speaking Part 1, Part 2 và Part 3 (hỏi liền mạch đúng phong cách phòng thi, không nhắc bài giữa chừng). Kết thúc buổi thi, hãy chấm điểm chặt 4 tiêu chí (FC, LR, GRA, P) và chỉ ra 5 câu mình nói chưa tự nhiên kèm bản nâng cấp Band 6.5+."
+        ],
+        trap: "Mình vừa làm sai câu IELTS Reading/Listening này. Hãy giải thích ngắn gọn: 1) Cặp từ Paraphrase giữa Câu hỏi và Bài đọc/Transcript; 2) Tại sao đáp án mình chọn là bẫy (Distractor); 3) Tạo 1 thẻ Anki [Cụm từ trong câu hỏi = Cụm đồng nghĩa trong bài] để mình ôn:\n\n[Dán câu hỏi + đoạn văn/transcript + đáp án bạn chọn]"
+      }
     },
 
     en: {
@@ -448,12 +472,12 @@
       stages: [
         {
           stage: 1, name: "Stage 1 — Foundation", level: "A2 → B1+", weeks: "Weeks 1–8",
-          focus: "Anki (4000 Words Book 1 + Error Log), English Grammar in Use PDF (4 core groups: Tenses, Articles, Relative Clauses, Passive/Modals), DOL English (dictation + shadowing the same clip), Gemini (correct 60–80 word paragraphs & 1-min free speaking).",
+          focus: "IPA & ending sounds (-s/-ed), Anki (15–25 new Book 1 words/day + Error Log), English Grammar in Use PDF (4 core groups: Tenses, Articles, Relative Clauses, Passive/Modals), DOL English (graduated A2→B1 dictation + shadowing), Gemini (B1+ locked 60–80w feedback & 1-min speaking).",
           milestones: [
-            { id: "s1-book1", label: "Finish 4000 Words Book 1 in Anki" },
+            { id: "s1-book1", label: "Finish 4000 Words Book 1 & master IPA / ending sounds" },
             { id: "s1-egu", label: "Finish 4 core groups in English Grammar in Use" },
-            { id: "s1-dictation", label: "Reach ≥ 85% accuracy on B1 dictation on DOL English" },
-            { id: "s1-entry50", label: "Score ~5.0 on entry placement test" }
+            { id: "s1-dictation", label: "Reach ≥ 85% accuracy on A2→B1 dictation on DOL English" },
+            { id: "s1-entry50", label: "Score ~5.0 on Stage 2 entry placement test" }
           ]
         },
         {
@@ -493,12 +517,12 @@
         ]],
         offEvening: ["Evening Session — 100% Error Review + Speaking Live", "Review every mistake into Error Log + 20–30 min Speaking mock on Gemini Live"],
         k12Anki: ["Session 1 — Anki (Vocab & Error Log)", [
-          "Clear Error Log + due reviews + 25–30 new Book 1 words",
-          "Clear Error Log + due reviews + 25–30 new Book 2–3 / Collocations",
+          "Clear Error Log + due reviews first + 15–25 new Book 1 words (cap ≤ 30m to avoid review pile-up)",
+          "Clear Error Log + due reviews + 20–25 new Book 2–3 / 10-topic Collocations",
           "Maintenance only (0 new book words) — add paraphrases & Cambridge mistakes"
         ]],
         k12Listen: [
-          ["Session 2a — Dictation + 10m Shadowing", "Complete B1 dictation on DOL English then shadow the exact same clip"],
+          ["Session 2a — IPA / A2→B1 Dictation + Shadowing", "Graduated A2→B1 dictation on DOL English then 10m shadowing focusing on ending sounds"],
           ["Session 2a — 1–2 Listening Sections + Review", "Do Listening sections on DOL / Study4 and transcribe missed spots"],
           ["Session 2a — Full Listening Test + Paraphrase Traps", "Timed Cambridge Listening on Study4 / DOL + analyze paraphrase traps"]
         ],
@@ -528,7 +552,31 @@
         MARTIAL: ["3rd-Rate", "2nd-Rate", "1st-Rate", "Peak", "Three Flowers", "Five Qi", "Pinnacle", "Entering Heaven", "Treading Heaven", "Shattering Heaven", "First Step", "Second Step", "Third Step", "Martial Apex"],
         IMMORTAL: ["Qi Refining", "Qi Building", "Core Formation", "Nascent Soul", "Heavenly Being", "Four-Axis", "Integration", "Star Shattering", "Sacred Vessel", "Entering Nirvana", "Corpse-Release", "True Immortal", "Daluo Immortal", "Immortal Lord", "Supreme Deity", "Heavenly Venerable", "True Emperor"]
       },
-      tierLabel: t => `Tier ${t}`
+      tierLabel: t => `Tier ${t}`,
+      geminiBtn: "Gemini Prompts",
+      geminiTitle: s => `Stage ${s} Gemini IELTS Prompts`,
+      geminiSub: "Band-locked feedback (no unnatural C2 fluff) & ready-to-paste Anki Error Log cards",
+      geminiCopyOnly: "Copy Prompt",
+      geminiCopyOpen: "Copy & Open Gemini →",
+      geminiCopied: "Prompt copied to clipboard ✓",
+      geminiPrompts: {
+        titles: [
+          "1. Writing Correction + Anki Cards",
+          "2. 1-on-1 Speaking Coach (Gemini Live)",
+          "3. Reading / Listening Trap Decoder"
+        ],
+        writing: [
+          "I am at A2 building toward B1+ (target IELTS 6.5). Please check my 60–80 word paragraph below: 1) Point out grammar errors (tenses, articles, singular/plural, clauses); 2) Rewrite a clean, natural B1+ version (DO NOT use flowery C2 words); 3) Output 3 short Anki cards [Wrong -> Right | 1-line rule] for my Error Log:\n\n[Paste paragraph here]",
+          "Act as an IELTS examiner and review my Writing (target solid Band 6.0) across TR/TA, CC, LR, GRA: 1) Highlight mistakes pulling me down to 5.0–5.5; 2) Upgrade sentences to clear, reproducible Band 6.0–6.5 English (no memorized C2 clichés); 3) Extract 5 Anki cards [My mistake -> Band 6.5 phrasing]:\n\n[Paste prompt & essay here]",
+          "Act as a strict IELTS examiner grading this timed Full Writing (target Pure 6.5+): 1) Score all 4 criteria strictly & pinpoint sentences dropping below 6.0; 2) Rewrite weak sentences to natural academic Band 6.5–7.0; 3) Output 5 recurring error/collocation cards for my Anki 01. Error Log:\n\n[Paste prompt & essay here]"
+        ],
+        speaking: [
+          "I am at A2–B1 preparing for IELTS 6.5. Let's practice everyday English one question at a time at a clear pace. After each answer, briefly fix my grammar/ending sounds and suggest 1 natural B1+ phrasing before asking the next question.",
+          "Act as an IELTS Speaking coach (target Band 6.0). Ask me 4 Part 1 questions, then give me 1 Part 2 Cue Card for a 2-minute talk. Afterward, coach my idea expansion and upgrade 3 awkward phrases into natural Band 6.0–6.5 expressions.",
+          "Act as a strict IELTS Speaking examiner for a full mock test (Part 1, Part 2, and Part 3 uninterrupted). At the end, score all 4 criteria (FC, LR, GRA, P) strictly and show 5 upgrades from my actual answers to Band 6.5+."
+        ],
+        trap: "I got this IELTS Reading/Listening question wrong. Explain concisely: 1) Exact paraphrase mapping between Question and Passage/Transcript; 2) Why my chosen option is a distractor trap; 3) One Anki card [Question phrase = Passage synonym]:\n\n[Paste question + passage/transcript + your answer]"
+      }
     },
 
     zh: {
@@ -680,12 +728,12 @@
       stages: [
         {
           stage: 1, name: "第 1 阶段 — 夯实基础", level: "A2 → B1+", weeks: "第 1–8 周",
-          focus: "Anki（4000 Words Book 1 + 错题本）、English Grammar in Use PDF（四大核心：时态、冠词、定语从句、被动/情态）、DOL English（听写 + 同篇跟读）、Gemini（批改 60–80 词短文与 1 分钟自由口语）。",
+          focus: "IPA 音标与词尾音 (-s/-ed)、Anki（每日 15–25 个 Book 1 新词 + 错题本）、English Grammar in Use PDF（四大核心：时态、冠词、定语从句、被动/情态）、DOL English（A2→B1 循序听写 + 跟读）、Gemini（锁定 B1+ 批改 60–80 词短文与 1 分钟口语）。",
           milestones: [
-            { id: "s1-book1", label: "在 Anki 完成 4000 Words Book 1" },
+            { id: "s1-book1", label: "完成 Anki 4000 Words Book 1 并掌握音标与尾音" },
             { id: "s1-egu", label: "学完 English Grammar in Use 四大核心模块" },
-            { id: "s1-dictation", label: "DOL English B1 听写正确率达到 ≥ 85%" },
-            { id: "s1-entry50", label: "摸底测试达到约 5.0 分" }
+            { id: "s1-dictation", label: "DOL English A2→B1 听写正确率达到 ≥ 85%" },
+            { id: "s1-entry50", label: "进入第 2 阶段摸底测试达到约 5.0 分" }
           ]
         },
         {
@@ -725,12 +773,12 @@
         ]],
         offEvening: ["晚间场 — 100% 错题复盘 + 口语对练", "彻底复盘错题入错题本 + 在 Gemini Live 进行 20–30 分钟口语模拟"],
         k12Anki: ["第 1 节 — Anki（词汇与错题本）", [
-          "清理错题本 + 到期复习 + 25–30 个 Book 1 新词",
-          "清理错题本 + 到期复习 + 25–30 个 Book 2–3 / 搭配新词",
+          "先清错题本与到期卡 + 15–25 个 Book 1 新词（控制在 ≤ 30 分钟防堆积）",
+          "清理错题本 + 到期复习 + 20–25 个 Book 2–3 / 十大主题搭配新词",
           "仅维持复习（0 新书词）——只录入剑桥真题同义替换与高频错题"
         ]],
         k12Listen: [
-          ["第 2a 节 — 听写 + 10 分钟跟读", "在 DOL English 完成 B1 听写并立刻跟读同一音频"],
+          ["第 2a 节 — 音标 / A2→B1 听写 + 10 分钟跟读", "在 DOL English 由 A2 过渡到 B1 听写并跟读，注意词尾辅音与连读"],
           ["第 2a 节 — 1–2 节听力 + 精改漏听", "在 DOL / Study4 完成听力分节练习并细查漏听词句"],
           ["第 2a 节 — 听力整套模考 + 同义替换陷阱", "在 Study4 / DOL 限时刷剑桥听力真题并总结同义替换陷阱"]
         ],
@@ -760,7 +808,31 @@
         MARTIAL: ["三流", "二流", "一流", "绝顶", "三花聚顶", "五气朝元", "登峰造极", "越道入天", "越道踏天", "越道碎天", "第一步", "第二步", "第三步", "武极"],
         IMMORTAL: ["炼气", "筑气", "结丹", "元婴", "天象", "四轴", "合体", "碎星", "圣气", "入涅", "尸解仙", "上仙", "大罗仙", "仙君 / 天王", "至上神", "天尊", "真帝"]
       },
-      tierLabel: t => `第 ${t} 境`
+      tierLabel: t => `第 ${t} 境`,
+      geminiBtn: "Gemini 提示词",
+      geminiTitle: s => `第 ${s} 阶段 Gemini 雅思提示词`,
+      geminiSub: "锁定目标分数段（拒绝难背的 C2 浮夸词）并自动生成 Anki 错题卡",
+      geminiCopyOnly: "复制提示词",
+      geminiCopyOpen: "复制并打开 Gemini →",
+      geminiCopied: "提示词已复制到剪贴板 ✓",
+      geminiPrompts: {
+        titles: [
+          "1. 写作批改 + 生成 Anki 错题卡",
+          "2. 1对1 口语陪练 (Gemini Live)",
+          "3. 阅读 / 听力同义替换陷阱解析"
+        ],
+        writing: [
+          "我目前是 A2 向 B1+ 进阶（目标雅思 6.5）。请批改下面这段 60–80 词短文：1) 指出语法错误（时态、冠词、单复数、从句）；2) 改写为自然好记的 B1+ 表达（严禁使用浮夸的 C2 词汇）；3) 生成 3 张简短 Anki 卡片 [原错句 -> 正确句 | 一句话解析] 供我录入错题本：\n\n[在此粘贴短文]",
+          "请扮演雅思考官，按四项标准批改我的写作（目标稳拿 6.0）：1) 指出导致掉到 5.0–5.5 的错误；2) 将句子升级为清晰易复用的 6.0–6.5 表达（不用死记硬背的模板大词）；3) 提取 5 张 Anki 卡片 [我的错误 -> 6.5 自然表达]：\n\n[在此粘贴题目与作文]",
+          "请扮演严格雅思考官批改这篇限时大小作文（目标 Pure 6.5+）：1) 四项标准严格打分并指出拉低到 6.0 以下的句子；2) 将薄弱句改写为自然学术的 6.5–7.0 表达；3) 列出 5 张高频错误/搭配卡供我录入 Anki 01. Error Log：\n\n[在此粘贴题目与作文]"
+        ],
+        speaking: [
+          "我目前是 A2–B1 备考雅思 6.5。请用清晰适中的语速与我逐题练习日常英语。每次我回答后，请简短纠正语法与尾音，并给 1 个更自然的 B1+ 说法，再问下一题。",
+          "请扮演雅思口语教练（目标 6.0）。先问我 4 道 Part 1，再给 1 张 Part 2 话题卡让我连续说 2 分钟。结束后请点评我的观点展开方式，并将 3 处生硬表达升级为好记的 6.0–6.5 地道句型。",
+          "请扮演严格雅思考官进行 Part 1、Part 2、Part 3 全真连贯模考（中途不提示）。结束后按 FC、LR、GRA、P 四项严格打分，并针对我刚才的回答给出 5 个升级到 6.5+ 的地道改写。"
+        ],
+        trap: "这道雅思阅读/听力题我做错了。请简明解析：1) 题干与原文/录音之间的同义替换对应；2) 我选的错误选项属于什么干扰陷阱（Distractor）；3) 生成 1 张 Anki 卡片 [题干表达 = 原文同义替换]：\n\n[粘贴题目 + 原文片段 + 你的选项]"
+      }
     }
   };
 
@@ -795,7 +867,7 @@
     return {
       schemaVersion: 1,
       updatedAt: 0,
-      shifts: { todayDate: today, todayShift: "K1", tomorrowShift: "K1", yesterdayShift: "OFF", calendarOverrides: {} },
+      shifts: { todayDate: today, todayShift: "K1", tomorrowShift: "K1", yesterdayShift: "OFF", updatedAt: 0, calendarOverrides: {} },
       roadmap: { currentStage: 1, dayTypeOverride: null, checkedMilestones: [], updatedAt: 0 },
       dailyLogs: {},
       streak: {
@@ -863,6 +935,7 @@
         todayShift: shifts.todayShift || "K1",
         tomorrowShift: shifts.tomorrowShift || "K1",
         yesterdayShift: shifts.yesterdayShift || "OFF",
+        updatedAt: Number(shifts.updatedAt) || 0,
         calendarOverrides: shifts.calendarOverrides && typeof shifts.calendarOverrides === "object" ? shifts.calendarOverrides : {}
       },
       roadmap: {
@@ -2056,8 +2129,11 @@
     const durPill = document.getElementById("englishDurationPill");
     durPill.textContent = engPlan.duration;
     durPill.className = engPlan.isSleepGuard ? "pill warn" : "pill";
-    document.getElementById("dayAbRow").classList.toggle("hidden", engPlan.isSleepGuard);
+    const showDayAbToggle = !engPlan.isSleepGuard && activeShift !== "OFF";
+    document.getElementById("dayAbLabel").classList.toggle("hidden", !showDayAbToggle);
+    document.getElementById("btnSwapDayAB").classList.toggle("hidden", !showDayAbToggle);
     document.getElementById("dayAbLabel").textContent = dayType === "A" ? dict.dayALabel : dict.dayBLabel;
+    document.getElementById("lblGeminiPromptsBtn").textContent = dict.geminiBtn;
 
     const engList = document.getElementById("englishTaskList");
     engList.innerHTML = "";
@@ -2427,8 +2503,17 @@
   // ==================== 2-Way Gist Merge & Sync (Full Shifts + Roadmap + Logs + Garden + Quotes) ====================
   function mergeRemoteIntoLocal(remote) {
     if (!remote || typeof remote !== "object") return;
-    if (remote.shifts && (remote.updatedAt || 0) >= (state.updatedAt || 0)) {
-      state.shifts = { ...state.shifts, ...remote.shifts };
+    if (remote.shifts && typeof remote.shifts === "object") {
+      const rShiftTs = Number(remote.shifts.updatedAt) || Number(remote.updatedAt) || 0;
+      const lShiftTs = Number(state.shifts.updatedAt) || 0;
+      if (lShiftTs === 0 || rShiftTs >= lShiftTs) {
+        state.shifts = {
+          ...state.shifts,
+          ...remote.shifts,
+          updatedAt: rShiftTs,
+          calendarOverrides: { ...(state.shifts.calendarOverrides || {}), ...(remote.shifts.calendarOverrides || {}) }
+        };
+      }
     }
     if (remote.roadmap && (remote.roadmap.updatedAt || 0) >= (state.roadmap.updatedAt || 0)) {
       state.roadmap = {
@@ -2627,14 +2712,54 @@
     state.shifts.todayDate = today;
     state.shifts.todayShift = e.target.value;
     state.shifts.calendarOverrides[today] = e.target.value;
+    state.shifts.updatedAt = Date.now();
     saveState(true); render();
   });
   document.getElementById("tomorrowShiftSelect").addEventListener("change", e => {
     const tmr = new Date(); tmr.setDate(tmr.getDate() + 1);
     state.shifts.tomorrowShift = e.target.value;
     state.shifts.calendarOverrides[localDateIso(tmr)] = e.target.value;
+    state.shifts.updatedAt = Date.now();
     saveState(true); render();
   });
+
+  function openGeminiPromptsModal() {
+    const dict = t();
+    const stage = Math.min(3, Math.max(1, state.roadmap.currentStage || 1));
+    const idx = stage - 1;
+    document.getElementById("geminiModalTitle").textContent = dict.geminiTitle(stage);
+    document.getElementById("geminiModalSub").textContent = dict.geminiSub;
+    document.getElementById("btnCloseGeminiModal").textContent = dict.closeBtn;
+    const items = [
+      [dict.geminiPrompts.titles[0], dict.geminiPrompts.writing[idx]],
+      [dict.geminiPrompts.titles[1], dict.geminiPrompts.speaking[idx]],
+      [dict.geminiPrompts.titles[2], dict.geminiPrompts.trap]
+    ];
+    const list = document.getElementById("geminiPromptsList");
+    list.innerHTML = "";
+    items.forEach(([pTitle, pBody]) => {
+      const card = document.createElement("div");
+      card.className = "prompt-card";
+      card.innerHTML = `<div class="prompt-card-title">${pTitle}</div><div class="prompt-card-body"></div><div class="task-actions"><button type="button" class="btn-outline-sm" data-act="copy">${dict.geminiCopyOnly}</button><button type="button" class="task-link" data-act="open">${dict.geminiCopyOpen}</button></div>`;
+      card.querySelector(".prompt-card-body").textContent = pBody;
+      card.querySelector('[data-act="copy"]').addEventListener("click", () => {
+        if (navigator.clipboard) navigator.clipboard.writeText(pBody);
+        showToast(dict.geminiCopied);
+      });
+      card.querySelector('[data-act="open"]').addEventListener("click", () => {
+        if (navigator.clipboard) navigator.clipboard.writeText(pBody);
+        showToast(dict.geminiCopied);
+        document.getElementById("geminiPromptsModal").close();
+        const gemSc = shortcuts.find(s => s.id === "eng-gemini");
+        if (gemSc) launchShortcut(gemSc);
+        else window.open("https://gemini.google.com", "_blank", "noopener");
+      });
+      list.appendChild(card);
+    });
+    document.getElementById("geminiPromptsModal").showModal();
+  }
+  document.getElementById("btnOpenGeminiPrompts").addEventListener("click", openGeminiPromptsModal);
+  document.getElementById("btnCloseGeminiModal").addEventListener("click", () => document.getElementById("geminiPromptsModal").close());
 
   function switchTab(area) { uiPrefs.area = area; saveUi(); render(); }
   document.getElementById("tabEnglish").addEventListener("click", () => switchTab("ENGLISH"));

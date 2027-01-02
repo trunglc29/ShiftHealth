@@ -156,8 +156,11 @@ object IronWillParser {
 
         // MANDATORY: When single-timestamp line is present, immediately set currentStreakStartTime.
         // Otherwise, if history was imported without a trailing single-timestamp line, anchor to latest end time.
-        val resolvedActiveStart = parsed.activeStreakStartMillis
-            ?: parsed.completedStreaks.maxOfOrNull { it.endTimeMillis }
+        val nowMillis = System.currentTimeMillis()
+        val resolvedActiveStart = listOfNotNull(
+            parsed.activeStreakStartMillis?.takeIf { it <= nowMillis + 60_000L },
+            parsed.completedStreaks.maxOfOrNull { it.endTimeMillis }?.takeIf { it <= nowMillis + 60_000L }
+        ).firstOrNull()
         if (resolvedActiveStart != null) {
             repository.updateCurrentStreakStartTime(resolvedActiveStart)
             repository.preferences.stampGardenUpdatedAt()
@@ -205,6 +208,31 @@ object IronWillParser {
     private fun parseDateTimeMillis(input: String, zoneId: ZoneId): Long? {
         val trimmed = input.trim().replace(Regex("\\s+"), " ")
         if (trimmed.isEmpty()) return null
+
+        // Smart DD/MM/YYYY vs MM/DD/YYYY future-date disambiguation (matches PC Web App)
+        val slashMatch = Regex("^(\\d{1,2})[-/](\\d{1,2})[-/](\\d{4})(?:[ T](\\d{1,2}):(\\d{2})(?::(\\d{2}))?)?$")
+            .matchEntire(trimmed)
+        if (slashMatch != null) {
+            val p1 = slashMatch.groupValues[1].toIntOrNull() ?: 0
+            val p2 = slashMatch.groupValues[2].toIntOrNull() ?: 0
+            val yr = slashMatch.groupValues[3].toIntOrNull() ?: 0
+            val hr = slashMatch.groupValues[4].toIntOrNull() ?: 0
+            val mn = slashMatch.groupValues[5].toIntOrNull() ?: 0
+            val sc = slashMatch.groupValues[6].toIntOrNull() ?: 0
+            val nowGrace = System.currentTimeMillis() + 5L * 60_000L
+            val asDm = runCatching {
+                LocalDateTime.of(yr, p2, p1, hr, mn, sc).atZone(zoneId).toInstant().toEpochMilli()
+            }.getOrNull()
+            val asMd = runCatching {
+                LocalDateTime.of(yr, p1, p2, hr, mn, sc).atZone(zoneId).toInstant().toEpochMilli()
+            }.getOrNull()
+            if (p1 > 12 && asDm != null) return asDm
+            if (p2 > 12 && asMd != null) return asMd
+            if (asDm != null && asDm > nowGrace && asMd != null && asMd <= nowGrace) return asMd
+            if (asDm != null) return asDm
+            if (asMd != null) return asMd
+        }
+
         for (formatter in dateTimeFormatters) {
             val parsed = runCatching {
                 LocalDateTime.parse(trimmed, formatter).atZone(zoneId).toInstant().toEpochMilli()

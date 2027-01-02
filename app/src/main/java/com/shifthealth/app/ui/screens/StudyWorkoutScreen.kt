@@ -1,5 +1,8 @@
 package com.shifthealth.app.ui.screens
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -93,6 +96,7 @@ import com.shifthealth.app.R
 import com.shifthealth.app.domain.DailyChecklistTask
 import com.shifthealth.app.domain.GistSyncResult
 import com.shifthealth.app.domain.IeltsRoadmapEngine
+import com.shifthealth.app.model.ShiftType
 import com.shifthealth.app.model.ShortcutCategory
 import com.shifthealth.app.model.ShortcutItem
 import com.shifthealth.app.model.ShortcutType
@@ -131,6 +135,7 @@ fun StudyWorkoutScreen(
 
     // Shortcut management sheet & dialog states
     var showManageSheet by remember { mutableStateOf(false) }
+    var showGeminiPromptsSheet by remember { mutableStateOf(false) }
     var editingShortcut by remember { mutableStateOf<ShortcutItem?>(null) }
     var isCreatingNew by remember { mutableStateOf(false) }
     var missingPdfShortcut by remember { mutableStateOf<ShortcutItem?>(null) }
@@ -711,13 +716,14 @@ fun StudyWorkoutScreen(
                             overflow = TextOverflow.Ellipsis
                         )
 
-                        // Quick Day A <-> Day B toggle (when not in K3 Sleep Protection Mode)
-                        if (!englishPlan.isSleepProtectionMode) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
+                        // Day A <-> Day B toggle (ONLY on K1/K2 workdays where Session 2b alternates) + 1-Tap Gemini IELTS Prompts
+                        val showDayAbToggle = !englishPlan.isSleepProtectionMode && uiState.todayShift != ShiftType.OFF
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            if (showDayAbToggle) {
                                 Text(
                                     text = if (englishPlan.effectiveDayType == "A") {
                                         stringResource(R.string.english_day_a_label)
@@ -736,17 +742,36 @@ fun StudyWorkoutScreen(
                                         onUpdateDayTypeOverride(next)
                                     },
                                     shape = RoundedCornerShape(10.dp),
-                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
                                     modifier = Modifier.height(32.dp)
                                 ) {
                                     Icon(Icons.Rounded.SwapHoriz, contentDescription = null, modifier = Modifier.size(14.dp))
-                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Spacer(modifier = Modifier.width(3.dp))
                                     Text(
                                         text = stringResource(R.string.english_swap_day_ab),
                                         style = MaterialTheme.typography.labelSmall,
                                         maxLines = 1
                                     )
                                 }
+                                Spacer(modifier = Modifier.width(6.dp))
+                            } else {
+                                Spacer(modifier = Modifier.weight(1f))
+                            }
+
+                            FilledTonalButton(
+                                onClick = { showGeminiPromptsSheet = true },
+                                shape = RoundedCornerShape(10.dp),
+                                contentPadding = PaddingValues(horizontal = 9.dp, vertical = 4.dp),
+                                modifier = Modifier.height(32.dp)
+                            ) {
+                                Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(14.dp))
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(
+                                    text = stringResource(R.string.gemini_prompts_btn),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1
+                                )
                             }
                         }
 
@@ -891,6 +916,127 @@ fun StudyWorkoutScreen(
                     startAddNewShortcut(selectedArea)
                 }
             )
+        }
+    }
+
+    // ==================== STAGE-ADAPTIVE GEMINI IELTS PROMPTS SHEET ====================
+    if (showGeminiPromptsSheet) {
+        val promptSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        val safeStage = roadmap.currentStage.coerceIn(1, 3)
+        val writingPrompt = stringResource(
+            when (safeStage) {
+                1 -> R.string.gemini_p_writing_s1
+                2 -> R.string.gemini_p_writing_s2
+                else -> R.string.gemini_p_writing_s3
+            }
+        )
+        val speakingPrompt = stringResource(
+            when (safeStage) {
+                1 -> R.string.gemini_p_speaking_s1
+                2 -> R.string.gemini_p_speaking_s2
+                else -> R.string.gemini_p_speaking_s3
+            }
+        )
+        val trapPrompt = stringResource(R.string.gemini_p_trap_all)
+        val promptItems = listOf(
+            stringResource(R.string.gemini_p_writing_title) to writingPrompt,
+            stringResource(R.string.gemini_p_speaking_title) to speakingPrompt,
+            stringResource(R.string.gemini_p_trap_title) to trapPrompt
+        )
+
+        fun copyPromptToClipboard(text: String) {
+            val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+            cm?.setPrimaryClip(ClipData.newPlainText("Healthy IELTS Prompt", text))
+            onShowMessage(context.getString(R.string.gemini_prompt_copied_msg))
+        }
+
+        ModalBottomSheet(
+            onDismissRequest = { showGeminiPromptsSheet = false },
+            sheetState = promptSheetState,
+            containerColor = MaterialTheme.colorScheme.surface
+        ) {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+                    .padding(bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                item {
+                    Text(
+                        text = stringResource(R.string.gemini_prompts_sheet_title, safeStage),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Spacer(modifier = Modifier.height(3.dp))
+                    Text(
+                        text = stringResource(R.string.gemini_prompts_sheet_sub),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+
+                items(promptItems.size) { index ->
+                    val (pTitle, pBody) = promptItems[index]
+                    Surface(
+                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text(
+                                text = pTitle,
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            Text(
+                                text = pBody,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.End,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                OutlinedButton(
+                                    onClick = { copyPromptToClipboard(pBody) },
+                                    shape = RoundedCornerShape(10.dp),
+                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
+                                    modifier = Modifier.height(32.dp)
+                                ) {
+                                    Text(stringResource(R.string.gemini_prompt_copy_only), style = MaterialTheme.typography.labelSmall)
+                                }
+                                Spacer(modifier = Modifier.width(8.dp))
+                                FilledTonalButton(
+                                    onClick = {
+                                        copyPromptToClipboard(pBody)
+                                        showGeminiPromptsSheet = false
+                                        launchById(IeltsRoadmapEngine.SHORTCUT_GEMINI)
+                                    },
+                                    shape = RoundedCornerShape(10.dp),
+                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
+                                    modifier = Modifier.height(32.dp)
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.gemini_prompt_copy_open),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 

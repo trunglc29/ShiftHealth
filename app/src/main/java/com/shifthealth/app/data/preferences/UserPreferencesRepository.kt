@@ -126,6 +126,7 @@ class UserPreferencesRepository(private val context: Context) {
         val QUOTES_UPDATED_AT = longPreferencesKey("quotes_updated_at")
         val GARDEN_UPDATED_AT = longPreferencesKey("garden_updated_at")
         val THEME_UPDATED_AT = longPreferencesKey("theme_updated_at")
+        val SHIFTS_UPDATED_AT = longPreferencesKey("shifts_updated_at")
     }
 
     val userSettingsFlow: Flow<UserSettings> = context.shiftHealthDataStore.data.map { prefs ->
@@ -234,11 +235,23 @@ class UserPreferencesRepository(private val context: Context) {
     suspend fun toggleWorkoutCompleted(dateIso: String) {
         context.shiftHealthDataStore.edit { prefs ->
             val current = prefs[Keys.COMPLETED_WORKOUT_DATES] ?: emptySet()
-            prefs[Keys.COMPLETED_WORKOUT_DATES] = if (dateIso in current) {
-                current - dateIso
-            } else {
+            val markingDone = dateIso !in current
+            prefs[Keys.COMPLETED_WORKOUT_DATES] = if (markingDone) {
                 current + dateIso
+            } else {
+                current - dateIso
             }
+            // Keep dailyLogs[dateIso].workoutDoneIds synchronized for Study & Fit tab and Gist 2-way sync
+            val map = decodeDailyLogs(prefs[Keys.DAILY_LOGS_JSON]).toMutableMap()
+            val prev = map[dateIso] ?: DailyLogEntry(dateIso = dateIso)
+            val now = System.currentTimeMillis()
+            val nextWoIds = if (markingDone) {
+                prev.workoutDoneIds.ifEmpty { setOf("wo-band-1", "wo-band-2", "wo-band-3") }
+            } else {
+                emptySet()
+            }
+            map[dateIso] = prev.copy(workoutDoneIds = nextWoIds, updatedAt = now)
+            prefs[Keys.DAILY_LOGS_JSON] = encodeDailyLogs(pruneOldDailyLogs(map))
         }
     }
 
@@ -253,6 +266,7 @@ class UserPreferencesRepository(private val context: Context) {
             prefs[Keys.ROTATION_ANCHOR_DATE] = anchorDate
             prefs[Keys.ROTATION_ANCHOR_SHIFT] = anchorShift.code
             prefs[Keys.ROTATION_DAYS_PER_SHIFT] = daysPerShift.coerceIn(1, 14)
+            prefs[Keys.SHIFTS_UPDATED_AT] = System.currentTimeMillis()
         }
     }
 
@@ -684,6 +698,8 @@ class UserPreferencesRepository(private val context: Context) {
             pruned.forEach { (dateIso, entry) ->
                 if (entry.workoutDoneIds.isNotEmpty()) {
                     existingWorkouts.add(dateIso)
+                } else if (entry.updatedAt > 0L) {
+                    existingWorkouts.remove(dateIso)
                 }
             }
             prefs[Keys.COMPLETED_WORKOUT_DATES] = existingWorkouts
@@ -731,6 +747,17 @@ class UserPreferencesRepository(private val context: Context) {
     suspend fun getThemeUpdatedAt(): Long {
         val prefs = context.shiftHealthDataStore.data.first()
         return prefs[Keys.THEME_UPDATED_AT] ?: 0L
+    }
+
+    suspend fun getShiftsUpdatedAt(): Long {
+        val prefs = context.shiftHealthDataStore.data.first()
+        return prefs[Keys.SHIFTS_UPDATED_AT] ?: 0L
+    }
+
+    suspend fun stampShiftsUpdatedAt(ts: Long = System.currentTimeMillis()) {
+        context.shiftHealthDataStore.edit { prefs ->
+            prefs[Keys.SHIFTS_UPDATED_AT] = ts
+        }
     }
 
     suspend fun applyMergedTheme(
@@ -866,7 +893,9 @@ class UserPreferencesRepository(private val context: Context) {
                 val obj = arr.optJSONObject(i) ?: continue
                 val id = obj.optString("id").trim()
                 val title = obj.optString("title").trim()
-                if (id.isNotBlank() && title.isNotBlank()) {
+                // Built-in PDF slots (eng-egu-pdf, wo-band-pdf) intentionally keep title == ""
+                // so IeltsRoadmapEngine.resolveDisplayTitle localizes them dynamically across VI/EN/ZH!
+                if (id.isNotBlank()) {
                     parsed.add(
                         ShortcutItem(
                             id = id,
@@ -880,7 +909,16 @@ class UserPreferencesRepository(private val context: Context) {
                     )
                 }
             }
-            if (parsed.isEmpty()) IeltsRoadmapEngine.defaultShortcuts() else parsed
+            if (parsed.isEmpty()) {
+                IeltsRoadmapEngine.defaultShortcuts()
+            } else {
+                if (parsed.none { it.category == ShortcutCategory.WORKOUT }) {
+                    parsed.addAll(
+                        IeltsRoadmapEngine.defaultShortcuts().filter { it.category == ShortcutCategory.WORKOUT }
+                    )
+                }
+                parsed
+            }
         }.getOrElse { IeltsRoadmapEngine.defaultShortcuts() }
     }
 }

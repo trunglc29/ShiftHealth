@@ -97,13 +97,16 @@ class ShiftHealthRepository(
         return ShiftRotationCalculator.resolveShift(date, map, settings)
     }
 
-    suspend fun setManualShift(date: LocalDate, shift: ShiftType) {
+    suspend fun setManualShift(date: LocalDate, shift: ShiftType, stampUpdated: Boolean = true) {
         shiftScheduleDao.upsert(
             ShiftScheduleEntity(
                 date = date.toString(),
                 shiftType = shift.code
             )
         )
+        if (stampUpdated) {
+            preferences.stampShiftsUpdatedAt()
+        }
     }
 
     suspend fun addSleepSession(session: SleepSessionEntity): Long {

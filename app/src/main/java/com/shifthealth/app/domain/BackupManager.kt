@@ -117,6 +117,9 @@ class BackupManager(
                             put("type", item.type.code)
                             put("targetValue", item.targetValue)
                             put("sortOrder", item.sortOrder)
+                            if (item.copiedInternalPath.isNotBlank()) {
+                                put("copiedInternalPath", item.copiedInternalPath)
+                            }
                         })
                     }
                 })
@@ -171,8 +174,9 @@ class BackupManager(
      */
     suspend fun importFromJsonString(jsonText: String): BackupRestoreSummary {
         val root = JSONObject(jsonText)
-        if (root.optString("app") != "ShiftHealth") {
-            throw IllegalArgumentException("Not a valid ShiftHealth backup file")
+        val appTag = root.optString("app")
+        if (appTag != "ShiftHealth" && appTag != "Healthy") {
+            throw IllegalArgumentException("Not a valid Healthy / ShiftHealth backup file")
         }
 
         val currentDefaults = UserSettings()
@@ -434,7 +438,7 @@ class BackupManager(
             val obj = array.optJSONObject(i) ?: continue
             val id = obj.optString("id").trim()
             val title = obj.optString("title").trim()
-            if (id.isNotBlank() && title.isNotBlank()) {
+            if (id.isNotBlank()) {
                 list.add(
                     ShortcutItem(
                         id = id,
@@ -442,7 +446,8 @@ class BackupManager(
                         title = title,
                         type = ShortcutType.fromCode(obj.optString("type")),
                         targetValue = obj.optString("targetValue", ""),
-                        sortOrder = obj.optInt("sortOrder", i)
+                        sortOrder = obj.optInt("sortOrder", i),
+                        copiedInternalPath = obj.optString("copiedInternalPath", "")
                     )
                 )
             }

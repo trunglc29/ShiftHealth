@@ -73,20 +73,30 @@ class GistSyncManager(
         val confirmedSleeps = repository.getAllSleepSessions().filter { it.isConfirmed }
         var streaks = repository.getAllDisciplineStreaks()
 
-        // 1. Merge calendar overrides (remote future/manual overrides + local Room manual shifts)
-        remoteJson?.optJSONObject("shifts")?.optJSONObject("calendarOverrides")?.let { remoteOverrides ->
+        // 1. Merge calendar overrides (remote manual overrides + local Room manual shifts via latest updatedAt)
+        val localShiftsUpdated = repository.preferences.getShiftsUpdatedAt()
+        val remoteShiftsObj = remoteJson?.optJSONObject("shifts")
+        val remoteShiftsUpdated = remoteShiftsObj?.optLong("updatedAt", 0L) ?: 0L
+        val remoteShiftsNewer = remoteShiftsUpdated > localShiftsUpdated
+        var effectiveShiftsUpdatedAt = localShiftsUpdated.takeIf { it > 0L } ?: now
+
+        remoteShiftsObj?.optJSONObject("calendarOverrides")?.let { remoteOverrides ->
             val keys = remoteOverrides.keys()
             while (keys.hasNext()) {
                 val dateIso = keys.next()
                 val remoteCode = remoteOverrides.optString(dateIso, "")
                 val remoteShift = ShiftType.fromCode(remoteCode)
-                if (!manualShifts.containsKey(dateIso)) {
+                if (!manualShifts.containsKey(dateIso) || (remoteShiftsNewer && manualShifts[dateIso] != remoteShift)) {
                     runCatching { LocalDate.parse(dateIso) }.onSuccess { parsedDate ->
-                        repository.setManualShift(parsedDate, remoteShift)
+                        repository.setManualShift(parsedDate, remoteShift, stampUpdated = false)
                         manualShifts[dateIso] = remoteShift
                     }
                 }
             }
+        }
+        if (remoteShiftsNewer) {
+            repository.preferences.stampShiftsUpdatedAt(remoteShiftsUpdated)
+            effectiveShiftsUpdatedAt = remoteShiftsUpdated
         }
 
         // 2. Merge Roadmap (latest updatedAt wins)
@@ -133,7 +143,9 @@ class GistSyncManager(
             }
             val existing = mergedLogs[dIso]
             if (existing != null || sleepMins > 0 || dIso in settings.completedWorkoutDates) {
-                val base = existing ?: DailyLogEntry(dateIso = dIso, updatedAt = now)
+                // CRITICAL: Keep updatedAt = 0L when creating a sleep-only wrapper so remote checklist
+                // ticks from PC Web (with rUpdated > 0L) are NEVER overwritten by Android sleep sync!
+                val base = existing ?: DailyLogEntry(dateIso = dIso, updatedAt = 0L)
                 mergedLogs[dIso] = base.copy(
                     sleepMinutes = maxOf(base.sleepMinutes, sleepMins),
                     sleepStatus = if (sleepMins > 0) sleepStatus else base.sleepStatus
@@ -333,6 +345,7 @@ class GistSyncManager(
                 put("todayShift", todayShift.code)
                 put("tomorrowShift", tomorrowShift.code)
                 put("yesterdayShift", yesterdayShift.code)
+                put("updatedAt", effectiveShiftsUpdatedAt)
                 put("calendarOverrides", JSONObject().apply {
                     manualShifts.entries
                         .filter { it.key >= today.minusDays(7).toString() }

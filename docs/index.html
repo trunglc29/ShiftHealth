@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Healthy — Pure IELTS 6.5, Khu Vườn, Châm Ngôn &amp; Tập Luyện (PC)</title>
-  <link rel="icon" type="image/png" href="favicon.png?v=4.3" />
-  <link rel="apple-touch-icon" href="favicon.png?v=4.3" />
-  <link rel="stylesheet" href="styles.css?v=4.3" />
+  <link rel="icon" type="image/png" href="favicon.png?v=4.6" />
+  <link rel="apple-touch-icon" href="favicon.png?v=4.6" />
+  <link rel="stylesheet" href="styles.css?v=4.6" />
 </head>
 <body>
   <div class="top-glow"></div>
@@ -155,9 +155,12 @@
             <span class="pill" id="englishDurationPill">—</span>
           </div>
           <p class="muted window-hint" id="englishWindowHint">—</p>
-          <div class="day-ab-row" id="dayAbRow">
+          <div class="day-ab-row" id="dayAbToolbar">
             <span class="day-ab-label" id="dayAbLabel">—</span>
-            <button type="button" class="btn-outline-sm" id="btnSwapDayAB">Đổi Ngày A ↔ B</button>
+            <div class="day-ab-actions">
+              <button type="button" class="btn-outline-sm" id="btnSwapDayAB">Đổi Ngày A ↔ B</button>
+              <button type="button" class="btn-chip btn-chip-sm" id="btnOpenGeminiPrompts">✨ <span id="lblGeminiPromptsBtn">Prompt Gemini</span></button>
+            </div>
           </div>
           <hr class="divider" />
           <div id="englishTaskList" class="task-list"></div>
@@ -548,8 +551,20 @@
     </form>
   </dialog>
 
+  <!-- Stage-Adaptive Gemini IELTS Prompts Modal -->
+  <dialog id="geminiPromptsModal" class="modal">
+    <div class="modal-card">
+      <div class="card-head compact-head">
+        <h2 id="geminiModalTitle">Bộ Prompt Gemini chuẩn Chặng 1</h2>
+        <button type="button" class="btn-ghost" id="btnCloseGeminiModal">Đóng</button>
+      </div>
+      <p class="muted" id="geminiModalSub">Khóa đúng Band mục tiêu (không sửa lố từ C2 khó nhớ) &amp; tự tạo thẻ Sổ lỗi Anki</p>
+      <div id="geminiPromptsList" class="prompt-cards-list"></div>
+    </div>
+  </dialog>
+
   <div class="toast" id="toast"></div>
-  <script src="quotes.js?v=4.5"></script>
-  <script src="app.js?v=4.5"></script>
+  <script src="quotes.js?v=4.6"></script>
+  <script src="app.js?v=4.6"></script>
 </body>
 </html>

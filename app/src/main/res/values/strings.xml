@@ -661,11 +661,11 @@
 
     <string name="ielts_s1_name">Chặng 1 — Dựng nền</string>
     <string name="ielts_s1_weeks">Tuần 1–8</string>
-    <string name="ielts_s1_focus">Anki (4000 Words Book 1 + Sổ lỗi), Sách PDF English Grammar in Use (4 nhóm: Thì, Mạo từ, Mệnh đề quan hệ, Bị động/Modals), DOL English (chép chính tả + Shadowing bài vừa chép), Gemini (sửa đoạn viết 60–80 từ &amp; nói tự do 1 phút).</string>
-    <string name="ielts_s1_m1">Hoàn thành 4000 Words Book 1 trên Anki</string>
+    <string name="ielts_s1_focus">Chuẩn âm IPA &amp; âm cuối (-s/-ed), Anki (15–25 từ mới/ngày Book 1 + Sổ lỗi), Sách PDF English Grammar in Use (4 nhóm cốt lõi: Thì, Mạo từ, Mệnh đề quan hệ, Bị động/Modals), DOL English (chép chính tả tăng dần A2→B1 + Shadowing), Gemini (sửa đoạn 60–80 từ khóa band B1+ &amp; nói 1 phút).</string>
+    <string name="ielts_s1_m1">Hoàn thành 4000 Words Book 1 &amp; nắm vững IPA / âm cuối</string>
     <string name="ielts_s1_m2">Hoàn thành 4 nhóm cốt lõi Sách Ngữ pháp (EGU)</string>
-    <string name="ielts_s1_m3">Chép chính tả B1 đạt ≥ 85% trên DOL English</string>
-    <string name="ielts_s1_m4">Bài kiểm tra thử đạt ~5.0</string>
+    <string name="ielts_s1_m3">Chép chính tả A2→B1 đạt ≥ 85% trên DOL English</string>
+    <string name="ielts_s1_m4">Bài kiểm tra thử đầu chặng 2 đạt ~5.0</string>
 
     <string name="ielts_s2_name">Chặng 2 — Vào khuôn IELTS</string>
     <string name="ielts_s2_weeks">Tuần 9–16</string>
@@ -713,11 +713,11 @@
     <string name="task_off_evening_title">Phiên Tối — Chữa 100% lỗi sai + Speaking Live</string>
     <string name="task_off_evening_sub">Chữa sâu mọi câu sai nạp vào Sổ lỗi + Phỏng vấn Speaking 20–30 phút trên Gemini Live</string>
     <string name="task_k12_anki_title">Phiên 1 — Anki (Từ vựng &amp; Sổ lỗi)</string>
-    <string name="task_k12_anki_sub_s1">Dọn Sổ lỗi + thẻ ôn + 25–30 từ mới Book 1</string>
-    <string name="task_k12_anki_sub_s2">Dọn Sổ lỗi + thẻ ôn + 25–30 từ mới Book 2–3 / Collocations</string>
+    <string name="task_k12_anki_sub_s1">Dọn Sổ lỗi + thẻ ôn trước + 15–25 từ mới Book 1 (giữ ≤ 30p tránh dồn thẻ)</string>
+    <string name="task_k12_anki_sub_s2">Dọn Sổ lỗi + thẻ ôn + 20–25 từ mới Book 2–3 / Collocations 10 chủ đề</string>
     <string name="task_k12_anki_sub_s3">Ôn duy trì 0 từ mới sách — chỉ nạp paraphrase &amp; lỗi lặp từ đề Cambridge</string>
-    <string name="task_k12_listen_title_s1">Phiên 2a — Chép chính tả + Shadowing 10p</string>
-    <string name="task_k12_listen_sub_s1">Chép chính tả B1 trên DOL English rồi Shadowing ngay chính bài vừa chép</string>
+    <string name="task_k12_listen_title_s1">Phiên 2a — IPA / Chép chính tả A2→B1 + Shadowing</string>
+    <string name="task_k12_listen_sub_s1">Chép chính tả từ A2 lên B1 trên DOL English rồi Shadowing 10p rõ âm cuối (-s/-ed)</string>
     <string name="task_k12_listen_title_s2">Phiên 2a — 1–2 Section Listening + Chữa lỗi</string>
     <string name="task_k12_listen_sub_s2">Làm Section Listening trên DOL / Study4 và chép kỹ chỗ nghe sót</string>
     <string name="task_k12_listen_title_s3">Phiên 2a — Listening Full Test + Bẫy Paraphrase</string>
@@ -802,4 +802,21 @@
     <string name="gist_sync_error_generic">Không thể đồng bộ Gist</string>
     <string name="gist_auto_sync_title">Tự động đồng bộ thông minh</string>
     <string name="gist_auto_sync_desc">Tự kéo khi mở app &amp; tự đẩy sau khi thao tác 2,5 giây (không chạy nền khi ẩn app/tắt mạng)</string>
+
+    <string name="gemini_prompts_btn">Prompt Gemini</string>
+    <string name="gemini_prompts_sheet_title">Bộ Prompt Gemini chuẩn Chặng %1$d</string>
+    <string name="gemini_prompts_sheet_sub">Khóa đúng Band mục tiêu (không sửa lố từ C2 khó nhớ) &amp; tự tạo thẻ Sổ lỗi Anki</string>
+    <string name="gemini_prompt_copy_only">Chép Prompt</string>
+    <string name="gemini_prompt_copy_open">Chép &amp; Mở Gemini →</string>
+    <string name="gemini_prompt_copied_msg">Đã chép Prompt vào bộ nhớ tạm ✓</string>
+    <string name="gemini_p_writing_title">1. Chấm &amp; Sửa Writing + Tạo thẻ Anki</string>
+    <string name="gemini_p_speaking_title">2. Luyện Speaking 1-1 (Gemini Live)</string>
+    <string name="gemini_p_trap_title">3. Giải phẫu Bẫy Reading / Listening</string>
+    <string name="gemini_p_writing_s1">Mình đang ở trình độ A2 hướng lên B1+ (mục tiêu IELTS 6.5). Hãy sửa đoạn văn 60–80 từ dưới đây: 1) Chỉ rõ từng lỗi ngữ pháp (Thì, Mạo từ, Số ít/nhiều, Mệnh đề); 2) Viết lại bản chuẩn B1+ tự nhiên, dễ nhớ (TUYỆT ĐỐI KHÔNG dùng từ vựng C2 hoa mỹ); 3) Xuất 3 thẻ Anki ngắn dạng [Câu sai -> Câu đúng | Giải thích 1 dòng] để mình nạp vào Sổ lỗi:\n\n[Dán đoạn văn vào đây]</string>
+    <string name="gemini_p_writing_s2">Đóng vai giám khảo IELTS, chấm bài Writing (mục tiêu Band 6.0 vững) theo 4 tiêu chí TR/TA, CC, LR, GRA: 1) Chỉ ra các lỗi làm tụt điểm xuống 5.0–5.5; 2) Nâng cấp từng câu sang Band 6.0–6.5 rõ ý, tự nhiên (không dùng từ C2 sáo rỗng); 3) Trích 5 thẻ Anki [Lỗi của mình -> Cách diễn đạt Band 6.5]:\n\n[Dán đề &amp; bài viết vào đây]</string>
+    <string name="gemini_p_writing_s3">Đóng vai giám khảo IELTS chấm khắt khe bài Full Writing này (mục tiêu Pure 6.5+): 1) Chấm điểm chi tiết 4 tiêu chí &amp; chỉ rõ câu nào đang kéo điểm xuống dưới 6.0; 2) Viết lại các câu yếu lên chuẩn Band 6.5–7.0 học thuật tự nhiên; 3) Liệt kê 5 lỗi lặp/Collocation cần đưa ngay vào 01. Error Log trên Anki:\n\n[Dán đề &amp; bài viết vào đây]</string>
+    <string name="gemini_p_speaking_s1">Mình đang ở trình độ A2–B1 luyện lên IELTS 6.5. Hãy trò chuyện tiếng Anh chậm rãi với mình về chủ đề quen thuộc từng câu một. Sau mỗi câu mình nói, hãy sửa ngắn gọn lỗi ngữ pháp/âm cuối rồi gợi ý 1 cách nói B1+ tự nhiên hơn trước khi hỏi câu tiếp theo.</string>
+    <string name="gemini_p_speaking_s2">Hãy đóng vai người hướng dẫn IELTS Speaking (mục tiêu Band 6.0). Hỏi mình 4 câu Part 1 rồi cho 1 đề Cue Card Part 2 để mình nói liên tục 2 phút. Sau khi mình trả lời xong, hãy nhận xét cách mở rộng ý (Idea expansion) và sửa 3 lỗi diễn đạt sang cụm từ Band 6.0–6.5 dễ dùng.</string>
+    <string name="gemini_p_speaking_s3">Hãy đóng vai giám khảo thi thử Full IELTS Speaking Part 1, Part 2 và Part 3 (hỏi liền mạch đúng phong cách phòng thi, không nhắc bài giữa chừng). Kết thúc buổi thi, hãy chấm điểm chặt 4 tiêu chí (FC, LR, GRA, P) và chỉ ra 5 câu mình nói chưa tự nhiên kèm bản nâng cấp Band 6.5+.</string>
+    <string name="gemini_p_trap_all">Mình vừa làm sai câu IELTS Reading/Listening này. Hãy giải thích ngắn gọn: 1) Cặp từ Paraphrase giữa Câu hỏi và Bài đọc/Transcript; 2) Tại sao đáp án mình chọn là bẫy (Distractor); 3) Tạo 1 thẻ Anki [Cụm từ trong câu hỏi = Cụm đồng nghĩa trong bài] để mình ôn:\n\n[Dán câu hỏi + đoạn văn/transcript + đáp án bạn chọn]</string>
 </resources>

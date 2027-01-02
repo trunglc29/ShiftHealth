@@ -661,11 +661,11 @@
 
     <string name="ielts_s1_name">Stage 1 — Foundation</string>
     <string name="ielts_s1_weeks">Weeks 1–8</string>
-    <string name="ielts_s1_focus">Anki (4000 Words Book 1 + Error Log), English Grammar in Use PDF (4 core groups: Tenses, Articles, Relative Clauses, Passive/Modals), DOL English (dictation + shadowing the same clip), Gemini (correct 60–80 word paragraphs &amp; 1-min free speaking).</string>
-    <string name="ielts_s1_m1">Finish 4000 Words Book 1 in Anki</string>
+    <string name="ielts_s1_focus">IPA &amp; ending sounds (-s/-ed), Anki (15–25 new Book 1 words/day + Error Log), English Grammar in Use PDF (4 core groups: Tenses, Articles, Relative Clauses, Passive/Modals), DOL English (graduated A2→B1 dictation + shadowing), Gemini (B1+ locked 60–80w feedback &amp; 1-min speaking).</string>
+    <string name="ielts_s1_m1">Finish 4000 Words Book 1 &amp; master IPA / ending sounds</string>
     <string name="ielts_s1_m2">Finish 4 core groups in English Grammar in Use</string>
-    <string name="ielts_s1_m3">Reach ≥ 85% accuracy on B1 dictation on DOL English</string>
-    <string name="ielts_s1_m4">Score ~5.0 on entry placement test</string>
+    <string name="ielts_s1_m3">Reach ≥ 85% accuracy on A2→B1 dictation on DOL English</string>
+    <string name="ielts_s1_m4">Score ~5.0 on Stage 2 entry placement test</string>
 
     <string name="ielts_s2_name">Stage 2 — IELTS Structure</string>
     <string name="ielts_s2_weeks">Weeks 9–16</string>
@@ -713,11 +713,11 @@
     <string name="task_off_evening_title">Evening Session — 100% Error Review + Speaking Live</string>
     <string name="task_off_evening_sub">Review every mistake into Error Log + 20–30 min Speaking mock on Gemini Live</string>
     <string name="task_k12_anki_title">Session 1 — Anki (Vocab &amp; Error Log)</string>
-    <string name="task_k12_anki_sub_s1">Clear Error Log + due reviews + 25–30 new Book 1 words</string>
-    <string name="task_k12_anki_sub_s2">Clear Error Log + due reviews + 25–30 new Book 2–3 / Collocations</string>
+    <string name="task_k12_anki_sub_s1">Clear Error Log + due reviews first + 15–25 new Book 1 words (cap ≤ 30m to avoid review pile-up)</string>
+    <string name="task_k12_anki_sub_s2">Clear Error Log + due reviews + 20–25 new Book 2–3 / 10-topic Collocations</string>
     <string name="task_k12_anki_sub_s3">Maintenance only (0 new book words) — add paraphrases &amp; Cambridge mistakes</string>
-    <string name="task_k12_listen_title_s1">Session 2a — Dictation + 10m Shadowing</string>
-    <string name="task_k12_listen_sub_s1">Complete B1 dictation on DOL English then shadow the exact same clip</string>
+    <string name="task_k12_listen_title_s1">Session 2a — IPA / A2→B1 Dictation + Shadowing</string>
+    <string name="task_k12_listen_sub_s1">Graduated A2→B1 dictation on DOL English then 10m shadowing focusing on ending sounds</string>
     <string name="task_k12_listen_title_s2">Session 2a — 1–2 Listening Sections + Review</string>
     <string name="task_k12_listen_sub_s2">Do Listening sections on DOL / Study4 and transcribe missed spots</string>
     <string name="task_k12_listen_title_s3">Session 2a — Full Listening Test + Paraphrase Traps</string>
@@ -802,4 +802,21 @@
     <string name="gist_sync_error_generic">Gist sync failed</string>
     <string name="gist_auto_sync_title">Smart Auto-Sync</string>
     <string name="gist_auto_sync_desc">Auto-pull on app open &amp; auto-push 2.5s after edits (zero background drain when closed or offline)</string>
+
+    <string name="gemini_prompts_btn">Gemini Prompts</string>
+    <string name="gemini_prompts_sheet_title">Stage %1$d Gemini IELTS Prompts</string>
+    <string name="gemini_prompts_sheet_sub">Band-locked feedback (no unnatural C2 fluff) &amp; ready-to-paste Anki Error Log cards</string>
+    <string name="gemini_prompt_copy_only">Copy Prompt</string>
+    <string name="gemini_prompt_copy_open">Copy &amp; Open Gemini →</string>
+    <string name="gemini_prompt_copied_msg">Prompt copied to clipboard ✓</string>
+    <string name="gemini_p_writing_title">1. Writing Correction + Anki Cards</string>
+    <string name="gemini_p_speaking_title">2. 1-on-1 Speaking Coach (Gemini Live)</string>
+    <string name="gemini_p_trap_title">3. Reading / Listening Trap Decoder</string>
+    <string name="gemini_p_writing_s1">I am at A2 building toward B1+ (target IELTS 6.5). Please check my 60–80 word paragraph below: 1) Point out grammar errors (tenses, articles, singular/plural, clauses); 2) Rewrite a clean, natural B1+ version (DO NOT use flowery C2 words); 3) Output 3 short Anki cards [Wrong -> Right | 1-line rule] for my Error Log:\n\n[Paste paragraph here]</string>
+    <string name="gemini_p_writing_s2">Act as an IELTS examiner and review my Writing (target solid Band 6.0) across TR/TA, CC, LR, GRA: 1) Highlight mistakes pulling me down to 5.0–5.5; 2) Upgrade sentences to clear, reproducible Band 6.0–6.5 English (no memorized C2 clichés); 3) Extract 5 Anki cards [My mistake -> Band 6.5 phrasing]:\n\n[Paste prompt &amp; essay here]</string>
+    <string name="gemini_p_writing_s3">Act as a strict IELTS examiner grading this timed Full Writing (target Pure 6.5+): 1) Score all 4 criteria strictly &amp; pinpoint sentences dropping below 6.0; 2) Rewrite weak sentences to natural academic Band 6.5–7.0; 3) Output 5 recurring error/collocation cards for my Anki 01. Error Log:\n\n[Paste prompt &amp; essay here]</string>
+    <string name="gemini_p_speaking_s1">I am at A2–B1 preparing for IELTS 6.5. Let\'s practice everyday English one question at a time at a clear pace. After each answer, briefly fix my grammar/ending sounds and suggest 1 natural B1+ phrasing before asking the next question.</string>
+    <string name="gemini_p_speaking_s2">Act as an IELTS Speaking coach (target Band 6.0). Ask me 4 Part 1 questions, then give me 1 Part 2 Cue Card for a 2-minute talk. Afterward, coach my idea expansion and upgrade 3 awkward phrases into natural Band 6.0–6.5 expressions.</string>
+    <string name="gemini_p_speaking_s3">Act as a strict IELTS Speaking examiner for a full mock test (Part 1, Part 2, and Part 3 uninterrupted). At the end, score all 4 criteria (FC, LR, GRA, P) strictly and show 5 upgrades from my actual answers to Band 6.5+.</string>
+    <string name="gemini_p_trap_all">I got this IELTS Reading/Listening question wrong. Explain concisely: 1) Exact paraphrase mapping between Question and Passage/Transcript; 2) Why my chosen option is a distractor trap; 3) One Anki card [Question phrase = Passage synonym]:\n\n[Paste question + passage/transcript + your answer]</string>
 </resources>
