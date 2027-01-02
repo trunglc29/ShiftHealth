@@ -85,6 +85,7 @@ class UserPreferencesRepository(private val context: Context) {
         val NATURE_THEME_MODE = stringPreferencesKey("nature_theme_mode")
         val WARRIOR_THEME_MODE = stringPreferencesKey("warrior_theme_mode")
         val CULTIVATION_THEME_MODE = stringPreferencesKey("cultivation_theme_mode")
+        val FIRE_THEME_MODE = stringPreferencesKey("fire_theme_mode")
         val AUTO_DARK_K3_SLEEP = booleanPreferencesKey("auto_dark_k3_sleep")
         val CULTIVATION_TRACK_MODE = stringPreferencesKey("cultivation_track_mode")
 
@@ -177,6 +178,8 @@ class UserPreferencesRepository(private val context: Context) {
             warriorThemeMode = prefs[Keys.WARRIOR_THEME_MODE]?.let { ThemeMode.fromCode(it, ThemeMode.DARK) }
                 ?: ThemeMode.DARK,
             cultivationThemeMode = prefs[Keys.CULTIVATION_THEME_MODE]?.let { ThemeMode.fromCode(it, ThemeMode.DARK) }
+                ?: ThemeMode.DARK,
+            fireThemeMode = prefs[Keys.FIRE_THEME_MODE]?.let { ThemeMode.fromCode(it, ThemeMode.DARK) }
                 ?: ThemeMode.DARK,
             autoDarkOnK3OrSleep = prefs[Keys.AUTO_DARK_K3_SLEEP] ?: false,
             cultivationTrackMode = CultivationTrackMode.fromCode(prefs[Keys.CULTIVATION_TRACK_MODE]),
@@ -348,6 +351,13 @@ class UserPreferencesRepository(private val context: Context) {
         }
     }
 
+    suspend fun updateFireThemeMode(themeMode: ThemeMode) {
+        context.shiftHealthDataStore.edit { prefs ->
+            prefs[Keys.FIRE_THEME_MODE] = themeMode.code
+            prefs[Keys.THEME_UPDATED_AT] = System.currentTimeMillis()
+        }
+    }
+
     suspend fun updateAutoDarkOnK3OrSleep(enabled: Boolean) {
         context.shiftHealthDataStore.edit { prefs ->
             prefs[Keys.AUTO_DARK_K3_SLEEP] = enabled
@@ -374,6 +384,9 @@ class UserPreferencesRepository(private val context: Context) {
                 }
                 ThemeStyle.CULTIVATION -> {
                     prefs[Keys.CULTIVATION_THEME_MODE] = themeMode.code
+                }
+                ThemeStyle.FIRE -> {
+                    prefs[Keys.FIRE_THEME_MODE] = themeMode.code
                 }
             }
             prefs[Keys.THEME_UPDATED_AT] = System.currentTimeMillis()
@@ -574,6 +587,7 @@ class UserPreferencesRepository(private val context: Context) {
             prefs[Keys.NATURE_THEME_MODE] = settings.natureThemeMode.code
             prefs[Keys.WARRIOR_THEME_MODE] = settings.warriorThemeMode.code
             prefs[Keys.CULTIVATION_THEME_MODE] = settings.cultivationThemeMode.code
+            prefs[Keys.FIRE_THEME_MODE] = settings.fireThemeMode.code
             prefs[Keys.AUTO_DARK_K3_SLEEP] = settings.autoDarkOnK3OrSleep
             prefs[Keys.CULTIVATION_TRACK_MODE] = settings.cultivationTrackMode.code
             prefs[Keys.THEME_MODE] = settings.natureThemeMode.code
@@ -765,6 +779,7 @@ class UserPreferencesRepository(private val context: Context) {
         natureMode: ThemeMode,
         warriorMode: ThemeMode,
         cultivationMode: ThemeMode,
+        fireMode: ThemeMode,
         autoDarkOnK3OrSleep: Boolean,
         updatedAt: Long
     ) {
@@ -774,6 +789,7 @@ class UserPreferencesRepository(private val context: Context) {
             prefs[Keys.THEME_MODE] = natureMode.code
             prefs[Keys.WARRIOR_THEME_MODE] = warriorMode.code
             prefs[Keys.CULTIVATION_THEME_MODE] = cultivationMode.code
+            prefs[Keys.FIRE_THEME_MODE] = fireMode.code
             prefs[Keys.AUTO_DARK_K3_SLEEP] = autoDarkOnK3OrSleep
             prefs[Keys.THEME_UPDATED_AT] = updatedAt
         }

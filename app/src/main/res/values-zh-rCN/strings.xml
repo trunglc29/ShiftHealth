@@ -819,4 +819,34 @@
     <string name="gemini_p_speaking_s2">请扮演雅思口语教练（目标 6.0）。先问我 4 道 Part 1，再给 1 张 Part 2 话题卡让我连续说 2 分钟。结束后请点评我的观点展开方式，并将 3 处生硬表达升级为好记的 6.0–6.5 地道句型。</string>
     <string name="gemini_p_speaking_s3">请扮演严格雅思考官进行 Part 1、Part 2、Part 3 全真连贯模考（中途不提示）。结束后按 FC、LR、GRA、P 四项严格打分，并针对我刚才的回答给出 5 个升级到 6.5+ 的地道改写。</string>
     <string name="gemini_p_trap_all">这道雅思阅读/听力题我做错了。请简明解析：1) 题干与原文/录音之间的同义替换对应；2) 我选的错误选项属于什么干扰陷阱（Distractor）；3) 生成 1 张 Anki 卡片 [题干表达 = 原文同义替换]：\n\n[粘贴题目 + 原文片段 + 你的选项]</string>
+
+    <!-- 第 4 套主题：FIRE（烈焰 — 晚霞红炎与红炎篝火夜） -->
+    <string name="nav_fire">烈焰</string>
+    <string name="discipline_fire_title">红炎篝火谷</string>
+    <string name="theme_style_fire_title">烈焰（红炎篝火）</string>
+    <string name="theme_style_fire_desc">晚霞红炎与温暖篝火山谷，炽热治愈</string>
+    <string name="theme_fire_light">晚霞红炎</string>
+    <string name="theme_fire_dark">红炎篝火</string>
+    <string name="theme_fire_day_tag">晚霞</string>
+    <string name="theme_fire_night_tag">篝火夜</string>
+    <string name="settings_widget_style_fire_flame">红炎篝火</string>
+
+    <string name="fire_stage_0_title">微弱星火</string>
+    <string name="fire_stage_0_desc">第一簇火苗在山谷石圈中悄然点燃，暖意初生。</string>
+    <string name="fire_stage_1_title">初燃暖焰</string>
+    <string name="fire_stage_1_desc">炭火微亮，微光照暖山坡间的花草与晚风。</string>
+    <string name="fire_stage_2_title">山谷篝火</string>
+    <string name="fire_stage_2_desc">火焰渐稳，两侧山坡红枫与珊瑚花树映照暖光。</string>
+    <string name="fire_stage_3_title">炽红跃焰</string>
+    <string name="fire_stage_3_desc">林间溪水倒映橘红火光，生机勃勃。</string>
+    <string name="fire_stage_4_title">映谷明火</string>
+    <string name="fire_stage_4_desc">木桥与暖色灯笼亮起，整片红霞山谷温柔明朗。</string>
+    <string name="fire_stage_5_title">晚霞赤炎</string>
+    <string name="fire_stage_5_desc">柴火稳固，火舌如莲瓣般轻盈跃动。</string>
+    <string name="fire_stage_6_title">璀璨红炎</string>
+    <string name="fire_stage_6_desc">枫林与红花竞放，暖光铺满天际。</string>
+    <string name="fire_stage_7_title">不息圣焰</string>
+    <string name="fire_stage_7_desc">自律心火炽热不灭，照彻红霞长空。</string>
+    <string name="fire_stage_8_title">不灭红炎</string>
+    <string name="fire_stage_8_desc">壮丽圣火矗立于红枫繁花山谷之中，生生不息。</string>
 </resources>

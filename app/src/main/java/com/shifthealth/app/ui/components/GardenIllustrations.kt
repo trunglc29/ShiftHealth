@@ -93,7 +93,7 @@ fun formatStageDisplayTitle(stage: PlantGrowthStage, themeStyle: ThemeStyle): St
     if (stage.infiniteTierNumber < 2) return base
     val tierFormatRes = when (themeStyle) {
         ThemeStyle.NATURE -> R.string.nature_infinite_tier_format
-        ThemeStyle.WARRIOR, ThemeStyle.CULTIVATION -> R.string.warrior_infinite_tier_format
+        ThemeStyle.WARRIOR, ThemeStyle.CULTIVATION, ThemeStyle.FIRE -> R.string.warrior_infinite_tier_format
     }
     return stringResource(tierFormatRes, base, stage.infiniteTierNumber)
 }
@@ -187,6 +187,13 @@ fun DisciplineGardenCard(
             starsText = formatGoldenStarsSuffix(stage.extraStarCount)
             cultVisualTier = stage.stageIndex
         }
+        ThemeStyle.FIRE -> {
+            val stage = fireStageForDays(completeDays)
+            stageTitle = formatStageDisplayTitle(stage, ThemeStyle.FIRE)
+            stageDesc = stringResource(stage.descRes)
+            starsText = formatGoldenStarsSuffix(stage.extraStarCount)
+            cultVisualTier = stage.stageIndex
+        }
         ThemeStyle.NATURE -> {
             val stage = plantStageForDays(completeDays)
             stageTitle = formatStageDisplayTitle(stage, ThemeStyle.NATURE)
@@ -247,6 +254,7 @@ fun DisciplineGardenCard(
                     val tagRes = when (themeStyle) {
                         ThemeStyle.CULTIVATION -> if (isDark) R.string.theme_cultivation_night_tag else R.string.theme_cultivation_day_tag
                         ThemeStyle.WARRIOR -> if (isDark) R.string.theme_warrior_night_tag else R.string.theme_warrior_day_tag
+                        ThemeStyle.FIRE -> if (isDark) R.string.theme_fire_night_tag else R.string.theme_fire_day_tag
                         ThemeStyle.NATURE -> if (isDark) R.string.theme_garden_night_tag else R.string.theme_garden_day_tag
                     }
                     Text(
@@ -364,6 +372,20 @@ fun DisciplineGardenCard(
                         isWorkoutDoneToday = isWorkoutDoneToday,
                         isLatestSleepGood = isLatestSleepGood,
                         isMindDisturbed = isMindDisturbed,
+                        animationsEnabled = animationsEnabled,
+                        compact = false,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(220.dp)
+                            .clip(RoundedCornerShape(16.dp))
+                    )
+                    ThemeStyle.FIRE -> LivingFireCanvas(
+                        completeDays = completeDays,
+                        weeklyWorkoutsDone = weeklyWorkoutsDone,
+                        weeklyWorkoutGoal = weeklyWorkoutGoal,
+                        goodSleepStreak = goodSleepStreak,
+                        isWorkoutDoneToday = isWorkoutDoneToday,
+                        isLatestSleepGood = isLatestSleepGood,
                         animationsEnabled = animationsEnabled,
                         compact = false,
                         modifier = Modifier

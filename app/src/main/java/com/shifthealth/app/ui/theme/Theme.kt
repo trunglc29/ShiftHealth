@@ -32,6 +32,9 @@ data class GardenExtendedColors(
 
     val isCultivation: Boolean
         get() = themeStyle == ThemeStyle.CULTIVATION
+
+    val isFire: Boolean
+        get() = themeStyle == ThemeStyle.FIRE
 }
 
 val LightGardenExtendedColors = GardenExtendedColors(
@@ -98,6 +101,28 @@ val CultivationDarkExtendedColors = GardenExtendedColors(
     gold = CultivationDarkSecondary,
     success = SemanticSuccessDark,
     largeAccentSurface = CultivationDarkPrimary
+)
+
+val FireLightExtendedColors = GardenExtendedColors(
+    isDark = false,
+    themeStyle = ThemeStyle.FIRE,
+    softGreenSurface = FireLightSurfaceAccent,
+    softPinkSurface = FireLightSurfaceQuote,
+    warning = FireWarningLight,
+    gold = FireLightTertiary,
+    success = SemanticSuccessLight,
+    largeAccentSurface = FireLightPrimary
+)
+
+val FireDarkExtendedColors = GardenExtendedColors(
+    isDark = true,
+    themeStyle = ThemeStyle.FIRE,
+    softGreenSurface = FireDarkSurfaceElevated,
+    softPinkSurface = FireDarkSurfaceQuote,
+    warning = FireWarningDark,
+    gold = FireDarkTertiary,
+    success = SemanticSuccessDark,
+    largeAccentSurface = FireDarkBannerMuted
 )
 
 val LocalGardenColors = staticCompositionLocalOf { LightGardenExtendedColors }
@@ -264,6 +289,60 @@ private val CultivationDarkColorScheme = darkColorScheme(
     onErrorContainer = Color(0xFFFFDBC7)
 )
 
+private val FireLightColorScheme = lightColorScheme(
+    primary = FireLightPrimary,
+    onPrimary = FireLightOnPrimary,
+    primaryContainer = FireLightPrimaryContainer,
+    onPrimaryContainer = FireLightOnPrimaryContainer,
+    secondary = FireLightSecondary,
+    onSecondary = FireLightOnSecondary,
+    secondaryContainer = FireLightSecondaryContainer,
+    onSecondaryContainer = FireLightOnSecondaryContainer,
+    tertiary = FireLightTertiary,
+    onTertiary = FireLightOnTertiary,
+    tertiaryContainer = FireLightTertiaryContainer,
+    onTertiaryContainer = FireLightOnTertiaryContainer,
+    background = FireLightBackground,
+    onBackground = FireLightOnBackground,
+    surface = FireLightSurface,
+    onSurface = FireLightOnBackground,
+    surfaceVariant = FireLightSurfaceAccent,
+    onSurfaceVariant = FireLightOnSurfaceVariant,
+    outline = FireLightOutline,
+    outlineVariant = FireLightOutlineVariant,
+    error = FireWarningLight,
+    onError = Color.White,
+    errorContainer = Color(0xFFFFE6CC),
+    onErrorContainer = Color(0xFF5A2E00)
+)
+
+private val FireDarkColorScheme = darkColorScheme(
+    primary = FireDarkPrimary,
+    onPrimary = FireDarkOnPrimary,
+    primaryContainer = FireDarkPrimaryContainer,
+    onPrimaryContainer = FireDarkOnPrimaryContainer,
+    secondary = FireDarkSecondary,
+    onSecondary = FireDarkOnSecondary,
+    secondaryContainer = FireDarkSecondaryContainer,
+    onSecondaryContainer = FireDarkOnSecondaryContainer,
+    tertiary = FireDarkTertiary,
+    onTertiary = FireDarkOnTertiary,
+    tertiaryContainer = FireDarkTertiaryContainer,
+    onTertiaryContainer = FireDarkOnTertiaryContainer,
+    background = FireDarkBackground,
+    onBackground = FireDarkOnBackground,
+    surface = FireDarkSurface,
+    onSurface = FireDarkOnBackground,
+    surfaceVariant = FireDarkSurfaceElevated,
+    onSurfaceVariant = FireDarkOnSurfaceVariant,
+    outline = FireDarkOutline,
+    outlineVariant = FireDarkOutlineVariant,
+    error = FireWarningDark,
+    onError = Color(0xFF3E2200),
+    errorContainer = Color(0xFF543310),
+    onErrorContainer = Color(0xFFFFE2BA)
+)
+
 fun shouldForceNightDark(
     autoDarkOnK3OrSleep: Boolean,
     todayShift: ShiftType,
@@ -310,6 +389,7 @@ fun ShiftHealthTheme(
     natureThemeMode: ThemeMode = ThemeMode.LIGHT,
     warriorThemeMode: ThemeMode = ThemeMode.DARK,
     cultivationThemeMode: ThemeMode = ThemeMode.DARK,
+    fireThemeMode: ThemeMode = ThemeMode.DARK,
     autoDarkOnK3OrSleep: Boolean = false,
     todayShift: ShiftType = ShiftType.K1,
     content: @Composable () -> Unit
@@ -318,6 +398,7 @@ fun ShiftHealthTheme(
         ThemeStyle.NATURE -> natureThemeMode
         ThemeStyle.WARRIOR -> warriorThemeMode
         ThemeStyle.CULTIVATION -> cultivationThemeMode
+        ThemeStyle.FIRE -> fireThemeMode
     }
     val isDark = resolveIsDarkTheme(
         themeMode = activeMode,
@@ -328,11 +409,13 @@ fun ShiftHealthTheme(
         ThemeStyle.NATURE -> if (isDark) NatureDarkColorScheme else NatureLightColorScheme
         ThemeStyle.WARRIOR -> if (isDark) WarriorDarkColorScheme else WarriorLightColorScheme
         ThemeStyle.CULTIVATION -> if (isDark) CultivationDarkColorScheme else CultivationLightColorScheme
+        ThemeStyle.FIRE -> if (isDark) FireDarkColorScheme else FireLightColorScheme
     }
     val gardenColors = when (themeStyle) {
         ThemeStyle.NATURE -> if (isDark) DarkGardenExtendedColors else LightGardenExtendedColors
         ThemeStyle.WARRIOR -> if (isDark) WarriorDarkExtendedColors else WarriorLightExtendedColors
         ThemeStyle.CULTIVATION -> if (isDark) CultivationDarkExtendedColors else CultivationLightExtendedColors
+        ThemeStyle.FIRE -> if (isDark) FireDarkExtendedColors else FireLightExtendedColors
     }
 
     CompositionLocalProvider(LocalGardenColors provides gardenColors) {

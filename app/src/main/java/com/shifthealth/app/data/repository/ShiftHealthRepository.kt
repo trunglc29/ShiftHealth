@@ -246,6 +246,10 @@ class ShiftHealthRepository(
         preferences.updateCultivationThemeMode(themeMode)
     }
 
+    suspend fun updateFireThemeMode(themeMode: ThemeMode) {
+        preferences.updateFireThemeMode(themeMode)
+    }
+
     suspend fun updateAutoDarkOnK3OrSleep(enabled: Boolean) {
         preferences.updateAutoDarkOnK3OrSleep(enabled)
     }
@@ -330,6 +334,7 @@ class ShiftHealthRepository(
         natureMode: ThemeMode,
         warriorMode: ThemeMode,
         cultivationMode: ThemeMode,
+        fireMode: ThemeMode,
         autoDarkOnK3OrSleep: Boolean,
         updatedAt: Long
     ) = preferences.applyMergedTheme(
@@ -337,6 +342,7 @@ class ShiftHealthRepository(
         natureMode = natureMode,
         warriorMode = warriorMode,
         cultivationMode = cultivationMode,
+        fireMode = fireMode,
         autoDarkOnK3OrSleep = autoDarkOnK3OrSleep,
         updatedAt = updatedAt
     )

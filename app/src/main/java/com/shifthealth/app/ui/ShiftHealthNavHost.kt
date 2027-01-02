@@ -46,6 +46,7 @@ import com.shifthealth.app.domain.DisciplineQuoteRepository
 import com.shifthealth.app.model.ThemeMode
 import com.shifthealth.app.model.ThemeStyle
 import com.shifthealth.app.ui.components.CultivationJadeSealIcon
+import com.shifthealth.app.ui.components.FireFlameIcon
 import com.shifthealth.app.ui.components.QuoteDetailDialog
 import com.shifthealth.app.ui.components.WarriorShieldSwordIcon
 import com.shifthealth.app.ui.screens.DisciplineScreen
@@ -118,6 +119,7 @@ fun ShiftHealthNavHost(
                                     ThemeStyle.NATURE -> tab.labelRes
                                     ThemeStyle.WARRIOR -> R.string.nav_battlefield
                                     ThemeStyle.CULTIVATION -> R.string.nav_cultivation
+                                    ThemeStyle.FIRE -> R.string.nav_fire
                                 }
                             } else {
                                 tab.labelRes
@@ -134,6 +136,10 @@ fun ShiftHealthNavHost(
                                                 modifier = Modifier.size(22.dp)
                                             )
                                             ThemeStyle.CULTIVATION -> CultivationJadeSealIcon(
+                                                tint = LocalContentColor.current,
+                                                modifier = Modifier.size(22.dp)
+                                            )
+                                            ThemeStyle.FIRE -> FireFlameIcon(
                                                 tint = LocalContentColor.current,
                                                 modifier = Modifier.size(22.dp)
                                             )
@@ -357,6 +363,9 @@ fun ShiftHealthNavHost(
                     },
                     onUpdateCultivationThemeMode = { mode ->
                         viewModel.updateCultivationThemeMode(mode)
+                    },
+                    onUpdateFireThemeMode = { mode ->
+                        viewModel.updateFireThemeMode(mode)
                     },
                     onUpdateAutoDarkOnK3OrSleep = { enabled ->
                         viewModel.updateAutoDarkOnK3OrSleep(enabled)

@@ -819,4 +819,34 @@
     <string name="gemini_p_speaking_s2">Act as an IELTS Speaking coach (target Band 6.0). Ask me 4 Part 1 questions, then give me 1 Part 2 Cue Card for a 2-minute talk. Afterward, coach my idea expansion and upgrade 3 awkward phrases into natural Band 6.0–6.5 expressions.</string>
     <string name="gemini_p_speaking_s3">Act as a strict IELTS Speaking examiner for a full mock test (Part 1, Part 2, and Part 3 uninterrupted). At the end, score all 4 criteria (FC, LR, GRA, P) strictly and show 5 upgrades from my actual answers to Band 6.5+.</string>
     <string name="gemini_p_trap_all">I got this IELTS Reading/Listening question wrong. Explain concisely: 1) Exact paraphrase mapping between Question and Passage/Transcript; 2) Why my chosen option is a distractor trap; 3) One Anki card [Question phrase = Passage synonym]:\n\n[Paste question + passage/transcript + your answer]</string>
+
+    <!-- 4th Skin: FIRE ("Flame" — Rose-Fire Dusk & Crimson Campfire) -->
+    <string name="nav_fire">Flame</string>
+    <string name="discipline_fire_title">Crimson Hearth</string>
+    <string name="theme_style_fire_title">Flame (Crimson Hearth)</string>
+    <string name="theme_style_fire_desc">Warm rose-dusk sunset &amp; glowing campfire valley</string>
+    <string name="theme_fire_light">Rose Dusk</string>
+    <string name="theme_fire_dark">Campfire</string>
+    <string name="theme_fire_day_tag">Rose Dusk</string>
+    <string name="theme_fire_night_tag">Campfire Night</string>
+    <string name="settings_widget_style_fire_flame">Crimson Flame</string>
+
+    <string name="fire_stage_0_title">Tiny Spark</string>
+    <string name="fire_stage_0_desc">The first ember kindles inside the warm stone ring in the valley.</string>
+    <string name="fire_stage_1_title">Warm Ember</string>
+    <string name="fire_stage_1_desc">Glowing coals awaken, warming the wildflowers across the clearing.</string>
+    <string name="fire_stage_2_title">Hearth Flame</string>
+    <string name="fire_stage_2_desc">A steady fire rises as autumn maples and coral blossoms frame the hills.</string>
+    <string name="fire_stage_3_title">Blazing Hearth</string>
+    <string name="fire_stage_3_desc">A quiet stream behind the meadow shimmers with coral-orange firelight.</string>
+    <string name="fire_stage_4_title">Valley Bonfire</string>
+    <string name="fire_stage_4_desc">A wooden footbridge and glowing lanterns illuminate the dusk valley.</string>
+    <string name="fire_stage_5_title">Dusk Inferno</string>
+    <string name="fire_stage_5_desc">Sturdy crossed logs feed dancing crimson petals of living fire.</string>
+    <string name="fire_stage_6_title">Radiant Blaze</string>
+    <string name="fire_stage_6_desc">Red maples and blooming coral trees glow beneath a radiant horizon.</string>
+    <string name="fire_stage_7_title">Sacred Phoenix Fire</string>
+    <string name="fire_stage_7_desc">An unwavering flame of resolve lights up the entire rose-gold sky.</string>
+    <string name="fire_stage_8_title">Undying Crimson Flame</string>
+    <string name="fire_stage_8_desc">A magnificent eternal blaze amidst a valley of red maples and blossoms.</string>
 </resources>

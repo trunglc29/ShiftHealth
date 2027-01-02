@@ -66,6 +66,7 @@ class BackupManager(
                 put("natureThemeMode", settings.natureThemeMode.code)
                 put("warriorThemeMode", settings.warriorThemeMode.code)
                 put("cultivationThemeMode", settings.cultivationThemeMode.code)
+                put("fireThemeMode", settings.fireThemeMode.code)
                 put("autoDarkOnK3OrSleep", settings.autoDarkOnK3OrSleep)
                 put("cultivationTrackMode", settings.cultivationTrackMode.code)
                 put("themeMode", settings.natureThemeMode.code)
@@ -214,6 +215,14 @@ class BackupManager(
             } else {
                 ThemeMode.DARK
             }
+            val restoredFireThemeMode = if (settingsObj.has("fireThemeMode")) {
+                ThemeMode.fromCode(
+                    settingsObj.optString("fireThemeMode", ThemeMode.DARK.code),
+                    ThemeMode.DARK
+                )
+            } else {
+                ThemeMode.DARK
+            }
             val restoredAutoDarkOnK3OrSleep = settingsObj.optBoolean("autoDarkOnK3OrSleep", false)
             val restoredCultivationTrackMode = CultivationTrackMode.fromCode(
                 settingsObj.optString("cultivationTrackMode", CultivationTrackMode.MARTIAL_HEART.code)
@@ -252,6 +261,7 @@ class BackupManager(
                 natureThemeMode = restoredNatureThemeMode,
                 warriorThemeMode = restoredWarriorThemeMode,
                 cultivationThemeMode = restoredCultivationThemeMode,
+                fireThemeMode = restoredFireThemeMode,
                 autoDarkOnK3OrSleep = restoredAutoDarkOnK3OrSleep,
                 cultivationTrackMode = restoredCultivationTrackMode,
                 quoteLanguage = QuoteLanguageMode.fromCode(

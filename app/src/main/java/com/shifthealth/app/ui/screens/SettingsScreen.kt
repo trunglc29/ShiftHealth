@@ -90,6 +90,7 @@ import com.shifthealth.app.model.ThemeStyle
 import com.shifthealth.app.model.WidgetBackgroundStyle
 import com.shifthealth.app.ui.ShiftHealthUiState
 import com.shifthealth.app.ui.components.CultivationJadeSealIcon
+import com.shifthealth.app.ui.components.FireFlameIcon
 import com.shifthealth.app.ui.components.NatureLeafIcon
 import com.shifthealth.app.ui.components.SimpleTimePickerDialog
 import com.shifthealth.app.ui.components.WarriorShieldSwordIcon
@@ -100,6 +101,12 @@ import com.shifthealth.app.ui.theme.CultivationLightBackground
 import com.shifthealth.app.ui.theme.CultivationLightPrimary
 import com.shifthealth.app.ui.theme.DarkBackground
 import com.shifthealth.app.ui.theme.DarkPrimary
+import com.shifthealth.app.ui.theme.FireDarkBackground
+import com.shifthealth.app.ui.theme.FireDarkPrimary
+import com.shifthealth.app.ui.theme.FireDarkSecondary
+import com.shifthealth.app.ui.theme.FireLightBackground
+import com.shifthealth.app.ui.theme.FireLightPrimary
+import com.shifthealth.app.ui.theme.FireLightSecondary
 import com.shifthealth.app.ui.theme.LightBackground
 import com.shifthealth.app.ui.theme.LightPrimary
 import com.shifthealth.app.ui.theme.LocalGardenColors
@@ -128,6 +135,7 @@ fun SettingsScreen(
     onUpdateNatureThemeMode: (ThemeMode) -> Unit,
     onUpdateWarriorThemeMode: (ThemeMode) -> Unit,
     onUpdateCultivationThemeMode: (ThemeMode) -> Unit,
+    onUpdateFireThemeMode: (ThemeMode) -> Unit,
     onUpdateAutoDarkOnK3OrSleep: (Boolean) -> Unit,
     onUpdateQuoteLanguage: (QuoteLanguageMode) -> Unit,
     onUpdateShowQuoteTranslation: (Boolean) -> Unit,
@@ -365,6 +373,30 @@ fun SettingsScreen(
                         onSelectMode = { mode -> onUpdateCultivationThemeMode(mode) }
                     )
 
+                    // Card 4: Fire Flame Theme ("Lửa") with its own Light / Dark / System brightness bar
+                    ThemeStyleOptionCard(
+                        title = stringResource(R.string.theme_style_fire_title),
+                        subtitle = stringResource(R.string.theme_style_fire_desc),
+                        isActiveStyle = settings.themeStyle == ThemeStyle.FIRE,
+                        selectedMode = settings.fireThemeMode,
+                        lightLabel = stringResource(R.string.theme_fire_light),
+                        darkLabel = stringResource(R.string.theme_fire_dark),
+                        systemLabel = stringResource(R.string.theme_system),
+                        accentColor = FireLightPrimary,
+                        swatchColors = listOf(
+                            FireLightBackground,
+                            FireLightPrimary,
+                            FireLightSecondary,
+                            FireDarkPrimary,
+                            FireDarkBackground
+                        ),
+                        iconContent = { tint ->
+                            FireFlameIcon(tint = tint, modifier = Modifier.size(20.dp))
+                        },
+                        onSelectStyle = { onUpdateThemeStyle(ThemeStyle.FIRE) },
+                        onSelectMode = { mode -> onUpdateFireThemeMode(mode) }
+                    )
+
                     HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.6f))
 
                     Row(
@@ -570,6 +602,7 @@ fun SettingsScreen(
                 WidgetBackgroundStyle.LIGHT_GARDEN to R.string.settings_widget_style_light_garden,
                 WidgetBackgroundStyle.WARRIOR_RED to R.string.settings_widget_style_warrior_red,
                 WidgetBackgroundStyle.CULTIVATION_STAR to R.string.settings_widget_style_cultivation_star,
+                WidgetBackgroundStyle.FIRE_FLAME to R.string.settings_widget_style_fire_flame,
                 WidgetBackgroundStyle.TRANSPARENT to R.string.settings_widget_style_transparent
             )
             val widgetSettings = settings.widgetSettings
@@ -653,6 +686,7 @@ fun SettingsScreen(
                                             val dotColor = when (style) {
                                                 WidgetBackgroundStyle.WARRIOR_RED -> WarriorDarkPrimary
                                                 WidgetBackgroundStyle.CULTIVATION_STAR -> CultivationDarkPrimary
+                                                WidgetBackgroundStyle.FIRE_FLAME -> FireDarkPrimary
                                                 WidgetBackgroundStyle.AUTO_THEME -> MaterialTheme.colorScheme.primary
                                                 else -> null
                                             }

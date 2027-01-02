@@ -95,23 +95,28 @@ import com.shifthealth.app.model.ThemeStyle
 import com.shifthealth.app.ui.ShiftHealthUiState
 import com.shifthealth.app.ui.components.CalmModeDialog
 import com.shifthealth.app.ui.components.CultivationJadeSealIcon
+import com.shifthealth.app.ui.components.FireFlameIcon
 import com.shifthealth.app.ui.components.HealingMoonCard
 import com.shifthealth.app.ui.components.LivingCultivationCanvas
+import com.shifthealth.app.ui.components.LivingFireCanvas
 import com.shifthealth.app.ui.components.LivingGardenCanvas
 import com.shifthealth.app.ui.components.LivingWarriorCanvas
 import com.shifthealth.app.ui.components.NatureLeafIcon
 import com.shifthealth.app.ui.components.OverviewBotanicalAccent
 import com.shifthealth.app.ui.components.OverviewCultivationAccent
+import com.shifthealth.app.ui.components.OverviewFireAccent
 import com.shifthealth.app.ui.components.OverviewWarriorAccent
 import com.shifthealth.app.ui.components.PendingRestSessionsCard
 import com.shifthealth.app.ui.components.QuoteBotanicalWatermark
 import com.shifthealth.app.ui.components.QuoteCultivationWatermark
 import com.shifthealth.app.ui.components.QuoteDetailDialog
+import com.shifthealth.app.ui.components.QuoteFireWatermark
 import com.shifthealth.app.ui.components.QuoteLibraryDialog
 import com.shifthealth.app.ui.components.QuoteWarriorWatermark
 import com.shifthealth.app.ui.components.ResetStreakStep1Dialog
 import com.shifthealth.app.ui.components.ResetStreakStep2Dialog
 import com.shifthealth.app.ui.components.WarriorShieldSwordIcon
+import com.shifthealth.app.ui.components.fireStageForDays
 import com.shifthealth.app.ui.components.formatGoldenStarsSuffix
 import com.shifthealth.app.ui.components.formatStageDisplayTitle
 import com.shifthealth.app.ui.components.plantStageForDays
@@ -273,6 +278,12 @@ fun OverviewScreen(
             heroStageStars = formatGoldenStarsSuffix(stage.extraStarCount)
             cultVisualTier = stage.stageIndex
         }
+        ThemeStyle.FIRE -> {
+            val stage = fireStageForDays(currentCompleteDays)
+            heroStageTitle = formatStageDisplayTitle(stage, ThemeStyle.FIRE)
+            heroStageStars = formatGoldenStarsSuffix(stage.extraStarCount)
+            cultVisualTier = stage.stageIndex
+        }
         ThemeStyle.NATURE -> {
             val stage = plantStageForDays(currentCompleteDays)
             heroStageTitle = formatStageDisplayTitle(stage, ThemeStyle.NATURE)
@@ -305,6 +316,19 @@ fun OverviewScreen(
             listOf(
                 Color(0xFF2C7A5B).copy(alpha = 0.10f),
                 Color(0xFFC68B2C).copy(alpha = 0.04f),
+                Color.Transparent
+            )
+        }
+        ThemeStyle.FIRE -> if (isDarkTheme) {
+            listOf(
+                Color(0xFFFF6B57).copy(alpha = 0.11f),
+                Color(0xFFF48A9A).copy(alpha = 0.06f),
+                Color.Transparent
+            )
+        } else {
+            listOf(
+                Color(0xFFD9483B).copy(alpha = 0.09f),
+                Color(0xFFF08A3C).copy(alpha = 0.05f),
                 Color.Transparent
             )
         }
@@ -363,6 +387,7 @@ fun OverviewScreen(
                             when (themeStyle) {
                                 ThemeStyle.WARRIOR -> OverviewWarriorAccent(modifier = Modifier.size(24.dp))
                                 ThemeStyle.CULTIVATION -> OverviewCultivationAccent(modifier = Modifier.size(24.dp))
+                                ThemeStyle.FIRE -> OverviewFireAccent(modifier = Modifier.size(24.dp))
                                 ThemeStyle.NATURE -> OverviewBotanicalAccent(modifier = Modifier.size(24.dp))
                             }
                         }
@@ -444,7 +469,7 @@ fun OverviewScreen(
                         }
                     }
 
-                    // 1-Tap Tri-Skin Switch (NATURE -> WARRIOR -> CULTIVATION, preserving each skin's Light/Dark mode)
+                    // 1-Tap Quad-Skin Switch (NATURE -> WARRIOR -> CULTIVATION -> FIRE -> NATURE)
                     FilledTonalIconButton(
                         onClick = onQuickToggleThemeStyle,
                         modifier = Modifier.size(34.dp),
@@ -463,6 +488,10 @@ fun OverviewScreen(
                                 modifier = Modifier.size(17.dp)
                             )
                             ThemeStyle.CULTIVATION -> CultivationJadeSealIcon(
+                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.size(17.dp)
+                            )
+                            ThemeStyle.FIRE -> FireFlameIcon(
                                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                 modifier = Modifier.size(17.dp)
                             )
@@ -509,6 +538,12 @@ fun OverviewScreen(
                                 .size(96.dp)
                         )
                         ThemeStyle.CULTIVATION -> QuoteCultivationWatermark(
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier
+                                .align(Alignment.BottomEnd)
+                                .size(96.dp)
+                        )
+                        ThemeStyle.FIRE -> QuoteFireWatermark(
                             color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier
                                 .align(Alignment.BottomEnd)
@@ -744,6 +779,20 @@ fun OverviewScreen(
                                         isWorkoutDoneToday = isWorkoutDoneToday,
                                         isLatestSleepGood = isLatestSleepGood,
                                         isMindDisturbed = isMindDisturbed,
+                                        animationsEnabled = settings.gardenAnimationsEnabled,
+                                        compact = true,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(152.dp)
+                                            .clip(RoundedCornerShape(16.dp))
+                                    )
+                                    ThemeStyle.FIRE -> LivingFireCanvas(
+                                        completeDays = currentCompleteDays,
+                                        weeklyWorkoutsDone = uiState.weeklyWorkoutsDone,
+                                        weeklyWorkoutGoal = settings.workoutWeeklyGoal,
+                                        goodSleepStreak = uiState.sleepStreakStats.currentStreak,
+                                        isWorkoutDoneToday = isWorkoutDoneToday,
+                                        isLatestSleepGood = isLatestSleepGood,
                                         animationsEnabled = settings.gardenAnimationsEnabled,
                                         compact = true,
                                         modifier = Modifier

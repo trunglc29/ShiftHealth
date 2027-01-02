@@ -15,6 +15,7 @@ data class DisciplineMilestone(
     @StringRes val natureTitleRes: Int,
     @StringRes val warriorTitleRes: Int,
     @StringRes val cultivationTitleRes: Int,
+    @StringRes val fireTitleRes: Int,
     val isGold: Boolean = false
 ) {
     @StringRes
@@ -22,6 +23,7 @@ data class DisciplineMilestone(
         ThemeStyle.NATURE -> natureTitleRes
         ThemeStyle.WARRIOR -> warriorTitleRes
         ThemeStyle.CULTIVATION -> cultivationTitleRes
+        ThemeStyle.FIRE -> fireTitleRes
     }
 
     @StringRes
@@ -46,43 +48,50 @@ object DisciplineMilestones {
             days = 1,
             natureTitleRes = R.string.plant_stage_0_title,
             warriorTitleRes = R.string.warrior_stage_0_title,
-            cultivationTitleRes = R.string.rtoc_martial_0_name
+            cultivationTitleRes = R.string.rtoc_martial_0_name,
+            fireTitleRes = R.string.fire_stage_0_title
         ),
         DisciplineMilestone(
             days = 3,
             natureTitleRes = R.string.plant_stage_1_title,
             warriorTitleRes = R.string.warrior_stage_1_title,
-            cultivationTitleRes = R.string.rtoc_martial_1_name
+            cultivationTitleRes = R.string.rtoc_martial_1_name,
+            fireTitleRes = R.string.fire_stage_1_title
         ),
         DisciplineMilestone(
             days = 7,
             natureTitleRes = R.string.plant_stage_2_title,
             warriorTitleRes = R.string.warrior_stage_2_title,
-            cultivationTitleRes = R.string.rtoc_martial_3_name
+            cultivationTitleRes = R.string.rtoc_martial_3_name,
+            fireTitleRes = R.string.fire_stage_2_title
         ),
         DisciplineMilestone(
             days = 14,
             natureTitleRes = R.string.plant_stage_3_title,
             warriorTitleRes = R.string.warrior_stage_3_title,
-            cultivationTitleRes = R.string.rtoc_martial_4_name
+            cultivationTitleRes = R.string.rtoc_martial_4_name,
+            fireTitleRes = R.string.fire_stage_3_title
         ),
         DisciplineMilestone(
             days = 30,
             natureTitleRes = R.string.plant_stage_4_title,
             warriorTitleRes = R.string.warrior_stage_4_title,
-            cultivationTitleRes = R.string.rtoc_martial_6_name
+            cultivationTitleRes = R.string.rtoc_martial_6_name,
+            fireTitleRes = R.string.fire_stage_4_title
         ),
         DisciplineMilestone(
             days = 60,
             natureTitleRes = R.string.plant_stage_5_title,
             warriorTitleRes = R.string.warrior_stage_5_title,
-            cultivationTitleRes = R.string.rtoc_martial_8_name
+            cultivationTitleRes = R.string.rtoc_martial_8_name,
+            fireTitleRes = R.string.fire_stage_5_title
         ),
         DisciplineMilestone(
             days = 90,
             natureTitleRes = R.string.plant_stage_6_title,
             warriorTitleRes = R.string.warrior_stage_6_title,
             cultivationTitleRes = R.string.rtoc_martial_9_name,
+            fireTitleRes = R.string.fire_stage_6_title,
             isGold = true
         ),
         DisciplineMilestone(
@@ -90,6 +99,7 @@ object DisciplineMilestones {
             natureTitleRes = R.string.plant_stage_7_title,
             warriorTitleRes = R.string.warrior_stage_7_title,
             cultivationTitleRes = R.string.rtoc_martial_11_name,
+            fireTitleRes = R.string.fire_stage_7_title,
             isGold = true
         ),
         DisciplineMilestone(
@@ -97,6 +107,7 @@ object DisciplineMilestones {
             natureTitleRes = R.string.plant_stage_8_title,
             warriorTitleRes = R.string.warrior_stage_8_title,
             cultivationTitleRes = R.string.rtoc_martial_13_name,
+            fireTitleRes = R.string.fire_stage_8_title,
             isGold = true
         )
     )
@@ -152,6 +163,7 @@ object DisciplineMilestones {
             ThemeStyle.NATURE -> R.string.plant_stage_8_title
             ThemeStyle.WARRIOR -> R.string.warrior_stage_8_title
             ThemeStyle.CULTIVATION -> R.string.rtoc_martial_13_name
+            ThemeStyle.FIRE -> R.string.fire_stage_8_title
         }
         return NextMilestoneTarget(
             targetDays = nextTierTargetDays,

@@ -1,5 +1,5 @@
 /* Healthy PC Web App — Tĩnh Khí Studio UI/UX Revamp
- * Exact 6 Tri-Skin Palettes (ZERO Blue / Cyan / Pure #000)
+ * Exact 8 Quad-Skin Palettes (ZERO Blue / Cyan / Pure Black)
  */
 
 :root {
@@ -192,6 +192,66 @@ html[data-skin="CULTIVATION"][data-mode="DARK"] {
   --shadow-strong: rgba(15, 9, 20, 0.58);
   --success: #5EC28E;
   --warning: #FF8A50;
+}
+
+/* ==================== 7. Fire Light (Ráng Chiều Hồng Hỏa) ==================== */
+html[data-skin="FIRE"][data-mode="LIGHT"] {
+  --bg: #FFF5F2;
+  --surface: #FFFFFF;
+  --surface-glass: rgba(255, 249, 247, 0.86);
+  --surface-soft: #FDEAE4;
+  --surface-well: #FAE1D9;
+  --surface-quote: #FFF0EB;
+  --outline: #F2CFC6;
+  --outline-subtle: rgba(217, 72, 59, 0.16);
+  --primary: #D9483B;
+  --on-primary: #FFFFFF;
+  --primary-container: #FFDCD6;
+  --on-primary-container: #5A1610;
+  --secondary: #E86F82;
+  --secondary-container: #FFE3E8;
+  --on-secondary-container: #621B28;
+  --tertiary: #F08A3C;
+  --tertiary-container: #FFE6D1;
+  --on-tertiary-container: #5C2B07;
+  --text: #331B19;
+  --muted: #78524E;
+  --glow-a: rgba(217, 72, 59, 0.11);
+  --glow-b: rgba(240, 138, 60, 0.14);
+  --shadow-tint: rgba(84, 30, 24, 0.08);
+  --shadow-strong: rgba(84, 30, 24, 0.15);
+  --success: #2E8B57;
+  --warning: #C96A00;
+}
+
+/* ==================== 8. Fire Dark (Đêm Lửa Trại Hồng) ==================== */
+html[data-skin="FIRE"][data-mode="DARK"] {
+  --bg: #291719;
+  --surface: #361F22;
+  --surface-glass: rgba(50, 27, 30, 0.88);
+  --surface-soft: #42262A;
+  --surface-well: #2E1A1D;
+  --surface-quote: #3B2125;
+  --outline: #633C41;
+  --outline-subtle: rgba(255, 107, 87, 0.20);
+  --primary: #FF6B57;
+  --on-primary: #FFFFFF;
+  --primary-container: #5E2424;
+  --on-primary-container: #FFDAD4;
+  --secondary: #F48A9A;
+  --secondary-container: #5A2B36;
+  --on-secondary-container: #FFDCE2;
+  --tertiary: #FFA447;
+  --tertiary-container: #5C3516;
+  --on-tertiary-container: #FFE3C4;
+  --text: #FDF0ED;
+  --muted: #CFAFA9;
+  --glow-a: rgba(255, 107, 87, 0.16);
+  --glow-b: rgba(244, 138, 154, 0.14);
+  --shadow-tint: rgba(24, 11, 13, 0.42);
+  --shadow-strong: rgba(20, 9, 11, 0.58);
+  --success: #5EC28E;
+  --warning: #FFB347;
 }
 
 /* ==================== Base & Atmospheric Backdrop ==================== */

@@ -819,4 +819,34 @@
     <string name="gemini_p_speaking_s2">Hãy đóng vai người hướng dẫn IELTS Speaking (mục tiêu Band 6.0). Hỏi mình 4 câu Part 1 rồi cho 1 đề Cue Card Part 2 để mình nói liên tục 2 phút. Sau khi mình trả lời xong, hãy nhận xét cách mở rộng ý (Idea expansion) và sửa 3 lỗi diễn đạt sang cụm từ Band 6.0–6.5 dễ dùng.</string>
     <string name="gemini_p_speaking_s3">Hãy đóng vai giám khảo thi thử Full IELTS Speaking Part 1, Part 2 và Part 3 (hỏi liền mạch đúng phong cách phòng thi, không nhắc bài giữa chừng). Kết thúc buổi thi, hãy chấm điểm chặt 4 tiêu chí (FC, LR, GRA, P) và chỉ ra 5 câu mình nói chưa tự nhiên kèm bản nâng cấp Band 6.5+.</string>
     <string name="gemini_p_trap_all">Mình vừa làm sai câu IELTS Reading/Listening này. Hãy giải thích ngắn gọn: 1) Cặp từ Paraphrase giữa Câu hỏi và Bài đọc/Transcript; 2) Tại sao đáp án mình chọn là bẫy (Distractor); 3) Tạo 1 thẻ Anki [Cụm từ trong câu hỏi = Cụm đồng nghĩa trong bài] để mình ôn:\n\n[Dán câu hỏi + đoạn văn/transcript + đáp án bạn chọn]</string>
+
+    <!-- 4th Skin: FIRE ("Lửa" — Ráng Chiều Hồng Hỏa & Đêm Lửa Trại Hồng) -->
+    <string name="nav_fire">Lửa</string>
+    <string name="discipline_fire_title">Thung lũng Hồng Hỏa</string>
+    <string name="theme_style_fire_title">Lửa (Hồng Hỏa)</string>
+    <string name="theme_style_fire_desc">Ráng chiều hồng hỏa &amp; lửa trại ấm áp rực rỡ</string>
+    <string name="theme_fire_light">Ráng Chiều</string>
+    <string name="theme_fire_dark">Lửa Trại</string>
+    <string name="theme_fire_day_tag">Ráng Chiều</string>
+    <string name="theme_fire_night_tag">Đêm Lửa Trại</string>
+    <string name="settings_widget_style_fire_flame">Lửa trại hồng</string>
+
+    <string name="fire_stage_0_title">Đốm Lửa Nhỏ</string>
+    <string name="fire_stage_0_desc">Tia lửa đầu tiên mới nhen trên vòng đá ấm giữa khoảng đồi chiều.</string>
+    <string name="fire_stage_1_title">Tia Lửa Ấm</string>
+    <string name="fire_stage_1_desc">Than hồng bắt đầu ửng sáng, xua tan cơn gió lạnh quanh đồi hoa.</string>
+    <string name="fire_stage_2_title">Bếp Lửa Trại</string>
+    <string name="fire_stage_2_desc">Ngọn lửa ổn định, hai bên thung lũng ánh lên sắc lá phong đỏ cam.</string>
+    <string name="fire_stage_3_title">Lửa Hồng Rực</string>
+    <string name="fire_stage_3_desc">Dòng suối sau đồi phản chiếu ánh hỏa cam hồng dịu mắt đầy sinh khí.</string>
+    <string name="fire_stage_4_title">Ánh Hỏa Thung Lũng</string>
+    <string name="fire_stage_4_desc">Cầu gỗ nhỏ và đèn lồng ấm thắp sáng cả góc thung lũng ráng chiều.</string>
+    <string name="fire_stage_5_title">Ngọn Lửa Ráng Chiều</string>
+    <string name="fire_stage_5_desc">Củi đốt vững chắc, ngọn lửa vươn cao uốn lượn như đóa hoa lửa.</string>
+    <string name="fire_stage_6_title">Hồng Viêm Tỏa Sáng</string>
+    <string name="fire_stage_6_desc">Rừng lá phong và hoa hồng quanh đồi rực rỡ trong hào quang ấm áp.</string>
+    <string name="fire_stage_7_title">Thánh Hỏa Bừng Cháy</string>
+    <string name="fire_stage_7_desc">Ngọn lửa ý chí bền bỉ không tắt, sưởi ấm cả bầu trời hồng cam.</string>
+    <string name="fire_stage_8_title">Bất Diệt Hồng Viêm</string>
+    <string name="fire_stage_8_desc">Đại hỏa diễm tráng lệ giữa thung lũng lá đỏ và hoa hồng lung linh.</string>
 </resources>

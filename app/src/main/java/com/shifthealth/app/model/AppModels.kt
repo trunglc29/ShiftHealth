@@ -9,12 +9,14 @@ import java.time.ZonedDateTime
 enum class ThemeStyle(val code: String) {
     NATURE("NATURE"),
     WARRIOR("WARRIOR"),
-    CULTIVATION("CULTIVATION");
+    CULTIVATION("CULTIVATION"),
+    FIRE("FIRE");
 
     fun next(): ThemeStyle = when (this) {
         NATURE -> WARRIOR
         WARRIOR -> CULTIVATION
-        CULTIVATION -> NATURE
+        CULTIVATION -> FIRE
+        FIRE -> NATURE
     }
 
     companion object {
@@ -152,7 +154,8 @@ enum class WidgetBackgroundStyle(val code: String) {
     TRANSPARENT("TRANSPARENT"),
     LIGHT_GARDEN("LIGHT_GARDEN"),
     WARRIOR_RED("WARRIOR_RED"),
-    CULTIVATION_STAR("CULTIVATION_STAR");
+    CULTIVATION_STAR("CULTIVATION_STAR"),
+    FIRE_FLAME("FIRE_FLAME");
 
     companion object {
         fun fromCode(code: String?, default: WidgetBackgroundStyle = AUTO_THEME): WidgetBackgroundStyle {
@@ -200,6 +203,7 @@ data class UserSettings(
     val natureThemeMode: ThemeMode = ThemeMode.LIGHT,
     val warriorThemeMode: ThemeMode = ThemeMode.DARK,
     val cultivationThemeMode: ThemeMode = ThemeMode.DARK,
+    val fireThemeMode: ThemeMode = ThemeMode.DARK,
     val autoDarkOnK3OrSleep: Boolean = false,
     val cultivationTrackMode: CultivationTrackMode = CultivationTrackMode.MARTIAL_HEART,
     val bedtimeAntiDisturbMode: BedtimeAntiDisturbMode = BedtimeAntiDisturbMode.SMART_IDLE,
@@ -222,6 +226,7 @@ data class UserSettings(
             ThemeStyle.NATURE -> natureThemeMode
             ThemeStyle.WARRIOR -> warriorThemeMode
             ThemeStyle.CULTIVATION -> cultivationThemeMode
+            ThemeStyle.FIRE -> fireThemeMode
         }
 
     fun bedtimeFor(shift: ShiftType): BedtimeConfig = when (shift) {

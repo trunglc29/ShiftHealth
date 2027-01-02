@@ -279,12 +279,13 @@ class GistSyncManager(
             effectiveGardenUpdatedAt = remoteGardenUpdated
         }
 
-        // 5B. Merge Theme state (Tri-Skin style + per-skin Light/Dark/System + autoDarkOnK3OrSleep)
+        // 5B. Merge Theme state (Quad-Skin style + per-skin Light/Dark/System + autoDarkOnK3OrSleep)
         val localThemeUpdated = repository.preferences.getThemeUpdatedAt()
         var effectiveThemeStyle = settings.themeStyle
         var effectiveNatureMode = settings.natureThemeMode
         var effectiveWarriorMode = settings.warriorThemeMode
         var effectiveCultivationMode = settings.cultivationThemeMode
+        var effectiveFireMode = settings.fireThemeMode
         var effectiveAutoDarkK3 = settings.autoDarkOnK3OrSleep
         var effectiveThemeUpdatedAt = localThemeUpdated.takeIf { it > 0L } ?: now
 
@@ -295,6 +296,7 @@ class GistSyncManager(
                 effectiveNatureMode = ThemeMode.fromCode(rTheme.optString("natureThemeMode", settings.natureThemeMode.code))
                 effectiveWarriorMode = ThemeMode.fromCode(rTheme.optString("warriorThemeMode", settings.warriorThemeMode.code))
                 effectiveCultivationMode = ThemeMode.fromCode(rTheme.optString("cultivationThemeMode", settings.cultivationThemeMode.code))
+                effectiveFireMode = ThemeMode.fromCode(rTheme.optString("fireThemeMode", settings.fireThemeMode.code))
                 effectiveAutoDarkK3 = rTheme.optBoolean("autoDarkOnK3OrSleep", settings.autoDarkOnK3OrSleep)
                 effectiveThemeUpdatedAt = rUpdated
                 repository.applyMergedTheme(
@@ -302,6 +304,7 @@ class GistSyncManager(
                     natureMode = effectiveNatureMode,
                     warriorMode = effectiveWarriorMode,
                     cultivationMode = effectiveCultivationMode,
+                    fireMode = effectiveFireMode,
                     autoDarkOnK3OrSleep = effectiveAutoDarkK3,
                     updatedAt = rUpdated
                 )
@@ -433,6 +436,7 @@ class GistSyncManager(
                 put("natureThemeMode", effectiveNatureMode.code)
                 put("warriorThemeMode", effectiveWarriorMode.code)
                 put("cultivationThemeMode", effectiveCultivationMode.code)
+                put("fireThemeMode", effectiveFireMode.code)
                 put("autoDarkOnK3OrSleep", effectiveAutoDarkK3)
                 put("updatedAt", effectiveThemeUpdatedAt)
             })

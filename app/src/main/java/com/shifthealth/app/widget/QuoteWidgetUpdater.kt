@@ -257,6 +257,20 @@ object QuoteWidgetUpdater {
                     locContext.getString(realm.nameRes)
                 }
             }
+            ThemeStyle.FIRE -> {
+                val titleRes = when {
+                    completeDays <= 2L -> R.string.fire_stage_0_title
+                    completeDays <= 6L -> R.string.fire_stage_1_title
+                    completeDays <= 13L -> R.string.fire_stage_2_title
+                    completeDays <= 29L -> R.string.fire_stage_3_title
+                    completeDays <= 59L -> R.string.fire_stage_4_title
+                    completeDays <= 89L -> R.string.fire_stage_5_title
+                    completeDays <= 179L -> R.string.fire_stage_6_title
+                    completeDays <= 364L -> R.string.fire_stage_7_title
+                    else -> R.string.fire_stage_8_title
+                }
+                locContext.getString(titleRes)
+            }
         }
     }
 
@@ -342,6 +356,27 @@ object QuoteWidgetUpdater {
                         refreshTint = if (highOpacity) Color.parseColor("#2C7A5B") else Color.WHITE
                     )
                 }
+                ThemeStyle.FIRE -> if (appIsDark) {
+                    WidgetPalette(
+                        fillRgb = Color.parseColor("#361F22"),
+                        borderRgb = Color.parseColor("#633C41"),
+                        primaryText = Color.parseColor("#FDF0ED"),
+                        secondaryText = Color.parseColor("#CFAFA9"),
+                        sourceText = Color.parseColor("#FFA447"),
+                        badgeText = Color.parseColor("#FF6B57"),
+                        refreshTint = Color.parseColor("#FDF0ED")
+                    )
+                } else {
+                    WidgetPalette(
+                        fillRgb = Color.parseColor("#FFFFFF"),
+                        borderRgb = Color.parseColor("#F2CFC6"),
+                        primaryText = if (highOpacity) Color.parseColor("#331B19") else Color.WHITE,
+                        secondaryText = if (highOpacity) Color.parseColor("#78524E") else Color.parseColor("#EBEBEB"),
+                        sourceText = if (highOpacity) Color.parseColor("#E86F82") else Color.parseColor("#FFE3E8"),
+                        badgeText = if (highOpacity) Color.parseColor("#D9483B") else Color.parseColor("#FFA447"),
+                        refreshTint = if (highOpacity) Color.parseColor("#D9483B") else Color.WHITE
+                    )
+                }
             }
             WidgetBackgroundStyle.LIGHT_GARDEN -> WidgetPalette(
                 fillRgb = Color.parseColor("#F4F7F0"),
@@ -369,6 +404,15 @@ object QuoteWidgetUpdater {
                 sourceText = Color.parseColor("#D6A85C"),
                 badgeText = Color.parseColor("#66B58B"),
                 refreshTint = Color.parseColor("#F2EDE6")
+            )
+            WidgetBackgroundStyle.FIRE_FLAME -> WidgetPalette(
+                fillRgb = Color.parseColor("#361F22"),
+                borderRgb = Color.parseColor("#633C41"),
+                primaryText = Color.parseColor("#FDF0ED"),
+                secondaryText = Color.parseColor("#CFAFA9"),
+                sourceText = Color.parseColor("#FFA447"),
+                badgeText = Color.parseColor("#FF6B57"),
+                refreshTint = Color.parseColor("#FDF0ED")
             )
             WidgetBackgroundStyle.DARK_GLASS -> WidgetPalette(
                 fillRgb = Color.parseColor("#21362B"),
@@ -419,17 +463,19 @@ object QuoteWidgetUpdater {
         )
         views.setImageViewBitmap(R.id.widget_bg_image, bgBitmap)
 
-        // 100% static subject/realm artwork synced to active Tri-Skin (zero animation)
+        // 100% static subject/realm artwork synced to active Quad-Skin (zero animation)
         val visualSkin = when (style) {
             WidgetBackgroundStyle.WARRIOR_RED -> ThemeStyle.WARRIOR
             WidgetBackgroundStyle.CULTIVATION_STAR -> ThemeStyle.CULTIVATION
+            WidgetBackgroundStyle.FIRE_FLAME -> ThemeStyle.FIRE
             else -> themeStyle
         }
         val artIsDark = when (style) {
             WidgetBackgroundStyle.LIGHT_GARDEN -> false
             WidgetBackgroundStyle.DARK_GLASS,
             WidgetBackgroundStyle.WARRIOR_RED,
-            WidgetBackgroundStyle.CULTIVATION_STAR -> true
+            WidgetBackgroundStyle.CULTIVATION_STAR,
+            WidgetBackgroundStyle.FIRE_FLAME -> true
             else -> appIsDark
         }
         if (heightDp >= HIDE_ART_HEIGHT_THRESHOLD_DP) {
@@ -702,6 +748,50 @@ object QuoteWidgetUpdater {
                 }
                 canvas.drawPath(star, paint)
             }
+            ThemeStyle.FIRE -> {
+                val skyTop = if (isDark) Color.parseColor("#30181C") else Color.parseColor("#FFE2D6")
+                val skyBot = if (isDark) Color.parseColor("#522329") else Color.parseColor("#FFF1DE")
+                paint.shader = LinearGradient(0f, 0f, 0f, h, skyTop, skyBot, Shader.TileMode.CLAMP)
+                canvas.drawRect(0f, 0f, w, h, paint)
+                paint.shader = null
+
+                // Warm rose-coral hill silhouette
+                paint.color = if (isDark) Color.parseColor("#3F1F24") else Color.parseColor("#F4B8A8")
+                canvas.drawOval(RectF(-w * 0.25f, h * 0.62f, w * 1.25f, h * 1.22f), paint)
+
+                // Warm sunset orb / peach moon
+                paint.color = if (isDark) Color.parseColor("#FFDFC4") else Color.parseColor("#FFC57A")
+                canvas.drawCircle(w * 0.76f, h * 0.24f, w * 0.10f, paint)
+
+                // Crossed firewood logs
+                paint.color = if (isDark) Color.parseColor("#6E3C32") else Color.parseColor("#8C4E40")
+                paint.strokeWidth = w * 0.085f
+                paint.strokeCap = Paint.Cap.ROUND
+                canvas.drawLine(w * 0.28f, h * 0.80f, w * 0.72f, h * 0.72f, paint)
+                canvas.drawLine(w * 0.28f, h * 0.72f, w * 0.72f, h * 0.80f, paint)
+
+                // Layered crimson-coral-orange-peach static flame
+                paint.style = Paint.Style.FILL
+                val outerFlame = Path().apply {
+                    moveTo(w * 0.50f, h * 0.24f)
+                    cubicTo(w * 0.74f, h * 0.44f, w * 0.76f, h * 0.70f, w * 0.50f, h * 0.76f)
+                    cubicTo(w * 0.24f, h * 0.70f, w * 0.26f, h * 0.44f, w * 0.50f, h * 0.24f)
+                    close()
+                }
+                paint.color = if (isDark) Color.parseColor("#FF6B57") else Color.parseColor("#D9483B")
+                canvas.drawPath(outerFlame, paint)
+
+                val innerFlame = Path().apply {
+                    moveTo(w * 0.50f, h * 0.42f)
+                    cubicTo(w * 0.64f, h * 0.54f, w * 0.64f, h * 0.70f, w * 0.50f, h * 0.75f)
+                    cubicTo(w * 0.36f, h * 0.70f, w * 0.36f, h * 0.54f, w * 0.50f, h * 0.42f)
+                    close()
+                }
+                paint.color = Color.parseColor("#FFA447")
+                canvas.drawPath(innerFlame, paint)
+                paint.color = Color.parseColor("#FFEAD2")
+                canvas.drawCircle(w * 0.50f, h * 0.64f, w * 0.08f, paint)
+            }
         }
 
         canvas.restore()
@@ -714,6 +804,7 @@ object QuoteWidgetUpdater {
                 ThemeStyle.NATURE -> if (isDark) Color.parseColor("#72C496") else Color.parseColor("#2E7D52")
                 ThemeStyle.WARRIOR -> if (isDark) Color.parseColor("#E5A94C") else Color.parseColor("#B71C1C")
                 ThemeStyle.CULTIVATION -> if (isDark) Color.parseColor("#D6A85C") else Color.parseColor("#2C7A5B")
+                ThemeStyle.FIRE -> if (isDark) Color.parseColor("#FF6B57") else Color.parseColor("#D9483B")
             }
             alpha = 150
         }

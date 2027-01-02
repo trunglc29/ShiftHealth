@@ -66,8 +66,8 @@
       tomorrowShift: "Ngày mai:",
       shiftFull: { K1: "Ca 1 (K1) · 07:30 – 15:30", K2: "Ca 2 (K2) · 15:30 – 23:30", K3: "Ca 3 (K3) · 23:30 – 07:30", OFF: "Ngày nghỉ (OFF)" },
       shiftOptions: { K1: "K1 (07:30–15:30)", K2: "K2 (15:30–23:30)", K3: "K3 (23:30–07:30)", OFF: "OFF (Nghỉ)" },
-      skinNames: { NATURE: "Khu vườn", WARRIOR: "Chiến binh", CULTIVATION: "Tu tiên" },
-      gardenTabNames: { NATURE: "Khu vườn", WARRIOR: "Chiến trường", CULTIVATION: "Tu tiên" },
+      skinNames: { NATURE: "Khu vườn", WARRIOR: "Chiến binh", CULTIVATION: "Tu tiên", FIRE: "Lửa" },
+      gardenTabNames: { NATURE: "Khu vườn", WARRIOR: "Chiến trường", CULTIVATION: "Tu tiên", FIRE: "Lửa" },
       modeLight: "Sáng",
       modeDark: "Tối",
       modeSystem: "Hệ thống",
@@ -289,6 +289,7 @@
       ranks: {
         NATURE: ["Hạt Mầm", "Chồi Non", "Trúc Non", "Cây Non", "Cây Nở Hoa", "Khóm Trúc", "Cổ Thụ", "Linh Thụ", "Thế Giới Thụ"],
         WARRIOR: ["Dân Binh", "Bộ Binh", "Tiên Phong", "Hiệu Úy", "Tướng Quân", "Đại Tướng", "Nguyên Soái", "Thân Vương", "Hoàng Đế"],
+        FIRE: ["Đốm Lửa Nhỏ", "Tia Lửa Ấm", "Bếp Lửa Trại", "Lửa Hồng Rực", "Ánh Hỏa Thung Lũng", "Ngọn Lửa Ráng Chiều", "Hồng Viêm Tỏa Sáng", "Thánh Hỏa Bừng Cháy", "Bất Diệt Hồng Viêm"],
         MARTIAL: ["Tam Lưu", "Nhị Lưu", "Nhất Lưu", "Tuyệt Đỉnh", "Tam Hoa Tụ Đỉnh", "Ngũ Khí Triều Nguyên", "Đăng Phong Tạo Cực", "Việt Đạo Nhập Thiên", "Việt Đạo Đạp Thiên", "Việt Đạo Toái Thiên", "Đệ Nhất Bộ", "Đệ Nhị Bộ", "Đệ Tam Bộ", "Võ Cực"],
         IMMORTAL: ["Luyện Khí", "Trúc Khí", "Kết Đan", "Nguyên Anh", "Thiên Tượng", "Tứ Trục", "Hợp Thể", "Toái Tinh", "Thánh Khí", "Nhập Niết", "Thi Giải Tiên", "Thượng Tiên", "Đại La Tiên", "Tiên Quân / Thiên Vương", "Tối Thượng Thần", "Thiên Tôn", "Chân Đế"]
       },
@@ -326,8 +327,8 @@
       tomorrowShift: "Tomorrow:",
       shiftFull: { K1: "Shift 1 (K1) · 07:30 – 15:30", K2: "Shift 2 (K2) · 15:30 – 23:30", K3: "Shift 3 (K3) · 23:30 – 07:30", OFF: "Day Off (OFF)" },
       shiftOptions: { K1: "K1 (07:30–15:30)", K2: "K2 (15:30–23:30)", K3: "K3 (23:30–07:30)", OFF: "OFF (Rest)" },
-      skinNames: { NATURE: "Nature", WARRIOR: "Warrior", CULTIVATION: "Cultivation" },
-      gardenTabNames: { NATURE: "Garden", WARRIOR: "Battlefield", CULTIVATION: "Cultivation" },
+      skinNames: { NATURE: "Nature", WARRIOR: "Warrior", CULTIVATION: "Cultivation", FIRE: "Flame" },
+      gardenTabNames: { NATURE: "Garden", WARRIOR: "Battlefield", CULTIVATION: "Cultivation", FIRE: "Flame" },
       modeLight: "Light",
       modeDark: "Dark",
       modeSystem: "System",
@@ -549,6 +550,7 @@
       ranks: {
         NATURE: ["Seedling", "Sprout", "Young Bamboo", "Sapling", "Blooming Tree", "Bamboo Grove", "Ancient Tree", "Spirit Tree", "World Tree"],
         WARRIOR: ["Militia", "Foot Soldier", "Vanguard", "Captain", "General", "Grand General", "Marshal", "Prince", "Emperor"],
+        FIRE: ["Tiny Spark", "Warm Ember", "Hearth Flame", "Blazing Hearth", "Valley Bonfire", "Dusk Inferno", "Radiant Blaze", "Sacred Phoenix Fire", "Undying Crimson Flame"],
         MARTIAL: ["3rd-Rate", "2nd-Rate", "1st-Rate", "Peak", "Three Flowers", "Five Qi", "Pinnacle", "Entering Heaven", "Treading Heaven", "Shattering Heaven", "First Step", "Second Step", "Third Step", "Martial Apex"],
         IMMORTAL: ["Qi Refining", "Qi Building", "Core Formation", "Nascent Soul", "Heavenly Being", "Four-Axis", "Integration", "Star Shattering", "Sacred Vessel", "Entering Nirvana", "Corpse-Release", "True Immortal", "Daluo Immortal", "Immortal Lord", "Supreme Deity", "Heavenly Venerable", "True Emperor"]
       },
@@ -586,8 +588,8 @@
       tomorrowShift: "明日：",
       shiftFull: { K1: "早班 (K1) · 07:30 – 15:30", K2: "中班 (K2) · 15:30 – 23:30", K3: "夜班 (K3) · 23:30 – 07:30", OFF: "休息日 (OFF)" },
       shiftOptions: { K1: "K1 (07:30–15:30)", K2: "K2 (15:30–23:30)", K3: "K3 (23:30–07:30)", OFF: "OFF (休)" },
-      skinNames: { NATURE: "花园", WARRIOR: "战将", CULTIVATION: "修仙" },
-      gardenTabNames: { NATURE: "花园", WARRIOR: "战场", CULTIVATION: "修仙" },
+      skinNames: { NATURE: "花园", WARRIOR: "战将", CULTIVATION: "修仙", FIRE: "烈焰" },
+      gardenTabNames: { NATURE: "花园", WARRIOR: "战场", CULTIVATION: "修仙", FIRE: "烈焰" },
       modeLight: "浅色",
       modeDark: "深色",
       modeSystem: "跟随系统",
@@ -805,6 +807,7 @@
       ranks: {
         NATURE: ["种子", "嫩芽", "青竹", "幼树", "花树", "竹林", "古树", "灵树", "世界树"],
         WARRIOR: ["民兵", "步兵", "先锋", "校尉", "将军", "大将", "元帅", "亲王", "皇帝"],
+        FIRE: ["微弱星火", "初燃暖焰", "山谷篝火", "炽红跃焰", "映谷明火", "晚霞赤炎", "璀璨红炎", "不息圣焰", "不灭红炎"],
         MARTIAL: ["三流", "二流", "一流", "绝顶", "三花聚顶", "五气朝元", "登峰造极", "越道入天", "越道踏天", "越道碎天", "第一步", "第二步", "第三步", "武极"],
         IMMORTAL: ["炼气", "筑气", "结丹", "元婴", "天象", "四轴", "合体", "碎星", "圣气", "入涅", "尸解仙", "上仙", "大罗仙", "仙君 / 天王", "至上神", "天尊", "真帝"]
       },
@@ -902,6 +905,7 @@
         natureThemeMode: "LIGHT",
         warriorThemeMode: "DARK",
         cultivationThemeMode: "DARK",
+        fireThemeMode: "DARK",
         autoDarkOnK3OrSleep: false,
         updatedAt: 0
       }
@@ -913,7 +917,7 @@
   }
 
   function normalizeSkin(s) {
-    return s === "WARRIOR" || s === "CULTIVATION" ? s : "NATURE";
+    return s === "WARRIOR" || s === "CULTIVATION" || s === "FIRE" ? s : "NATURE";
   }
 
   function normalizeState(raw) {
@@ -983,6 +987,7 @@
         natureThemeMode: normalizeMode(th.natureThemeMode, "LIGHT"),
         warriorThemeMode: normalizeMode(th.warriorThemeMode, "DARK"),
         cultivationThemeMode: normalizeMode(th.cultivationThemeMode, "DARK"),
+        fireThemeMode: normalizeMode(th.fireThemeMode, "DARK"),
         autoDarkOnK3OrSleep: !!th.autoDarkOnK3OrSleep,
         updatedAt: Number(th.updatedAt) || 0
       }
@@ -1006,6 +1011,7 @@
       if (legacyTheme.modes.NATURE) state.theme.natureThemeMode = normalizeMode(legacyTheme.modes.NATURE, "LIGHT");
       if (legacyTheme.modes.WARRIOR) state.theme.warriorThemeMode = normalizeMode(legacyTheme.modes.WARRIOR, "DARK");
       if (legacyTheme.modes.CULTIVATION) state.theme.cultivationThemeMode = normalizeMode(legacyTheme.modes.CULTIVATION, "DARK");
+      if (legacyTheme.modes.FIRE) state.theme.fireThemeMode = normalizeMode(legacyTheme.modes.FIRE, "DARK");
     }
   }
   const prefersDarkMedia = typeof window.matchMedia === "function"
@@ -1137,12 +1143,14 @@
   function getSkinMode(skin) {
     if (skin === "WARRIOR") return state.theme.warriorThemeMode || "DARK";
     if (skin === "CULTIVATION") return state.theme.cultivationThemeMode || "DARK";
+    if (skin === "FIRE") return state.theme.fireThemeMode || "DARK";
     return state.theme.natureThemeMode || "LIGHT";
   }
 
   function setSkinMode(skin, mode) {
     if (skin === "WARRIOR") state.theme.warriorThemeMode = mode;
     else if (skin === "CULTIVATION") state.theme.cultivationThemeMode = mode;
+    else if (skin === "FIRE") state.theme.fireThemeMode = mode;
     else state.theme.natureThemeMode = mode;
   }
 
@@ -1166,6 +1174,9 @@
     if (skin === "WARRIOR") {
       cuts = MILESTONE_DAYS;
       names = dict.ranks.WARRIOR;
+    } else if (skin === "FIRE") {
+      cuts = MILESTONE_DAYS;
+      names = dict.ranks.FIRE;
     } else if (skin === "CULTIVATION") {
       if (state.garden.cultivationTrackMode === "IMMORTAL_DAO") {
         cuts = IMMORTAL_DAYS;
@@ -1380,8 +1391,8 @@
       // Long Jian sword
       ctx.strokeStyle = stageIdx >= 6 ? "#FFE2B6" : "#E5D5D2"; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.moveTo(wx + 12, wy - 42); ctx.lineTo(wx + 44, wy - 84); ctx.stroke();
-    } else {
-      // CULTIVATION (5-Layer RTOC: Thanh Vân Ngọc Giản / Tử Khí Tu Di — ZERO blue / cyan / pure #000)
+    } else if (skin === "CULTIVATION") {
+      // CULTIVATION (5-Layer RTOC: Thanh Vân Ngọc Giản / Tử Khí Tu Di — ZERO blue / cyan / pure black)
       // Layer 1: Sky gradient, Tử Khí nebula mist, stars/clouds, crisp upper-right moon/sun
       const sky = ctx.createLinearGradient(0, 0, 0, h);
       if (isDark) {
@@ -1755,6 +1766,202 @@
         ctx.arc(w * mx, h * my, mr, 0, Math.PI * 2);
         ctx.fill();
       });
+    } else {
+      // FIRE (5-Layer Campfire Valley: Ráng Chiều Hồng Hỏa Light / Đêm Lửa Trại Hồng Dark — ZERO blue / cyan / pure black)
+      const cx = w * 0.5;
+      const hearthY = h * 0.78;
+      const growth = Math.min(1, 0.24 + (stageIdx / 8) * 0.76);
+
+      // Layer 1: Warm Sunset / Crimson Campfire Night Sky
+      const sky = ctx.createLinearGradient(0, 0, 0, h);
+      sky.addColorStop(0, isDark ? "#30181C" : "#FFE2D6");
+      sky.addColorStop(1, isDark ? "#522329" : "#FFF1DE");
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, w, h);
+
+      const horizonGlow = ctx.createRadialGradient(cx, h * 0.62, 14, cx, h * 0.62, w * 0.58);
+      horizonGlow.addColorStop(0, isDark ? "rgba(255,107,87,0.28)" : "rgba(240,138,60,0.24)");
+      horizonGlow.addColorStop(0.55, isDark ? "rgba(244,138,154,0.14)" : "rgba(232,111,130,0.12)");
+      horizonGlow.addColorStop(1, "rgba(255,107,87,0)");
+      ctx.fillStyle = horizonGlow;
+      ctx.fillRect(0, 0, w, h);
+
+      // Celestial Body (Upper-right peach-orange sun or peach crescent moon + warm stars)
+      const orbX = w * 0.82;
+      const orbY = h * 0.21;
+      const orbGlow = ctx.createRadialGradient(orbX, orbY, 6, orbX, orbY, 62);
+      orbGlow.addColorStop(0, isDark ? "rgba(255,199,166,0.38)" : "rgba(255,183,107,0.44)");
+      orbGlow.addColorStop(1, "rgba(255,199,166,0)");
+      ctx.fillStyle = orbGlow;
+      ctx.beginPath(); ctx.arc(orbX, orbY, 62, 0, Math.PI * 2); ctx.fill();
+
+      if (isDark) {
+        ctx.fillStyle = "#FFDFC4";
+        ctx.beginPath(); ctx.arc(orbX, orbY, 19, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#30181C";
+        ctx.beginPath(); ctx.arc(orbX + 7, orbY - 3, 16, 0, Math.PI * 2); ctx.fill();
+        [[0.11, 0.14, 1.5], [0.22, 0.22, 1.1], [0.33, 0.11, 1.6], [0.46, 0.16, 1.2], [0.60, 0.12, 1.5], [0.69, 0.20, 1.1], [0.92, 0.15, 1.4]].forEach(([sx, sy, sr], idx) => {
+          ctx.fillStyle = idx % 2 === 0 ? "rgba(255,216,168,0.78)" : "rgba(255,184,194,0.65)";
+          ctx.beginPath(); ctx.arc(w * sx, h * sy, sr, 0, Math.PI * 2); ctx.fill();
+        });
+      } else {
+        ctx.fillStyle = "#FFC57A";
+        ctx.beginPath(); ctx.arc(orbX, orbY, 22, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#FFE7BA";
+        ctx.beginPath(); ctx.arc(orbX - 3, orbY - 2, 14, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Layer 2: Soft Clouds & Layered Rose-Coral / Deep Crimson Hills
+      ctx.fillStyle = isDark ? "rgba(125,59,68,0.34)" : "rgba(255,245,236,0.70)";
+      [[0.22, 0.23, 56, 12], [0.64, 0.29, 48, 10]].forEach(([cxp, cyp, rx, ry]) => {
+        ctx.beginPath(); ctx.ellipse(w * cxp, h * cyp, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+      });
+
+      ctx.fillStyle = isDark ? "#3F1F24" : "#F4B8A8";
+      ctx.beginPath();
+      ctx.moveTo(0, h * 0.64);
+      ctx.quadraticCurveTo(w * 0.18, h * 0.44, w * 0.38, h * 0.58);
+      ctx.quadraticCurveTo(w * 0.56, h * 0.46, w * 0.76, h * 0.56);
+      ctx.quadraticCurveTo(w * 0.90, h * 0.48, w, h * 0.58);
+      ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = isDark ? "#31181C" : "#E5988B";
+      ctx.beginPath();
+      ctx.moveTo(0, h * 0.70);
+      ctx.quadraticCurveTo(w * 0.24, h * 0.56, w * 0.48, h * 0.66);
+      ctx.quadraticCurveTo(w * 0.74, h * 0.54, w, h * 0.68);
+      ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath();
+      ctx.fill();
+
+      // Layer 3: Meadow, Stream Reflection, Maple/Blossom Trees & Warm Flowers
+      const meadow = ctx.createLinearGradient(0, h * 0.68, 0, h);
+      meadow.addColorStop(0, isDark ? "#3A1E21" : "#EFA596");
+      meadow.addColorStop(1, isDark ? "#281518" : "#D68478");
+      ctx.fillStyle = meadow;
+      ctx.beginPath(); ctx.ellipse(cx, h * 0.96, w * 0.65, h * 0.28, 0, 0, Math.PI * 2); ctx.fill();
+
+      if (stageIdx >= 3) {
+        const sg = ctx.createLinearGradient(w * 0.12, 0, w * 0.90, 0);
+        sg.addColorStop(0, isDark ? "#5A2A32" : "#F6C2B5");
+        sg.addColorStop(0.5, isDark ? "#CC584B" : "#FFA87D");
+        sg.addColorStop(1, isDark ? "#6A3039" : "#F4B6AA");
+        ctx.fillStyle = sg;
+        ctx.beginPath();
+        ctx.moveTo(w * 0.10, h * 0.68);
+        ctx.quadraticCurveTo(w * 0.34, h * 0.64, w * 0.54, h * 0.69);
+        ctx.quadraticCurveTo(w * 0.76, h * 0.73, w * 0.94, h * 0.67);
+        ctx.lineTo(w * 0.96, h * 0.72);
+        ctx.quadraticCurveTo(w * 0.74, h * 0.77, w * 0.52, h * 0.73);
+        ctx.quadraticCurveTo(w * 0.30, h * 0.69, w * 0.08, h * 0.72);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      if (stageIdx >= 2) {
+        const drawTree = (tx, ty, sc, blossom) => {
+          ctx.strokeStyle = isDark ? "#4A282B" : "#7D4B43";
+          ctx.lineWidth = 6 * sc; ctx.lineCap = "round";
+          ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(tx, ty - 46 * sc); ctx.stroke();
+          const c1 = blossom ? (isDark ? "#B54B60" : "#E86F82") : (isDark ? "#BF4438" : "#D9483B");
+          const c2 = blossom ? (isDark ? "#F48A9A" : "#FFA5B4") : (isDark ? "#FF8F4D" : "#F08A3C");
+          const topY = ty - 52 * sc; const r = 24 * sc;
+          ctx.fillStyle = c1;
+          ctx.beginPath(); ctx.arc(tx - r * 0.62, topY + r * 0.3, r * 0.82, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(tx + r * 0.62, topY + r * 0.3, r * 0.82, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = c2;
+          ctx.beginPath(); ctx.arc(tx, topY, r, 0, Math.PI * 2); ctx.fill();
+        };
+        const sc = Math.min(1.15, 0.75 + (stageIdx - 2) * 0.06);
+        drawTree(w * 0.14, h * 0.77, sc, false);
+        drawTree(w * 0.86, h * 0.77, sc, true);
+      }
+
+      const fColors = ["#FF9FB0", "#FFB76B", "#E86F82", "#FFD6A5"];
+      for (let i = 0; i < 6 + stageIdx * 2; i++) {
+        const side = i % 2 === 0 ? -1 : 1;
+        const fx = cx + side * w * (0.16 + ((i * 23) % 30) / 100);
+        const fy = h * (0.80 + ((i * 17) % 14) / 100);
+        ctx.fillStyle = fColors[i % fColors.length];
+        ctx.beginPath(); ctx.arc(fx, fy, 3.2, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Layer 4: Stone Ring, Crossed Firewood Logs, Glowing Embers & Multi-Layered 9-Stage Flame
+      const ringRx = (54 + growth * 22);
+      const ringRy = ringRx * 0.28;
+      const drawLog = (lx, ly, len, thick, deg) => {
+        ctx.save();
+        ctx.translate(lx, ly);
+        ctx.rotate((deg * Math.PI) / 180);
+        ctx.fillStyle = isDark ? "#5B332A" : "#7A4436";
+        ctx.beginPath(); ctx.roundRect(-len / 2, -thick / 2, len, thick, thick * 0.45); ctx.fill();
+        ctx.fillStyle = isDark ? "#8C5242" : "#A66350";
+        ctx.beginPath(); ctx.roundRect(-len * 0.42, -thick * 0.3, len * 0.84, thick * 0.28, 3); ctx.fill();
+        ctx.restore();
+      };
+
+      // Back stones
+      ctx.fillStyle = isDark ? "#4F3438" : "#9C7B76";
+      for (let i = 0; i <= 4; i++) {
+        const ang = Math.PI + (i / 4) * Math.PI;
+        ctx.beginPath(); ctx.ellipse(cx + Math.cos(ang) * ringRx, hearthY + Math.sin(ang) * ringRy, 9, 5, 0, 0, Math.PI * 2); ctx.fill();
+      }
+
+      drawLog(cx, hearthY - 2, ringRx * 1.4, 11, -16);
+      drawLog(cx, hearthY - 2, ringRx * 1.4, 11, 16);
+      if (stageIdx >= 2) {
+        drawLog(cx - ringRx * 0.14, hearthY - 6, ringRx * 1.2, 10, -32);
+        drawLog(cx + ringRx * 0.14, hearthY - 6, ringRx * 1.2, 10, 32);
+      }
+
+      const flameBaseY = hearthY - 8;
+      const flameH = h * 0.48 * (0.28 + growth * 0.72);
+      const flameW = ringRx * (0.60 + growth * 0.75);
+
+      const halo = ctx.createRadialGradient(cx, flameBaseY - flameH * 0.42, 8, cx, flameBaseY - flameH * 0.42, Math.max(flameH, flameW) * 1.25);
+      halo.addColorStop(0, "rgba(255,138,101,0.42)");
+      halo.addColorStop(0.55, "rgba(244,138,154,0.22)");
+      halo.addColorStop(1, "rgba(244,138,154,0)");
+      ctx.fillStyle = halo;
+      ctx.beginPath(); ctx.arc(cx, flameBaseY - flameH * 0.42, Math.max(flameH, flameW) * 1.25, 0, Math.PI * 2); ctx.fill();
+
+      const drawTongue = (bx, by, fw, fh, tilt, topC, botC) => {
+        const g = ctx.createLinearGradient(bx, by - fh, bx, by);
+        g.addColorStop(0, topC);
+        g.addColorStop(1, botC);
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.moveTo(bx, by);
+        ctx.bezierCurveTo(bx - fw * 0.6, by - fh * 0.15, bx - fw * 0.48, by - fh * 0.62, bx + tilt, by - fh);
+        ctx.bezierCurveTo(bx + fw * 0.48, by - fh * 0.62, bx + fw * 0.6, by - fh * 0.15, bx, by);
+        ctx.closePath();
+        ctx.fill();
+      };
+
+      if (stageIdx >= 3) {
+        drawTongue(cx - flameW * 0.34, flameBaseY, flameW * 0.56, flameH * 0.68, -flameW * 0.2, "#F48A9A", "#D9483B");
+        drawTongue(cx + flameW * 0.34, flameBaseY, flameW * 0.56, flameH * 0.66, flameW * 0.2, "#F48A9A", "#D9483B");
+      }
+      drawTongue(cx, flameBaseY, flameW, flameH, 0, "#FF8A7A", "#D9483B");
+      drawTongue(cx, flameBaseY - 2, flameW * 0.68, flameH * 0.76, flameW * 0.04, "#FFB76B", "#F08A3C");
+      drawTongue(cx, flameBaseY - 4, flameW * 0.38, flameH * 0.48, 0, "#FFF4DF", "#FFB35C");
+
+      // Front stones
+      for (let i = 0; i <= 5; i++) {
+        const ang = (i / 5) * Math.PI;
+        const sx = cx + Math.cos(ang) * ringRx;
+        const sy = hearthY + Math.sin(ang) * ringRy + 3;
+        ctx.fillStyle = isDark ? "#4F3438" : "#9C7B76";
+        ctx.beginPath(); ctx.ellipse(sx, sy, 10, 5.5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = isDark ? "#7B5458" : "#C5A39D";
+        ctx.beginPath(); ctx.ellipse(sx - 1.5, sy - 1.2, 6, 2.8, 0, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Layer 5: Floating Warm Orange & Coral Embers
+      [[0.44, 0.40, 2.4], [0.56, 0.34, 2.2], [0.39, 0.52, 1.8], [0.61, 0.48, 2.0], [0.49, 0.24, 2.1], [0.53, 0.18, 1.7], [0.42, 0.29, 1.9], [0.59, 0.27, 1.8]].forEach(([ex, ey, er], idx) => {
+        ctx.fillStyle = idx % 3 === 0 ? "rgba(255,197,122,0.82)" : idx % 3 === 1 ? "rgba(255,138,101,0.78)" : "rgba(244,138,154,0.74)";
+        ctx.beginPath(); ctx.arc(w * ex, h * ey, er, 0, Math.PI * 2); ctx.fill();
+      });
     }
   }
 
@@ -1770,7 +1977,7 @@
     document.documentElement.setAttribute("data-mode", effectiveMode);
     document.documentElement.setAttribute("lang", uiPrefs.lang);
 
-    const icons = { NATURE: "🌿", WARRIOR: "⚔", CULTIVATION: "✦" };
+    const icons = { NATURE: "🌿", WARRIOR: "⚔", CULTIVATION: "✦", FIRE: "🔥" };
     document.getElementById("skinIcon").textContent = icons[skin] || "🌿";
     document.getElementById("skinLabel").textContent = dict.skinNames[skin] || skin;
     document.getElementById("tabGardenIcon").textContent = icons[skin] || "🌿";
@@ -1792,7 +1999,8 @@
       modes: {
         NATURE: state.theme.natureThemeMode,
         WARRIOR: state.theme.warriorThemeMode,
-        CULTIVATION: state.theme.cultivationThemeMode
+        CULTIVATION: state.theme.cultivationThemeMode,
+        FIRE: state.theme.fireThemeMode
       },
       autoDarkOnK3OrSleep: state.theme.autoDarkOnK3OrSleep
     }));
@@ -2577,7 +2785,7 @@
         updatedAt: Number(remote.quotes.updatedAt) || Date.now()
       };
     }
-    // Merge Theme state (2-way sync with Android Tri-Skin + Light/Dark/System + AutoDarkK3)
+    // Merge Theme state (2-way sync with Android Quad-Skin + Light/Dark/System + AutoDarkK3)
     if (remote.theme && typeof remote.theme === "object") {
       const rThemeTs = Number(remote.theme.updatedAt) || 0;
       const lThemeTs = Number(state.theme.updatedAt) || 0;
@@ -2587,6 +2795,7 @@
           natureThemeMode: normalizeMode(remote.theme.natureThemeMode, state.theme.natureThemeMode),
           warriorThemeMode: normalizeMode(remote.theme.warriorThemeMode, state.theme.warriorThemeMode),
           cultivationThemeMode: normalizeMode(remote.theme.cultivationThemeMode, state.theme.cultivationThemeMode),
+          fireThemeMode: normalizeMode(remote.theme.fireThemeMode, state.theme.fireThemeMode),
           autoDarkOnK3OrSleep: !!remote.theme.autoDarkOnK3OrSleep,
           updatedAt: rThemeTs || Date.now()
         };
@@ -2675,7 +2884,7 @@
   // ==================== Event Bindings ====================
   document.getElementById("langSelect").addEventListener("change", e => { uiPrefs.lang = e.target.value; saveUi(); render(); });
   document.getElementById("btnCycleSkin").addEventListener("click", () => {
-    const order = ["NATURE", "WARRIOR", "CULTIVATION"];
+    const order = ["NATURE", "WARRIOR", "CULTIVATION", "FIRE"];
     const nextSkin = order[(order.indexOf(state.theme.themeStyle) + 1) % order.length];
     state.theme.themeStyle = nextSkin;
     state.garden.themeStyle = nextSkin;

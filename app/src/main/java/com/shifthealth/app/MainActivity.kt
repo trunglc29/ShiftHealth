@@ -13,6 +13,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.core.content.ContextCompat
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
@@ -26,6 +27,7 @@ import com.shifthealth.app.util.NetworkUtils
 import com.shifthealth.app.widget.QuoteWidgetUpdater
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
@@ -69,12 +71,21 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
+
+        // Hold native SplashScreen cleanly until BOTH DataStore (theme/shifts) and Room (streak/sleep)
+        // emit their first real snapshot — eliminating any flash of default Nature/K1/00:00:02 state.
+        splashScreen.setKeepOnScreenCondition { !viewModel.isInitialDataLoaded.value }
+
         enableEdgeToEdge()
         captureQuoteIntent(intent)
         registerInProcessScreenReceiver()
 
         setContent {
+            val isInitialDataLoaded by viewModel.isInitialDataLoaded.collectAsStateWithLifecycle()
+            if (!isInitialDataLoaded) return@setContent
+
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
             val openedQuoteId by openedWidgetQuoteIdFlow.collectAsStateWithLifecycle()
             val settings = uiState.settings
@@ -112,6 +123,7 @@ class MainActivity : AppCompatActivity() {
                 natureThemeMode = settings.natureThemeMode,
                 warriorThemeMode = settings.warriorThemeMode,
                 cultivationThemeMode = settings.cultivationThemeMode,
+                fireThemeMode = settings.fireThemeMode,
                 autoDarkOnK3OrSleep = settings.autoDarkOnK3OrSleep,
                 todayShift = uiState.todayShift
             ) {
@@ -141,16 +153,19 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        // Run post-frame sleep evaluation, scheduling & Gist pull strictly off Main thread
+        // AFTER initial hydration completes so cold start never stalls.
         lifecycleScope.launch(Dispatchers.IO) {
+            viewModel.isInitialDataLoaded.first { it }
             val container = (application as ShiftHealthApplication).container
             SleepWindowScheduler.evaluatePendingSleepIfUnlocked(
                 context = applicationContext,
                 fromRecovery = true
             )
             container.sleepWindowScheduler.scheduleNextSleepCheck()
+            viewModel.refreshPermissionsAndSchedule()
+            viewModel.syncOnAppResumeIfNeeded()
         }
-        viewModel.refreshPermissionsAndSchedule()
-        viewModel.syncOnAppResumeIfNeeded()
     }
 
     private fun registerInProcessScreenReceiver() {

@@ -217,36 +217,43 @@ private fun HealingMoonIllustration(
     val skyTop = when (themeStyle) {
         ThemeStyle.WARRIOR -> if (isDark) Color(0xFF2B1418) else Color(0xFF471A1F)
         ThemeStyle.CULTIVATION -> if (isDark) Color(0xFF281D31) else Color(0xFF234034)
+        ThemeStyle.FIRE -> if (isDark) Color(0xFF30181C) else Color(0xFF6B282E)
         ThemeStyle.NATURE -> if (isDark) Color(0xFF1A2E24) else Color(0xFF234031)
     }
     val skyBottom = when (themeStyle) {
         ThemeStyle.WARRIOR -> if (isDark) Color(0xFF471A1F) else Color(0xFF63262C)
         ThemeStyle.CULTIVATION -> if (isDark) Color(0xFF3E293B) else Color(0xFF355C4C)
+        ThemeStyle.FIRE -> if (isDark) Color(0xFF522329) else Color(0xFF9C3E44)
         ThemeStyle.NATURE -> if (isDark) Color(0xFF253F31) else Color(0xFF365947)
     }
     val moonCore = when (themeStyle) {
         ThemeStyle.WARRIOR -> Color(0xFFFFE5D4)
         ThemeStyle.CULTIVATION -> Color(0xFFFFF4DC)
+        ThemeStyle.FIRE -> Color(0xFFFFE4CC)
         ThemeStyle.NATURE -> Color(0xFFFFF5D6)
     }
     val moonWarm = when (themeStyle) {
         ThemeStyle.WARRIOR -> Color(0xFFE5A94C)
         ThemeStyle.CULTIVATION -> Color(0xFFD6A85C)
+        ThemeStyle.FIRE -> Color(0xFFFFA447)
         ThemeStyle.NATURE -> Color(0xFFE5BE67)
     }
     val haloGreen = when (themeStyle) {
         ThemeStyle.WARRIOR -> Color(0xFFE04844)
         ThemeStyle.CULTIVATION -> Color(0xFF66B58B)
+        ThemeStyle.FIRE -> Color(0xFFFF6B57)
         ThemeStyle.NATURE -> Color(0xFF72C496)
     }
     val haloPink = when (themeStyle) {
         ThemeStyle.WARRIOR -> Color(0xFFE5A94C)
         ThemeStyle.CULTIVATION -> Color(0xFFB984C4)
+        ThemeStyle.FIRE -> Color(0xFFF48A9A)
         ThemeStyle.NATURE -> Color(0xFFE598A8)
     }
     val fireflyColor = when (themeStyle) {
         ThemeStyle.WARRIOR -> Color(0xFFFFB74D)
         ThemeStyle.CULTIVATION -> Color(0xFFEBD08A)
+        ThemeStyle.FIRE -> Color(0xFFFFC57A)
         ThemeStyle.NATURE -> Color(0xFFD7F9A9)
     }
 

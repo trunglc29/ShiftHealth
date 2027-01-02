@@ -30,6 +30,7 @@ data class CompanionAlly(
         ThemeStyle.NATURE -> natureNameRes
         ThemeStyle.WARRIOR -> warriorNameRes
         ThemeStyle.CULTIVATION -> cultivationNameRes
+        ThemeStyle.FIRE -> natureNameRes
     }
 
     @StringRes
@@ -37,6 +38,7 @@ data class CompanionAlly(
         ThemeStyle.NATURE -> natureNoteRes
         ThemeStyle.WARRIOR -> warriorNoteRes
         ThemeStyle.CULTIVATION -> cultivationNoteRes
+        ThemeStyle.FIRE -> natureNoteRes
     }
 
     fun isUnlocked(bestOrCurrentDays: Long, hasGoodK3Sleep: Boolean): Boolean {

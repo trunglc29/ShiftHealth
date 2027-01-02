@@ -45,7 +45,11 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -96,8 +100,10 @@ class ShiftHealthViewModel(
     private val backupManager = container.backupManager
     private val gistSyncManager = container.gistSyncManager
 
-    private val permissionFlow = MutableStateFlow(PermissionHelper.checkAll(application))
+    private val permissionFlow = MutableStateFlow(PermissionCheckState())
     private val refreshTickFlow = MutableStateFlow(0L)
+    private val _isInitialDataLoaded = MutableStateFlow(false)
+    val isInitialDataLoaded: StateFlow<Boolean> = _isInitialDataLoaded.asStateFlow()
     private var autoSyncDebounceJob: Job? = null
     private var lastAutoSyncMillis: Long = 0L
 
@@ -219,26 +225,39 @@ class ShiftHealthViewModel(
             cleanRateStats = cleanRateStats,
             permissions = permissions
         )
-    }.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = ShiftHealthUiState(permissions = PermissionHelper.checkAll(application))
-    )
+    }
+        .flowOn(Dispatchers.Default)
+        .onEach {
+            if (!_isInitialDataLoaded.value) {
+                _isInitialDataLoaded.value = true
+            }
+        }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.Eagerly,
+            initialValue = ShiftHealthUiState()
+        )
 
     init {
+        // Hydrate permissions asynchronously without blocking Main thread; defer heavy seeding/scheduling
+        // until after the first real DataStore + Room frame has hydrated so cold start stays < 1s.
         viewModelScope.launch(Dispatchers.IO) {
-            IronWillParser.seedFromAssetsIfEmpty(getApplication(), repository)
+            val appContext = getApplication<Application>()
+            permissionFlow.value = PermissionHelper.checkAll(appContext)
+            _isInitialDataLoaded.first { it }
+            IronWillParser.seedFromAssetsIfEmpty(appContext, repository)
             bedtimeScheduler.scheduleNextBedtimeAlarm()
             sleepWindowScheduler.scheduleNextSleepCheck()
         }
     }
 
     fun refreshPermissionsAndSchedule() {
-        val context = getApplication<Application>()
-        NotificationHelper.createChannels(context)
-        permissionFlow.value = PermissionHelper.checkAll(context)
-        refreshTickFlow.value = System.currentTimeMillis()
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
+            val context = getApplication<Application>()
+            _isInitialDataLoaded.first { it }
+            NotificationHelper.createChannels(context)
+            permissionFlow.value = PermissionHelper.checkAll(context)
+            refreshTickFlow.value = System.currentTimeMillis()
             bedtimeScheduler.scheduleNextBedtimeAlarm()
             sleepWindowScheduler.scheduleNextSleepCheck()
             QuoteWidgetUpdater.updateAllWidgets(context)
@@ -379,8 +398,16 @@ class ShiftHealthViewModel(
     }
 
     fun updateCultivationThemeMode(themeMode: ThemeMode) {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             repository.updateCultivationThemeMode(themeMode)
+            QuoteWidgetUpdater.updateAllWidgets(getApplication())
+            triggerDebouncedAutoSync()
+        }
+    }
+
+    fun updateFireThemeMode(themeMode: ThemeMode) {
+        viewModelScope.launch(Dispatchers.IO) {
+            repository.updateFireThemeMode(themeMode)
             QuoteWidgetUpdater.updateAllWidgets(getApplication())
             triggerDebouncedAutoSync()
         }

@@ -168,7 +168,63 @@ val CultivationDarkOnTertiaryContainer = Color(0xFFF2DEF6)
 val CultivationDarkOnBackground = Color(0xFFF2EDE6)
 val CultivationDarkOnSurfaceVariant = Color(0xFFB8ACBF)
 
-// ==================== Shift Badge Colors (Zero Blue/Cyan across Tri-Skin) ====================
+// ==================== 7. Fire Light ("Ráng Chiều Hồng Hỏa") ====================
+val FireWarningLight = Color(0xFFC96A00)
+val FireWarningDark = Color(0xFFFFB347)
+
+val FireLightBackground = Color(0xFFFFF5F2)
+val FireLightSurface = Color(0xFFFFFFFF)
+val FireLightSurfaceAccent = Color(0xFFFDEAE4)
+val FireLightSurfaceQuote = Color(0xFFFFF0EB)
+val FireLightOutline = Color(0xFFF2CFC6)
+val FireLightOutlineVariant = Color(0xFFF7DFD8)
+
+val FireLightPrimary = Color(0xFFD9483B)
+val FireLightOnPrimary = Color(0xFFFFFFFF)
+val FireLightPrimaryContainer = Color(0xFFFFDCD6)
+val FireLightOnPrimaryContainer = Color(0xFF5A1610)
+
+val FireLightSecondary = Color(0xFFE86F82)
+val FireLightOnSecondary = Color(0xFFFFFFFF)
+val FireLightSecondaryContainer = Color(0xFFFFE3E8)
+val FireLightOnSecondaryContainer = Color(0xFF621B28)
+
+val FireLightTertiary = Color(0xFFF08A3C)
+val FireLightOnTertiary = Color(0xFFFFFFFF)
+val FireLightTertiaryContainer = Color(0xFFFFE6D1)
+val FireLightOnTertiaryContainer = Color(0xFF5C2B07)
+
+val FireLightOnBackground = Color(0xFF331B19)
+val FireLightOnSurfaceVariant = Color(0xFF78524E)
+
+// ==================== 8. Fire Dark ("Đêm Lửa Trại Hồng") ====================
+val FireDarkBackground = Color(0xFF291719)
+val FireDarkSurface = Color(0xFF361F22)
+val FireDarkSurfaceElevated = Color(0xFF42262A)
+val FireDarkSurfaceQuote = Color(0xFF3B2125)
+val FireDarkOutline = Color(0xFF633C41)
+val FireDarkOutlineVariant = Color(0xFF502E33)
+
+val FireDarkPrimary = Color(0xFFFF6B57)
+val FireDarkBannerMuted = Color(0xFFE25545)
+val FireDarkOnPrimary = Color(0xFFFFFFFF)
+val FireDarkPrimaryContainer = Color(0xFF5E2424)
+val FireDarkOnPrimaryContainer = Color(0xFFFFDAD4)
+
+val FireDarkSecondary = Color(0xFFF48A9A)
+val FireDarkOnSecondary = Color(0xFF42121C)
+val FireDarkSecondaryContainer = Color(0xFF5A2B36)
+val FireDarkOnSecondaryContainer = Color(0xFFFFDCE2)
+
+val FireDarkTertiary = Color(0xFFFFA447)
+val FireDarkOnTertiary = Color(0xFF422103)
+val FireDarkTertiaryContainer = Color(0xFF5C3516)
+val FireDarkOnTertiaryContainer = Color(0xFFFFE3C4)
+
+val FireDarkOnBackground = Color(0xFFFDF0ED)
+val FireDarkOnSurfaceVariant = Color(0xFFCFAFA9)
+
+// ==================== Shift Badge Colors (Zero Blue/Cyan across Quad-Skin) ====================
 @Composable
 fun shiftColor(shift: ShiftType): Color {
     val extended = LocalGardenColors.current
@@ -185,6 +241,12 @@ fun shiftColor(shift: ShiftType): Color {
             ShiftType.K2 -> if (isDark) Color(0xFFB984C4) else Color(0xFF8A568C)
             ShiftType.K3 -> if (isDark) Color(0xFFE0916A) else Color(0xFFB35D38)
             ShiftType.OFF -> if (isDark) Color(0xFF66B58B) else Color(0xFF2C7A5B)
+        }
+        ThemeStyle.FIRE -> when (shift) {
+            ShiftType.K1 -> if (isDark) Color(0xFFFFA447) else Color(0xFFC96A00)
+            ShiftType.K2 -> if (isDark) Color(0xFFF48A9A) else Color(0xFFE86F82)
+            ShiftType.K3 -> if (isDark) Color(0xFFFF6B57) else Color(0xFFD9483B)
+            ShiftType.OFF -> if (isDark) SemanticSuccessDark else SemanticSuccessLight
         }
         ThemeStyle.NATURE -> when (shift) {
             ShiftType.K1 -> if (isDark) Color(0xFFE5BE67) else Color(0xFFC47D1A)
