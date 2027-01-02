@@ -37,7 +37,8 @@ data class RoadmapState(
     val currentStage: Int = 1,
     val dayTypeOverride: String? = null, // "A", "B", or null (auto-alternate by date)
     val checkedMilestones: Set<String> = emptySet(),
-    val updatedAt: Long = 0L
+    val updatedAt: Long = 0L,
+    val isCollapsed: Boolean = false
 )
 
 data class DailyLogEntry(

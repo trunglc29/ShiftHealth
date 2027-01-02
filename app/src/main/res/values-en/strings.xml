@@ -42,16 +42,16 @@
     <string name="relative_date_at">%1$s %2$s at %3$s</string>
 
     <!-- Shifts -->
-    <string name="shift_k1_short">k1</string>
-    <string name="shift_k1_full">Shift 1 (k1)</string>
+    <string name="shift_k1_short">K1</string>
+    <string name="shift_k1_full">Shift 1 (K1)</string>
     <string name="shift_k1_range">07:30 - 15:30</string>
-    <string name="shift_k1_bedtime_desc">Prepare for Shift k1</string>
-    <string name="shift_k2_short">k2</string>
-    <string name="shift_k2_full">Shift 2 (k2)</string>
+    <string name="shift_k1_bedtime_desc">Prepare for Shift K1</string>
+    <string name="shift_k2_short">K2</string>
+    <string name="shift_k2_full">Shift 2 (K2)</string>
     <string name="shift_k2_range">15:30 - 23:30</string>
-    <string name="shift_k2_bedtime_desc">Wind down after Shift k2</string>
-    <string name="shift_k3_short">k3</string>
-    <string name="shift_k3_full">Shift 3 (k3)</string>
+    <string name="shift_k2_bedtime_desc">Wind down after Shift K2</string>
+    <string name="shift_k3_short">K3</string>
+    <string name="shift_k3_full">Shift 3 (K3)</string>
     <string name="shift_k3_range">23:30 - 07:30</string>
     <string name="shift_k3_bedtime_desc">Recovery sleep after Shift k3</string>
     <string name="shift_off_short">Off</string>
@@ -652,24 +652,129 @@
     <string name="study_area_english">English (6.5)</string>
     <string name="study_area_workout">Workout</string>
     <string name="ielts_roadmap_title">Pure IELTS 6.5 Roadmap</string>
-    <string name="ielts_roadmap_target_sub">Practical target: L 7.0 · R 7.0 · W 6.0 · S 6.0 (6–7 months)</string>
+    <string name="ielts_roadmap_target_sub">Practical target: L 7.0 • R 7.0 • W 6.0 • S 6.0 (6–7 months)</string>
     <string name="ielts_stage_chip">Stage %1$d</string>
     <string name="ielts_graduation_criteria_title">Stage Graduation Criteria</string>
+    <string name="roadmap_collapse_cd">Collapse roadmap</string>
+    <string name="roadmap_expand_cd">Expand roadmap</string>
+    <string name="roadmap_collapsed_summary">Stage %1$d • %2$d/%3$d criteria done</string>
+
+    <string name="ielts_s1_name">Stage 1 — Foundation</string>
+    <string name="ielts_s1_weeks">Weeks 1–8</string>
+    <string name="ielts_s1_focus">Anki (4000 Words Book 1 + Error Log), English Grammar in Use PDF (4 core groups: Tenses, Articles, Relative Clauses, Passive/Modals), DOL English (dictation + shadowing the same clip), Gemini (correct 60–80 word paragraphs &amp; 1-min free speaking).</string>
+    <string name="ielts_s1_m1">Finish 4000 Words Book 1 in Anki</string>
+    <string name="ielts_s1_m2">Finish 4 core groups in English Grammar in Use</string>
+    <string name="ielts_s1_m3">Reach ≥ 85% accuracy on B1 dictation on DOL English</string>
+    <string name="ielts_s1_m4">Score ~5.0 on entry placement test</string>
+
+    <string name="ielts_s2_name">Stage 2 — IELTS Structure</string>
+    <string name="ielts_s2_weeks">Weeks 9–16</string>
+    <string name="ielts_s2_focus">Anki (Books 2–3 + 10-topic Collocations + Error Log), Advanced Grammar (complex sentences, conditionals, reduced clauses, Task 1 comparisons), DOL / Study4 (individual Reading Passages &amp; Listening Sections), Gemini (Task 1/2 outlines + Speaking Parts 1–2).</string>
+    <string name="ielts_s2_m1">Average ≥ 65% on sectional Reading &amp; Listening</string>
+    <string name="ielts_s2_m2">Complete ≥ 10 Task 1 &amp; ≥ 10 Task 2 essays with clear structure</string>
+    <string name="ielts_s2_m3">Speak Part 2 continuously for 2 minutes without freezing</string>
+
+    <string name="ielts_s3_name">Stage 3 — Full Tests &amp; Error Tightening</string>
+    <string name="ielts_s3_weeks">Weeks 17–28</string>
+    <string name="ielts_s3_focus">Anki (maintenance only: 0 new book words, log paraphrases &amp; test mistakes), Study4 / DOL (12–15 timed Cambridge 10–19 Full Tests + 100% deep review), Gemini (strict 4-criteria grading for timed Writing + full Part 1–2–3 Speaking mock on Gemini Live).</string>
+    <string name="ielts_s3_m1">3 consecutive Cambridge tests with R &amp; L ≥ 6.5–7.0</string>
+    <string name="ielts_s3_m2">Stable 6.0–6.5 on strict Writing &amp; Speaking reviews</string>
+
     <string name="english_today_checklist_title">Today\'s English Checklist</string>
     <string name="english_day_a_label">Active: Day A (Grammar + Writing)</string>
     <string name="english_day_b_label">Active: Day B (Reading + Speaking)</string>
-    <string name="english_swap_day_ab">Swap A ↔ B</string>
-    <string name="shortcuts_english_library_title">English Shortcuts &amp; Library</string>
-    <string name="shortcuts_english_library_sub">Quick-launch Anki, Chrome (DOL/Study4/NotebookLM), Gemini &amp; study PDFs</string>
+    <string name="english_swap_day_ab">Swap Day A ↔ B</string>
+
+    <string name="plan_hint_k1">Shift K1 (07:30–15:30) • Suggested: 16:30 – 21:00</string>
+    <string name="plan_hint_k2">Shift K2 (15:30–23:30) • Suggested: 08:30 – 14:00</string>
+    <string name="plan_hint_k2_after_k3">Shift K2 after K3 • Shifted to 11:00 – 14:00 (post-sleep)</string>
+    <string name="plan_hint_k3">Shift K3 (23:30–07:30) • Sleep Protection Mode</string>
+    <string name="plan_hint_off">Day Off (OFF) • 2 sessions (Morning &amp; Evening)</string>
+    <string name="plan_total_2h">2 hrs (2 sessions)</string>
+    <string name="plan_total_30m_light">30 min light</string>
+    <string name="plan_total_off">3.5 – 4 hrs</string>
+
+    <string name="dur_5m">5 min</string>
+    <string name="dur_10m">10 min</string>
+    <string name="dur_20m">20 min</string>
+    <string name="dur_30m">30 min</string>
+    <string name="dur_60m">60 min</string>
+    <string name="dur_2h">2 hrs</string>
+    <string name="dur_1_5_2h">1.5 – 2 hrs</string>
+
+    <string name="task_k3_anki_title">Anki Maintenance (Today = 0 new words)</string>
+    <string name="task_k3_anki_sub">Clear due reviews + Error Log only — no new cards to protect night-shift recovery</string>
+    <string name="task_k3_listen_title">Relaxed Light Listening</string>
+    <string name="task_k3_listen_sub">Replay a familiar clip or short audio on DOL before/after rest</string>
+    <string name="task_off_morning_title">Morning Session — Anki + Deep Practice</string>
+    <string name="task_off_morning_sub_s1">Anki 30 min + Study 2 EGU Units deeply &amp; complete dictation/paragraph writing</string>
+    <string name="task_off_morning_sub_s2">Anki 30 min + Timed 1 Reading Passage + 2 Listening Sections &amp; 1 Task 1/2 essay</string>
+    <string name="task_off_morning_sub_s3">Anki 30 min (0 new book words) + Timed Cambridge Reading/Listening Full Test</string>
+    <string name="task_off_evening_title">Evening Session — 100% Error Review + Speaking Live</string>
+    <string name="task_off_evening_sub">Review every mistake into Error Log + 20–30 min Speaking mock on Gemini Live</string>
+    <string name="task_k12_anki_title">Session 1 — Anki (Vocab &amp; Error Log)</string>
+    <string name="task_k12_anki_sub_s1">Clear Error Log + due reviews + 25–30 new Book 1 words</string>
+    <string name="task_k12_anki_sub_s2">Clear Error Log + due reviews + 25–30 new Book 2–3 / Collocations</string>
+    <string name="task_k12_anki_sub_s3">Maintenance only (0 new book words) — add paraphrases &amp; Cambridge mistakes</string>
+    <string name="task_k12_listen_title_s1">Session 2a — Dictation + 10m Shadowing</string>
+    <string name="task_k12_listen_sub_s1">Complete B1 dictation on DOL English then shadow the exact same clip</string>
+    <string name="task_k12_listen_title_s2">Session 2a — 1–2 Listening Sections + Review</string>
+    <string name="task_k12_listen_sub_s2">Do Listening sections on DOL / Study4 and transcribe missed spots</string>
+    <string name="task_k12_listen_title_s3">Session 2a — Full Listening Test + Paraphrase Traps</string>
+    <string name="task_k12_listen_sub_s3">Timed Cambridge Listening on Study4 / DOL + analyze paraphrase traps</string>
+    <string name="task_k12_block_a_title">Session 2b (Day A) — Grammar + Writing with Gemini</string>
+    <string name="task_k12_block_a_sub_s1">Study 1 Grammar PDF Unit → Write 60–80 words for Gemini feedback → log mistakes in Anki</string>
+    <string name="task_k12_block_a_sub_s2">Advanced grammar (complex/comparisons) → Write structured Task 1/2 for Gemini review</string>
+    <string name="task_k12_block_a_sub_s3">Timed Full Task 1 (20m) or Task 2 (40m) → Gemini 4-criteria grading → add to Error Log</string>
+    <string name="task_k12_block_b_title">Session 2b (Day B) — Reading + Speaking on Gemini Live</string>
+    <string name="task_k12_block_b_sub_s1">Read 1 short passage on DOL to mine vocabulary → 1–15 min free speaking on Gemini Live</string>
+    <string name="task_k12_block_b_sub_s2">Do 1 Reading Passage on DOL/Study4 → Practice Speaking Parts 1–2 on Gemini Live (15–20m)</string>
+    <string name="task_k12_block_b_sub_s3">Timed Cambridge Reading on Study4 → Full Speaking Part 1–2–3 interview on Gemini Live</string>
+
+    <string name="task_wo_k3_1_title">Neck/Shoulder Mobility &amp; Chest Opener (Shift K3)</string>
+    <string name="task_wo_k3_1_sub">5 min gentle joint warm-up + light band pull-aparts to ease night-shift tension</string>
+    <string name="task_wo_k3_2_title">Deep Breathing &amp; Lower Back Release</string>
+    <string name="task_wo_k3_2_sub">Cat–Cow + light hamstring stretch to transition smoothly into daytime recovery sleep</string>
+    <string name="task_wo_reg_1_title">Joint Warm-up &amp; Upper Body Resistance Band</string>
+    <string name="task_wo_reg_1_sub">3 sets Band Pull-Apart + Band Row / Chest Press following your PDF guide</string>
+    <string name="task_wo_reg_2_title">Lower Body Resistance Band &amp; Core</string>
+    <string name="task_wo_reg_2_sub">3 sets Band Squat / Glute Bridge + 45–60s Plank hold</string>
+    <string name="task_wo_reg_3_title">Post-Workout Recovery Stretch</string>
+    <string name="task_wo_reg_3_sub">Stretch shoulders, lower back &amp; hamstrings — check off today\'s workout</string>
+
+    <string name="shortcuts_quick_title">Quick Shortcuts (1-Tap Launch)</string>
+    <string name="shortcuts_manage_action">Manage</string>
+    <string name="shortcuts_manage_sheet_title">Manage Shortcuts</string>
+    <string name="shortcuts_manage_sheet_sub">Reorder, rename, change PDF/app target, or remove shortcuts.</string>
+    <string name="shortcuts_tile_add">Add</string>
+    <string name="shortcut_open_action">Open %1$s →</string>
+    <string name="shortcut_default_egu_pdf">Grammar PDF</string>
+    <string name="shortcut_default_workout_pdf">Band Guide PDF</string>
+    <string name="shortcut_type_pdf">PDF</string>
+    <string name="shortcut_type_chrome">Chrome</string>
+    <string name="shortcut_type_app">App</string>
+    <string name="shortcut_field_url_chrome">URL (opens in Google Chrome)</string>
+    <string name="shortcut_field_package">App Package Name</string>
+    <string name="shortcut_no_package_selected">No package selected</string>
+    <string name="shortcut_fallback_pdf_name">PDF Document</string>
+    <string name="shortcut_fallback_url_name">Chrome Study Link</string>
+    <string name="shortcut_fallback_app_name">App</string>
+    <string name="shortcut_err_empty_url">URL is empty</string>
+    <string name="shortcut_err_no_browser">No browser found to open link</string>
+    <string name="shortcut_err_no_pdf_reader">No PDF reader installed</string>
+    <string name="shortcut_err_cannot_open_app">Cannot open this app</string>
+
+    <string name="shortcuts_english_library_title">Quick Shortcuts (1-Tap Launch)</string>
+    <string name="shortcuts_english_library_sub">Quick-launch AnkiDroid, Chrome (DOL/Study4/NotebookLM), Gemini &amp; study PDFs</string>
     <string name="shortcuts_add_english_btn">Add Study PDF / Link</string>
     <string name="workout_area_today_title">Today\'s Resistance Band Workout</string>
-    <string name="shortcuts_workout_library_title">Workout Shortcuts &amp; Library</string>
+    <string name="shortcuts_workout_library_title">Quick Shortcuts (1-Tap Launch)</string>
     <string name="shortcuts_workout_library_sub">Independently manage resistance-band PDF guides, mobility &amp; workout links</string>
     <string name="shortcuts_add_workout_btn">Add Workout PDF / Link</string>
     <string name="shortcut_pdf_saved_msg">PDF linked successfully ✓</string>
     <string name="shortcut_app_not_installed">App %1$s not found — please pick an installed package</string>
     <string name="shortcut_not_found_msg">Shortcut not found</string>
-    <string name="shortcut_pdf_missing_body">This PDF has not been selected yet or was moved / permission revoked. Please re-select the PDF file.</string>
+    <string name="shortcut_pdf_missing_body">This PDF was moved or permission was revoked. Please re-select the PDF file.</string>
     <string name="shortcut_pdf_safe_copy_title">Keep safe internal copy in app</string>
     <string name="shortcut_pdf_safe_copy_desc">Store a local FileProvider copy so it stays readable even if the original file is deleted</string>
     <string name="shortcut_pdf_repick_btn">Re-select PDF</string>
@@ -694,4 +799,5 @@
     <string name="gist_sync_success_msg">2-way sync succeeded (%1$d daily logs) ✓</string>
     <string name="gist_sync_success_short">Gist synced (%1$d days) ✓</string>
     <string name="gist_last_sync_label">Last synced: %1$s</string>
+    <string name="gist_sync_error_generic">Gist sync failed</string>
 </resources>

@@ -239,6 +239,7 @@ fun ShiftHealthNavHost(
                     onUpdateRoadmapStage = { stage -> viewModel.updateRoadmapStage(stage) },
                     onUpdateDayTypeOverride = { ov -> viewModel.updateDayTypeOverride(ov) },
                     onToggleRoadmapMilestone = { id -> viewModel.toggleRoadmapMilestone(id) },
+                    onToggleRoadmapCollapsed = { collapsed -> viewModel.updateRoadmapCollapsed(collapsed) },
                     onToggleDailyTask = { date, taskId, cat -> viewModel.toggleDailyTask(date, taskId, cat) },
                     onUpsertShortcut = { item -> viewModel.upsertShortcut(item) },
                     onDeleteShortcut = { id -> viewModel.deleteShortcut(id) },

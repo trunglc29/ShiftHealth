@@ -677,6 +677,12 @@ class ShiftHealthViewModel(
         }
     }
 
+    fun updateRoadmapCollapsed(collapsed: Boolean) {
+        viewModelScope.launch {
+            repository.updateRoadmapCollapsed(collapsed)
+        }
+    }
+
     fun toggleDailyTask(date: LocalDate, taskId: String, category: ShortcutCategory) {
         viewModelScope.launch {
             repository.toggleDailyTask(date.toString(), taskId, category)

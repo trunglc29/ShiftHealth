@@ -116,6 +116,7 @@ class UserPreferencesRepository(private val context: Context) {
         val ROADMAP_DAY_TYPE_OVERRIDE = stringPreferencesKey("roadmap_day_type_override")
         val ROADMAP_CHECKED_MILESTONES = stringSetPreferencesKey("roadmap_checked_milestones")
         val ROADMAP_UPDATED_AT = longPreferencesKey("roadmap_updated_at")
+        val ROADMAP_COLLAPSED = booleanPreferencesKey("roadmap_collapsed")
         val DAILY_LOGS_JSON = stringPreferencesKey("healthy_daily_logs_json")
         val SHORTCUTS_JSON = stringPreferencesKey("healthy_shortcuts_json")
         val GIST_SYNC_TOKEN = stringPreferencesKey("gist_sync_token")
@@ -198,7 +199,8 @@ class UserPreferencesRepository(private val context: Context) {
                 currentStage = (prefs[Keys.ROADMAP_CURRENT_STAGE] ?: 1).coerceIn(1, 3),
                 dayTypeOverride = prefs[Keys.ROADMAP_DAY_TYPE_OVERRIDE]?.takeIf { it == "A" || it == "B" },
                 checkedMilestones = prefs[Keys.ROADMAP_CHECKED_MILESTONES] ?: emptySet(),
-                updatedAt = prefs[Keys.ROADMAP_UPDATED_AT] ?: 0L
+                updatedAt = prefs[Keys.ROADMAP_UPDATED_AT] ?: 0L,
+                isCollapsed = prefs[Keys.ROADMAP_COLLAPSED] ?: false
             ),
             dailyLogs = decodeDailyLogs(prefs[Keys.DAILY_LOGS_JSON]),
             shortcuts = decodeShortcuts(prefs[Keys.SHORTCUTS_JSON]),
@@ -603,6 +605,12 @@ class UserPreferencesRepository(private val context: Context) {
                 current + milestoneId
             }
             prefs[Keys.ROADMAP_UPDATED_AT] = System.currentTimeMillis()
+        }
+    }
+
+    suspend fun updateRoadmapCollapsed(collapsed: Boolean) {
+        context.shiftHealthDataStore.edit { prefs ->
+            prefs[Keys.ROADMAP_COLLAPSED] = collapsed
         }
     }
 

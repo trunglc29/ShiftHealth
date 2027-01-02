@@ -4,7 +4,7 @@
 
 ## 1. Tổng quan ứng dụng & Tech Stack
 - **Ứng dụng hiển thị:** **Healthy** (`applicationId = "com.shifthealth.app"` giữ nguyên tuyệt đối để cập nhật đè không mất dữ liệu, **v3.0.0**, `versionCode = 3`).
-- **2 thành phần đồng bộ trong cùng 1 repo (`https://github.com/trunglc29/ShiftHealth`, nhánh `main`):**
+- **2 thành phần đồng bộ trong cùng 1 repo (`https://github.com/trunglc29/Healthy`, nhánh `main`, GitHub Pages `https://trunglc29.github.io/Healthy/`):**
   1. **Android Native (`app/`)**: Kotlin `2.0.21`, Jetpack Compose BOM `2024.10.01`, Material 3, Navigation Compose `2.8.3`, AppCompat `1.7.0`, Room `2.6.1` (KSP `2.0.21-1.0.28`, DB version **3**), DataStore Preferences `1.1.1`, Coroutines `1.9.0`, Lifecycle `2.8.7`. SDK: `minSdk = 26`, `targetSdk = 34`, `compileSdk = 34`, AGP `8.7.2`, Java 17, Gradle `8.9`.
   2. **Trang Web PC Tĩnh (`docs/`)**: `docs/index.html`, `docs/styles.css`, `docs/app.js`, `docs/.nojekyll` — thuần HTML5/CSS3/JS (không React/npm/build step), deploy thẳng qua GitHub Pages từ `/docs`, đồng bộ 2 chiều với Android qua **Private GitHub Gist (`healthy-sync.json`)**.
 - **Build & Deploy:** Máy local Windows **không cài Java/Gradle/Git**. Toàn bộ biên dịch chạy trên GitHub Actions (`.github/workflows/build-apk.yml` chạy `gradle assembleDebug --stacktrace`, upload artifact `ShiftHealth-debug-apk`).

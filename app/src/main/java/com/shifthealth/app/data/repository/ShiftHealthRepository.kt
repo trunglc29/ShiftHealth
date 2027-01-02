@@ -297,6 +297,7 @@ class ShiftHealthRepository(
     suspend fun updateRoadmapStage(stage: Int) = preferences.updateRoadmapStage(stage)
     suspend fun updateDayTypeOverride(override: String?) = preferences.updateDayTypeOverride(override)
     suspend fun toggleRoadmapMilestone(milestoneId: String) = preferences.toggleRoadmapMilestone(milestoneId)
+    suspend fun updateRoadmapCollapsed(collapsed: Boolean) = preferences.updateRoadmapCollapsed(collapsed)
     suspend fun applyMergedRoadmap(roadmap: RoadmapState) = preferences.applyMergedRoadmap(roadmap)
     suspend fun toggleDailyTask(dateIso: String, taskId: String, category: ShortcutCategory) =
         preferences.toggleDailyTask(dateIso, taskId, category)

@@ -1,5 +1,8 @@
 package com.shifthealth.app.domain
 
+import android.content.Context
+import androidx.annotation.StringRes
+import com.shifthealth.app.R
 import com.shifthealth.app.model.ShiftType
 import com.shifthealth.app.model.ShortcutCategory
 import com.shifthealth.app.model.ShortcutItem
@@ -9,32 +12,32 @@ import java.time.LocalDate
 data class IeltsMilestoneDef(
     val id: String,
     val stage: Int,
-    val label: String
+    @StringRes val labelRes: Int
 )
 
 data class IeltsStageDef(
     val stage: Int,
-    val name: String,
+    @StringRes val nameRes: Int,
     val levelRange: String,
-    val weeksRange: String,
-    val focusSummary: String,
+    @StringRes val weeksRangeRes: Int,
+    @StringRes val focusSummaryRes: Int,
     val milestones: List<IeltsMilestoneDef>
 )
 
 data class DailyChecklistTask(
     val id: String,
     val category: ShortcutCategory,
-    val title: String,
-    val subtitle: String,
-    val durationLabel: String,
+    @StringRes val titleRes: Int,
+    @StringRes val subtitleRes: Int,
+    @StringRes val durationLabelRes: Int,
     val primaryShortcutId: String,
     val secondaryShortcutId: String? = null
 )
 
 data class EnglishDailyPlan(
     val effectiveDayType: String, // "A" or "B"
-    val windowHint: String,
-    val totalDurationLabel: String,
+    @StringRes val windowHintRes: Int,
+    @StringRes val totalDurationLabelRes: Int,
     val isSleepProtectionMode: Boolean,
     val tasks: List<DailyChecklistTask>
 )
@@ -52,44 +55,44 @@ object IeltsRoadmapEngine {
     val stages: List<IeltsStageDef> = listOf(
         IeltsStageDef(
             stage = 1,
-            name = "Chặng 1 — Dựng nền",
+            nameRes = R.string.ielts_s1_name,
             levelRange = "A2 → B1+",
-            weeksRange = "Tuần 1–8",
-            focusSummary = "Anki (4000 Words Book 1 + 01. Error Log), PDF English Grammar in Use (4 nhóm: Thì, Mạo từ, Mệnh đề quan hệ, Bị động/Modals), DOL English (chép chính tả + Shadowing bài vừa chép), Gemini (sửa đoạn viết 60–80 từ & nói tự do 1 phút).",
+            weeksRangeRes = R.string.ielts_s1_weeks,
+            focusSummaryRes = R.string.ielts_s1_focus,
             milestones = listOf(
-                IeltsMilestoneDef("s1-book1", 1, "Xong 4000 Words Book 1 trên Anki"),
-                IeltsMilestoneDef("s1-egu", 1, "Xong 4 nhóm cốt lõi English Grammar in Use"),
-                IeltsMilestoneDef("s1-dictation", 1, "Chép chính tả B1 đạt ≥ 85%"),
-                IeltsMilestoneDef("s1-entry50", 1, "Test đầu vào đạt ~5.0")
+                IeltsMilestoneDef("s1-book1", 1, R.string.ielts_s1_m1),
+                IeltsMilestoneDef("s1-egu", 1, R.string.ielts_s1_m2),
+                IeltsMilestoneDef("s1-dictation", 1, R.string.ielts_s1_m3),
+                IeltsMilestoneDef("s1-entry50", 1, R.string.ielts_s1_m4)
             )
         ),
         IeltsStageDef(
             stage = 2,
-            name = "Chặng 2 — Vào khuôn IELTS",
+            nameRes = R.string.ielts_s2_name,
             levelRange = "5.0 → 6.0",
-            weeksRange = "Tuần 9–16",
-            focusSummary = "Anki (Book 2–3 + Collocations 10 chủ đề + 01. Error Log), Ngữ pháp nâng cao (câu phức, điều kiện, rút gọn mệnh đề, so sánh số liệu Task 1), DOL / Study4 (từng Passage Reading & Section Listening), Gemini (Task 1/2 tách khung + Speaking Part 1–2).",
+            weeksRangeRes = R.string.ielts_s2_weeks,
+            focusSummaryRes = R.string.ielts_s2_focus,
             milestones = listOf(
-                IeltsMilestoneDef("s2-lr65", 2, "Đọc / Nghe tách phần trung bình ≥ 65%"),
-                IeltsMilestoneDef("s2-writing10", 2, "Viết trọn vẹn ≥ 10 Task 1 & ≥ 10 Task 2 đúng bố cục"),
-                IeltsMilestoneDef("s2-speak2m", 2, "Nói Part 2 liên tục 2 phút không đứng hình")
+                IeltsMilestoneDef("s2-lr65", 2, R.string.ielts_s2_m1),
+                IeltsMilestoneDef("s2-writing10", 2, R.string.ielts_s2_m2),
+                IeltsMilestoneDef("s2-speak2m", 2, R.string.ielts_s2_m3)
             )
         ),
         IeltsStageDef(
             stage = 3,
-            name = "Chặng 3 — Luyện đề & Siết lỗi",
+            nameRes = R.string.ielts_s3_name,
             levelRange = "6.0 → Pure 6.5+",
-            weeksRange = "Tuần 17–28",
-            focusSummary = "Anki (ôn duy trì 0 từ mới sách, chỉ nạp paraphrase & lỗi lặp từ đề), Study4 / DOL (12–15 Full Test Cambridge 10–19 bấm giờ thật + chữa sâu 100% câu sai), Gemini (chấm Full Writing 20p/40p theo 4 tiêu chí + phỏng vấn Speaking Part 1–2–3 trên Gemini Live).",
+            weeksRangeRes = R.string.ielts_s3_weeks,
+            focusSummaryRes = R.string.ielts_s3_focus,
             milestones = listOf(
-                IeltsMilestoneDef("s3-cam3", 3, "3 đề Cambridge liên tiếp đạt Reading & Listening ≥ 6.5–7.0"),
-                IeltsMilestoneDef("s3-ws60", 3, "Writing & Speaking chấm chặt ổn định 6.0–6.5")
+                IeltsMilestoneDef("s3-cam3", 3, R.string.ielts_s3_m1),
+                IeltsMilestoneDef("s3-ws60", 3, R.string.ielts_s3_m2)
             )
         )
     )
 
     fun defaultShortcuts(): List<ShortcutItem> = listOf(
-        // Area 1: ENGLISH (no DailyDictation)
+        // Area 1: ENGLISH
         ShortcutItem(
             id = SHORTCUT_ANKI,
             category = ShortcutCategory.ENGLISH,
@@ -101,7 +104,7 @@ object IeltsRoadmapEngine {
         ShortcutItem(
             id = SHORTCUT_DOL,
             category = ShortcutCategory.ENGLISH,
-            title = "DOL English Tự học",
+            title = "DOL English",
             type = ShortcutType.CHROME_URL,
             targetValue = "https://tuhocielts.dolenglish.vn",
             sortOrder = 1
@@ -117,7 +120,7 @@ object IeltsRoadmapEngine {
         ShortcutItem(
             id = SHORTCUT_GEMINI,
             category = ShortcutCategory.ENGLISH,
-            title = "Gemini / Live",
+            title = "Gemini AI",
             type = ShortcutType.APP,
             targetValue = "com.google.android.apps.bard",
             sortOrder = 3
@@ -125,7 +128,7 @@ object IeltsRoadmapEngine {
         ShortcutItem(
             id = SHORTCUT_EGU_PDF,
             category = ShortcutCategory.ENGLISH,
-            title = "PDF English Grammar in Use",
+            title = "", // Resolved dynamically via localized string unless user enters custom title
             type = ShortcutType.LOCAL_PDF,
             targetValue = "",
             sortOrder = 4
@@ -142,12 +145,36 @@ object IeltsRoadmapEngine {
         ShortcutItem(
             id = SHORTCUT_WORKOUT_BAND_PDF,
             category = ShortcutCategory.WORKOUT,
-            title = "PDF Giáo án dây kháng lực",
+            title = "", // Resolved dynamically via localized string unless user enters custom title
             type = ShortcutType.LOCAL_PDF,
             targetValue = "",
             sortOrder = 0
         )
     )
+
+    private val legacyEguTitles = setOf("", "PDF English Grammar in Use", "PDF Ngữ pháp", "Grammar PDF", "语法 PDF")
+    private val legacyWorkoutPdfTitles = setOf("", "PDF Giáo án dây kháng lực", "PDF Dây kháng lực", "Band Guide PDF", "弹力带 PDF")
+
+    /**
+     * Resolves a clean, locale-aware display title for built-in shortcuts while preserving
+     * any custom title the user has explicitly entered.
+     */
+    fun resolveDisplayTitle(context: Context, item: ShortcutItem): String {
+        val raw = item.title.trim()
+        return when (item.id) {
+            SHORTCUT_DOL -> if (raw.isBlank() || raw == "DOL English Tự học") "DOL English" else raw
+            SHORTCUT_GEMINI -> if (raw.isBlank() || raw == "Gemini / Live") "Gemini AI" else raw
+            SHORTCUT_EGU_PDF -> if (raw in legacyEguTitles) context.getString(R.string.shortcut_default_egu_pdf) else raw
+            SHORTCUT_WORKOUT_BAND_PDF -> if (raw in legacyWorkoutPdfTitles) context.getString(R.string.shortcut_default_workout_pdf) else raw
+            else -> raw.ifBlank {
+                when (item.type) {
+                    ShortcutType.LOCAL_PDF -> context.getString(R.string.shortcut_fallback_pdf_name)
+                    ShortcutType.CHROME_URL -> context.getString(R.string.shortcut_fallback_url_name)
+                    ShortcutType.APP -> context.getString(R.string.shortcut_fallback_app_name)
+                }
+            }
+        }
+    }
 
     fun resolveDayType(date: LocalDate, override: String?): String {
         if (override == "A" || override == "B") return override
@@ -167,56 +194,56 @@ object IeltsRoadmapEngine {
         return when (todayShift) {
             ShiftType.K3 -> EnglishDailyPlan(
                 effectiveDayType = dayType,
-                windowHint = "Ca K3 (23:30–07:30) • Chế độ Bảo vệ giấc ngủ (khóa nhắc học nặng)",
-                totalDurationLabel = "30 phút nhẹ",
+                windowHintRes = R.string.plan_hint_k3,
+                totalDurationLabelRes = R.string.plan_total_30m_light,
                 isSleepProtectionMode = true,
                 tasks = listOf(
                     DailyChecklistTask(
                         id = "eng-anki",
                         category = ShortcutCategory.ENGLISH,
-                        title = "Anki duy trì (Today only = 0 từ mới)",
-                        subtitle = "Chỉ dọn thẻ đến hạn + 01. Error Log — không nạp từ mới để bảo vệ não ca đêm",
-                        durationLabel = "20 phút",
+                        titleRes = R.string.task_k3_anki_title,
+                        subtitleRes = R.string.task_k3_anki_sub,
+                        durationLabelRes = R.string.dur_20m,
                         primaryShortcutId = SHORTCUT_ANKI
                     ),
                     DailyChecklistTask(
                         id = "eng-listen",
                         category = ShortcutCategory.ENGLISH,
-                        title = "Nghe thả lỏng nhẹ nhàng",
-                        subtitle = "Nghe lại bài cũ hoặc audio ngắn thư giãn trên DOL trước/sau nghỉ",
-                        durationLabel = "10 phút",
+                        titleRes = R.string.task_k3_listen_title,
+                        subtitleRes = R.string.task_k3_listen_sub,
+                        durationLabelRes = R.string.dur_10m,
                         primaryShortcutId = SHORTCUT_DOL
                     )
                 )
             )
 
             ShiftType.OFF -> {
-                val morningSub = when (safeStage) {
-                    1 -> "Anki 30p + Học sâu 2 Unit EGU & chép chính tả/viết đoạn hoàn chỉnh"
-                    2 -> "Anki 30p + Làm 1 Passage Reading + 2 Section Listening bấm giờ & viết 1 bài Task 1/2"
-                    else -> "Anki 30p (0 từ mới sách) + Làm Full Test Reading/Listening Cambridge bấm giờ thật"
+                val morningSubRes = when (safeStage) {
+                    1 -> R.string.task_off_morning_sub_s1
+                    2 -> R.string.task_off_morning_sub_s2
+                    else -> R.string.task_off_morning_sub_s3
                 }
                 EnglishDailyPlan(
                     effectiveDayType = dayType,
-                    windowHint = "Ngày nghỉ (OFF) • 2 phiên Sáng & Tối tránh quá tải",
-                    totalDurationLabel = "3,5 – 4 giờ",
+                    windowHintRes = R.string.plan_hint_off,
+                    totalDurationLabelRes = R.string.plan_total_off,
                     isSleepProtectionMode = false,
                     tasks = listOf(
                         DailyChecklistTask(
                             id = "eng-off-morning",
                             category = ShortcutCategory.ENGLISH,
-                            title = "Phiên Sáng — Anki + Luyện chuyên sâu",
-                            subtitle = morningSub,
-                            durationLabel = "2 giờ",
+                            titleRes = R.string.task_off_morning_title,
+                            subtitleRes = morningSubRes,
+                            durationLabelRes = R.string.dur_2h,
                             primaryShortcutId = if (safeStage == 1) SHORTCUT_EGU_PDF else SHORTCUT_STUDY4,
                             secondaryShortcutId = SHORTCUT_ANKI
                         ),
                         DailyChecklistTask(
                             id = "eng-off-evening",
                             category = ShortcutCategory.ENGLISH,
-                            title = "Phiên Tối — Chữa 100% lỗi sai + Speaking Live",
-                            subtitle = "Chữa sâu mọi câu sai nạp vào 01. Error Log + Phỏng vấn Speaking 20–30p trên Gemini Live",
-                            durationLabel = "1,5 – 2 giờ",
+                            titleRes = R.string.task_off_evening_title,
+                            subtitleRes = R.string.task_off_evening_sub,
+                            durationLabelRes = R.string.dur_1_5_2h,
                             primaryShortcutId = SHORTCUT_GEMINI,
                             secondaryShortcutId = SHORTCUT_ANKI
                         )
@@ -225,68 +252,66 @@ object IeltsRoadmapEngine {
             }
 
             ShiftType.K1, ShiftType.K2 -> {
-                val windowHint = if (todayShift == ShiftType.K1) {
-                    "Ca K1 (07:30–15:30) • Khung gợi ý: 16:30 – 21:00 (2 phiên)"
-                } else if (yesterdayShift == ShiftType.K3) {
-                    "Ca K2 sau K3 • Tự dời khung học sang 11:00 – 14:00 (sau khi ngủ bù)"
-                } else {
-                    "Ca K2 (15:30–23:30) • Khung gợi ý: 08:30 – 14:00 (2 phiên)"
+                val windowHintRes = when {
+                    todayShift == ShiftType.K1 -> R.string.plan_hint_k1
+                    yesterdayShift == ShiftType.K3 -> R.string.plan_hint_k2_after_k3
+                    else -> R.string.plan_hint_k2
                 }
 
-                val ankiSub = when (safeStage) {
-                    1 -> "Dọn 01. Error Log + thẻ ôn + 25–30 từ mới Book 1"
-                    2 -> "Dọn 01. Error Log + thẻ ôn + 25–30 từ mới Book 2–3 / Collocations"
-                    else -> "Ôn duy trì 0 từ mới sách — chỉ nạp paraphrase & lỗi lặp từ đề Cambridge"
+                val ankiSubRes = when (safeStage) {
+                    1 -> R.string.task_k12_anki_sub_s1
+                    2 -> R.string.task_k12_anki_sub_s2
+                    else -> R.string.task_k12_anki_sub_s3
                 }
 
-                val listenTitle: String
-                val listenSub: String
+                val listenTitleRes: Int
+                val listenSubRes: Int
                 val listenShortcut: String
                 when (safeStage) {
                     1 -> {
-                        listenTitle = "Phiên 2a — Chép chính tả + Shadowing 10p"
-                        listenSub = "Chép chính tả B1 trên DOL English rồi Shadowing ngay chính bài vừa chép"
+                        listenTitleRes = R.string.task_k12_listen_title_s1
+                        listenSubRes = R.string.task_k12_listen_sub_s1
                         listenShortcut = SHORTCUT_DOL
                     }
                     2 -> {
-                        listenTitle = "Phiên 2a — 1–2 Section Listening + Chữa lỗi"
-                        listenSub = "Làm Section Listening trên DOL / Study4 và chép kỹ chỗ nghe sót"
+                        listenTitleRes = R.string.task_k12_listen_title_s2
+                        listenSubRes = R.string.task_k12_listen_sub_s2
                         listenShortcut = SHORTCUT_DOL
                     }
                     else -> {
-                        listenTitle = "Phiên 2a — Listening Full Test + Bẫy Paraphrase"
-                        listenSub = "Làm đề Listening Cambridge bấm giờ trên Study4 / DOL + soi bẫy paraphrase"
+                        listenTitleRes = R.string.task_k12_listen_title_s3
+                        listenSubRes = R.string.task_k12_listen_sub_s3
                         listenShortcut = SHORTCUT_STUDY4
                     }
                 }
 
                 val blockTask = if (dayType == "A") {
-                    val subA = when (safeStage) {
-                        1 -> "Học 1 Unit PDF EGU (4 nhóm cốt lõi) → Viết đoạn 60–80 từ gửi Gemini sửa → nạp lỗi vào Anki"
-                        2 -> "Ngữ pháp nâng cao (câu phức/so sánh số liệu) → Viết Task 1/2 tách khung gửi Gemini chấm"
-                        else -> "Viết Full Task 1 (20p) hoặc Task 2 (40p) → Gemini chấm 4 tiêu chí → nạp lỗi vào 01. Error Log"
+                    val subARes = when (safeStage) {
+                        1 -> R.string.task_k12_block_a_sub_s1
+                        2 -> R.string.task_k12_block_a_sub_s2
+                        else -> R.string.task_k12_block_a_sub_s3
                     }
                     DailyChecklistTask(
                         id = "eng-block",
                         category = ShortcutCategory.ENGLISH,
-                        title = "Phiên 2b (Ngày A) — Ngữ pháp + Viết với Gemini",
-                        subtitle = subA,
-                        durationLabel = "60 phút",
+                        titleRes = R.string.task_k12_block_a_title,
+                        subtitleRes = subARes,
+                        durationLabelRes = R.string.dur_60m,
                         primaryShortcutId = SHORTCUT_EGU_PDF,
                         secondaryShortcutId = SHORTCUT_GEMINI
                     )
                 } else {
-                    val subB = when (safeStage) {
-                        1 -> "Đọc 1 bài ngắn trên DOL rút từ hay → Nói tự do 1–15p cùng Gemini Live"
-                        2 -> "Làm 1 Passage Reading trên DOL/Study4 → Luyện Speaking Part 1–2 cùng Gemini Live (15–20p)"
-                        else -> "Làm Reading Cambridge bấm giờ trên Study4 → Phỏng vấn Speaking Part 1–2–3 qua Gemini Live"
+                    val subBRes = when (safeStage) {
+                        1 -> R.string.task_k12_block_b_sub_s1
+                        2 -> R.string.task_k12_block_b_sub_s2
+                        else -> R.string.task_k12_block_b_sub_s3
                     }
                     DailyChecklistTask(
                         id = "eng-block",
                         category = ShortcutCategory.ENGLISH,
-                        title = "Phiên 2b (Ngày B) — Đọc + Nói trên Gemini Live",
-                        subtitle = subB,
-                        durationLabel = "60 phút",
+                        titleRes = R.string.task_k12_block_b_title,
+                        subtitleRes = subBRes,
+                        durationLabelRes = R.string.dur_60m,
                         primaryShortcutId = if (safeStage == 3) SHORTCUT_STUDY4 else SHORTCUT_DOL,
                         secondaryShortcutId = SHORTCUT_GEMINI
                     )
@@ -294,24 +319,24 @@ object IeltsRoadmapEngine {
 
                 EnglishDailyPlan(
                     effectiveDayType = dayType,
-                    windowHint = windowHint,
-                    totalDurationLabel = "2 giờ (2 phiên)",
+                    windowHintRes = windowHintRes,
+                    totalDurationLabelRes = R.string.plan_total_2h,
                     isSleepProtectionMode = false,
                     tasks = listOf(
                         DailyChecklistTask(
                             id = "eng-anki",
                             category = ShortcutCategory.ENGLISH,
-                            title = "Phiên 1 — Anki (Từ vựng & Error Log)",
-                            subtitle = ankiSub,
-                            durationLabel = "30 phút",
+                            titleRes = R.string.task_k12_anki_title,
+                            subtitleRes = ankiSubRes,
+                            durationLabelRes = R.string.dur_30m,
                             primaryShortcutId = SHORTCUT_ANKI
                         ),
                         DailyChecklistTask(
                             id = "eng-listen",
                             category = ShortcutCategory.ENGLISH,
-                            title = listenTitle,
-                            subtitle = listenSub,
-                            durationLabel = "30 phút",
+                            titleRes = listenTitleRes,
+                            subtitleRes = listenSubRes,
+                            durationLabelRes = R.string.dur_30m,
                             primaryShortcutId = listenShortcut
                         ),
                         blockTask
@@ -327,17 +352,17 @@ object IeltsRoadmapEngine {
                 DailyChecklistTask(
                     id = "wo-band-1",
                     category = ShortcutCategory.WORKOUT,
-                    title = "Giãn cơ cổ vai gáy & mở ngực (Ca K3)",
-                    subtitle = "Xoay khớp nhẹ 5 phút + kéo dây kháng lực mở lưng trên giải tỏa mỏi ca đêm",
-                    durationLabel = "10 phút",
+                    titleRes = R.string.task_wo_k3_1_title,
+                    subtitleRes = R.string.task_wo_k3_1_sub,
+                    durationLabelRes = R.string.dur_10m,
                     primaryShortcutId = SHORTCUT_WORKOUT_BAND_PDF
                 ),
                 DailyChecklistTask(
                     id = "wo-band-2",
                     category = ShortcutCategory.WORKOUT,
-                    title = "Thở sâu & thả lỏng thắt lưng",
-                    subtitle = "Tư thế Mèo–Bò + giãn gân kheo nhẹ giúp dễ vào giấc ngủ bù ban ngày",
-                    durationLabel = "5 phút",
+                    titleRes = R.string.task_wo_k3_2_title,
+                    subtitleRes = R.string.task_wo_k3_2_sub,
+                    durationLabelRes = R.string.dur_5m,
                     primaryShortcutId = SHORTCUT_WORKOUT_BAND_PDF
                 )
             )
@@ -346,25 +371,25 @@ object IeltsRoadmapEngine {
                 DailyChecklistTask(
                     id = "wo-band-1",
                     category = ShortcutCategory.WORKOUT,
-                    title = "Khởi động khớp & Dây kháng lực thân trên",
-                    subtitle = "3 hiệp Band Pull-Apart + Band Row / Chest Press theo giáo án PDF",
-                    durationLabel = "10 phút",
+                    titleRes = R.string.task_wo_reg_1_title,
+                    subtitleRes = R.string.task_wo_reg_1_sub,
+                    durationLabelRes = R.string.dur_10m,
                     primaryShortcutId = SHORTCUT_WORKOUT_BAND_PDF
                 ),
                 DailyChecklistTask(
                     id = "wo-band-2",
                     category = ShortcutCategory.WORKOUT,
-                    title = "Dây kháng lực thân dưới & Core",
-                    subtitle = "3 hiệp Band Squat / Glute Bridge + Plank giữ 45–60 giây",
-                    durationLabel = "10 phút",
+                    titleRes = R.string.task_wo_reg_2_title,
+                    subtitleRes = R.string.task_wo_reg_2_sub,
+                    durationLabelRes = R.string.dur_10m,
                     primaryShortcutId = SHORTCUT_WORKOUT_BAND_PDF
                 ),
                 DailyChecklistTask(
                     id = "wo-band-3",
                     category = ShortcutCategory.WORKOUT,
-                    title = "Giãn cơ hồi phục sau buổi tập",
-                    subtitle = "Giãn vai, lưng dưới và gân kheo — tích dấu hoàn thành buổi tập hôm nay",
-                    durationLabel = "5 phút",
+                    titleRes = R.string.task_wo_reg_3_title,
+                    subtitleRes = R.string.task_wo_reg_3_sub,
+                    durationLabelRes = R.string.dur_5m,
                     primaryShortcutId = SHORTCUT_WORKOUT_BAND_PDF
                 )
             )

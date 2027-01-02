@@ -5,7 +5,7 @@
     <!-- Bottom Navigation -->
     <string name="nav_overview">首页</string>
     <string name="nav_statistics">统计</string>
-    <string name="nav_discipline">种树</string>
+    <string name="nav_discipline">花园</string>
     <string name="nav_settings">设置</string>
 
     <!-- Common Actions & Units -->
@@ -42,16 +42,16 @@
     <string name="relative_date_at">%1$s %2$s %3$s</string>
 
     <!-- Shifts -->
-    <string name="shift_k1_short">k1</string>
-    <string name="shift_k1_full">白班 (k1)</string>
+    <string name="shift_k1_short">K1</string>
+    <string name="shift_k1_full">早班 (K1)</string>
     <string name="shift_k1_range">07:30 - 15:30</string>
-    <string name="shift_k1_bedtime_desc">准备早班 k1</string>
-    <string name="shift_k2_short">k2</string>
-    <string name="shift_k2_full">中班 (k2)</string>
+    <string name="shift_k1_bedtime_desc">准备早班 K1</string>
+    <string name="shift_k2_short">K2</string>
+    <string name="shift_k2_full">中班 (K2)</string>
     <string name="shift_k2_range">15:30 - 23:30</string>
-    <string name="shift_k2_bedtime_desc">中班 k2 下班后休息</string>
-    <string name="shift_k3_short">k3</string>
-    <string name="shift_k3_full">夜班 (k3)</string>
+    <string name="shift_k2_bedtime_desc">中班 K2 下班后休息</string>
+    <string name="shift_k3_short">K3</string>
+    <string name="shift_k3_full">夜班 (K3)</string>
     <string name="shift_k3_range">23:30 - 07:30</string>
     <string name="shift_k3_bedtime_desc">夜班 k3 下班后补觉</string>
     <string name="shift_off_short">休</string>
@@ -650,26 +650,131 @@
     <string name="nav_study">学练</string>
     <string name="study_screen_title">路线与资料库</string>
     <string name="study_area_english">英语 (6.5)</string>
-    <string name="study_area_workout">居家锻炼</string>
-    <string name="ielts_roadmap_title">Pure 雅思 6.5 三阶段路线</string>
-    <string name="ielts_roadmap_target_sub">实战目标：听 7.0 · 读 7.0 · 写 6.0 · 说 6.0（6–7个月）</string>
+    <string name="study_area_workout">锻炼</string>
+    <string name="ielts_roadmap_title">Pure IELTS 6.5 路线图</string>
+    <string name="ielts_roadmap_target_sub">实战目标：听 7.0 • 读 7.0 • 写 6.0 • 说 6.0（6–7个月）</string>
     <string name="ielts_stage_chip">第 %1$d 阶段</string>
-    <string name="ielts_graduation_criteria_title">阶段过关标准</string>
-    <string name="english_today_checklist_title">今日英语清单</string>
+    <string name="ielts_graduation_criteria_title">阶段通关标准</string>
+    <string name="roadmap_collapse_cd">收起路线图</string>
+    <string name="roadmap_expand_cd">展开路线图</string>
+    <string name="roadmap_collapsed_summary">第 %1$d 阶段 • 已完成 %2$d/%3$d 项</string>
+
+    <string name="ielts_s1_name">第 1 阶段 — 夯实基础</string>
+    <string name="ielts_s1_weeks">第 1–8 周</string>
+    <string name="ielts_s1_focus">Anki（4000 Words Book 1 + 错题本）、English Grammar in Use PDF（四大核心：时态、冠词、定语从句、被动/情态）、DOL English（听写 + 同篇跟读）、Gemini（批改 60–80 词短文与 1 分钟自由口语）。</string>
+    <string name="ielts_s1_m1">在 Anki 完成 4000 Words Book 1</string>
+    <string name="ielts_s1_m2">学完 English Grammar in Use 四大核心模块</string>
+    <string name="ielts_s1_m3">DOL English B1 听写正确率达到 ≥ 85%</string>
+    <string name="ielts_s1_m4">摸底测试达到约 5.0 分</string>
+
+    <string name="ielts_s2_name">第 2 阶段 — 进入雅思框架</string>
+    <string name="ielts_s2_weeks">第 9–16 周</string>
+    <string name="ielts_s2_focus">Anki（Book 2–3 + 十大主题搭配 + 错题本）、进阶语法（复杂句、条件句、简化从句、小作文数据对比）、DOL / Study4（单篇阅读与分节听力）、Gemini（大小作文搭框架 + 口语 Part 1–2）。</string>
+    <string name="ielts_s2_m1">分篇阅读与分节听力平均正确率 ≥ 65%</string>
+    <string name="ielts_s2_m2">完成 ≥ 10 篇小作文与 ≥ 10 篇大作文结构训练</string>
+    <string name="ielts_s2_m3">口语 Part 2 连续流畅表达 2 分钟不卡壳</string>
+
+    <string name="ielts_s3_name">第 3 阶段 — 模考冲刺与收紧错题</string>
+    <string name="ielts_s3_weeks">第 17–28 周</string>
+    <string name="ielts_s3_focus">Anki（仅维持复习：0 新书词，专注收录同义替换与真题错题）、Study4 / DOL（12–15 套剑桥 10–19 限时全真模考 + 100% 精改）、Gemini（四项标准严格批改限时写作 + Gemini Live 全真口语 Part 1–2–3 模拟）。</string>
+    <string name="ielts_s3_m1">连续 3 套剑桥真题阅读与听力均 ≥ 6.5–7.0</string>
+    <string name="ielts_s3_m2">写作与口语从严评估稳定达到 6.0–6.5</string>
+
+    <string name="english_today_checklist_title">今日英语学习清单</string>
     <string name="english_day_a_label">当前：A日（语法 + 写作）</string>
     <string name="english_day_b_label">当前：B日（阅读 + 口语）</string>
-    <string name="english_swap_day_ab">切换 A ↔ B</string>
-    <string name="shortcuts_english_library_title">英语快捷入口与资料库</string>
-    <string name="shortcuts_english_library_sub">一键直达 Anki、Chrome (DOL/Study4/NotebookLM)、Gemini 与教材 PDF</string>
+    <string name="english_swap_day_ab">切换 A ↔ B 日</string>
+
+    <string name="plan_hint_k1">K1 早班 (07:30–15:30) • 建议：16:30 – 21:00</string>
+    <string name="plan_hint_k2">K2 中班 (15:30–23:30) • 建议：08:30 – 14:00</string>
+    <string name="plan_hint_k2_after_k3">K3 后接 K2 • 自动顺延：11:00 – 14:00（补觉后）</string>
+    <string name="plan_hint_k3">K3 夜班 (23:30–07:30) • 护眠模式（仅轻度维持）</string>
+    <string name="plan_hint_off">休息日 (OFF) • 分早晚两节避免疲劳</string>
+    <string name="plan_total_2h">2 小时（2 节）</string>
+    <string name="plan_total_30m_light">轻度 30 分钟</string>
+    <string name="plan_total_off">3.5 – 4 小时</string>
+
+    <string name="dur_5m">5 分钟</string>
+    <string name="dur_10m">10 分钟</string>
+    <string name="dur_20m">20 分钟</string>
+    <string name="dur_30m">30 分钟</string>
+    <string name="dur_60m">60 分钟</string>
+    <string name="dur_2h">2 小时</string>
+    <string name="dur_1_5_2h">1.5 – 2 小时</string>
+
+    <string name="task_k3_anki_title">Anki 维持复习（今日 0 新词）</string>
+    <string name="task_k3_anki_sub">仅清理到期卡片与错题本——不学新词，保护夜班大脑恢复</string>
+    <string name="task_k3_listen_title">轻度放松听力</string>
+    <string name="task_k3_listen_sub">在 DOL 回听旧材料或短音频放松</string>
+    <string name="task_off_morning_title">上午场 — Anki + 深度专项训练</string>
+    <string name="task_off_morning_sub_s1">Anki 30 分钟 + 精学 2 个 EGU 单元并完成听写/短文写作</string>
+    <string name="task_off_morning_sub_s2">Anki 30 分钟 + 限时 1 篇阅读 + 2 节听力并写 1 篇大小作文</string>
+    <string name="task_off_morning_sub_s3">Anki 30 分钟（0 新书词）+ 限时完成剑桥阅读/听力整套真题</string>
+    <string name="task_off_evening_title">晚间场 — 100% 错题复盘 + 口语对练</string>
+    <string name="task_off_evening_sub">彻底复盘错题入错题本 + 在 Gemini Live 进行 20–30 分钟口语模拟</string>
+    <string name="task_k12_anki_title">第 1 节 — Anki（词汇与错题本）</string>
+    <string name="task_k12_anki_sub_s1">清理错题本 + 到期复习 + 25–30 个 Book 1 新词</string>
+    <string name="task_k12_anki_sub_s2">清理错题本 + 到期复习 + 25–30 个 Book 2–3 / 搭配新词</string>
+    <string name="task_k12_anki_sub_s3">仅维持复习（0 新书词）——只录入剑桥真题同义替换与高频错题</string>
+    <string name="task_k12_listen_title_s1">第 2a 节 — 听写 + 10 分钟跟读</string>
+    <string name="task_k12_listen_sub_s1">在 DOL English 完成 B1 听写并立刻跟读同一音频</string>
+    <string name="task_k12_listen_title_s2">第 2a 节 — 1–2 节听力 + 精改漏听</string>
+    <string name="task_k12_listen_sub_s2">在 DOL / Study4 完成听力分节练习并细查漏听词句</string>
+    <string name="task_k12_listen_title_s3">第 2a 节 — 听力整套模考 + 同义替换陷阱</string>
+    <string name="task_k12_listen_sub_s3">在 Study4 / DOL 限时刷剑桥听力真题并总结同义替换陷阱</string>
+    <string name="task_k12_block_a_title">第 2b 节（A日）— 语法 + Gemini 写作批改</string>
+    <string name="task_k12_block_a_sub_s1">学 1 个语法 PDF 单元 → 写 60–80 词交 Gemini 批改 → 错题入 Anki</string>
+    <string name="task_k12_block_a_sub_s2">进阶语法（复杂句/数据对比）→ 按框架写 Task 1/2 交 Gemini 评分</string>
+    <string name="task_k12_block_a_sub_s3">限时写完整 Task 1（20分）或 Task 2（40分）→ Gemini 四维批改 → 入错题本</string>
+    <string name="task_k12_block_b_title">第 2b 节（B日）— 阅读 + Gemini Live 口语</string>
+    <string name="task_k12_block_b_sub_s1">在 DOL 精读 1 篇短文积累表达 → 与 Gemini Live 自由口语 1–15 分钟</string>
+    <string name="task_k12_block_b_sub_s2">在 DOL/Study4 完成 1 篇阅读 → 与 Gemini Live 练习 Part 1–2（15–20分钟）</string>
+    <string name="task_k12_block_b_sub_s3">在 Study4 限时做剑桥阅读 → 通过 Gemini Live 模拟 Part 1–2–3 面试</string>
+
+    <string name="task_wo_k3_1_title">肩颈拉伸与开胸放松（K3 夜班）</string>
+    <string name="task_wo_k3_1_sub">轻柔活动关节 5 分钟 + 弹力带面拉打开上背，缓解夜班僵硬</string>
+    <string name="task_wo_k3_2_title">深呼吸与下背放松</string>
+    <string name="task_wo_k3_2_sub">猫牛式 + 轻度腘绳肌拉伸，帮助下班后顺利进入补觉</string>
+    <string name="task_wo_reg_1_title">关节热身与上肢弹力带训练</string>
+    <string name="task_wo_reg_1_sub">按 PDF 教案完成 3 组弹力带水平拉 + 划船 / 推胸</string>
+    <string name="task_wo_reg_2_title">下肢弹力带与核心训练</string>
+    <string name="task_wo_reg_2_sub">3 组弹力带深蹲 / 臀桥 + 平板支撑 45–60 秒</string>
+    <string name="task_wo_reg_3_title">训练后恢复拉伸</string>
+    <string name="task_wo_reg_3_sub">拉伸肩部、下背与腿后侧——打卡完成今日训练</string>
+
+    <string name="shortcuts_quick_title">快捷入口（一键直达）</string>
+    <string name="shortcuts_manage_action">管理</string>
+    <string name="shortcuts_manage_sheet_title">管理快捷入口</string>
+    <string name="shortcuts_manage_sheet_sub">调整顺序、修改名称/PDF/应用或删除快捷入口。</string>
+    <string name="shortcuts_tile_add">添加</string>
+    <string name="shortcut_open_action">打开 %1$s →</string>
+    <string name="shortcut_default_egu_pdf">语法 PDF</string>
+    <string name="shortcut_default_workout_pdf">弹力带 PDF</string>
+    <string name="shortcut_type_pdf">PDF</string>
+    <string name="shortcut_type_chrome">Chrome</string>
+    <string name="shortcut_type_app">应用</string>
+    <string name="shortcut_field_url_chrome">网址（使用 Google Chrome 打开）</string>
+    <string name="shortcut_field_package">应用包名 (Package Name)</string>
+    <string name="shortcut_no_package_selected">未选择应用包</string>
+    <string name="shortcut_fallback_pdf_name">PDF 文档</string>
+    <string name="shortcut_fallback_url_name">Chrome 学习链接</string>
+    <string name="shortcut_fallback_app_name">应用</string>
+    <string name="shortcut_err_empty_url">网址为空</string>
+    <string name="shortcut_err_no_browser">未找到可打开链接的浏览器</string>
+    <string name="shortcut_err_no_pdf_reader">设备上未安装 PDF 阅读器</string>
+    <string name="shortcut_err_cannot_open_app">无法打开此应用</string>
+
+    <string name="shortcuts_english_library_title">快捷入口（一键直达）</string>
+    <string name="shortcuts_english_library_sub">一键直达 AnkiDroid、Chrome (DOL/Study4/NotebookLM)、Gemini 与教材 PDF</string>
     <string name="shortcuts_add_english_btn">添加学习 PDF / 链接</string>
     <string name="workout_area_today_title">今日弹力带训练清单</string>
-    <string name="shortcuts_workout_library_title">锻炼快捷入口与资料库</string>
+    <string name="shortcuts_workout_library_title">快捷入口（一键直达）</string>
     <string name="shortcuts_workout_library_sub">独立管理弹力带训练 PDF 教案、拉伸与锻炼链接</string>
     <string name="shortcuts_add_workout_btn">添加锻炼 PDF / 链接</string>
     <string name="shortcut_pdf_saved_msg">已成功绑定 PDF 文件 ✓</string>
     <string name="shortcut_app_not_installed">未找到应用 %1$s — 请重新选择已安装的应用</string>
     <string name="shortcut_not_found_msg">未找到对应快捷方式</string>
-    <string name="shortcut_pdf_missing_body">该 PDF 尚未选择，或文件已被移动 / 权限失效，请重新选择设备中的 PDF。</string>
+    <string name="shortcut_pdf_missing_body">该 PDF 文件已被移动或权限失效，请重新选择设备中的 PDF。</string>
     <string name="shortcut_pdf_safe_copy_title">在应用内保存安全副本</string>
     <string name="shortcut_pdf_safe_copy_desc">通过 FileProvider 保存本地副本，原文件删除后仍可正常打开</string>
     <string name="shortcut_pdf_repick_btn">重新选择 PDF</string>
@@ -694,4 +799,5 @@
     <string name="gist_sync_success_msg">双向同步成功（合并 %1$d 天日志）✓</string>
     <string name="gist_sync_success_short">Gist 已同步 (%1$d 天) ✓</string>
     <string name="gist_last_sync_label">最近同步：%1$s</string>
+    <string name="gist_sync_error_generic">Gist 同步失败</string>
 </resources>

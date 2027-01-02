@@ -6,12 +6,14 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import androidx.core.content.FileProvider
+import com.shifthealth.app.R
 import com.shifthealth.app.model.ShortcutItem
 import com.shifthealth.app.model.ShortcutType
 import java.io.File
 
 sealed interface ShortcutLaunchOutcome {
     data object Launched : ShortcutLaunchOutcome
+    data class PdfNotSelectedYet(val item: ShortcutItem) : ShortcutLaunchOutcome
     data class PdfMissingOrRevoked(val item: ShortcutItem) : ShortcutLaunchOutcome
     data class AppNotInstalled(val item: ShortcutItem) : ShortcutLaunchOutcome
     data class Failed(val message: String) : ShortcutLaunchOutcome
@@ -43,10 +45,12 @@ object ShortcutLauncher {
                 context.startActivity(launchIntent)
                 ShortcutLaunchOutcome.Launched
             }.getOrElse { err ->
-                ShortcutLaunchOutcome.Failed(err.localizedMessage ?: "Cannot open app")
+                ShortcutLaunchOutcome.Failed(
+                    err.localizedMessage ?: context.getString(R.string.shortcut_err_cannot_open_app)
+                )
             }
         }
-        // Special smart fallback for Gemini: open gemini.google.com in Chrome
+        // Smart fallback for Gemini: open gemini.google.com in Chrome
         if (pkg.equals(GEMINI_PACKAGE, ignoreCase = true)) {
             return openUrlInChromePreferred(context, GEMINI_WEB_URL)
         }
@@ -55,7 +59,9 @@ object ShortcutLauncher {
 
     fun openUrlInChromePreferred(context: Context, rawUrl: String): ShortcutLaunchOutcome {
         val cleaned = rawUrl.trim()
-        if (cleaned.isBlank()) return ShortcutLaunchOutcome.Failed("URL trống")
+        if (cleaned.isBlank()) {
+            return ShortcutLaunchOutcome.Failed(context.getString(R.string.shortcut_err_empty_url))
+        }
         val normalized = if (cleaned.startsWith("http://", ignoreCase = true) ||
             cleaned.startsWith("https://", ignoreCase = true)
         ) {
@@ -65,7 +71,7 @@ object ShortcutLauncher {
         }
         val uri = Uri.parse(normalized)
 
-        // First try Google Chrome explicitly as requested
+        // Prefer Google Chrome explicitly
         val chromeIntent = Intent(Intent.ACTION_VIEW, uri).apply {
             setPackage(CHROME_PACKAGE)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -74,7 +80,7 @@ object ShortcutLauncher {
             return ShortcutLaunchOutcome.Launched
         }
 
-        // Fallback to system default browser only if Chrome is unavailable
+        // Fallback to default browser only if Chrome is unavailable
         val fallbackIntent = Intent(Intent.ACTION_VIEW, uri).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
@@ -82,11 +88,18 @@ object ShortcutLauncher {
             context.startActivity(fallbackIntent)
             ShortcutLaunchOutcome.Launched
         }.getOrElse { err ->
-            ShortcutLaunchOutcome.Failed(err.localizedMessage ?: "No browser found")
+            ShortcutLaunchOutcome.Failed(
+                err.localizedMessage ?: context.getString(R.string.shortcut_err_no_browser)
+            )
         }
     }
 
     private fun openPdf(context: Context, item: ShortcutItem): ShortcutLaunchOutcome {
+        // 0. If PDF has never been attached yet, immediately open OpenDocument picker in 1 tap!
+        if (item.targetValue.isBlank() && item.copiedInternalPath.isBlank()) {
+            return ShortcutLaunchOutcome.PdfNotSelectedYet(item)
+        }
+
         // 1. Prefer safe internal copy via FileProvider if user enabled it
         if (item.copiedInternalPath.isNotBlank()) {
             val internalFile = File(item.copiedInternalPath)
@@ -134,7 +147,9 @@ object ShortcutLauncher {
             context.startActivity(intent)
             ShortcutLaunchOutcome.Launched
         }.getOrElse { err ->
-            ShortcutLaunchOutcome.Failed(err.localizedMessage ?: "No PDF reader installed")
+            ShortcutLaunchOutcome.Failed(
+                err.localizedMessage ?: context.getString(R.string.shortcut_err_no_pdf_reader)
+            )
         }
     }
 

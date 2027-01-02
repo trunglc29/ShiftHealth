@@ -3,9 +3,14 @@ package com.shifthealth.app.ui.screens
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -20,27 +25,34 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.ArrowUpward
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.CloudSync
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.EventNote
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.FitnessCenter
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.NightsStay
 import androidx.compose.material.icons.rounded.PictureAsPdf
-import androidx.compose.material.icons.rounded.School
+import androidx.compose.material.icons.rounded.Style
 import androidx.compose.material.icons.rounded.SwapHoriz
+import androidx.compose.material.icons.rounded.TrackChanges
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -48,12 +60,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -62,9 +76,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -84,12 +104,14 @@ import com.shifthealth.app.util.ShortcutLauncher
 import java.time.LocalDate
 import java.util.UUID
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StudyWorkoutScreen(
     uiState: ShiftHealthUiState,
     onUpdateRoadmapStage: (Int) -> Unit,
     onUpdateDayTypeOverride: (String?) -> Unit,
     onToggleRoadmapMilestone: (String) -> Unit,
+    onToggleRoadmapCollapsed: (Boolean) -> Unit,
     onToggleDailyTask: (LocalDate, String, ShortcutCategory) -> Unit,
     onUpsertShortcut: (ShortcutItem) -> Unit,
     onDeleteShortcut: (String) -> Unit,
@@ -107,7 +129,8 @@ fun StudyWorkoutScreen(
     var selectedArea by remember { mutableStateOf(ShortcutCategory.ENGLISH) }
     var isSyncing by remember { mutableStateOf(false) }
 
-    // Shortcut editor / PDF re-pick dialog states
+    // Shortcut management sheet & dialog states
+    var showManageSheet by remember { mutableStateOf(false) }
     var editingShortcut by remember { mutableStateOf<ShortcutItem?>(null) }
     var isCreatingNew by remember { mutableStateOf(false) }
     var missingPdfShortcut by remember { mutableStateOf<ShortcutItem?>(null) }
@@ -123,6 +146,7 @@ fun StudyWorkoutScreen(
     val workoutShortcuts = remember(shortcuts) {
         shortcuts.filter { it.category == ShortcutCategory.WORKOUT }.sortedBy { it.sortOrder }
     }
+    val activeShortcuts = if (selectedArea == ShortcutCategory.ENGLISH) englishShortcuts else workoutShortcuts
 
     val pdfPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
@@ -152,11 +176,17 @@ fun StudyWorkoutScreen(
     fun launchShortcutItem(item: ShortcutItem) {
         when (val outcome = ShortcutLauncher.openShortcut(context, item)) {
             ShortcutLaunchOutcome.Launched -> Unit
+            is ShortcutLaunchOutcome.PdfNotSelectedYet -> {
+                // 1-tap direct file picker when a PDF slot has not been linked yet
+                pdfPickTarget = outcome.item
+                pdfPickerLauncher.launch(arrayOf("application/pdf"))
+            }
             is ShortcutLaunchOutcome.PdfMissingOrRevoked -> {
                 missingPdfShortcut = outcome.item
             }
             is ShortcutLaunchOutcome.AppNotInstalled -> {
-                onShowMessage(context.getString(R.string.shortcut_app_not_installed, item.title))
+                val displayName = IeltsRoadmapEngine.resolveDisplayTitle(context, item)
+                onShowMessage(context.getString(R.string.shortcut_app_not_installed, displayName))
                 isCreatingNew = false
                 editingShortcut = item
             }
@@ -173,6 +203,20 @@ fun StudyWorkoutScreen(
         } else {
             onShowMessage(context.getString(R.string.shortcut_not_found_msg))
         }
+    }
+
+    fun startAddNewShortcut(category: ShortcutCategory) {
+        val existingCount = if (category == ShortcutCategory.ENGLISH) englishShortcuts.size else workoutShortcuts.size
+        val prefix = if (category == ShortcutCategory.ENGLISH) "eng" else "wo"
+        isCreatingNew = true
+        editingShortcut = ShortcutItem(
+            id = "$prefix-${UUID.randomUUID().toString().take(8)}",
+            category = category,
+            title = "",
+            type = ShortcutType.LOCAL_PDF,
+            targetValue = "",
+            sortOrder = existingCount
+        )
     }
 
     val roadmap = settings.roadmap
@@ -200,7 +244,7 @@ fun StudyWorkoutScreen(
         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // Header + Shift Badge + Event-Driven Gist Sync Button
+        // ==================== HEADER ====================
         item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -235,7 +279,7 @@ fun StudyWorkoutScreen(
                                         context.getString(R.string.gist_sync_success_short, info.mergedDaysCount)
                                     )
                                 }.onFailure { err ->
-                                    onShowMessage(err.localizedMessage ?: "Sync error")
+                                    onShowMessage(err.localizedMessage ?: context.getString(R.string.gist_sync_error_generic))
                                 }
                             }
                         },
@@ -254,7 +298,7 @@ fun StudyWorkoutScreen(
             }
         }
 
-        // Strict Area Separator: ENGLISH vs WORKOUT
+        // ==================== STRICT 2-AREA SWITCH ====================
         item {
             Surface(
                 color = MaterialTheme.colorScheme.surface,
@@ -284,7 +328,7 @@ fun StudyWorkoutScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(
-                                imageVector = Icons.Rounded.School,
+                                imageVector = Icons.Rounded.MenuBook,
                                 contentDescription = null,
                                 tint = if (engSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(17.dp)
@@ -333,9 +377,25 @@ fun StudyWorkoutScreen(
             }
         }
 
+        // ==================== CARD 1 (TOP): QUICK SHORTCUTS 3-COLUMN GRID ====================
+        item {
+            QuickShortcutsGridCard(
+                items = activeShortcuts,
+                onTapShortcut = { launchShortcutItem(it) },
+                onLongPressShortcut = { showManageSheet = true },
+                onAddNew = { startAddNewShortcut(selectedArea) },
+                onOpenManage = { showManageSheet = true }
+            )
+        }
+
         if (selectedArea == ShortcutCategory.ENGLISH) {
-            // ==================== AREA 1A: PURE IELTS 6.5 (3-STAGE ROADMAP) ====================
+            // ==================== CARD 2: PURE IELTS 6.5 ROADMAP (COLLAPSIBLE) ====================
             item {
+                val stageDoneCount = activeStageDef.milestones.count { it.id in roadmap.checkedMilestones }
+                val stageProgress = if (activeStageDef.milestones.isNotEmpty()) {
+                    stageDoneCount.toFloat() / activeStageDef.milestones.size.toFloat()
+                } else 0f
+
                 Card(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
@@ -348,150 +408,234 @@ fun StudyWorkoutScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(10.dp))
+                                .clickable { onToggleRoadmapCollapsed(!roadmap.isCollapsed) },
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Column(modifier = Modifier.weight(1f)) {
+                            Row(
+                                modifier = Modifier.weight(1f),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(7.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.TrackChanges,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(20.dp)
+                                )
                                 Text(
                                     text = stringResource(R.string.ielts_roadmap_title),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.primary
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
+                            }
+
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Surface(
+                                    color = MaterialTheme.colorScheme.secondaryContainer,
+                                    shape = RoundedCornerShape(10.dp)
+                                ) {
+                                    Text(
+                                        text = "${activeStageDef.levelRange} • ${stringResource(activeStageDef.weeksRangeRes)}",
+                                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                        maxLines = 1,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                    )
+                                }
+                                IconButton(
+                                    onClick = { onToggleRoadmapCollapsed(!roadmap.isCollapsed) },
+                                    modifier = Modifier.size(28.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = if (roadmap.isCollapsed) Icons.Rounded.ExpandMore else Icons.Rounded.ExpandLess,
+                                        contentDescription = stringResource(
+                                            if (roadmap.isCollapsed) R.string.roadmap_expand_cd else R.string.roadmap_collapse_cd
+                                        ),
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                }
+                            }
+                        }
+
+                        if (roadmap.isCollapsed) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = stringResource(
+                                        R.string.roadmap_collapsed_summary,
+                                        roadmap.currentStage,
+                                        stageDoneCount,
+                                        activeStageDef.milestones.size
+                                    ),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Text(
+                                    text = "${(stageProgress * 100).toInt()}%",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (stageDoneCount == activeStageDef.milestones.size) gardenColors.success else MaterialTheme.colorScheme.primary
+                                )
+                            }
+                            LinearProgressIndicator(
+                                progress = { stageProgress },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(5.dp)
+                                    .clip(RoundedCornerShape(3.dp)),
+                                color = if (stageDoneCount == activeStageDef.milestones.size) gardenColors.success else MaterialTheme.colorScheme.primary,
+                                trackColor = MaterialTheme.colorScheme.primaryContainer
+                            )
+                        }
+
+                        AnimatedVisibility(visible = !roadmap.isCollapsed) {
+                            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                 Text(
                                     text = stringResource(R.string.ielts_roadmap_target_sub),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
-                            }
-                            Surface(
-                                color = MaterialTheme.colorScheme.secondaryContainer,
-                                shape = RoundedCornerShape(10.dp)
-                            ) {
-                                Text(
-                                    text = "${activeStageDef.levelRange} · ${activeStageDef.weeksRange}",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                                )
-                            }
-                        }
 
-                        // 3 Stage Selector Chips
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            IeltsRoadmapEngine.stages.forEach { st ->
-                                val isCurrent = roadmap.currentStage == st.stage
-                                FilterChip(
-                                    selected = isCurrent,
-                                    onClick = { onUpdateRoadmapStage(st.stage) },
-                                    label = {
+                                // 3 Stage Selector Buttons
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    IeltsRoadmapEngine.stages.forEach { st ->
+                                        val isCurrent = roadmap.currentStage == st.stage
+                                        Surface(
+                                            color = if (isCurrent) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface,
+                                            border = BorderStroke(
+                                                width = if (isCurrent) 1.2.dp else 1.dp,
+                                                color = if (isCurrent) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.outline
+                                            ),
+                                            shape = RoundedCornerShape(10.dp),
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .clip(RoundedCornerShape(10.dp))
+                                                .clickable { onUpdateRoadmapStage(st.stage) }
+                                        ) {
+                                            Text(
+                                                text = stringResource(R.string.ielts_stage_chip, st.stage),
+                                                style = MaterialTheme.typography.labelMedium,
+                                                fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium,
+                                                color = if (isCurrent) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                textAlign = TextAlign.Center,
+                                                maxLines = 1,
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .padding(vertical = 8.dp, horizontal = 4.dp)
+                                            )
+                                        }
+                                    }
+                                }
+
+                                Surface(
+                                    color = gardenColors.softGreenSurface,
+                                    shape = RoundedCornerShape(12.dp),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Column(
+                                        modifier = Modifier.padding(10.dp),
+                                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                                    ) {
                                         Text(
-                                            text = stringResource(R.string.ielts_stage_chip, st.stage),
-                                            maxLines = 1
+                                            text = stringResource(activeStageDef.nameRes),
+                                            style = MaterialTheme.typography.titleSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.onSurface
                                         )
-                                    },
-                                    modifier = Modifier.weight(1f)
-                                )
-                            }
-                        }
+                                        Text(
+                                            text = stringResource(activeStageDef.focusSummaryRes),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                }
 
-                        Surface(
-                            color = gardenColors.softGreenSurface,
-                            shape = RoundedCornerShape(12.dp),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(10.dp),
-                                verticalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                Text(
-                                    text = activeStageDef.name,
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                                Text(
-                                    text = activeStageDef.focusSummary,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        }
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.ielts_graduation_criteria_title),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    Text(
+                                        text = "$stageDoneCount/${activeStageDef.milestones.size}",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        color = if (stageDoneCount == activeStageDef.milestones.size) gardenColors.success else MaterialTheme.colorScheme.primary
+                                    )
+                                }
 
-                        val stageDoneCount = activeStageDef.milestones.count { it.id in roadmap.checkedMilestones }
-                        val stageProgress = if (activeStageDef.milestones.isNotEmpty()) {
-                            stageDoneCount.toFloat() / activeStageDef.milestones.size.toFloat()
-                        } else 0f
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = stringResource(R.string.ielts_graduation_criteria_title),
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Text(
-                                text = "$stageDoneCount/${activeStageDef.milestones.size}",
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = if (stageDoneCount == activeStageDef.milestones.size) gardenColors.success else MaterialTheme.colorScheme.primary
-                            )
-                        }
-
-                        LinearProgressIndicator(
-                            progress = { stageProgress },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(6.dp)
-                                .clip(RoundedCornerShape(3.dp)),
-                            color = if (stageDoneCount == activeStageDef.milestones.size) gardenColors.success else MaterialTheme.colorScheme.primary,
-                            trackColor = MaterialTheme.colorScheme.primaryContainer
-                        )
-
-                        activeStageDef.milestones.forEach { m ->
-                            val checked = m.id in roadmap.checkedMilestones
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .clickable { onToggleRoadmapMilestone(m.id) }
-                                    .padding(vertical = 2.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Checkbox(
-                                    checked = checked,
-                                    onCheckedChange = { onToggleRoadmapMilestone(m.id) }
+                                LinearProgressIndicator(
+                                    progress = { stageProgress },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(6.dp)
+                                        .clip(RoundedCornerShape(3.dp)),
+                                    color = if (stageDoneCount == activeStageDef.milestones.size) gardenColors.success else MaterialTheme.colorScheme.primary,
+                                    trackColor = MaterialTheme.colorScheme.primaryContainer
                                 )
-                                Text(
-                                    text = m.label,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = if (checked) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
-                                    textDecoration = if (checked) TextDecoration.LineThrough else TextDecoration.None,
-                                    modifier = Modifier.weight(1f)
-                                )
+
+                                activeStageDef.milestones.forEach { m ->
+                                    val checked = m.id in roadmap.checkedMilestones
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clip(RoundedCornerShape(10.dp))
+                                            .clickable { onToggleRoadmapMilestone(m.id) }
+                                            .padding(vertical = 2.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Checkbox(
+                                            checked = checked,
+                                            onCheckedChange = { onToggleRoadmapMilestone(m.id) },
+                                            modifier = Modifier.size(34.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(6.dp))
+                                        Text(
+                                            text = stringResource(m.labelRes),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = if (checked) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+                                            textDecoration = if (checked) TextDecoration.LineThrough else TextDecoration.None,
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
                 }
             }
 
-            // ==================== AREA 1B: TODAY'S ENGLISH CHECKLIST ====================
+            // ==================== CARD 3: TODAY'S ENGLISH CHECKLIST ====================
             item {
                 Card(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                     border = BorderStroke(
                         1.dp,
                         if (englishPlan.isSleepProtectionMode) gardenColors.warning.copy(alpha = 0.55f)
-                        else MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)
+                        else MaterialTheme.colorScheme.outline
                     ),
                     shape = RoundedCornerShape(20.dp)
                 ) {
@@ -506,19 +650,28 @@ fun StudyWorkoutScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Column(modifier = Modifier.weight(1f)) {
+                            Row(
+                                modifier = Modifier.weight(1f),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(7.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.EventNote,
+                                    contentDescription = null,
+                                    tint = if (englishPlan.isSleepProtectionMode) gardenColors.warning else MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(20.dp)
+                                )
                                 Text(
                                     text = stringResource(R.string.english_today_checklist_title),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                                Text(
-                                    text = englishPlan.windowHint,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = if (englishPlan.isSleepProtectionMode) gardenColors.warning else MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
+
+                            Spacer(modifier = Modifier.width(6.dp))
 
                             Surface(
                                 color = if (englishPlan.isSleepProtectionMode) gardenColors.warning.copy(alpha = 0.16f)
@@ -539,16 +692,26 @@ fun StudyWorkoutScreen(
                                         )
                                     }
                                     Text(
-                                        text = englishPlan.totalDurationLabel,
-                                        style = MaterialTheme.typography.labelSmall,
+                                        text = stringResource(englishPlan.totalDurationLabelRes),
+                                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
                                         fontWeight = FontWeight.Bold,
-                                        color = if (englishPlan.isSleepProtectionMode) gardenColors.warning else MaterialTheme.colorScheme.onPrimaryContainer
+                                        color = if (englishPlan.isSleepProtectionMode) gardenColors.warning else MaterialTheme.colorScheme.onPrimaryContainer,
+                                        maxLines = 1
                                     )
                                 }
                             }
                         }
 
-                        // Quick Day A <-> Day B toggle (for K1 / K2 shifts)
+                        // Clean single-line shift & study window hint (no duplicate "(2 sessions)")
+                        Text(
+                            text = stringResource(englishPlan.windowHintRes),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (englishPlan.isSleepProtectionMode) gardenColors.warning else MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+
+                        // Quick Day A <-> Day B toggle (when not in K3 Sleep Protection Mode)
                         if (!englishPlan.isSleepProtectionMode) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
@@ -562,75 +725,59 @@ fun StudyWorkoutScreen(
                                         stringResource(R.string.english_day_b_label)
                                     },
                                     style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.primary,
+                                    color = MaterialTheme.colorScheme.onSurface,
                                     fontWeight = FontWeight.SemiBold,
                                     modifier = Modifier.weight(1f)
                                 )
+                                Spacer(modifier = Modifier.width(6.dp))
                                 OutlinedButton(
                                     onClick = {
                                         val next = if (englishPlan.effectiveDayType == "A") "B" else "A"
                                         onUpdateDayTypeOverride(next)
                                     },
                                     shape = RoundedCornerShape(10.dp),
-                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                                    modifier = Modifier.height(32.dp)
                                 ) {
-                                    Icon(Icons.Rounded.SwapHoriz, contentDescription = null, modifier = Modifier.size(15.dp))
+                                    Icon(Icons.Rounded.SwapHoriz, contentDescription = null, modifier = Modifier.size(14.dp))
                                     Spacer(modifier = Modifier.width(4.dp))
-                                    Text(stringResource(R.string.english_swap_day_ab), style = MaterialTheme.typography.labelSmall)
+                                    Text(
+                                        text = stringResource(R.string.english_swap_day_ab),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        maxLines = 1
+                                    )
                                 }
                             }
                         }
 
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.6f))
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f))
 
                         englishPlan.tasks.forEach { task ->
                             val isDone = task.id in englishDoneIds
+                            val primaryTitle = shortcuts.firstOrNull { it.id == task.primaryShortcutId }
+                                ?.let { IeltsRoadmapEngine.resolveDisplayTitle(context, it) }
+                                ?: stringResource(R.string.action_open)
+                            val secondaryTitle = task.secondaryShortcutId?.let { secId ->
+                                shortcuts.firstOrNull { it.id == secId }
+                                    ?.let { IeltsRoadmapEngine.resolveDisplayTitle(context, it) }
+                            }
                             ChecklistTaskRow(
                                 task = task,
                                 checked = isDone,
                                 onToggle = { onToggleDailyTask(today, task.id, ShortcutCategory.ENGLISH) },
                                 onOpenPrimary = { launchById(task.primaryShortcutId) },
                                 onOpenSecondary = task.secondaryShortcutId?.let { secId -> { launchById(secId) } },
-                                primaryLabel = shortcuts.firstOrNull { it.id == task.primaryShortcutId }?.title ?: "Mở",
-                                secondaryLabel = task.secondaryShortcutId?.let { secId ->
-                                    shortcuts.firstOrNull { it.id == secId }?.title
+                                primaryActionText = stringResource(R.string.shortcut_open_action, primaryTitle),
+                                secondaryActionText = secondaryTitle?.let {
+                                    stringResource(R.string.shortcut_open_action, it)
                                 }
                             )
                         }
                     }
                 }
             }
-
-            // ==================== AREA 1C: ENGLISH SHORTCUTS & PDF LIBRARY ====================
-            item {
-                ShortcutLibrarySectionCard(
-                    title = stringResource(R.string.shortcuts_english_library_title),
-                    subtitle = stringResource(R.string.shortcuts_english_library_sub),
-                    addButtonLabel = stringResource(R.string.shortcuts_add_english_btn),
-                    items = englishShortcuts,
-                    onOpen = { launchShortcutItem(it) },
-                    onEdit = {
-                        isCreatingNew = false
-                        editingShortcut = it
-                    },
-                    onMoveUp = { onMoveShortcut(it.id, true) },
-                    onMoveDown = { onMoveShortcut(it.id, false) },
-                    onDelete = { onDeleteShortcut(it.id) },
-                    onAddNew = {
-                        isCreatingNew = true
-                        editingShortcut = ShortcutItem(
-                            id = "eng-${UUID.randomUUID().toString().take(8)}",
-                            category = ShortcutCategory.ENGLISH,
-                            title = "",
-                            type = ShortcutType.LOCAL_PDF,
-                            targetValue = "",
-                            sortOrder = englishShortcuts.size
-                        )
-                    }
-                )
-            }
         } else {
-            // ==================== AREA 2A: WORKOUT CHECKLIST (SEPARATE) ====================
+            // ==================== CARD 2 (WORKOUT TAB): TODAY'S WORKOUT CHECKLIST ====================
             item {
                 val weeklyGoal = settings.workoutWeeklyGoal.coerceAtLeast(1)
                 val weekProgress = (uiState.weeklyWorkoutsDone.toFloat() / weeklyGoal.toFloat()).coerceIn(0f, 1f)
@@ -655,7 +802,7 @@ fun StudyWorkoutScreen(
                                     text = stringResource(R.string.workout_area_today_title),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.primary
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
                                     text = stringResource(uiState.todayRecommendedWorkout.titleRes),
@@ -692,62 +839,67 @@ fun StudyWorkoutScreen(
                             trackColor = MaterialTheme.colorScheme.primaryContainer
                         )
 
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.6f))
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f))
 
                         workoutTasks.forEach { task ->
                             val isDone = task.id in workoutDoneIds
+                            val primaryTitle = shortcuts.firstOrNull { it.id == task.primaryShortcutId }
+                                ?.let { IeltsRoadmapEngine.resolveDisplayTitle(context, it) }
+                                ?: stringResource(R.string.shortcut_default_workout_pdf)
                             ChecklistTaskRow(
                                 task = task,
                                 checked = isDone,
                                 onToggle = { onToggleDailyTask(today, task.id, ShortcutCategory.WORKOUT) },
                                 onOpenPrimary = { launchById(task.primaryShortcutId) },
                                 onOpenSecondary = null,
-                                primaryLabel = shortcuts.firstOrNull { it.id == task.primaryShortcutId }?.title ?: "Mở PDF",
-                                secondaryLabel = null
+                                primaryActionText = stringResource(R.string.shortcut_open_action, primaryTitle),
+                                secondaryActionText = null
                             )
                         }
                     }
                 }
-            }
-
-            // ==================== AREA 2B: WORKOUT SHORTCUTS & PDF LIBRARY ====================
-            item {
-                ShortcutLibrarySectionCard(
-                    title = stringResource(R.string.shortcuts_workout_library_title),
-                    subtitle = stringResource(R.string.shortcuts_workout_library_sub),
-                    addButtonLabel = stringResource(R.string.shortcuts_add_workout_btn),
-                    items = workoutShortcuts,
-                    onOpen = { launchShortcutItem(it) },
-                    onEdit = {
-                        isCreatingNew = false
-                        editingShortcut = it
-                    },
-                    onMoveUp = { onMoveShortcut(it.id, true) },
-                    onMoveDown = { onMoveShortcut(it.id, false) },
-                    onDelete = { onDeleteShortcut(it.id) },
-                    onAddNew = {
-                        isCreatingNew = true
-                        editingShortcut = ShortcutItem(
-                            id = "wo-${UUID.randomUUID().toString().take(8)}",
-                            category = ShortcutCategory.WORKOUT,
-                            title = "",
-                            type = ShortcutType.LOCAL_PDF,
-                            targetValue = "",
-                            sortOrder = workoutShortcuts.size
-                        )
-                    }
-                )
             }
         }
 
         item { Spacer(modifier = Modifier.height(10.dp)) }
     }
 
-    // Dialog: PDF Missing / Not Selected / Permission Revoked -> Re-pick cleanly (never crash!)
+    // ==================== MANAGE SHORTCUTS MODAL BOTTOM SHEET ====================
+    if (showManageSheet) {
+        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        ModalBottomSheet(
+            onDismissRequest = { showManageSheet = false },
+            sheetState = sheetState,
+            containerColor = MaterialTheme.colorScheme.surface
+        ) {
+            ManageShortcutsSheetContent(
+                items = activeShortcuts,
+                addButtonLabel = stringResource(
+                    if (selectedArea == ShortcutCategory.ENGLISH) R.string.shortcuts_add_english_btn
+                    else R.string.shortcuts_add_workout_btn
+                ),
+                onMoveUp = { onMoveShortcut(it.id, true) },
+                onMoveDown = { onMoveShortcut(it.id, false) },
+                onEdit = {
+                    showManageSheet = false
+                    isCreatingNew = false
+                    editingShortcut = it
+                },
+                onDelete = { onDeleteShortcut(it.id) },
+                onAddNew = {
+                    showManageSheet = false
+                    startAddNewShortcut(selectedArea)
+                }
+            )
+        }
+    }
+
+    // ==================== PDF MISSING / REVOKED RE-PICK DIALOG ====================
     missingPdfShortcut?.let { missing ->
+        val displayTitle = IeltsRoadmapEngine.resolveDisplayTitle(context, missing)
         AlertDialog(
             onDismissRequest = { missingPdfShortcut = null },
-            title = { Text(missing.title) },
+            title = { Text(displayTitle) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
@@ -793,7 +945,7 @@ fun StudyWorkoutScreen(
         )
     }
 
-    // Dialog: Add / Edit Shortcut (PDF, Chrome URL, or Installed App)
+    // ==================== ADD / EDIT SHORTCUT DIALOG ====================
     editingShortcut?.let { target ->
         ShortcutEditorDialog(
             initial = target,
@@ -813,6 +965,394 @@ fun StudyWorkoutScreen(
     }
 }
 
+private data class ShortcutTileVisual(
+    val containerColor: Color,
+    val contentColor: Color,
+    val borderColor: Color,
+    val icon: ImageVector
+)
+
+@Composable
+private fun resolveShortcutTileVisual(item: ShortcutItem, index: Int): ShortcutTileVisual {
+    val cs = MaterialTheme.colorScheme
+    // Strict Tri-Skin palette tokens ONLY (zero blue / cyan / pure #000)
+    return when {
+        item.id == IeltsRoadmapEngine.SHORTCUT_ANKI -> ShortcutTileVisual(
+            containerColor = cs.primaryContainer,
+            contentColor = cs.onPrimaryContainer,
+            borderColor = cs.primary.copy(alpha = 0.30f),
+            icon = Icons.Rounded.Style
+        )
+        item.id == IeltsRoadmapEngine.SHORTCUT_GEMINI -> ShortcutTileVisual(
+            containerColor = cs.tertiaryContainer,
+            contentColor = cs.onTertiaryContainer,
+            borderColor = cs.tertiary.copy(alpha = 0.30f),
+            icon = Icons.Rounded.AutoAwesome
+        )
+        item.type == ShortcutType.LOCAL_PDF -> ShortcutTileVisual(
+            containerColor = cs.tertiaryContainer,
+            contentColor = cs.onTertiaryContainer,
+            borderColor = cs.tertiary.copy(alpha = 0.32f),
+            icon = Icons.Rounded.PictureAsPdf
+        )
+        item.type == ShortcutType.APP -> ShortcutTileVisual(
+            containerColor = cs.primaryContainer,
+            contentColor = cs.onPrimaryContainer,
+            borderColor = cs.primary.copy(alpha = 0.28f),
+            icon = Icons.Rounded.Apps
+        )
+        else -> {
+            // CHROME_URL: alternate softly between secondaryContainer & primaryContainer for visual rhythm
+            val usePrimary = index % 2 == 0
+            if (usePrimary) {
+                ShortcutTileVisual(
+                    containerColor = cs.primaryContainer,
+                    contentColor = cs.onPrimaryContainer,
+                    borderColor = cs.primary.copy(alpha = 0.28f),
+                    icon = Icons.Rounded.Language
+                )
+            } else {
+                ShortcutTileVisual(
+                    containerColor = cs.secondaryContainer,
+                    contentColor = cs.onSecondaryContainer,
+                    borderColor = cs.secondary.copy(alpha = 0.32f),
+                    icon = Icons.Rounded.Language
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun QuickShortcutsGridCard(
+    items: List<ShortcutItem>,
+    onTapShortcut: (ShortcutItem) -> Unit,
+    onLongPressShortcut: () -> Unit,
+    onAddNew: () -> Unit,
+    onOpenManage: () -> Unit
+) {
+    val context = LocalContext.current
+    val cs = MaterialTheme.colorScheme
+    val addSentinel: ShortcutItem? = null
+    val gridCells: List<ShortcutItem?> = items + listOf(addSentinel)
+    val rows = gridCells.chunked(3)
+
+    Card(
+        colors = CardDefaults.cardColors(containerColor = cs.surface),
+        border = BorderStroke(1.dp, cs.outline),
+        shape = RoundedCornerShape(20.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    modifier = Modifier.weight(1f),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Bolt,
+                        contentDescription = null,
+                        tint = cs.secondary,
+                        modifier = Modifier.size(19.dp)
+                    )
+                    Text(
+                        text = stringResource(R.string.shortcuts_quick_title),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = cs.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+
+                Surface(
+                    color = cs.surfaceVariant,
+                    shape = RoundedCornerShape(10.dp),
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(10.dp))
+                        .clickable { onOpenManage() }
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Tune,
+                            contentDescription = stringResource(R.string.shortcuts_manage_action),
+                            tint = cs.onSurfaceVariant,
+                            modifier = Modifier.size(14.dp)
+                        )
+                        Text(
+                            text = stringResource(R.string.shortcuts_manage_action),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = cs.onSurfaceVariant,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                }
+            }
+
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                rows.forEachIndexed { rowIdx, rowCells ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        rowCells.forEachIndexed { colIdx, cell ->
+                            if (cell != null) {
+                                val flatIndex = rowIdx * 3 + colIdx
+                                val visual = resolveShortcutTileVisual(cell, flatIndex)
+                                val displayTitle = IeltsRoadmapEngine.resolveDisplayTitle(context, cell)
+
+                                Surface(
+                                    color = visual.containerColor,
+                                    border = BorderStroke(1.dp, visual.borderColor),
+                                    shape = RoundedCornerShape(14.dp),
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(74.dp)
+                                        .clip(RoundedCornerShape(14.dp))
+                                        .combinedClickable(
+                                            onClick = { onTapShortcut(cell) },
+                                            onLongClick = onLongPressShortcut
+                                        )
+                                ) {
+                                    Column(
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .padding(horizontal = 6.dp, vertical = 8.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.Center
+                                    ) {
+                                        Icon(
+                                            imageVector = visual.icon,
+                                            contentDescription = null,
+                                            tint = visual.contentColor,
+                                            modifier = Modifier.size(22.dp)
+                                        )
+                                        Spacer(modifier = Modifier.height(5.dp))
+                                        Text(
+                                            text = "$displayTitle ↗",
+                                            style = MaterialTheme.typography.labelSmall.copy(
+                                                fontSize = 11.sp,
+                                                lineHeight = 13.sp
+                                            ),
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = visual.contentColor,
+                                            textAlign = TextAlign.Center,
+                                            maxLines = 2,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                }
+                            } else {
+                                // Dashed-border "+ Add" tile
+                                val dashColor = cs.outline
+                                Box(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(74.dp)
+                                        .clip(RoundedCornerShape(14.dp))
+                                        .clickable { onAddNew() },
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Canvas(modifier = Modifier.fillMaxSize()) {
+                                        val strokePx = 1.4.dp.toPx()
+                                        val cornerPx = 14.dp.toPx()
+                                        drawRoundRect(
+                                            color = cs.surfaceVariant.copy(alpha = 0.45f),
+                                            cornerRadius = CornerRadius(cornerPx, cornerPx)
+                                        )
+                                        drawRoundRect(
+                                            color = dashColor,
+                                            cornerRadius = CornerRadius(cornerPx, cornerPx),
+                                            style = Stroke(
+                                                width = strokePx,
+                                                pathEffect = PathEffect.dashPathEffect(
+                                                    floatArrayOf(12f, 8f),
+                                                    0f
+                                                )
+                                            )
+                                        )
+                                    }
+                                    Column(
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.Center,
+                                        modifier = Modifier.padding(horizontal = 6.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Add,
+                                            contentDescription = null,
+                                            tint = cs.onSurfaceVariant,
+                                            modifier = Modifier.size(22.dp)
+                                        )
+                                        Spacer(modifier = Modifier.height(3.dp))
+                                        Text(
+                                            text = "${stringResource(R.string.shortcuts_tile_add)} ↗",
+                                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = cs.onSurfaceVariant,
+                                            maxLines = 1
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        repeat(3 - rowCells.size) {
+                            Spacer(modifier = Modifier.weight(1f))
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ManageShortcutsSheetContent(
+    items: List<ShortcutItem>,
+    addButtonLabel: String,
+    onMoveUp: (ShortcutItem) -> Unit,
+    onMoveDown: (ShortcutItem) -> Unit,
+    onEdit: (ShortcutItem) -> Unit,
+    onDelete: (ShortcutItem) -> Unit,
+    onAddNew: () -> Unit
+) {
+    val context = LocalContext.current
+    val gardenColors = LocalGardenColors.current
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp)
+            .padding(bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Text(
+            text = stringResource(R.string.shortcuts_manage_sheet_title),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        Text(
+            text = stringResource(R.string.shortcuts_manage_sheet_sub),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height((items.size.coerceIn(1, 6) * 66).dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            items(items.size, key = { items[it].id }) { index ->
+                val item = items[index]
+                val displayTitle = IeltsRoadmapEngine.resolveDisplayTitle(context, item)
+                val isPdfReady = item.type != ShortcutType.LOCAL_PDF ||
+                    item.targetValue.isNotBlank() ||
+                    item.copiedInternalPath.isNotBlank()
+                Surface(
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 10.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Icon(
+                            imageVector = when (item.type) {
+                                ShortcutType.APP -> Icons.Rounded.Apps
+                                ShortcutType.CHROME_URL -> Icons.Rounded.Language
+                                ShortcutType.LOCAL_PDF -> Icons.Rounded.PictureAsPdf
+                            },
+                            contentDescription = null,
+                            tint = if (!isPdfReady) gardenColors.warning else MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = displayTitle,
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            val subText = when (item.type) {
+                                ShortcutType.APP -> {
+                                    val pkg = item.targetValue.ifBlank { stringResource(R.string.shortcut_no_package_selected) }
+                                    "${stringResource(R.string.shortcut_type_app)} • $pkg"
+                                }
+                                ShortcutType.CHROME_URL -> "${stringResource(R.string.shortcut_type_chrome)} • ${item.targetValue.removePrefix("https://")}"
+                                ShortcutType.LOCAL_PDF -> when {
+                                    item.copiedInternalPath.isNotBlank() -> stringResource(R.string.shortcut_pdf_internal_ready)
+                                    item.targetValue.isNotBlank() -> stringResource(R.string.shortcut_pdf_linked_ready)
+                                    else -> stringResource(R.string.shortcut_pdf_tap_to_pick)
+                                }
+                            }
+                            Text(
+                                text = subText,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = if (!isPdfReady) gardenColors.warning else MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+
+                        if (index > 0) {
+                            IconButton(onClick = { onMoveUp(item) }, modifier = Modifier.size(30.dp)) {
+                                Icon(Icons.Rounded.ArrowUpward, contentDescription = null, modifier = Modifier.size(16.dp))
+                            }
+                        }
+                        if (index < items.lastIndex) {
+                            IconButton(onClick = { onMoveDown(item) }, modifier = Modifier.size(30.dp)) {
+                                Icon(Icons.Rounded.ArrowDownward, contentDescription = null, modifier = Modifier.size(16.dp))
+                            }
+                        }
+                        IconButton(onClick = { onEdit(item) }, modifier = Modifier.size(30.dp)) {
+                            Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.action_edit), modifier = Modifier.size(16.dp))
+                        }
+                        IconButton(onClick = { onDelete(item) }, modifier = Modifier.size(30.dp)) {
+                            Icon(
+                                Icons.Rounded.DeleteOutline,
+                                contentDescription = stringResource(R.string.action_delete),
+                                tint = gardenColors.warning,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        OutlinedButton(
+            onClick = onAddNew,
+            shape = RoundedCornerShape(14.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(modifier = Modifier.width(6.dp))
+            Text(addButtonLabel)
+        }
+    }
+}
+
 @Composable
 private fun ChecklistTaskRow(
     task: DailyChecklistTask,
@@ -820,8 +1360,8 @@ private fun ChecklistTaskRow(
     onToggle: () -> Unit,
     onOpenPrimary: () -> Unit,
     onOpenSecondary: (() -> Unit)?,
-    primaryLabel: String,
-    secondaryLabel: String?
+    primaryActionText: String,
+    secondaryActionText: String?
 ) {
     val gardenColors = LocalGardenColors.current
     Surface(
@@ -858,27 +1398,29 @@ private fun ChecklistTaskRow(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = task.title,
+                            text = stringResource(task.titleRes),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold,
                             color = if (checked) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
                             textDecoration = if (checked) TextDecoration.LineThrough else TextDecoration.None,
                             modifier = Modifier.weight(1f)
                         )
+                        Spacer(modifier = Modifier.width(6.dp))
                         Surface(
                             color = MaterialTheme.colorScheme.secondaryContainer,
                             shape = RoundedCornerShape(6.dp)
                         ) {
                             Text(
-                                text = task.durationLabel,
+                                text = stringResource(task.durationLabelRes),
                                 style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                                fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSecondaryContainer,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                             )
                         }
                     }
                     Text(
-                        text = task.subtitle,
+                        text = stringResource(task.subtitleRes),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -890,7 +1432,7 @@ private fun ChecklistTaskRow(
                 horizontalArrangement = Arrangement.End,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                if (onOpenSecondary != null && !secondaryLabel.isNullOrBlank()) {
+                if (onOpenSecondary != null && !secondaryActionText.isNullOrBlank()) {
                     OutlinedButton(
                         onClick = onOpenSecondary,
                         shape = RoundedCornerShape(10.dp),
@@ -898,7 +1440,7 @@ private fun ChecklistTaskRow(
                         modifier = Modifier.height(30.dp)
                     ) {
                         Text(
-                            text = "$secondaryLabel →",
+                            text = secondaryActionText,
                             style = MaterialTheme.typography.labelSmall,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -913,168 +1455,13 @@ private fun ChecklistTaskRow(
                     modifier = Modifier.height(30.dp)
                 ) {
                     Text(
-                        text = "$primaryLabel →",
+                        text = primaryActionText,
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ShortcutLibrarySectionCard(
-    title: String,
-    subtitle: String,
-    addButtonLabel: String,
-    items: List<ShortcutItem>,
-    onOpen: (ShortcutItem) -> Unit,
-    onEdit: (ShortcutItem) -> Unit,
-    onMoveUp: (ShortcutItem) -> Unit,
-    onMoveDown: (ShortcutItem) -> Unit,
-    onDelete: (ShortcutItem) -> Unit,
-    onAddNew: () -> Unit
-) {
-    val gardenColors = LocalGardenColors.current
-    Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-        shape = RoundedCornerShape(20.dp)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.MenuBook,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.secondary,
-                    modifier = Modifier.size(20.dp)
-                )
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Text(
-                        text = subtitle,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-
-            items.forEachIndexed { index, item ->
-                val isPdfReady = item.type != ShortcutType.LOCAL_PDF ||
-                    item.targetValue.isNotBlank() ||
-                    item.copiedInternalPath.isNotBlank()
-                Surface(
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                    shape = RoundedCornerShape(14.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
-                        .clickable { onOpen(item) }
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 10.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Icon(
-                            imageVector = when (item.type) {
-                                ShortcutType.APP -> Icons.Rounded.Apps
-                                ShortcutType.CHROME_URL -> Icons.Rounded.Language
-                                ShortcutType.LOCAL_PDF -> Icons.Rounded.PictureAsPdf
-                            },
-                            contentDescription = null,
-                            tint = when {
-                                !isPdfReady -> gardenColors.warning
-                                item.type == ShortcutType.LOCAL_PDF -> MaterialTheme.colorScheme.tertiary
-                                else -> MaterialTheme.colorScheme.primary
-                            },
-                            modifier = Modifier.size(22.dp)
-                        )
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = item.title,
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            val badgeSub = when (item.type) {
-                                ShortcutType.APP -> "App • ${item.targetValue.ifBlank { "Chưa chọn gói" }}"
-                                ShortcutType.CHROME_URL -> "Chrome • ${item.targetValue.removePrefix("https://")}"
-                                ShortcutType.LOCAL_PDF -> when {
-                                    item.copiedInternalPath.isNotBlank() -> stringResource(R.string.shortcut_pdf_internal_ready)
-                                    item.targetValue.isNotBlank() -> stringResource(R.string.shortcut_pdf_linked_ready)
-                                    else -> stringResource(R.string.shortcut_pdf_tap_to_pick)
-                                }
-                            }
-                            Text(
-                                text = badgeSub,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = if (!isPdfReady) gardenColors.warning else MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-
-                        if (index > 0) {
-                            IconButton(onClick = { onMoveUp(item) }, modifier = Modifier.size(28.dp)) {
-                                Icon(Icons.Rounded.ArrowUpward, contentDescription = null, modifier = Modifier.size(16.dp))
-                            }
-                        }
-                        if (index < items.lastIndex) {
-                            IconButton(onClick = { onMoveDown(item) }, modifier = Modifier.size(28.dp)) {
-                                Icon(Icons.Rounded.ArrowDownward, contentDescription = null, modifier = Modifier.size(16.dp))
-                            }
-                        }
-                        IconButton(onClick = { onEdit(item) }, modifier = Modifier.size(28.dp)) {
-                            Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.action_edit), modifier = Modifier.size(16.dp))
-                        }
-                        IconButton(onClick = { onDelete(item) }, modifier = Modifier.size(28.dp)) {
-                            Icon(
-                                Icons.Rounded.DeleteOutline,
-                                contentDescription = stringResource(R.string.action_delete),
-                                tint = gardenColors.warning,
-                                modifier = Modifier.size(16.dp)
-                            )
-                        }
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(16.dp)
-                        )
-                    }
-                }
-            }
-
-            OutlinedButton(
-                onClick = onAddNew,
-                shape = RoundedCornerShape(14.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(addButtonLabel)
             }
         }
     }
@@ -1091,19 +1478,22 @@ private fun ShortcutEditorDialog(
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
-    var title by remember(initial.id) { mutableStateOf(initial.title) }
+    val initialDisplay = remember(initial.id) {
+        if (isNew) "" else IeltsRoadmapEngine.resolveDisplayTitle(context, initial)
+    }
+    var title by remember(initial.id) { mutableStateOf(initialDisplay) }
     var type by remember(initial.id) { mutableStateOf(initial.type) }
     var targetValue by remember(initial.id, initial.targetValue) { mutableStateOf(initial.targetValue) }
     var showAppPicker by remember { mutableStateOf(false) }
 
+    val fallbackTitle = when (type) {
+        ShortcutType.LOCAL_PDF -> stringResource(R.string.shortcut_fallback_pdf_name)
+        ShortcutType.CHROME_URL -> stringResource(R.string.shortcut_fallback_url_name)
+        ShortcutType.APP -> stringResource(R.string.shortcut_fallback_app_name)
+    }
+
     val draft = initial.copy(
-        title = title.trim().ifBlank {
-            when (type) {
-                ShortcutType.LOCAL_PDF -> "Tài liệu PDF"
-                ShortcutType.CHROME_URL -> "Trang học Chrome"
-                ShortcutType.APP -> "Ứng dụng"
-            }
-        },
+        title = title.trim().ifBlank { fallbackTitle },
         type = type,
         targetValue = targetValue.trim()
     )
@@ -1131,19 +1521,19 @@ private fun ShortcutEditorDialog(
                     FilterChip(
                         selected = type == ShortcutType.LOCAL_PDF,
                         onClick = { type = ShortcutType.LOCAL_PDF },
-                        label = { Text("PDF") },
+                        label = { Text(stringResource(R.string.shortcut_type_pdf), maxLines = 1) },
                         modifier = Modifier.weight(1f)
                     )
                     FilterChip(
                         selected = type == ShortcutType.CHROME_URL,
                         onClick = { type = ShortcutType.CHROME_URL },
-                        label = { Text("Chrome") },
+                        label = { Text(stringResource(R.string.shortcut_type_chrome), maxLines = 1) },
                         modifier = Modifier.weight(1f)
                     )
                     FilterChip(
                         selected = type == ShortcutType.APP,
                         onClick = { type = ShortcutType.APP },
-                        label = { Text("App") },
+                        label = { Text(stringResource(R.string.shortcut_type_app), maxLines = 1) },
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -1153,7 +1543,7 @@ private fun ShortcutEditorDialog(
                         OutlinedTextField(
                             value = targetValue,
                             onValueChange = { targetValue = it },
-                            label = { Text("URL (mở bằng Google Chrome)") },
+                            label = { Text(stringResource(R.string.shortcut_field_url_chrome)) },
                             placeholder = { Text("https://...") },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth()
@@ -1163,7 +1553,7 @@ private fun ShortcutEditorDialog(
                         OutlinedTextField(
                             value = targetValue,
                             onValueChange = { targetValue = it },
-                            label = { Text("Package Name") },
+                            label = { Text(stringResource(R.string.shortcut_field_package)) },
                             placeholder = { Text("com.ichi2.anki") },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth()

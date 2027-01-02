@@ -5,7 +5,7 @@
     <!-- Bottom Navigation -->
     <string name="nav_overview">Trang chủ</string>
     <string name="nav_statistics">Thống kê</string>
-    <string name="nav_discipline">Trồng cây</string>
+    <string name="nav_discipline">Khu vườn</string>
     <string name="nav_settings">Cài đặt</string>
 
     <!-- Common Actions & Units -->
@@ -42,16 +42,16 @@
     <string name="relative_date_at">%1$s %2$s lúc %3$s</string>
 
     <!-- Shifts -->
-    <string name="shift_k1_short">k1</string>
-    <string name="shift_k1_full">Ca 1 (k1)</string>
+    <string name="shift_k1_short">K1</string>
+    <string name="shift_k1_full">Ca 1 (K1)</string>
     <string name="shift_k1_range">07:30 - 15:30</string>
-    <string name="shift_k1_bedtime_desc">Chuẩn bị đi làm ca k1</string>
-    <string name="shift_k2_short">k2</string>
-    <string name="shift_k2_full">Ca 2 (k2)</string>
+    <string name="shift_k1_bedtime_desc">Chuẩn bị đi làm ca K1</string>
+    <string name="shift_k2_short">K2</string>
+    <string name="shift_k2_full">Ca 2 (K2)</string>
     <string name="shift_k2_range">15:30 - 23:30</string>
-    <string name="shift_k2_bedtime_desc">Nghỉ ngơi sau ca k2</string>
-    <string name="shift_k3_short">k3</string>
-    <string name="shift_k3_full">Ca 3 (k3)</string>
+    <string name="shift_k2_bedtime_desc">Nghỉ ngơi sau ca K2</string>
+    <string name="shift_k3_short">K3</string>
+    <string name="shift_k3_full">Ca 3 (K3)</string>
     <string name="shift_k3_range">23:30 - 07:30</string>
     <string name="shift_k3_bedtime_desc">Ngủ bù sau ca đêm k3</string>
     <string name="shift_off_short">Nghỉ</string>
@@ -650,26 +650,131 @@
     <string name="nav_study">Học &amp; Tập</string>
     <string name="study_screen_title">Lộ trình &amp; Thư viện</string>
     <string name="study_area_english">Tiếng Anh (6.5)</string>
-    <string name="study_area_workout">Tập thể dục</string>
+    <string name="study_area_workout">Tập luyện</string>
     <string name="ielts_roadmap_title">Lộ trình Pure IELTS 6.5</string>
-    <string name="ielts_roadmap_target_sub">Mục tiêu thực chiến: L 7.0 · R 7.0 · W 6.0 · S 6.0 (6–7 tháng)</string>
+    <string name="ielts_roadmap_target_sub">Mục tiêu thực tế: Nghe 7.0 • Đọc 7.0 • Viết 6.0 • Nói 6.0 (6–7 tháng)</string>
     <string name="ielts_stage_chip">Chặng %1$d</string>
-    <string name="ielts_graduation_criteria_title">Tiêu chí tốt nghiệp chặng</string>
-    <string name="english_today_checklist_title">Checklist Tiếng Anh hôm nay</string>
-    <string name="english_day_a_label">Đang áp dụng: Ngày A (Ngữ pháp + Viết)</string>
-    <string name="english_day_b_label">Đang áp dụng: Ngày B (Đọc + Nói)</string>
-    <string name="english_swap_day_ab">Đổi A ↔ B</string>
-    <string name="shortcuts_english_library_title">Thanh Lối tắt &amp; Thư viện Tiếng Anh</string>
-    <string name="shortcuts_english_library_sub">Mở thẳng Anki, Chrome (DOL/Study4/NotebookLM), Gemini &amp; PDF sách học</string>
+    <string name="ielts_graduation_criteria_title">Tiêu chí hoàn thành Chặng</string>
+    <string name="roadmap_collapse_cd">Thu gọn lộ trình</string>
+    <string name="roadmap_expand_cd">Mở rộng lộ trình</string>
+    <string name="roadmap_collapsed_summary">Chặng %1$d • Đã xong %2$d/%3$d tiêu chí</string>
+
+    <string name="ielts_s1_name">Chặng 1 — Dựng nền</string>
+    <string name="ielts_s1_weeks">Tuần 1–8</string>
+    <string name="ielts_s1_focus">Anki (4000 Words Book 1 + Sổ lỗi), Sách PDF English Grammar in Use (4 nhóm: Thì, Mạo từ, Mệnh đề quan hệ, Bị động/Modals), DOL English (chép chính tả + Shadowing bài vừa chép), Gemini (sửa đoạn viết 60–80 từ &amp; nói tự do 1 phút).</string>
+    <string name="ielts_s1_m1">Hoàn thành 4000 Words Book 1 trên Anki</string>
+    <string name="ielts_s1_m2">Hoàn thành 4 nhóm cốt lõi Sách Ngữ pháp (EGU)</string>
+    <string name="ielts_s1_m3">Chép chính tả B1 đạt ≥ 85% trên DOL English</string>
+    <string name="ielts_s1_m4">Bài kiểm tra thử đạt ~5.0</string>
+
+    <string name="ielts_s2_name">Chặng 2 — Vào khuôn IELTS</string>
+    <string name="ielts_s2_weeks">Tuần 9–16</string>
+    <string name="ielts_s2_focus">Anki (Book 2–3 + Collocations 10 chủ đề + Sổ lỗi), Ngữ pháp nâng cao (câu phức, điều kiện, rút gọn mệnh đề, so sánh số liệu Task 1), DOL / Study4 (từng Passage Reading &amp; Section Listening), Gemini (Task 1/2 tách khung + Speaking Part 1–2).</string>
+    <string name="ielts_s2_m1">Đọc / Nghe tách phần trung bình đạt ≥ 65%</string>
+    <string name="ielts_s2_m2">Viết trọn vẹn ≥ 10 Task 1 &amp; ≥ 10 Task 2 đúng bố cục</string>
+    <string name="ielts_s2_m3">Nói Part 2 liên tục 2 phút không đứng hình</string>
+
+    <string name="ielts_s3_name">Chặng 3 — Luyện đề &amp; Siết lỗi</string>
+    <string name="ielts_s3_weeks">Tuần 17–28</string>
+    <string name="ielts_s3_focus">Anki (ôn duy trì 0 từ mới sách, chỉ nạp paraphrase &amp; lỗi lặp từ đề), Study4 / DOL (12–15 Full Test Cambridge 10–19 bấm giờ thật + chữa sâu 100% câu sai), Gemini (chấm Full Writing 20p/40p theo 4 tiêu chí + phỏng vấn Speaking Part 1–2–3 trên Gemini Live).</string>
+    <string name="ielts_s3_m1">3 đề Cambridge liên tiếp đạt Reading &amp; Listening ≥ 6.5–7.0</string>
+    <string name="ielts_s3_m2">Writing &amp; Speaking chấm chặt ổn định 6.0–6.5</string>
+
+    <string name="english_today_checklist_title">Danh sách học Tiếng Anh hôm nay</string>
+    <string name="english_day_a_label">Đang học: Ngày A (Ngữ pháp + Viết)</string>
+    <string name="english_day_b_label">Đang học: Ngày B (Đọc + Nói)</string>
+    <string name="english_swap_day_ab">Đổi Ngày A ↔ B</string>
+
+    <string name="plan_hint_k1">Ca K1 (07:30–15:30) • Gợi ý: 16:30 – 21:00</string>
+    <string name="plan_hint_k2">Ca K2 (15:30–23:30) • Gợi ý: 08:30 – 14:00</string>
+    <string name="plan_hint_k2_after_k3">Ca K2 sau K3 • Tự dời: 11:00 – 14:00 (sau ngủ bù)</string>
+    <string name="plan_hint_k3">Ca K3 (23:30–07:30) • Chế độ Bảo vệ giấc ngủ</string>
+    <string name="plan_hint_off">Ngày nghỉ (OFF) • Chia 2 phiên Sáng &amp; Tối</string>
+    <string name="plan_total_2h">2 giờ (2 phiên)</string>
+    <string name="plan_total_30m_light">30 phút nhẹ</string>
+    <string name="plan_total_off">3,5 – 4 giờ</string>
+
+    <string name="dur_5m">5 phút</string>
+    <string name="dur_10m">10 phút</string>
+    <string name="dur_20m">20 phút</string>
+    <string name="dur_30m">30 phút</string>
+    <string name="dur_60m">60 phút</string>
+    <string name="dur_2h">2 giờ</string>
+    <string name="dur_1_5_2h">1,5 – 2 giờ</string>
+
+    <string name="task_k3_anki_title">Anki duy trì (Hôm nay = 0 từ mới)</string>
+    <string name="task_k3_anki_sub">Chỉ dọn thẻ đến hạn + Sổ lỗi — không nạp từ mới để bảo vệ não ca đêm</string>
+    <string name="task_k3_listen_title">Nghe thả lỏng nhẹ nhàng</string>
+    <string name="task_k3_listen_sub">Nghe lại bài cũ hoặc audio ngắn thư giãn trên DOL trước/sau giờ nghỉ</string>
+    <string name="task_off_morning_title">Phiên Sáng — Anki + Luyện chuyên sâu</string>
+    <string name="task_off_morning_sub_s1">Anki 30 phút + Học sâu 2 Unit EGU &amp; chép chính tả/viết đoạn hoàn chỉnh</string>
+    <string name="task_off_morning_sub_s2">Anki 30 phút + Làm 1 Passage Reading + 2 Section Listening bấm giờ &amp; viết 1 bài Task 1/2</string>
+    <string name="task_off_morning_sub_s3">Anki 30 phút (0 từ mới sách) + Làm Full Test Reading/Listening Cambridge bấm giờ thật</string>
+    <string name="task_off_evening_title">Phiên Tối — Chữa 100% lỗi sai + Speaking Live</string>
+    <string name="task_off_evening_sub">Chữa sâu mọi câu sai nạp vào Sổ lỗi + Phỏng vấn Speaking 20–30 phút trên Gemini Live</string>
+    <string name="task_k12_anki_title">Phiên 1 — Anki (Từ vựng &amp; Sổ lỗi)</string>
+    <string name="task_k12_anki_sub_s1">Dọn Sổ lỗi + thẻ ôn + 25–30 từ mới Book 1</string>
+    <string name="task_k12_anki_sub_s2">Dọn Sổ lỗi + thẻ ôn + 25–30 từ mới Book 2–3 / Collocations</string>
+    <string name="task_k12_anki_sub_s3">Ôn duy trì 0 từ mới sách — chỉ nạp paraphrase &amp; lỗi lặp từ đề Cambridge</string>
+    <string name="task_k12_listen_title_s1">Phiên 2a — Chép chính tả + Shadowing 10p</string>
+    <string name="task_k12_listen_sub_s1">Chép chính tả B1 trên DOL English rồi Shadowing ngay chính bài vừa chép</string>
+    <string name="task_k12_listen_title_s2">Phiên 2a — 1–2 Section Listening + Chữa lỗi</string>
+    <string name="task_k12_listen_sub_s2">Làm Section Listening trên DOL / Study4 và chép kỹ chỗ nghe sót</string>
+    <string name="task_k12_listen_title_s3">Phiên 2a — Listening Full Test + Bẫy Paraphrase</string>
+    <string name="task_k12_listen_sub_s3">Làm đề Listening Cambridge bấm giờ trên Study4 / DOL + soi bẫy paraphrase</string>
+    <string name="task_k12_block_a_title">Phiên 2b (Ngày A) — Ngữ pháp + Viết với Gemini</string>
+    <string name="task_k12_block_a_sub_s1">Học 1 Unit PDF Ngữ pháp (4 nhóm cốt lõi) → Viết đoạn 60–80 từ gửi Gemini sửa → nạp lỗi vào Anki</string>
+    <string name="task_k12_block_a_sub_s2">Ngữ pháp nâng cao (câu phức/so sánh số liệu) → Viết Task 1/2 tách khung gửi Gemini chấm</string>
+    <string name="task_k12_block_a_sub_s3">Viết Full Task 1 (20p) hoặc Task 2 (40p) → Gemini chấm 4 tiêu chí → nạp lỗi vào Sổ lỗi</string>
+    <string name="task_k12_block_b_title">Phiên 2b (Ngày B) — Đọc + Nói trên Gemini Live</string>
+    <string name="task_k12_block_b_sub_s1">Đọc 1 bài ngắn trên DOL rút từ hay → Luyện nói tự do 1–15 phút cùng Gemini Live</string>
+    <string name="task_k12_block_b_sub_s2">Làm 1 Passage Reading trên DOL/Study4 → Luyện Speaking Part 1–2 cùng Gemini Live (15–20p)</string>
+    <string name="task_k12_block_b_sub_s3">Làm Reading Cambridge bấm giờ trên Study4 → Phỏng vấn Speaking Part 1–2–3 qua Gemini Live</string>
+
+    <string name="task_wo_k3_1_title">Giãn cơ cổ vai gáy &amp; mở ngực (Ca K3)</string>
+    <string name="task_wo_k3_1_sub">Xoay khớp nhẹ 5 phút + kéo dây kháng lực mở lưng trên giải tỏa mỏi ca đêm</string>
+    <string name="task_wo_k3_2_title">Thở sâu &amp; thả lỏng thắt lưng</string>
+    <string name="task_wo_k3_2_sub">Tư thế Mèo–Bò + giãn gân kheo nhẹ giúp dễ vào giấc ngủ bù ban ngày</string>
+    <string name="task_wo_reg_1_title">Khởi động khớp &amp; Dây kháng lực thân trên</string>
+    <string name="task_wo_reg_1_sub">3 hiệp kéo dây ngang vai (Band Pull-Apart) + kéo lưng / đẩy ngực theo giáo án PDF</string>
+    <string name="task_wo_reg_2_title">Dây kháng lực thân dưới &amp; Cơ lõi</string>
+    <string name="task_wo_reg_2_sub">3 hiệp Squat dây kháng lực / Cầu mông + Plank giữ 45–60 giây</string>
+    <string name="task_wo_reg_3_title">Giãn cơ hồi phục sau buổi tập</string>
+    <string name="task_wo_reg_3_sub">Giãn vai, lưng dưới và gân kheo — tích hoàn thành buổi tập hôm nay</string>
+
+    <string name="shortcuts_quick_title">Lối tắt mở nhanh (1 chạm mở ngay)</string>
+    <string name="shortcuts_manage_action">Quản lý</string>
+    <string name="shortcuts_manage_sheet_title">Quản lý lối tắt</string>
+    <string name="shortcuts_manage_sheet_sub">Sắp xếp thứ tự, đổi tên, chọn lại PDF/ứng dụng hoặc xóa lối tắt.</string>
+    <string name="shortcuts_tile_add">Thêm</string>
+    <string name="shortcut_open_action">Mở %1$s →</string>
+    <string name="shortcut_default_egu_pdf">PDF Ngữ pháp</string>
+    <string name="shortcut_default_workout_pdf">PDF Dây kháng lực</string>
+    <string name="shortcut_type_pdf">PDF</string>
+    <string name="shortcut_type_chrome">Chrome</string>
+    <string name="shortcut_type_app">Ứng dụng</string>
+    <string name="shortcut_field_url_chrome">Đường dẫn URL (mở bằng Google Chrome)</string>
+    <string name="shortcut_field_package">Tên gói ứng dụng (Package Name)</string>
+    <string name="shortcut_no_package_selected">Chưa chọn gói ứng dụng</string>
+    <string name="shortcut_fallback_pdf_name">Tài liệu PDF</string>
+    <string name="shortcut_fallback_url_name">Trang học Chrome</string>
+    <string name="shortcut_fallback_app_name">Ứng dụng</string>
+    <string name="shortcut_err_empty_url">Đường dẫn URL đang trống</string>
+    <string name="shortcut_err_no_browser">Không tìm thấy trình duyệt để mở liên kết</string>
+    <string name="shortcut_err_no_pdf_reader">Máy chưa có ứng dụng đọc PDF</string>
+    <string name="shortcut_err_cannot_open_app">Không thể mở ứng dụng này</string>
+
+    <string name="shortcuts_english_library_title">Lối tắt mở nhanh (1 chạm mở ngay)</string>
+    <string name="shortcuts_english_library_sub">Mở thẳng AnkiDroid, Chrome (DOL/Study4/NotebookLM), Gemini &amp; sách PDF</string>
     <string name="shortcuts_add_english_btn">Thêm PDF / Link học</string>
     <string name="workout_area_today_title">Lịch tập Dây kháng lực hôm nay</string>
-    <string name="shortcuts_workout_library_title">Thanh Lối tắt &amp; Thư viện Tập luyện</string>
+    <string name="shortcuts_workout_library_title">Lối tắt mở nhanh (1 chạm mở ngay)</string>
     <string name="shortcuts_workout_library_sub">Quản lý độc lập PDF giáo án dây kháng lực, giãn cơ &amp; link tập luyện</string>
     <string name="shortcuts_add_workout_btn">Thêm PDF / Link tập</string>
     <string name="shortcut_pdf_saved_msg">Đã gắn file PDF thành công ✓</string>
     <string name="shortcut_app_not_installed">Chưa tìm thấy ứng dụng %1$s — hãy chọn lại gói ứng dụng đã cài</string>
     <string name="shortcut_not_found_msg">Không tìm thấy lối tắt tương ứng</string>
-    <string name="shortcut_pdf_missing_body">File PDF này chưa được chọn hoặc đã bị di chuyển / thu hồi quyền đọc. Vui lòng chọn lại file PDF trên máy.</string>
+    <string name="shortcut_pdf_missing_body">File PDF này đã bị di chuyển hoặc mất quyền đọc. Vui lòng chọn lại file PDF trên máy.</string>
     <string name="shortcut_pdf_safe_copy_title">Lưu bản sao an toàn trong app</string>
     <string name="shortcut_pdf_safe_copy_desc">Giữ bản sao nội bộ qua FileProvider để vẫn mở được kể cả khi xóa file gốc</string>
     <string name="shortcut_pdf_repick_btn">Chọn lại file PDF</string>
@@ -694,4 +799,5 @@
     <string name="gist_sync_success_msg">Đồng bộ 2 chiều thành công (%1$d ngày nhật ký) ✓</string>
     <string name="gist_sync_success_short">Đã đồng bộ Gist (%1$d ngày) ✓</string>
     <string name="gist_last_sync_label">Đồng bộ gần nhất: %1$s</string>
+    <string name="gist_sync_error_generic">Không thể đồng bộ Gist</string>
 </resources>

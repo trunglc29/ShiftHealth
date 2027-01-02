@@ -31,7 +31,7 @@ Hệ thống đồng bộ gọn nhẹ gồm 2 thành phần trong cùng 1 reposi
 ## Bật Trang Web PC trên GitHub Pages (`/docs`)
 1. Vào repository trên GitHub → **Settings → Pages**.
 2. Ở mục **Build and deployment**, chọn **Source: Deploy from a branch**, **Branch: `main`**, **Folder: `/docs`** → bấm **Save**.
-3. Sau ~1 phút mở trang PC tại `https://trunglc29.github.io/ShiftHealth/`, nhập GitHub Personal Access Token (chỉ cần quyền `gist`) để đồng bộ 2 chiều với ứng dụng **Healthy** trên điện thoại.
+3. Sau ~1 phút mở trang PC tại `https://trunglc29.github.io/Healthy/`, nhập GitHub Personal Access Token (chỉ cần quyền `gist`) để đồng bộ 2 chiều với ứng dụng **Healthy** trên điện thoại.
 
 ## Tải file APK từ GitHub Actions
 1. Vào tab **Actions** → chọn workflow **Build ShiftHealth Debug APK**.
