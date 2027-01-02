@@ -282,4 +282,12 @@ object ScreenStateStore {
             .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getLong(KEY_LAST_SCREEN_OFF_TS, 0L)
     }
+
+    fun clearStaleScreenOff(context: Context) {
+        context.applicationContext
+            .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putLong(KEY_LAST_SCREEN_OFF_TS, 0L)
+            .apply()
+    }
 }

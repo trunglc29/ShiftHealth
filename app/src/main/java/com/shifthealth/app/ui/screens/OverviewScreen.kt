@@ -105,6 +105,7 @@ import com.shifthealth.app.ui.components.NatureLeafIcon
 import com.shifthealth.app.ui.components.OverviewBotanicalAccent
 import com.shifthealth.app.ui.components.OverviewCultivationAccent
 import com.shifthealth.app.ui.components.OverviewFireAccent
+import com.shifthealth.app.ui.components.OverviewRtocAccent
 import com.shifthealth.app.ui.components.OverviewWarriorAccent
 import com.shifthealth.app.ui.components.PendingRestSessionsCard
 import com.shifthealth.app.ui.components.QuoteBotanicalWatermark
@@ -112,9 +113,11 @@ import com.shifthealth.app.ui.components.QuoteCultivationWatermark
 import com.shifthealth.app.ui.components.QuoteDetailDialog
 import com.shifthealth.app.ui.components.QuoteFireWatermark
 import com.shifthealth.app.ui.components.QuoteLibraryDialog
+import com.shifthealth.app.ui.components.QuoteRtocWatermark
 import com.shifthealth.app.ui.components.QuoteWarriorWatermark
 import com.shifthealth.app.ui.components.ResetStreakStep1Dialog
 import com.shifthealth.app.ui.components.ResetStreakStep2Dialog
+import com.shifthealth.app.ui.components.RtocInkBrushIcon
 import com.shifthealth.app.ui.components.WarriorShieldSwordIcon
 import com.shifthealth.app.ui.components.fireStageForDays
 import com.shifthealth.app.ui.components.formatGoldenStarsSuffix
@@ -246,7 +249,7 @@ fun OverviewScreen(
     val heroStageStars: String
     val cultVisualTier: Int
     when (themeStyle) {
-        ThemeStyle.CULTIVATION -> {
+        ThemeStyle.RTOC, ThemeStyle.CULTIVATION -> {
             if (settings.cultivationTrackMode == CultivationTrackMode.IMMORTAL_DAO) {
                 val base = stringResource(immortalRealm.nameRes)
                 val withQi = if (immortalRealm.qiStarLevel != null) {
@@ -306,6 +309,19 @@ fun OverviewScreen(
                 Color.Transparent
             )
         }
+        ThemeStyle.RTOC -> if (isDarkTheme) {
+            listOf(
+                Color(0xFF8CC4A3).copy(alpha = 0.11f),
+                Color(0xFFE0857C).copy(alpha = 0.05f),
+                Color.Transparent
+            )
+        } else {
+            listOf(
+                Color(0xFF3B6E57).copy(alpha = 0.09f),
+                Color(0xFFB3534A).copy(alpha = 0.04f),
+                Color.Transparent
+            )
+        }
         ThemeStyle.CULTIVATION -> if (isDarkTheme) {
             listOf(
                 Color(0xFFD6A85C).copy(alpha = 0.11f),
@@ -321,8 +337,8 @@ fun OverviewScreen(
         }
         ThemeStyle.FIRE -> if (isDarkTheme) {
             listOf(
-                Color(0xFFFF6B57).copy(alpha = 0.11f),
-                Color(0xFFF48A9A).copy(alpha = 0.06f),
+                Color(0xFFFF7268).copy(alpha = 0.11f),
+                Color(0xFFFF9BB0).copy(alpha = 0.06f),
                 Color.Transparent
             )
         } else {
@@ -386,6 +402,7 @@ fun OverviewScreen(
                         ) {
                             when (themeStyle) {
                                 ThemeStyle.WARRIOR -> OverviewWarriorAccent(modifier = Modifier.size(24.dp))
+                                ThemeStyle.RTOC -> OverviewRtocAccent(modifier = Modifier.size(24.dp))
                                 ThemeStyle.CULTIVATION -> OverviewCultivationAccent(modifier = Modifier.size(24.dp))
                                 ThemeStyle.FIRE -> OverviewFireAccent(modifier = Modifier.size(24.dp))
                                 ThemeStyle.NATURE -> OverviewBotanicalAccent(modifier = Modifier.size(24.dp))
@@ -487,6 +504,10 @@ fun OverviewScreen(
                                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                 modifier = Modifier.size(17.dp)
                             )
+                            ThemeStyle.RTOC -> RtocInkBrushIcon(
+                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.size(17.dp)
+                            )
                             ThemeStyle.CULTIVATION -> CultivationJadeSealIcon(
                                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                 modifier = Modifier.size(17.dp)
@@ -532,6 +553,12 @@ fun OverviewScreen(
                 Box(modifier = Modifier.fillMaxWidth()) {
                     when (themeStyle) {
                         ThemeStyle.WARRIOR -> QuoteWarriorWatermark(
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier
+                                .align(Alignment.BottomEnd)
+                                .size(96.dp)
+                        )
+                        ThemeStyle.RTOC -> QuoteRtocWatermark(
                             color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier
                                 .align(Alignment.BottomEnd)
@@ -683,7 +710,7 @@ fun OverviewScreen(
             ) {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     // Slim 24h Anti-Chaser Shield / RTOC Heart-Demon Warning Strip when active
-                    if (showAntiChaserShield || (themeStyle == ThemeStyle.CULTIVATION && isMindDisturbed)) {
+                    if (showAntiChaserShield || (themeStyle.isAnyCultivation && isMindDisturbed)) {
                         Surface(
                             color = gardenColors.warning.copy(alpha = 0.14f),
                             modifier = Modifier
@@ -703,13 +730,13 @@ fun OverviewScreen(
                                     modifier = Modifier.weight(1f)
                                 ) {
                                     Icon(
-                                        imageVector = if (themeStyle == ThemeStyle.CULTIVATION) Icons.Rounded.WarningAmber else Icons.Rounded.Shield,
+                                        imageVector = if (themeStyle.isAnyCultivation) Icons.Rounded.WarningAmber else Icons.Rounded.Shield,
                                         contentDescription = null,
                                         tint = gardenColors.warning,
                                         modifier = Modifier.size(15.dp)
                                     )
                                     Text(
-                                        text = if (themeStyle == ThemeStyle.CULTIVATION) {
+                                        text = if (themeStyle.isAnyCultivation) {
                                             stringResource(R.string.rtoc_heart_demon_warning)
                                         } else {
                                             stringResource(
@@ -771,8 +798,9 @@ fun OverviewScreen(
                                             .height(152.dp)
                                             .clip(RoundedCornerShape(16.dp))
                                     )
-                                    ThemeStyle.CULTIVATION -> LivingCultivationCanvas(
+                                    ThemeStyle.RTOC, ThemeStyle.CULTIVATION -> LivingCultivationCanvas(
                                         visualTier = cultVisualTier,
+                                        isInkWash = (style == ThemeStyle.RTOC),
                                         weeklyWorkoutsDone = uiState.weeklyWorkoutsDone,
                                         weeklyWorkoutGoal = settings.workoutWeeklyGoal,
                                         goodSleepStreak = uiState.sleepStreakStats.currentStreak,

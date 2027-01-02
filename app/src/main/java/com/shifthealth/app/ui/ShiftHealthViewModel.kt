@@ -397,6 +397,14 @@ class ShiftHealthViewModel(
         }
     }
 
+    fun updateRtocThemeMode(themeMode: ThemeMode) {
+        viewModelScope.launch(Dispatchers.IO) {
+            repository.updateRtocThemeMode(themeMode)
+            QuoteWidgetUpdater.updateAllWidgets(getApplication())
+            triggerDebouncedAutoSync()
+        }
+    }
+
     fun updateCultivationThemeMode(themeMode: ThemeMode) {
         viewModelScope.launch(Dispatchers.IO) {
             repository.updateCultivationThemeMode(themeMode)

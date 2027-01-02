@@ -237,7 +237,7 @@ object QuoteWidgetUpdater {
                 }
                 locContext.getString(titleRes)
             }
-            ThemeStyle.CULTIVATION -> {
+            ThemeStyle.RTOC, ThemeStyle.CULTIVATION -> {
                 if (cultivationTrackMode == CultivationTrackMode.IMMORTAL_DAO) {
                     val pts = CultivationRealms.computeHealthCultivationPoints(
                         currentCompleteDays = completeDays,
@@ -335,6 +335,27 @@ object QuoteWidgetUpdater {
                         refreshTint = if (highOpacity) Color.parseColor("#B71C1C") else Color.WHITE
                     )
                 }
+                ThemeStyle.RTOC -> if (appIsDark) {
+                    WidgetPalette(
+                        fillRgb = Color.parseColor("#2D2833"),
+                        borderRgb = Color.parseColor("#5A5066"),
+                        primaryText = Color.parseColor("#F4EFE6"),
+                        secondaryText = Color.parseColor("#C5BCC9"),
+                        sourceText = Color.parseColor("#E0857C"),
+                        badgeText = Color.parseColor("#8CC4A3"),
+                        refreshTint = Color.parseColor("#F4EFE6")
+                    )
+                } else {
+                    WidgetPalette(
+                        fillRgb = Color.parseColor("#FFFDF8"),
+                        borderRgb = Color.parseColor("#D5D2C4"),
+                        primaryText = if (highOpacity) Color.parseColor("#262420") else Color.WHITE,
+                        secondaryText = if (highOpacity) Color.parseColor("#5E5A51") else Color.parseColor("#EBEBEB"),
+                        sourceText = if (highOpacity) Color.parseColor("#B3534A") else Color.parseColor("#F7DFDC"),
+                        badgeText = if (highOpacity) Color.parseColor("#3B6E57") else Color.parseColor("#8CC4A3"),
+                        refreshTint = if (highOpacity) Color.parseColor("#3B6E57") else Color.WHITE
+                    )
+                }
                 ThemeStyle.CULTIVATION -> if (appIsDark) {
                     WidgetPalette(
                         fillRgb = Color.parseColor("#2E2336"),
@@ -358,13 +379,13 @@ object QuoteWidgetUpdater {
                 }
                 ThemeStyle.FIRE -> if (appIsDark) {
                     WidgetPalette(
-                        fillRgb = Color.parseColor("#361F22"),
-                        borderRgb = Color.parseColor("#633C41"),
-                        primaryText = Color.parseColor("#FDF0ED"),
-                        secondaryText = Color.parseColor("#CFAFA9"),
-                        sourceText = Color.parseColor("#FFA447"),
-                        badgeText = Color.parseColor("#FF6B57"),
-                        refreshTint = Color.parseColor("#FDF0ED")
+                        fillRgb = Color.parseColor("#312731"),
+                        borderRgb = Color.parseColor("#634E61"),
+                        primaryText = Color.parseColor("#FFF5F7"),
+                        secondaryText = Color.parseColor("#DFC8D2"),
+                        sourceText = Color.parseColor("#FFB35C"),
+                        badgeText = Color.parseColor("#FF7268"),
+                        refreshTint = Color.parseColor("#FFF5F7")
                     )
                 } else {
                     WidgetPalette(
@@ -396,6 +417,15 @@ object QuoteWidgetUpdater {
                 badgeText = Color.parseColor("#E04844"),
                 refreshTint = Color.parseColor("#F6ECEA")
             )
+            WidgetBackgroundStyle.RTOC_INK -> WidgetPalette(
+                fillRgb = Color.parseColor("#F6F2E8"),
+                borderRgb = Color.parseColor("#D5D2C4"),
+                primaryText = if (highOpacity) Color.parseColor("#262420") else Color.WHITE,
+                secondaryText = if (highOpacity) Color.parseColor("#5E5A51") else Color.parseColor("#EBEBEB"),
+                sourceText = if (highOpacity) Color.parseColor("#B3534A") else Color.parseColor("#F7DFDC"),
+                badgeText = if (highOpacity) Color.parseColor("#3B6E57") else Color.parseColor("#8CC4A3"),
+                refreshTint = if (highOpacity) Color.parseColor("#3B6E57") else Color.WHITE
+            )
             WidgetBackgroundStyle.CULTIVATION_STAR -> WidgetPalette(
                 fillRgb = Color.parseColor("#2E2336"),
                 borderRgb = Color.parseColor("#503F5C"),
@@ -406,13 +436,13 @@ object QuoteWidgetUpdater {
                 refreshTint = Color.parseColor("#F2EDE6")
             )
             WidgetBackgroundStyle.FIRE_FLAME -> WidgetPalette(
-                fillRgb = Color.parseColor("#361F22"),
-                borderRgb = Color.parseColor("#633C41"),
-                primaryText = Color.parseColor("#FDF0ED"),
-                secondaryText = Color.parseColor("#CFAFA9"),
-                sourceText = Color.parseColor("#FFA447"),
-                badgeText = Color.parseColor("#FF6B57"),
-                refreshTint = Color.parseColor("#FDF0ED")
+                fillRgb = Color.parseColor("#312731"),
+                borderRgb = Color.parseColor("#634E61"),
+                primaryText = Color.parseColor("#FFF5F7"),
+                secondaryText = Color.parseColor("#DFC8D2"),
+                sourceText = Color.parseColor("#FFB35C"),
+                badgeText = Color.parseColor("#FF7268"),
+                refreshTint = Color.parseColor("#FFF5F7")
             )
             WidgetBackgroundStyle.DARK_GLASS -> WidgetPalette(
                 fillRgb = Color.parseColor("#21362B"),
@@ -466,12 +496,14 @@ object QuoteWidgetUpdater {
         // 100% static subject/realm artwork synced to active Quad-Skin (zero animation)
         val visualSkin = when (style) {
             WidgetBackgroundStyle.WARRIOR_RED -> ThemeStyle.WARRIOR
+            WidgetBackgroundStyle.RTOC_INK -> ThemeStyle.RTOC
             WidgetBackgroundStyle.CULTIVATION_STAR -> ThemeStyle.CULTIVATION
             WidgetBackgroundStyle.FIRE_FLAME -> ThemeStyle.FIRE
             else -> themeStyle
         }
         val artIsDark = when (style) {
-            WidgetBackgroundStyle.LIGHT_GARDEN -> false
+            WidgetBackgroundStyle.LIGHT_GARDEN,
+            WidgetBackgroundStyle.RTOC_INK -> false
             WidgetBackgroundStyle.DARK_GLASS,
             WidgetBackgroundStyle.WARRIOR_RED,
             WidgetBackgroundStyle.CULTIVATION_STAR,
@@ -702,6 +734,25 @@ object QuoteWidgetUpdater {
                 paint.strokeWidth = w * 0.055f
                 canvas.drawLine(w * 0.64f, h * 0.74f, w * 0.78f, h * 0.42f, paint)
             }
+            ThemeStyle.RTOC -> {
+                val skyTop = if (isDark) Color.parseColor("#241E2A") else Color.parseColor("#F6F2E8")
+                val skyBot = if (isDark) Color.parseColor("#392F45") else Color.parseColor("#E5EFE6")
+                paint.shader = LinearGradient(0f, 0f, 0f, h, skyTop, skyBot, Shader.TileMode.CLAMP)
+                canvas.drawRect(0f, 0f, w, h, paint)
+                paint.shader = null
+
+                // Sumi-e ink brush ring + vermilion seal accent
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = w * 0.08f
+                paint.strokeCap = Paint.Cap.ROUND
+                paint.color = if (isDark) Color.parseColor("#8CC4A3") else Color.parseColor("#3B6E57")
+                canvas.drawArc(RectF(w * 0.18f, h * 0.18f, w * 0.82f, h * 0.82f), 25f, 305f, false, paint)
+
+                // Tiny square vermilion calligraphy seal stamp
+                paint.style = Paint.Style.FILL
+                paint.color = if (isDark) Color.parseColor("#E0857C") else Color.parseColor("#B3534A")
+                canvas.drawRoundRect(RectF(w * 0.54f, h * 0.52f, w * 0.72f, h * 0.70f), w * 0.04f, w * 0.04f, paint)
+            }
             ThemeStyle.CULTIVATION -> {
                 val skyTop = if (isDark) Color.parseColor("#281D31") else Color.parseColor("#F7F1E1")
                 val skyBot = if (isDark) Color.parseColor("#3E293B") else Color.parseColor("#E8F2E8")
@@ -749,28 +800,28 @@ object QuoteWidgetUpdater {
                 canvas.drawPath(star, paint)
             }
             ThemeStyle.FIRE -> {
-                val skyTop = if (isDark) Color.parseColor("#30181C") else Color.parseColor("#FFE2D6")
-                val skyBot = if (isDark) Color.parseColor("#522329") else Color.parseColor("#FFF1DE")
+                val skyTop = if (isDark) Color.parseColor("#322436") else Color.parseColor("#FFE2D6")
+                val skyBot = if (isDark) Color.parseColor("#69384F") else Color.parseColor("#FFF1DE")
                 paint.shader = LinearGradient(0f, 0f, 0f, h, skyTop, skyBot, Shader.TileMode.CLAMP)
                 canvas.drawRect(0f, 0f, w, h, paint)
                 paint.shader = null
 
-                // Warm rose-coral hill silhouette
-                paint.color = if (isDark) Color.parseColor("#3F1F24") else Color.parseColor("#F4B8A8")
+                // Warm rose-plum twilight hill silhouette (zero brown)
+                paint.color = if (isDark) Color.parseColor("#4E2F45") else Color.parseColor("#F4B8A8")
                 canvas.drawOval(RectF(-w * 0.25f, h * 0.62f, w * 1.25f, h * 1.22f), paint)
 
                 // Warm sunset orb / peach moon
                 paint.color = if (isDark) Color.parseColor("#FFDFC4") else Color.parseColor("#FFC57A")
                 canvas.drawCircle(w * 0.76f, h * 0.24f, w * 0.10f, paint)
 
-                // Crossed firewood logs
-                paint.color = if (isDark) Color.parseColor("#6E3C32") else Color.parseColor("#8C4E40")
+                // Slate-plum hearth logs (zero muddy brown)
+                paint.color = if (isDark) Color.parseColor("#543A4B") else Color.parseColor("#8C4E40")
                 paint.strokeWidth = w * 0.085f
                 paint.strokeCap = Paint.Cap.ROUND
                 canvas.drawLine(w * 0.28f, h * 0.80f, w * 0.72f, h * 0.72f, paint)
                 canvas.drawLine(w * 0.28f, h * 0.72f, w * 0.72f, h * 0.80f, paint)
 
-                // Layered crimson-coral-orange-peach static flame
+                // Layered coral-rose & golden-peach static flame
                 paint.style = Paint.Style.FILL
                 val outerFlame = Path().apply {
                     moveTo(w * 0.50f, h * 0.24f)
@@ -778,7 +829,7 @@ object QuoteWidgetUpdater {
                     cubicTo(w * 0.24f, h * 0.70f, w * 0.26f, h * 0.44f, w * 0.50f, h * 0.24f)
                     close()
                 }
-                paint.color = if (isDark) Color.parseColor("#FF6B57") else Color.parseColor("#D9483B")
+                paint.color = if (isDark) Color.parseColor("#FF7268") else Color.parseColor("#D9483B")
                 canvas.drawPath(outerFlame, paint)
 
                 val innerFlame = Path().apply {
@@ -787,9 +838,9 @@ object QuoteWidgetUpdater {
                     cubicTo(w * 0.36f, h * 0.70f, w * 0.36f, h * 0.54f, w * 0.50f, h * 0.42f)
                     close()
                 }
-                paint.color = Color.parseColor("#FFA447")
+                paint.color = Color.parseColor("#FFB35C")
                 canvas.drawPath(innerFlame, paint)
-                paint.color = Color.parseColor("#FFEAD2")
+                paint.color = Color.parseColor("#FFF0DC")
                 canvas.drawCircle(w * 0.50f, h * 0.64f, w * 0.08f, paint)
             }
         }
@@ -803,8 +854,9 @@ object QuoteWidgetUpdater {
             color = when (skin) {
                 ThemeStyle.NATURE -> if (isDark) Color.parseColor("#72C496") else Color.parseColor("#2E7D52")
                 ThemeStyle.WARRIOR -> if (isDark) Color.parseColor("#E5A94C") else Color.parseColor("#B71C1C")
+                ThemeStyle.RTOC -> if (isDark) Color.parseColor("#8CC4A3") else Color.parseColor("#3B6E57")
                 ThemeStyle.CULTIVATION -> if (isDark) Color.parseColor("#D6A85C") else Color.parseColor("#2C7A5B")
-                ThemeStyle.FIRE -> if (isDark) Color.parseColor("#FF6B57") else Color.parseColor("#D9483B")
+                ThemeStyle.FIRE -> if (isDark) Color.parseColor("#FF7268") else Color.parseColor("#D9483B")
             }
             alpha = 150
         }

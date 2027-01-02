@@ -55,7 +55,7 @@
 
   // ==================== 100% VI / EN / ZH Dictionary ====================
   const MILESTONE_DAYS = [0, 3, 7, 14, 30, 60, 90, 180, 365];
-  const MARTIAL_DAYS = [0, 1, 3, 7, 14, 21, 30, 45, 60, 90, 135, 180, 270, 365];
+  const MARTIAL_DAYS = [0, 3, 7, 14, 30, 60, 90, 180, 365];
   const IMMORTAL_DAYS = [0, 3, 7, 14, 21, 30, 45, 60, 75, 90, 120, 150, 180, 225, 270, 315, 365];
 
   const I18N = {
@@ -66,8 +66,8 @@
       tomorrowShift: "Ngày mai:",
       shiftFull: { K1: "Ca 1 (K1) · 07:30 – 15:30", K2: "Ca 2 (K2) · 15:30 – 23:30", K3: "Ca 3 (K3) · 23:30 – 07:30", OFF: "Ngày nghỉ (OFF)" },
       shiftOptions: { K1: "K1 (07:30–15:30)", K2: "K2 (15:30–23:30)", K3: "K3 (23:30–07:30)", OFF: "OFF (Nghỉ)" },
-      skinNames: { NATURE: "Khu vườn", WARRIOR: "Chiến binh", CULTIVATION: "Tu tiên", FIRE: "Lửa" },
-      gardenTabNames: { NATURE: "Khu vườn", WARRIOR: "Chiến trường", CULTIVATION: "Tu tiên", FIRE: "Lửa" },
+      skinNames: { NATURE: "Khu vườn", WARRIOR: "Chiến binh", RTOC: "RTOC", CULTIVATION: "RTOC Cultivation", FIRE: "Lửa" },
+      gardenTabNames: { NATURE: "Khu vườn", WARRIOR: "Chiến trường", RTOC: "RTOC", CULTIVATION: "RTOC Cultivation", FIRE: "Lửa" },
       modeLight: "Sáng",
       modeDark: "Tối",
       modeSystem: "Hệ thống",
@@ -290,7 +290,7 @@
         NATURE: ["Hạt Mầm", "Chồi Non", "Trúc Non", "Cây Non", "Cây Nở Hoa", "Khóm Trúc", "Cổ Thụ", "Linh Thụ", "Thế Giới Thụ"],
         WARRIOR: ["Dân Binh", "Bộ Binh", "Tiên Phong", "Hiệu Úy", "Tướng Quân", "Đại Tướng", "Nguyên Soái", "Thân Vương", "Hoàng Đế"],
         FIRE: ["Đốm Lửa Nhỏ", "Tia Lửa Ấm", "Bếp Lửa Trại", "Lửa Hồng Rực", "Ánh Hỏa Thung Lũng", "Ngọn Lửa Ráng Chiều", "Hồng Viêm Tỏa Sáng", "Thánh Hỏa Bừng Cháy", "Bất Diệt Hồng Viêm"],
-        MARTIAL: ["Tam Lưu", "Nhị Lưu", "Nhất Lưu", "Tuyệt Đỉnh", "Tam Hoa Tụ Đỉnh", "Ngũ Khí Triều Nguyên", "Đăng Phong Tạo Cực", "Việt Đạo Nhập Thiên", "Việt Đạo Đạp Thiên", "Việt Đạo Toái Thiên", "Đệ Nhất Bộ", "Đệ Nhị Bộ", "Đệ Tam Bộ", "Võ Cực"],
+        MARTIAL: ["Đăng Phong Tạo Cực", "Việt Đạo Nhập Thiên", "Việt Đạo Đạp Thiên", "Ngự Tiền Nhất Bộ", "Ngự Tiền Nhị Bộ", "Ngự Tiền Tam Bộ", "Tam Thần Tính", "Võ Cực", "Sáng Tinh Tối Thượng Thần"],
         IMMORTAL: ["Luyện Khí", "Trúc Khí", "Kết Đan", "Nguyên Anh", "Thiên Tượng", "Tứ Trục", "Hợp Thể", "Toái Tinh", "Thánh Khí", "Nhập Niết", "Thi Giải Tiên", "Thượng Tiên", "Đại La Tiên", "Tiên Quân / Thiên Vương", "Tối Thượng Thần", "Thiên Tôn", "Chân Đế"]
       },
       tierLabel: t => `Cảnh ${t}`,
@@ -327,8 +327,8 @@
       tomorrowShift: "Tomorrow:",
       shiftFull: { K1: "Shift 1 (K1) · 07:30 – 15:30", K2: "Shift 2 (K2) · 15:30 – 23:30", K3: "Shift 3 (K3) · 23:30 – 07:30", OFF: "Day Off (OFF)" },
       shiftOptions: { K1: "K1 (07:30–15:30)", K2: "K2 (15:30–23:30)", K3: "K3 (23:30–07:30)", OFF: "OFF (Rest)" },
-      skinNames: { NATURE: "Nature", WARRIOR: "Warrior", CULTIVATION: "Cultivation", FIRE: "Flame" },
-      gardenTabNames: { NATURE: "Garden", WARRIOR: "Battlefield", CULTIVATION: "Cultivation", FIRE: "Flame" },
+      skinNames: { NATURE: "Nature", WARRIOR: "Warrior", RTOC: "RTOC", CULTIVATION: "RTOC Cultivation", FIRE: "Flame" },
+      gardenTabNames: { NATURE: "Garden", WARRIOR: "Battlefield", RTOC: "RTOC", CULTIVATION: "RTOC Cultivation", FIRE: "Flame" },
       modeLight: "Light",
       modeDark: "Dark",
       modeSystem: "System",
@@ -551,7 +551,7 @@
         NATURE: ["Seedling", "Sprout", "Young Bamboo", "Sapling", "Blooming Tree", "Bamboo Grove", "Ancient Tree", "Spirit Tree", "World Tree"],
         WARRIOR: ["Militia", "Foot Soldier", "Vanguard", "Captain", "General", "Grand General", "Marshal", "Prince", "Emperor"],
         FIRE: ["Tiny Spark", "Warm Ember", "Hearth Flame", "Blazing Hearth", "Valley Bonfire", "Dusk Inferno", "Radiant Blaze", "Sacred Phoenix Fire", "Undying Crimson Flame"],
-        MARTIAL: ["3rd-Rate", "2nd-Rate", "1st-Rate", "Peak", "Three Flowers", "Five Qi", "Pinnacle", "Entering Heaven", "Treading Heaven", "Shattering Heaven", "First Step", "Second Step", "Third Step", "Martial Apex"],
+        MARTIAL: ["Peak of Martial Mastery", "Transcend Dao Entering Heaven", "Treading Heaven Above Dao", "First Step Before the Throne", "Second Step Before the Throne", "Third Step Before the Throne", "Three-Divinity Unity", "Martial Apex", "Star-Forging Supreme Deity"],
         IMMORTAL: ["Qi Refining", "Qi Building", "Core Formation", "Nascent Soul", "Heavenly Being", "Four-Axis", "Integration", "Star Shattering", "Sacred Vessel", "Entering Nirvana", "Corpse-Release", "True Immortal", "Daluo Immortal", "Immortal Lord", "Supreme Deity", "Heavenly Venerable", "True Emperor"]
       },
       tierLabel: t => `Tier ${t}`,
@@ -588,8 +588,8 @@
       tomorrowShift: "明日：",
       shiftFull: { K1: "早班 (K1) · 07:30 – 15:30", K2: "中班 (K2) · 15:30 – 23:30", K3: "夜班 (K3) · 23:30 – 07:30", OFF: "休息日 (OFF)" },
       shiftOptions: { K1: "K1 (07:30–15:30)", K2: "K2 (15:30–23:30)", K3: "K3 (23:30–07:30)", OFF: "OFF (休)" },
-      skinNames: { NATURE: "花园", WARRIOR: "战将", CULTIVATION: "修仙", FIRE: "烈焰" },
-      gardenTabNames: { NATURE: "花园", WARRIOR: "战场", CULTIVATION: "修仙", FIRE: "烈焰" },
+      skinNames: { NATURE: "花园", WARRIOR: "战将", RTOC: "RTOC", CULTIVATION: "RTOC Cultivation", FIRE: "烈焰" },
+      gardenTabNames: { NATURE: "花园", WARRIOR: "战场", RTOC: "RTOC", CULTIVATION: "RTOC Cultivation", FIRE: "烈焰" },
       modeLight: "浅色",
       modeDark: "深色",
       modeSystem: "跟随系统",
@@ -808,7 +808,7 @@
         NATURE: ["种子", "嫩芽", "青竹", "幼树", "花树", "竹林", "古树", "灵树", "世界树"],
         WARRIOR: ["民兵", "步兵", "先锋", "校尉", "将军", "大将", "元帅", "亲王", "皇帝"],
         FIRE: ["微弱星火", "初燃暖焰", "山谷篝火", "炽红跃焰", "映谷明火", "晚霞赤炎", "璀璨红炎", "不息圣焰", "不灭红炎"],
-        MARTIAL: ["三流", "二流", "一流", "绝顶", "三花聚顶", "五气朝元", "登峰造极", "越道入天", "越道踏天", "越道碎天", "第一步", "第二步", "第三步", "武极"],
+        MARTIAL: ["登峰造极", "越道入天", "越道踏天", "御前一步", "御前二步", "御前三步", "三神性", "武极", "创星至高神"],
         IMMORTAL: ["炼气", "筑气", "结丹", "元婴", "天象", "四轴", "合体", "碎星", "圣气", "入涅", "尸解仙", "上仙", "大罗仙", "仙君 / 天王", "至上神", "天尊", "真帝"]
       },
       tierLabel: t => `第 ${t} 境`,
@@ -904,6 +904,7 @@
         themeStyle: "NATURE",
         natureThemeMode: "LIGHT",
         warriorThemeMode: "DARK",
+        rtocThemeMode: "LIGHT",
         cultivationThemeMode: "DARK",
         fireThemeMode: "DARK",
         autoDarkOnK3OrSleep: false,
@@ -917,7 +918,7 @@
   }
 
   function normalizeSkin(s) {
-    return s === "WARRIOR" || s === "CULTIVATION" || s === "FIRE" ? s : "NATURE";
+    return s === "WARRIOR" || s === "RTOC" || s === "CULTIVATION" || s === "FIRE" ? s : "NATURE";
   }
 
   function normalizeState(raw) {
@@ -986,6 +987,7 @@
         themeStyle: normalizeSkin(th.themeStyle || garden.themeStyle),
         natureThemeMode: normalizeMode(th.natureThemeMode, "LIGHT"),
         warriorThemeMode: normalizeMode(th.warriorThemeMode, "DARK"),
+        rtocThemeMode: normalizeMode(th.rtocThemeMode, "LIGHT"),
         cultivationThemeMode: normalizeMode(th.cultivationThemeMode, "DARK"),
         fireThemeMode: normalizeMode(th.fireThemeMode, "DARK"),
         autoDarkOnK3OrSleep: !!th.autoDarkOnK3OrSleep,
@@ -1010,6 +1012,7 @@
     if (legacyTheme.modes) {
       if (legacyTheme.modes.NATURE) state.theme.natureThemeMode = normalizeMode(legacyTheme.modes.NATURE, "LIGHT");
       if (legacyTheme.modes.WARRIOR) state.theme.warriorThemeMode = normalizeMode(legacyTheme.modes.WARRIOR, "DARK");
+      if (legacyTheme.modes.RTOC) state.theme.rtocThemeMode = normalizeMode(legacyTheme.modes.RTOC, "LIGHT");
       if (legacyTheme.modes.CULTIVATION) state.theme.cultivationThemeMode = normalizeMode(legacyTheme.modes.CULTIVATION, "DARK");
       if (legacyTheme.modes.FIRE) state.theme.fireThemeMode = normalizeMode(legacyTheme.modes.FIRE, "DARK");
     }
@@ -1142,6 +1145,7 @@
 
   function getSkinMode(skin) {
     if (skin === "WARRIOR") return state.theme.warriorThemeMode || "DARK";
+    if (skin === "RTOC") return state.theme.rtocThemeMode || "LIGHT";
     if (skin === "CULTIVATION") return state.theme.cultivationThemeMode || "DARK";
     if (skin === "FIRE") return state.theme.fireThemeMode || "DARK";
     return state.theme.natureThemeMode || "LIGHT";
@@ -1149,6 +1153,7 @@
 
   function setSkinMode(skin, mode) {
     if (skin === "WARRIOR") state.theme.warriorThemeMode = mode;
+    else if (skin === "RTOC") state.theme.rtocThemeMode = mode;
     else if (skin === "CULTIVATION") state.theme.cultivationThemeMode = mode;
     else if (skin === "FIRE") state.theme.fireThemeMode = mode;
     else state.theme.natureThemeMode = mode;
@@ -1177,7 +1182,7 @@
     } else if (skin === "FIRE") {
       cuts = MILESTONE_DAYS;
       names = dict.ranks.FIRE;
-    } else if (skin === "CULTIVATION") {
+    } else if (skin === "RTOC" || skin === "CULTIVATION") {
       if (state.garden.cultivationTrackMode === "IMMORTAL_DAO") {
         cuts = IMMORTAL_DAYS;
         names = dict.ranks.IMMORTAL;
@@ -1214,7 +1219,28 @@
     };
   }
 
-  // ==================== Tri-Skin Garden HTML5 Canvas (ZERO blue/cyan/pure #000) ====================
+  // ==================== 5-Skin Garden HTML5 Canvas (ZERO blue/cyan/pure black) ====================
+  const RTOC_ART_CACHE = {};
+  function getRtocArtImage(prefix, tierIdx, onReady) {
+    const key = `${prefix}_${tierIdx}`;
+    if (RTOC_ART_CACHE[key]) return RTOC_ART_CACHE[key];
+    const img = new Image();
+    img.decoding = "async";
+    img.onload = () => { if (onReady) onReady(); };
+    img.src = `assets/rtoc/${key}.jpg?v=5.2`;
+    RTOC_ART_CACHE[key] = img;
+    return img;
+  }
+
+  function drawCoverImage(ctx, img, w, h) {
+    const iw = img.naturalWidth || 640;
+    const ih = img.naturalHeight || 360;
+    const scale = Math.max(w / iw, h / ih);
+    const dw = iw * scale;
+    const dh = ih * scale;
+    ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+  }
+
   function drawGardenCanvas(days, stageIdx) {
     const canvas = document.getElementById("gardenCanvas");
     if (!canvas) return;
@@ -1391,398 +1417,105 @@
       // Long Jian sword
       ctx.strokeStyle = stageIdx >= 6 ? "#FFE2B6" : "#E5D5D2"; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.moveTo(wx + 12, wy - 42); ctx.lineTo(wx + 44, wy - 84); ctx.stroke();
-    } else if (skin === "CULTIVATION") {
-      // CULTIVATION (5-Layer RTOC: Thanh Vân Ngọc Giản / Tử Khí Tu Di — ZERO blue / cyan / pure black)
-      // Layer 1: Sky gradient, Tử Khí nebula mist, stars/clouds, crisp upper-right moon/sun
-      const sky = ctx.createLinearGradient(0, 0, 0, h);
+    } else if (skin === "RTOC" || skin === "CULTIVATION") {
+      // RTOC (Hand-drawn Sumi-e Ink Wash) & RTOC Cultivation (Minimalist Sandbox) — 9 Seo Eun-hyun stages
+      const isInk = skin === "RTOC";
+      const isImmortal = state.garden.cultivationTrackMode === "IMMORTAL_DAO";
+      const tier = isImmortal
+        ? Math.min(8, Math.floor((stageIdx * 9) / IMMORTAL_DAYS.length))
+        : Math.max(0, Math.min(8, stageIdx));
+
+      // Warm hanji / twilight fallback backdrop while artwork decodes
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
       if (isDark) {
-        sky.addColorStop(0, "#1E1526");
-        sky.addColorStop(0.55, "#2C1F38");
-        sky.addColorStop(1, "#3F2A3C");
+        bgGrad.addColorStop(0, isInk ? "#221E26" : "#231A29");
+        bgGrad.addColorStop(1, isInk ? "#393241" : "#3E293B");
       } else {
-        sky.addColorStop(0, "#F7F1E1");
-        sky.addColorStop(0.58, "#EFF2E7");
-        sky.addColorStop(1, "#E2EFE6");
+        bgGrad.addColorStop(0, isInk ? "#F6F2E8" : "#F5F2E9");
+        bgGrad.addColorStop(1, isInk ? "#E5EFE6" : "#E8F2E8");
       }
-      ctx.fillStyle = sky;
+      ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, w, h);
 
-      // Diagonal Tử Khí / Dawn Mist band
-      ctx.save();
-      const band = ctx.createLinearGradient(0, h * 0.12, w, h * 0.52);
-      band.addColorStop(0, "rgba(214,168,92,0)");
-      band.addColorStop(0.45, isDark ? "rgba(185,132,196,0.16)" : "rgba(198,139,44,0.12)");
-      band.addColorStop(0.7, isDark ? "rgba(214,168,92,0.14)" : "rgba(102,181,139,0.14)");
-      band.addColorStop(1, "rgba(214,168,92,0)");
-      ctx.fillStyle = band;
-      ctx.beginPath();
-      ctx.moveTo(0, h * 0.08);
-      ctx.quadraticCurveTo(w * 0.48, h * 0.28, w, h * 0.14);
-      ctx.lineTo(w, h * 0.46);
-      ctx.quadraticCurveTo(w * 0.52, h * 0.54, 0, h * 0.34);
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-
-      if (isDark) {
-        // Subtle warm-ivory & plum-gold starfield
-        const stars = [
-          [0.08, 0.13, 1.3], [0.15, 0.22, 1.0], [0.23, 0.11, 1.6], [0.31, 0.19, 1.1],
-          [0.41, 0.10, 1.4], [0.54, 0.15, 1.0], [0.63, 0.09, 1.5], [0.71, 0.18, 1.1],
-          [0.91, 0.14, 1.3], [0.94, 0.28, 1.0], [0.12, 0.33, 1.0], [0.67, 0.28, 1.2]
-        ];
-        stars.forEach(([sx, sy, sr], idx) => {
-          ctx.fillStyle = idx % 3 === 0 ? "rgba(246,215,148,0.75)" : "rgba(242,237,230,0.62)";
-          ctx.beginPath();
-          ctx.arc(w * sx, h * sy, sr, 0, Math.PI * 2);
-          ctx.fill();
-        });
+      const artImg = getRtocArtImage(isInk ? "ink" : "sandbox", tier, () => {
+        drawGardenCanvas(days, stageIdx);
+      });
+      if (artImg && artImg.complete && artImg.naturalWidth > 0) {
+        drawCoverImage(ctx, artImg, w, h);
       }
 
-      // Upper-right Moon (Dark) or Warm Sun (Light) — cleanly separated from cultivator
-      const orbX = w * 0.83;
-      const orbY = h * 0.21;
-      const orbHalo = ctx.createRadialGradient(orbX, orbY, 6, orbX, orbY, 64);
-      orbHalo.addColorStop(0, isDark ? "rgba(246,215,148,0.34)" : "rgba(245,204,116,0.42)");
-      orbHalo.addColorStop(1, "rgba(246,215,148,0)");
-      ctx.fillStyle = orbHalo;
-      ctx.beginPath(); ctx.arc(orbX, orbY, 64, 0, Math.PI * 2); ctx.fill();
+      // Soft bottom atmospheric veil & 4 daily goal illuminated star runes
+      const veil = ctx.createLinearGradient(0, h * 0.66, 0, h);
+      veil.addColorStop(0, "rgba(0,0,0,0)");
+      veil.addColorStop(1, isDark ? "rgba(34,26,42,0.42)" : "rgba(38,36,32,0.18)");
+      ctx.fillStyle = veil;
+      ctx.fillRect(0, h * 0.66, w, h * 0.34);
 
-      if (isDark) {
-        // True transparent crescent moon (never leaves a dark eclipse disc over the halo)
-        ctx.save();
-        ctx.translate(orbX, orbY);
-        ctx.rotate(-0.35);
-        ctx.fillStyle = "#F7E5B7";
+      const todayIso = localDateIso();
+      const todayLog = state.dailyLogs[todayIso] || {};
+      const engCnt = Array.isArray(todayLog.englishDoneIds) ? todayLog.englishDoneIds.length : 0;
+      const woCnt = Array.isArray(todayLog.workoutDoneIds) ? todayLog.workoutDoneIds.length : 0;
+      const sleepGood = (todayLog.sleepStatus === "GOOD") || ((state.garden.goodSleepStreak || 0) > 0);
+      const litRunes = Math.min(4, (engCnt > 0 ? 1 : 0) + (engCnt >= 3 ? 1 : 0) + (woCnt > 0 ? 1 : 0) + (sleepGood ? 1 : 0));
+      const goldColor = isDark ? "#E0BA6E" : "#C68B2C";
+      const dimColor = isDark ? "rgba(140,196,163,0.42)" : "rgba(59,110,87,0.38)";
+      const drawStar = (sx, sy, sr, color) => {
+        const ir = sr * 0.32;
+        ctx.fillStyle = color;
         ctx.beginPath();
-        ctx.arc(0, 0, 19, -Math.PI * 0.62, Math.PI * 0.62, false);
-        ctx.quadraticCurveTo(6, 0, Math.cos(-Math.PI * 0.62) * 19, Math.sin(-Math.PI * 0.62) * 19);
+        ctx.moveTo(sx, sy - sr);
+        ctx.lineTo(sx + ir, sy - ir);
+        ctx.lineTo(sx + sr, sy);
+        ctx.lineTo(sx + ir, sy + ir);
+        ctx.lineTo(sx, sy + sr);
+        ctx.lineTo(sx - ir, sy + ir);
+        ctx.lineTo(sx - sr, sy);
+        ctx.lineTo(sx - ir, sy - ir);
         ctx.closePath();
         ctx.fill();
-        ctx.restore();
-      } else {
-        ctx.fillStyle = "#FBE09B";
-        ctx.beginPath(); ctx.arc(orbX, orbY, 22, 0, Math.PI * 2); ctx.fill();
-      }
-
-      // Layer 2: Layered Mount Sumeru (Tu Di Sơn) Cloud Peaks + Classical Stone Pavilion
-      // Far mountain silhouettes
-      ctx.fillStyle = isDark ? "#33243E" : "#C9DEC9";
-      ctx.beginPath();
-      ctx.moveTo(0, h * 0.72);
-      ctx.lineTo(w * 0.08, h * 0.46);
-      ctx.quadraticCurveTo(w * 0.16, h * 0.34, w * 0.24, h * 0.50);
-      ctx.lineTo(w * 0.36, h * 0.64);
-      ctx.lineTo(w * 0.46, h * 0.42);
-      ctx.quadraticCurveTo(w * 0.52, h * 0.33, w * 0.59, h * 0.48);
-      ctx.lineTo(w * 0.73, h * 0.62);
-      ctx.lineTo(w * 0.86, h * 0.38);
-      ctx.quadraticCurveTo(w * 0.93, h * 0.32, w, h * 0.54);
-      ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath();
-      ctx.fill();
-
-      // Valley cloud sea ribbon between far & mid peaks
-      const valleyMist = ctx.createLinearGradient(0, h * 0.50, 0, h * 0.74);
-      valleyMist.addColorStop(0, isDark ? "rgba(214,168,92,0)" : "rgba(255,253,245,0)");
-      valleyMist.addColorStop(0.55, isDark ? "rgba(185,132,196,0.14)" : "rgba(255,253,246,0.68)");
-      valleyMist.addColorStop(1, isDark ? "rgba(42,29,51,0)" : "rgba(255,253,245,0)");
-      ctx.fillStyle = valleyMist;
-      ctx.fillRect(0, h * 0.50, w, h * 0.24);
-
-      // Mid mountain ridges (left cliff & right spire)
-      ctx.fillStyle = isDark ? "#281C32" : "#9EC4B2";
-      ctx.beginPath();
-      ctx.moveTo(0, h * 0.58);
-      ctx.lineTo(w * 0.12, h * 0.53);
-      ctx.lineTo(w * 0.26, h * 0.62);
-      ctx.lineTo(w * 0.38, h * 0.74);
-      ctx.lineTo(w * 0.66, h * 0.73);
-      ctx.lineTo(w * 0.82, h * 0.57);
-      ctx.lineTo(w, h * 0.65);
-      ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath();
-      ctx.fill();
-
-      // Classical Eastern Stone Pavilion (Đình đá) on the left cliff
-      const px = w * 0.155;
-      const py = h * 0.55;
-      ctx.fillStyle = isDark ? "#1C1324" : "#3E6354";
-      // Base & slender pillars
-      ctx.fillRect(px - 18, py + 4, 36, 4);
-      ctx.fillRect(px - 12, py - 12, 2.5, 16);
-      ctx.fillRect(px + 9.5, py - 12, 2.5, 16);
-      ctx.fillRect(px - 1.2, py - 12, 2.4, 16);
-      // Lower curved eave
-      ctx.beginPath();
-      ctx.moveTo(px - 24, py - 11);
-      ctx.quadraticCurveTo(px, py - 16, px + 24, py - 11);
-      ctx.lineTo(px + 18, py - 18);
-      ctx.quadraticCurveTo(px, py - 21, px - 18, py - 18);
-      ctx.closePath(); ctx.fill();
-      // Upper roof spire
-      ctx.beginPath();
-      ctx.moveTo(px - 16, py - 20);
-      ctx.quadraticCurveTo(px, py - 23, px + 16, py - 20);
-      ctx.lineTo(px, py - 33);
-      ctx.closePath(); ctx.fill();
-
-      // Soft drifting cloud wisps
-      ctx.fillStyle = isDark ? "rgba(214,168,92,0.09)" : "rgba(255,254,248,0.62)";
-      [[0.26, 0.67, 68, 9], [0.74, 0.66, 76, 10], [0.50, 0.72, 92, 8]].forEach(([cxp, cyp, rx, ry]) => {
-        ctx.beginPath();
-        ctx.ellipse(w * cxp, h * cyp, rx, ry, 0, 0, Math.PI * 2);
-        ctx.fill();
+      };
+      [0.08, 0.14, 0.86, 0.92].forEach((fx, i) => {
+        const lit = i < litRunes;
+        const sx = w * fx;
+        const sy = h - 18;
+        if (lit) {
+          const rg = ctx.createRadialGradient(sx, sy, 1, sx, sy, 14);
+          rg.addColorStop(0, "rgba(224,186,110,0.55)");
+          rg.addColorStop(1, "rgba(224,186,110,0)");
+          ctx.fillStyle = rg;
+          ctx.beginPath(); ctx.arc(sx, sy, 14, 0, Math.PI * 2); ctx.fill();
+        }
+        drawStar(sx, sy, lit ? 6.5 : 4.2, lit ? goldColor : dimColor);
       });
 
-      // Layer 3: Sculpted Ancient Mossy Stone Terrace + Perspective Constellation Rune Array
-      const cx = w * 0.5;
-      const terraceY = h * 0.78;
-      // Front cliff face
-      ctx.fillStyle = isDark ? "#23192C" : "#4A6D5D";
-      ctx.beginPath();
-      ctx.moveTo(0, h * 0.85);
-      ctx.lineTo(w * 0.19, terraceY + 8);
-      ctx.lineTo(w * 0.34, terraceY);
-      ctx.lineTo(w * 0.66, terraceY);
-      ctx.lineTo(w * 0.81, terraceY + 8);
-      ctx.lineTo(w, h * 0.85);
-      ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath();
-      ctx.fill();
-      // Top illuminated stone slab facet
-      ctx.fillStyle = isDark ? "#382A44" : "#6D9381";
-      ctx.beginPath();
-      ctx.moveTo(w * 0.22, terraceY + 8);
-      ctx.lineTo(w * 0.34, terraceY - 3);
-      ctx.lineTo(w * 0.66, terraceY - 3);
-      ctx.lineTo(w * 0.78, terraceY + 8);
-      ctx.lineTo(w * 0.68, terraceY + 18);
-      ctx.lineTo(w * 0.32, terraceY + 18);
-      ctx.closePath();
-      ctx.fill();
-      // Jade moss trim along stone edge
-      ctx.strokeStyle = isDark ? "rgba(102,181,139,0.45)" : "rgba(155,212,182,0.75)";
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.moveTo(w * 0.27, terraceY + 10);
-      ctx.quadraticCurveTo(cx, terraceY + 19, w * 0.73, terraceY + 10);
-      ctx.stroke();
-
-      // Perspective Văn Trận Tinh Tú (Starlight Rune Array on terrace floor)
-      ctx.save();
-      ctx.strokeStyle = isDark ? "rgba(214,168,92,0.55)" : "rgba(198,139,44,0.55)";
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.ellipse(cx, terraceY + 6, 86, 15, 0, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.setLineDash([5, 6]);
-      ctx.strokeStyle = isDark ? "rgba(102,181,139,0.65)" : "rgba(44,122,91,0.55)";
-      ctx.beginPath();
-      ctx.ellipse(cx, terraceY + 6, 62, 10, 0, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.restore();
-
-      // Layer 4: Seated RTOC Cultivator + Stage-Progressive Dao Halo, Flying Swords & Udumbara Lotus
-      const figY = terraceY + 4;
-      const glowR = 56 + Math.min(40, stageIdx * 5);
-      const figAura = ctx.createRadialGradient(cx, figY - 46, 6, cx, figY - 46, glowR);
-      figAura.addColorStop(0, isDark ? "rgba(214,168,92,0.28)" : "rgba(198,139,44,0.24)");
-      figAura.addColorStop(0.55, isDark ? "rgba(102,181,139,0.14)" : "rgba(44,122,91,0.12)");
-      figAura.addColorStop(1, "rgba(214,168,92,0)");
-      ctx.fillStyle = figAura;
-      ctx.beginPath(); ctx.arc(cx, figY - 46, glowR, 0, Math.PI * 2); ctx.fill();
-
-      // Thin celestial Dao halo ring behind shoulders (cleanly centered behind torso/head, NOT muddying face)
-      const haloR = 44 + Math.min(18, stageIdx * 2);
-      ctx.strokeStyle = isDark ? "rgba(214,168,92,0.45)" : "rgba(198,139,44,0.45)";
-      ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.arc(cx, figY - 52, haloR, 0, Math.PI * 2); ctx.stroke();
-
-      // Upper realms: Udumbara Golden Lotus (Hoa Ưu Đàm Ba La) subtle petals behind halo
-      if (stageIdx >= 4) {
-        ctx.save();
-        ctx.translate(cx, figY - 52);
-        const petals = 8;
-        ctx.strokeStyle = isDark ? "rgba(246,215,148,0.42)" : "rgba(198,139,44,0.45)";
-        ctx.lineWidth = 1.2;
-        for (let p = 0; p < petals; p++) {
-          const ang = (p / petals) * Math.PI * 2 - Math.PI / 2;
-          ctx.save();
-          ctx.rotate(ang);
-          ctx.beginPath();
-          ctx.moveTo(0, -haloR + 3);
-          ctx.quadraticCurveTo(8, -haloR - 10, 0, -haloR - 18);
-          ctx.quadraticCurveTo(-8, -haloR - 10, 0, -haloR + 3);
-          ctx.stroke();
-          ctx.restore();
+      // Subtle Layer 5 spirit motes / petals
+      const isPetal = tier === 4;
+      [[0.16, 0.24, 2.2], [0.84, 0.28, 2.0], [0.22, 0.62, 1.8], [0.78, 0.58, 2.1], [0.34, 0.18, 1.6], [0.68, 0.20, 1.7]].forEach(([mx, my, mr], idx) => {
+        if (isPetal) {
+          ctx.fillStyle = idx % 2 === 0 ? "rgba(245,169,184,0.72)" : "rgba(255,239,230,0.72)";
+          ctx.beginPath(); ctx.ellipse(w * mx, h * my, mr * 2.2, mr * 1.1, 0.4, 0, Math.PI * 2); ctx.fill();
+        } else {
+          ctx.fillStyle = idx % 2 === 0 ? "rgba(246,215,148,0.68)" : "rgba(140,196,163,0.62)";
+          ctx.beginPath(); ctx.arc(w * mx, h * my, mr, 0, Math.PI * 2); ctx.fill();
         }
-        ctx.restore();
-      }
-
-      // Symmetrical hovering Phi Kiếm (Flying Sword Qi Blades) arranged in a clean fan arc
-      const bladeCount = Math.min(7, 1 + Math.floor((stageIdx + 1) / 1.4));
-      const drawJian = (bx, by, rot, len) => {
-        ctx.save();
-        ctx.translate(bx, by);
-        ctx.rotate(rot);
-        // Subtle sword aura
-        ctx.strokeStyle = isDark ? "rgba(102,181,139,0.45)" : "rgba(44,122,91,0.35)";
-        ctx.lineWidth = 4.5;
-        ctx.beginPath(); ctx.moveTo(0, len * 0.4); ctx.lineTo(0, -len * 0.55); ctx.stroke();
-        // Sharp tapered blade
-        ctx.fillStyle = isDark ? "#FBF0D6" : "#FFFDF7";
-        ctx.beginPath();
-        ctx.moveTo(0, -len * 0.6);
-        ctx.lineTo(2.4, len * 0.35);
-        ctx.lineTo(0, len * 0.42);
-        ctx.lineTo(-2.4, len * 0.35);
-        ctx.closePath();
-        ctx.fill();
-        // Gold crossguard & hilt
-        ctx.fillStyle = "#D6A85C";
-        ctx.fillRect(-5.5, len * 0.34, 11, 2.4);
-        ctx.fillRect(-1.3, len * 0.36, 2.6, 8);
-        ctx.restore();
-      };
-      if (bladeCount === 1) {
-        drawJian(cx + 58, figY - 62, 0.25, 42);
-      } else {
-        for (let i = 0; i < bladeCount; i++) {
-          const frac = bladeCount === 1 ? 0 : (i / (bladeCount - 1)) * 2 - 1; // -1..1
-          const ang = frac * 1.08;
-          const dist = haloR + 24;
-          const bx = cx + Math.sin(ang) * dist;
-          const by = (figY - 46) - Math.cos(ang) * (dist * 0.72);
-          drawJian(bx, by, ang * 0.7, 36 + (1 - Math.abs(frac)) * 10);
-        }
-      }
-
-      // Seated RTOC Cultivator in Layered Classical Robes (High-contrast moonlit ivory in Dark, deep jade in Light)
-      const robeOuter = isDark ? "#E5DCCB" : "#215A44";
-      const robeShade = isDark ? "#CFC3AE" : "#184634";
-      const robeInner = isDark ? "#FBF6EC" : "#F8F3E6";
-      const robeTrim = isDark ? "#D6A85C" : "#D49B3D";
-      const robeAccent = isDark ? "#4EA17A" : "#56B087";
-
-      // Soft ground shadow beneath seated lotus legs for crisp depth separation
-      ctx.fillStyle = isDark ? "rgba(18,12,24,0.62)" : "rgba(26,46,38,0.28)";
-      ctx.beginPath();
-      ctx.ellipse(cx, figY + 6, 40, 7.5, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Crossed lotus legs & wide draped robe hem (high contrast + clear knee silhouette & gold border)
-      const hemGrad = ctx.createLinearGradient(cx, figY - 20, cx, figY + 7);
-      hemGrad.addColorStop(0, robeOuter);
-      hemGrad.addColorStop(1, robeShade);
-      ctx.fillStyle = hemGrad;
-      ctx.beginPath();
-      ctx.moveTo(cx - 38, figY + 3);
-      ctx.quadraticCurveTo(cx - 40, figY - 12, cx - 22, figY - 18);
-      ctx.lineTo(cx + 22, figY - 18);
-      ctx.quadraticCurveTo(cx + 40, figY - 12, cx + 38, figY + 3);
-      ctx.quadraticCurveTo(cx, figY + 10, cx - 38, figY + 3);
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = robeTrim;
-      ctx.lineWidth = 1.6;
-      ctx.stroke();
-
-      // Sculpted crossed-knee & draped-fold lines so the lotus posture reads clearly
-      ctx.strokeStyle = isDark ? "rgba(78,161,122,0.72)" : "rgba(248,243,230,0.45)";
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(cx - 30, figY + 1);
-      ctx.quadraticCurveTo(cx - 10, figY - 9, cx + 10, figY + 2);
-      ctx.moveTo(cx + 30, figY + 1);
-      ctx.quadraticCurveTo(cx + 12, figY - 8, cx - 6, figY + 4);
-      ctx.stroke();
-
-      // Upper torso & wide flowing sleeves
-      ctx.fillStyle = robeOuter;
-      ctx.beginPath();
-      ctx.moveTo(cx - 22, figY - 14);
-      ctx.quadraticCurveTo(cx - 21, figY - 44, cx - 11, figY - 52);
-      ctx.lineTo(cx + 11, figY - 52);
-      ctx.quadraticCurveTo(cx + 21, figY - 44, cx + 22, figY - 14);
-      ctx.closePath();
-      ctx.fill();
-
-      // Robe outer gold trim contour
-      ctx.strokeStyle = robeTrim;
-      ctx.lineWidth = 1.6;
-      ctx.stroke();
-
-      // Flowing jade outer collar & diagonal crossed lapel (Giao lĩnh cổ trang)
-      ctx.fillStyle = robeInner;
-      ctx.beginPath();
-      ctx.moveTo(cx - 7, figY - 52);
-      ctx.lineTo(cx + 7, figY - 52);
-      ctx.lineTo(cx + 1, figY - 31);
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = robeAccent;
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      ctx.moveTo(cx - 8, figY - 51);
-      ctx.lineTo(cx + 6, figY - 28);
-      ctx.moveTo(cx + 8, figY - 51);
-      ctx.lineTo(cx + 1, figY - 38);
-      ctx.stroke();
-
-      // Waist sash (Đai lưng vàng kim + ngọc bội xanh ngọc)
-      ctx.fillStyle = robeTrim;
-      ctx.fillRect(cx - 13, figY - 24, 26, 4.5);
-      ctx.fillStyle = robeAccent;
-      ctx.beginPath(); ctx.arc(cx, figY - 18.5, 3.4, 0, Math.PI * 2); ctx.fill();
-
-      // Hands folded calmly in meditation mudra on lap
-      ctx.fillStyle = isDark ? "#F5E7D6" : "#F3DEC8";
-      ctx.strokeStyle = robeTrim;
-      ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.ellipse(cx, figY - 12, 9, 4.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-      // Head, topknot hair bun & golden hairpin (Trâm vàng)
-      ctx.fillStyle = isDark ? "#F0E4D7" : "#F3DEC8";
-      ctx.beginPath(); ctx.arc(cx, figY - 62, 9.5, 0, Math.PI * 2); ctx.fill();
-      // Hair cap & topknot
-      ctx.fillStyle = isDark ? "#1C1424" : "#26211C";
-      ctx.beginPath(); ctx.arc(cx, figY - 64, 9.6, Math.PI * 1.05, Math.PI * 1.95); ctx.fill();
-      ctx.beginPath(); ctx.arc(cx, figY - 74, 4.4, 0, Math.PI * 2); ctx.fill();
-      // Horizontal gold hairpin
-      ctx.strokeStyle = "#E5BE67";
-      ctx.lineWidth = 1.8;
-      ctx.beginPath(); ctx.moveTo(cx - 10, figY - 74); ctx.lineTo(cx + 10, figY - 74); ctx.stroke();
-
-      // Layer 5: Floating Golden & Jade Spirit Motes
-      const motes = [
-        [0.24, 0.44, 2.2], [0.32, 0.62, 1.8], [0.39, 0.34, 2.0], [0.61, 0.36, 2.1],
-        [0.68, 0.56, 1.9], [0.76, 0.42, 2.2], [0.45, 0.25, 1.6], [0.56, 0.24, 1.7],
-        [0.29, 0.72, 1.5], [0.71, 0.71, 1.6], [0.42, 0.64, 1.8], [0.58, 0.63, 1.8]
-      ];
-      motes.forEach(([mx, my, mr], idx) => {
-        ctx.fillStyle = idx % 2 === 0
-          ? (isDark ? "rgba(246,215,148,0.72)" : "rgba(198,139,44,0.58)")
-          : (isDark ? "rgba(102,181,139,0.68)" : "rgba(44,122,91,0.52)");
-        ctx.beginPath();
-        ctx.arc(w * mx, h * my, mr, 0, Math.PI * 2);
-        ctx.fill();
       });
     } else {
-      // FIRE (5-Layer Campfire Valley: Ráng Chiều Hồng Hỏa Light / Đêm Lửa Trại Hồng Dark — ZERO blue / cyan / pure black)
+      // FIRE (5-Layer Campfire Valley: Ráng Chiều Hồng Hỏa Light / Hoàng Hôn Hồng Tím Rose Twilight Dark — ZERO brown, ZERO blue)
       const cx = w * 0.5;
       const hearthY = h * 0.78;
       const growth = Math.min(1, 0.24 + (stageIdx / 8) * 0.76);
 
-      // Layer 1: Warm Sunset / Crimson Campfire Night Sky
+      // Layer 1: Warm Sunset / Rose Twilight Campfire Night Sky
       const sky = ctx.createLinearGradient(0, 0, 0, h);
-      sky.addColorStop(0, isDark ? "#30181C" : "#FFE2D6");
-      sky.addColorStop(1, isDark ? "#522329" : "#FFF1DE");
+      sky.addColorStop(0, isDark ? "#322436" : "#FFE2D6");
+      sky.addColorStop(1, isDark ? "#69384F" : "#FFF1DE");
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, w, h);
 
       const horizonGlow = ctx.createRadialGradient(cx, h * 0.62, 14, cx, h * 0.62, w * 0.58);
-      horizonGlow.addColorStop(0, isDark ? "rgba(255,107,87,0.28)" : "rgba(240,138,60,0.24)");
-      horizonGlow.addColorStop(0.55, isDark ? "rgba(244,138,154,0.14)" : "rgba(232,111,130,0.12)");
-      horizonGlow.addColorStop(1, "rgba(255,107,87,0)");
+      horizonGlow.addColorStop(0, isDark ? "rgba(255,114,104,0.28)" : "rgba(240,138,60,0.24)");
+      horizonGlow.addColorStop(0.55, isDark ? "rgba(255,155,176,0.16)" : "rgba(232,111,130,0.12)");
+      horizonGlow.addColorStop(1, "rgba(255,114,104,0)");
       ctx.fillStyle = horizonGlow;
       ctx.fillRect(0, 0, w, h);
 
@@ -1790,7 +1523,7 @@
       const orbX = w * 0.82;
       const orbY = h * 0.21;
       const orbGlow = ctx.createRadialGradient(orbX, orbY, 6, orbX, orbY, 62);
-      orbGlow.addColorStop(0, isDark ? "rgba(255,199,166,0.38)" : "rgba(255,183,107,0.44)");
+      orbGlow.addColorStop(0, isDark ? "rgba(255,199,166,0.40)" : "rgba(255,183,107,0.44)");
       orbGlow.addColorStop(1, "rgba(255,199,166,0)");
       ctx.fillStyle = orbGlow;
       ctx.beginPath(); ctx.arc(orbX, orbY, 62, 0, Math.PI * 2); ctx.fill();
@@ -1798,10 +1531,10 @@
       if (isDark) {
         ctx.fillStyle = "#FFDFC4";
         ctx.beginPath(); ctx.arc(orbX, orbY, 19, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#30181C";
+        ctx.fillStyle = "#322436";
         ctx.beginPath(); ctx.arc(orbX + 7, orbY - 3, 16, 0, Math.PI * 2); ctx.fill();
         [[0.11, 0.14, 1.5], [0.22, 0.22, 1.1], [0.33, 0.11, 1.6], [0.46, 0.16, 1.2], [0.60, 0.12, 1.5], [0.69, 0.20, 1.1], [0.92, 0.15, 1.4]].forEach(([sx, sy, sr], idx) => {
-          ctx.fillStyle = idx % 2 === 0 ? "rgba(255,216,168,0.78)" : "rgba(255,184,194,0.65)";
+          ctx.fillStyle = idx % 2 === 0 ? "rgba(255,216,168,0.80)" : "rgba(255,184,205,0.68)";
           ctx.beginPath(); ctx.arc(w * sx, h * sy, sr, 0, Math.PI * 2); ctx.fill();
         });
       } else {
@@ -1811,13 +1544,13 @@
         ctx.beginPath(); ctx.arc(orbX - 3, orbY - 2, 14, 0, Math.PI * 2); ctx.fill();
       }
 
-      // Layer 2: Soft Clouds & Layered Rose-Coral / Deep Crimson Hills
-      ctx.fillStyle = isDark ? "rgba(125,59,68,0.34)" : "rgba(255,245,236,0.70)";
+      // Layer 2: Soft Clouds & Layered Rose-Plum Hills (zero muddy brown)
+      ctx.fillStyle = isDark ? "rgba(125,81,108,0.38)" : "rgba(255,245,236,0.70)";
       [[0.22, 0.23, 56, 12], [0.64, 0.29, 48, 10]].forEach(([cxp, cyp, rx, ry]) => {
         ctx.beginPath(); ctx.ellipse(w * cxp, h * cyp, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
       });
 
-      ctx.fillStyle = isDark ? "#3F1F24" : "#F4B8A8";
+      ctx.fillStyle = isDark ? "#4E2F45" : "#F4B8A8";
       ctx.beginPath();
       ctx.moveTo(0, h * 0.64);
       ctx.quadraticCurveTo(w * 0.18, h * 0.44, w * 0.38, h * 0.58);
@@ -1826,7 +1559,7 @@
       ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath();
       ctx.fill();
 
-      ctx.fillStyle = isDark ? "#31181C" : "#E5988B";
+      ctx.fillStyle = isDark ? "#3D2437" : "#E5988B";
       ctx.beginPath();
       ctx.moveTo(0, h * 0.70);
       ctx.quadraticCurveTo(w * 0.24, h * 0.56, w * 0.48, h * 0.66);
@@ -1836,16 +1569,16 @@
 
       // Layer 3: Meadow, Stream Reflection, Maple/Blossom Trees & Warm Flowers
       const meadow = ctx.createLinearGradient(0, h * 0.68, 0, h);
-      meadow.addColorStop(0, isDark ? "#3A1E21" : "#EFA596");
-      meadow.addColorStop(1, isDark ? "#281518" : "#D68478");
+      meadow.addColorStop(0, isDark ? "#442B3E" : "#EFA596");
+      meadow.addColorStop(1, isDark ? "#2D1E2E" : "#D68478");
       ctx.fillStyle = meadow;
       ctx.beginPath(); ctx.ellipse(cx, h * 0.96, w * 0.65, h * 0.28, 0, 0, Math.PI * 2); ctx.fill();
 
       if (stageIdx >= 3) {
         const sg = ctx.createLinearGradient(w * 0.12, 0, w * 0.90, 0);
-        sg.addColorStop(0, isDark ? "#5A2A32" : "#F6C2B5");
-        sg.addColorStop(0.5, isDark ? "#CC584B" : "#FFA87D");
-        sg.addColorStop(1, isDark ? "#6A3039" : "#F4B6AA");
+        sg.addColorStop(0, isDark ? "#5C3552" : "#F6C2B5");
+        sg.addColorStop(0.5, isDark ? "#E06A6A" : "#FFA87D");
+        sg.addColorStop(1, isDark ? "#663B59" : "#F4B6AA");
         ctx.fillStyle = sg;
         ctx.beginPath();
         ctx.moveTo(w * 0.10, h * 0.68);
@@ -1860,11 +1593,11 @@
 
       if (stageIdx >= 2) {
         const drawTree = (tx, ty, sc, blossom) => {
-          ctx.strokeStyle = isDark ? "#4A282B" : "#7D4B43";
+          ctx.strokeStyle = isDark ? "#4B3347" : "#7D4B43";
           ctx.lineWidth = 6 * sc; ctx.lineCap = "round";
           ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(tx, ty - 46 * sc); ctx.stroke();
-          const c1 = blossom ? (isDark ? "#B54B60" : "#E86F82") : (isDark ? "#BF4438" : "#D9483B");
-          const c2 = blossom ? (isDark ? "#F48A9A" : "#FFA5B4") : (isDark ? "#FF8F4D" : "#F08A3C");
+          const c1 = blossom ? (isDark ? "#C45675" : "#E86F82") : (isDark ? "#D45158" : "#D9483B");
+          const c2 = blossom ? (isDark ? "#FF9BB0" : "#FFA5B4") : (isDark ? "#FF9A66" : "#F08A3C");
           const topY = ty - 52 * sc; const r = 24 * sc;
           ctx.fillStyle = c1;
           ctx.beginPath(); ctx.arc(tx - r * 0.62, topY + r * 0.3, r * 0.82, 0, Math.PI * 2); ctx.fill();
@@ -1877,7 +1610,7 @@
         drawTree(w * 0.86, h * 0.77, sc, true);
       }
 
-      const fColors = ["#FF9FB0", "#FFB76B", "#E86F82", "#FFD6A5"];
+      const fColors = ["#FF9BB0", "#FFB35C", "#FF7268", "#FFE0BA"];
       for (let i = 0; i < 6 + stageIdx * 2; i++) {
         const side = i % 2 === 0 ? -1 : 1;
         const fx = cx + side * w * (0.16 + ((i * 23) % 30) / 100);
@@ -1886,22 +1619,22 @@
         ctx.beginPath(); ctx.arc(fx, fy, 3.2, 0, Math.PI * 2); ctx.fill();
       }
 
-      // Layer 4: Stone Ring, Crossed Firewood Logs, Glowing Embers & Multi-Layered 9-Stage Flame
+      // Layer 4: Slate-Plum Stone Ring, Hearth Logs, Glowing Embers & Multi-Layered 9-Stage Flame
       const ringRx = (54 + growth * 22);
       const ringRy = ringRx * 0.28;
       const drawLog = (lx, ly, len, thick, deg) => {
         ctx.save();
         ctx.translate(lx, ly);
         ctx.rotate((deg * Math.PI) / 180);
-        ctx.fillStyle = isDark ? "#5B332A" : "#7A4436";
+        ctx.fillStyle = isDark ? "#4E3648" : "#7A4436";
         ctx.beginPath(); ctx.roundRect(-len / 2, -thick / 2, len, thick, thick * 0.45); ctx.fill();
-        ctx.fillStyle = isDark ? "#8C5242" : "#A66350";
+        ctx.fillStyle = isDark ? "#8C5B6E" : "#A66350";
         ctx.beginPath(); ctx.roundRect(-len * 0.42, -thick * 0.3, len * 0.84, thick * 0.28, 3); ctx.fill();
         ctx.restore();
       };
 
       // Back stones
-      ctx.fillStyle = isDark ? "#4F3438" : "#9C7B76";
+      ctx.fillStyle = isDark ? "#4D3B4D" : "#9C7B76";
       for (let i = 0; i <= 4; i++) {
         const ang = Math.PI + (i / 4) * Math.PI;
         ctx.beginPath(); ctx.ellipse(cx + Math.cos(ang) * ringRx, hearthY + Math.sin(ang) * ringRy, 9, 5, 0, 0, Math.PI * 2); ctx.fill();
@@ -1919,9 +1652,9 @@
       const flameW = ringRx * (0.60 + growth * 0.75);
 
       const halo = ctx.createRadialGradient(cx, flameBaseY - flameH * 0.42, 8, cx, flameBaseY - flameH * 0.42, Math.max(flameH, flameW) * 1.25);
-      halo.addColorStop(0, "rgba(255,138,101,0.42)");
-      halo.addColorStop(0.55, "rgba(244,138,154,0.22)");
-      halo.addColorStop(1, "rgba(244,138,154,0)");
+      halo.addColorStop(0, "rgba(255,138,101,0.44)");
+      halo.addColorStop(0.55, "rgba(255,155,176,0.22)");
+      halo.addColorStop(1, "rgba(255,155,176,0)");
       ctx.fillStyle = halo;
       ctx.beginPath(); ctx.arc(cx, flameBaseY - flameH * 0.42, Math.max(flameH, flameW) * 1.25, 0, Math.PI * 2); ctx.fill();
 
@@ -1939,11 +1672,11 @@
       };
 
       if (stageIdx >= 3) {
-        drawTongue(cx - flameW * 0.34, flameBaseY, flameW * 0.56, flameH * 0.68, -flameW * 0.2, "#F48A9A", "#D9483B");
-        drawTongue(cx + flameW * 0.34, flameBaseY, flameW * 0.56, flameH * 0.66, flameW * 0.2, "#F48A9A", "#D9483B");
+        drawTongue(cx - flameW * 0.34, flameBaseY, flameW * 0.56, flameH * 0.68, -flameW * 0.2, "#FF9BB0", "#E05D58");
+        drawTongue(cx + flameW * 0.34, flameBaseY, flameW * 0.56, flameH * 0.66, flameW * 0.2, "#FF9BB0", "#E05D58");
       }
-      drawTongue(cx, flameBaseY, flameW, flameH, 0, "#FF8A7A", "#D9483B");
-      drawTongue(cx, flameBaseY - 2, flameW * 0.68, flameH * 0.76, flameW * 0.04, "#FFB76B", "#F08A3C");
+      drawTongue(cx, flameBaseY, flameW, flameH, 0, "#FF8A7A", "#FF7268");
+      drawTongue(cx, flameBaseY - 2, flameW * 0.68, flameH * 0.76, flameW * 0.04, "#FFB35C", "#F08A3C");
       drawTongue(cx, flameBaseY - 4, flameW * 0.38, flameH * 0.48, 0, "#FFF4DF", "#FFB35C");
 
       // Front stones
@@ -1951,9 +1684,9 @@
         const ang = (i / 5) * Math.PI;
         const sx = cx + Math.cos(ang) * ringRx;
         const sy = hearthY + Math.sin(ang) * ringRy + 3;
-        ctx.fillStyle = isDark ? "#4F3438" : "#9C7B76";
+        ctx.fillStyle = isDark ? "#4D3B4D" : "#9C7B76";
         ctx.beginPath(); ctx.ellipse(sx, sy, 10, 5.5, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = isDark ? "#7B5458" : "#C5A39D";
+        ctx.fillStyle = isDark ? "#765E75" : "#C5A39D";
         ctx.beginPath(); ctx.ellipse(sx - 1.5, sy - 1.2, 6, 2.8, 0, 0, Math.PI * 2); ctx.fill();
       }
 
@@ -1977,7 +1710,7 @@
     document.documentElement.setAttribute("data-mode", effectiveMode);
     document.documentElement.setAttribute("lang", uiPrefs.lang);
 
-    const icons = { NATURE: "🌿", WARRIOR: "⚔", CULTIVATION: "✦", FIRE: "🔥" };
+    const icons = { NATURE: "🌿", WARRIOR: "⚔", RTOC: "🖌", CULTIVATION: "✦", FIRE: "🔥" };
     document.getElementById("skinIcon").textContent = icons[skin] || "🌿";
     document.getElementById("skinLabel").textContent = dict.skinNames[skin] || skin;
     document.getElementById("tabGardenIcon").textContent = icons[skin] || "🌿";
@@ -1999,6 +1732,7 @@
       modes: {
         NATURE: state.theme.natureThemeMode,
         WARRIOR: state.theme.warriorThemeMode,
+        RTOC: state.theme.rtocThemeMode,
         CULTIVATION: state.theme.cultivationThemeMode,
         FIRE: state.theme.fireThemeMode
       },
@@ -2493,7 +2227,7 @@
     document.getElementById("subTotalGoodSleeps").textContent = dict.totalGoodSleeps(state.garden.totalGoodSleeps);
 
     // Milestones / Cultivation Track
-    const isCult = skin === "CULTIVATION";
+    const isCult = skin === "RTOC" || skin === "CULTIVATION";
     document.getElementById("gardenMilestonesTitle").textContent = isCult ? dict.cultivationTitle : dict.milestonesTitle;
     document.getElementById("gardenMilestonesSub").textContent = dict.milestonesSub;
     document.getElementById("cultivationTrackToggle").classList.toggle("hidden", !isCult);
@@ -2794,6 +2528,7 @@
           themeStyle: normalizeSkin(remote.theme.themeStyle || state.theme.themeStyle),
           natureThemeMode: normalizeMode(remote.theme.natureThemeMode, state.theme.natureThemeMode),
           warriorThemeMode: normalizeMode(remote.theme.warriorThemeMode, state.theme.warriorThemeMode),
+          rtocThemeMode: normalizeMode(remote.theme.rtocThemeMode, state.theme.rtocThemeMode),
           cultivationThemeMode: normalizeMode(remote.theme.cultivationThemeMode, state.theme.cultivationThemeMode),
           fireThemeMode: normalizeMode(remote.theme.fireThemeMode, state.theme.fireThemeMode),
           autoDarkOnK3OrSleep: !!remote.theme.autoDarkOnK3OrSleep,
@@ -2884,7 +2619,7 @@
   // ==================== Event Bindings ====================
   document.getElementById("langSelect").addEventListener("change", e => { uiPrefs.lang = e.target.value; saveUi(); render(); });
   document.getElementById("btnCycleSkin").addEventListener("click", () => {
-    const order = ["NATURE", "WARRIOR", "CULTIVATION", "FIRE"];
+    const order = ["NATURE", "WARRIOR", "RTOC", "CULTIVATION", "FIRE"];
     const nextSkin = order[(order.indexOf(state.theme.themeStyle) + 1) % order.length];
     state.theme.themeStyle = nextSkin;
     state.garden.themeStyle = nextSkin;

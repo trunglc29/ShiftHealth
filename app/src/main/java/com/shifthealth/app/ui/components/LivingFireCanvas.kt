@@ -91,12 +91,12 @@ fun LivingFireCanvas(
     val streamPath = remember { Path() }
     val flamePath = remember { Path() }
 
-    val skyTop = remember(isDark) { if (isDark) Color(0xFF30181C) else Color(0xFFFFE2D6) }
-    val skyBottom = remember(isDark) { if (isDark) Color(0xFF522329) else Color(0xFFFFF1DE) }
-    val hillFar = remember(isDark) { if (isDark) Color(0xFF3F1F24) else Color(0xFFF4B8A8) }
-    val hillMid = remember(isDark) { if (isDark) Color(0xFF31181C) else Color(0xFFE5988B) }
-    val meadowTop = remember(isDark) { if (isDark) Color(0xFF3A1E21) else Color(0xFFEFA596) }
-    val meadowBot = remember(isDark) { if (isDark) Color(0xFF281518) else Color(0xFFD68478) }
+    val skyTop = remember(isDark) { if (isDark) Color(0xFF322436) else Color(0xFFFFE2D6) }
+    val skyBottom = remember(isDark) { if (isDark) Color(0xFF69384F) else Color(0xFFFFF1DE) }
+    val hillFar = remember(isDark) { if (isDark) Color(0xFF4E2F45) else Color(0xFFF4B8A8) }
+    val hillMid = remember(isDark) { if (isDark) Color(0xFF3D2437) else Color(0xFFE5988B) }
+    val meadowTop = remember(isDark) { if (isDark) Color(0xFF442B3E) else Color(0xFFEFA596) }
+    val meadowBot = remember(isDark) { if (isDark) Color(0xFF2D1E2E) else Color(0xFFD68478) }
 
     val skyBrush = remember(isDark) { Brush.verticalGradient(listOf(skyTop, skyBottom)) }
     val meadowBrush = remember(isDark) { Brush.verticalGradient(listOf(meadowTop, meadowBot)) }
@@ -170,8 +170,8 @@ fun LivingFireCanvas(
             }
 
             // --- LAYER 2: Rolling Distant Hills & Soft Warm Clouds ---
-            val cloudColor = if (isDark) Color(0xFF7D3B44).copy(alpha = 0.32f) else Color(0xFFFFF5EC).copy(alpha = 0.68f)
-            val cloudRim = if (isDark) Color(0xFFFF8F6B).copy(alpha = 0.20f) else Color(0xFFFFC2A3).copy(alpha = 0.45f)
+            val cloudColor = if (isDark) Color(0xFF7D516C).copy(alpha = 0.36f) else Color(0xFFFFF5EC).copy(alpha = 0.68f)
+            val cloudRim = if (isDark) Color(0xFFFF9BB0).copy(alpha = 0.24f) else Color(0xFFFFC2A3).copy(alpha = 0.45f)
             drawWarmCloud(Offset(w * 0.23f, h * 0.24f), w * 0.14f, h * 0.045f, cloudColor, cloudRim)
             drawWarmCloud(Offset(w * 0.64f, h * 0.30f), w * 0.12f, h * 0.040f, cloudColor, cloudRim)
 
@@ -313,8 +313,8 @@ fun LivingFireCanvas(
             // --- LAYER 4: Centerpiece — Stone Ring, Crossed Firewood Logs, Glowing Embers & 9-Stage Flame ---
             val ringRx = (if (compact) 26.dp else 38.dp).toPx() * (0.82f + growth * 0.24f)
             val ringRy = ringRx * 0.30f
-            val stoneDark = if (isDark) Color(0xFF4F3438) else Color(0xFF9C7B76)
-            val stoneLight = if (isDark) Color(0xFF7B5458) else Color(0xFFC5A39D)
+            val stoneDark = if (isDark) Color(0xFF4D3B4D) else Color(0xFF9C7B76)
+            val stoneLight = if (isDark) Color(0xFF765E75) else Color(0xFFC5A39D)
 
             // Back stones of hearth ring
             for (i in 0..4) {
@@ -343,11 +343,11 @@ fun LivingFireCanvas(
                 size = Size(ringRx * 1.70f, ringRy * 1.8f)
             )
 
-            // Crossed firewood logs (scales with stage)
+            // Crossed firewood logs (scales with stage; slate-plum lit by coral-gold in dark mode — zero brown)
             val logLen = ringRx * (1.28f + growth * 0.16f)
             val logThick = (if (compact) 5.5.dp else 7.2.dp).toPx() * (0.85f + growth * 0.22f)
-            val logWood = if (isDark) Color(0xFF5B332A) else Color(0xFF7A4436)
-            val logHighlight = if (isDark) Color(0xFF8C5242) else Color(0xFFA66350)
+            val logWood = if (isDark) Color(0xFF4E3648) else Color(0xFF7A4436)
+            val logHighlight = if (isDark) Color(0xFF8C5B6E) else Color(0xFFA66350)
 
             drawCampfireLog(Offset(cx, hearthY - 1.dp.toPx()), logLen, logThick, -16f, logWood, logHighlight)
             drawCampfireLog(Offset(cx, hearthY - 1.dp.toPx()), logLen, logThick, 16f, logWood, logHighlight)

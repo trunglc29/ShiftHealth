@@ -122,6 +122,7 @@ class MainActivity : AppCompatActivity() {
                 themeStyle = settings.themeStyle,
                 natureThemeMode = settings.natureThemeMode,
                 warriorThemeMode = settings.warriorThemeMode,
+                rtocThemeMode = settings.rtocThemeMode,
                 cultivationThemeMode = settings.cultivationThemeMode,
                 fireThemeMode = settings.fireThemeMode,
                 autoDarkOnK3OrSleep = settings.autoDarkOnK3OrSleep,
@@ -162,6 +163,7 @@ class MainActivity : AppCompatActivity() {
                 context = applicationContext,
                 fromRecovery = true
             )
+            ScreenStateStore.clearStaleScreenOff(applicationContext)
             container.sleepWindowScheduler.scheduleNextSleepCheck()
             viewModel.refreshPermissionsAndSchedule()
             viewModel.syncOnAppResumeIfNeeded()

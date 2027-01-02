@@ -30,8 +30,11 @@ data class GardenExtendedColors(
     val isWarrior: Boolean
         get() = themeStyle == ThemeStyle.WARRIOR
 
+    val isRtoc: Boolean
+        get() = themeStyle == ThemeStyle.RTOC
+
     val isCultivation: Boolean
-        get() = themeStyle == ThemeStyle.CULTIVATION
+        get() = themeStyle == ThemeStyle.CULTIVATION || themeStyle == ThemeStyle.RTOC
 
     val isFire: Boolean
         get() = themeStyle == ThemeStyle.FIRE
@@ -114,6 +117,28 @@ val FireLightExtendedColors = GardenExtendedColors(
     largeAccentSurface = FireLightPrimary
 )
 
+val RtocLightExtendedColors = GardenExtendedColors(
+    isDark = false,
+    themeStyle = ThemeStyle.RTOC,
+    softGreenSurface = RtocLightSurfaceAccent,
+    softPinkSurface = RtocLightSurfaceQuote,
+    warning = SemanticWarningLight,
+    gold = RtocLightTertiary,
+    success = SemanticSuccessLight,
+    largeAccentSurface = RtocLightPrimary
+)
+
+val RtocDarkExtendedColors = GardenExtendedColors(
+    isDark = true,
+    themeStyle = ThemeStyle.RTOC,
+    softGreenSurface = RtocDarkSurfaceElevated,
+    softPinkSurface = RtocDarkSurfaceQuote,
+    warning = SemanticWarningDark,
+    gold = RtocDarkTertiary,
+    success = SemanticSuccessDark,
+    largeAccentSurface = RtocDarkPrimary
+)
+
 val FireDarkExtendedColors = GardenExtendedColors(
     isDark = true,
     themeStyle = ThemeStyle.FIRE,
@@ -121,7 +146,7 @@ val FireDarkExtendedColors = GardenExtendedColors(
     softPinkSurface = FireDarkSurfaceQuote,
     warning = FireWarningDark,
     gold = FireDarkTertiary,
-    success = SemanticSuccessDark,
+    success = FireSuccessDark,
     largeAccentSurface = FireDarkBannerMuted
 )
 
@@ -316,6 +341,60 @@ private val FireLightColorScheme = lightColorScheme(
     onErrorContainer = Color(0xFF5A2E00)
 )
 
+private val RtocLightColorScheme = lightColorScheme(
+    primary = RtocLightPrimary,
+    onPrimary = RtocLightOnPrimary,
+    primaryContainer = RtocLightPrimaryContainer,
+    onPrimaryContainer = RtocLightOnPrimaryContainer,
+    secondary = RtocLightSecondary,
+    onSecondary = RtocLightOnSecondary,
+    secondaryContainer = RtocLightSecondaryContainer,
+    onSecondaryContainer = RtocLightOnSecondaryContainer,
+    tertiary = RtocLightTertiary,
+    onTertiary = RtocLightOnTertiary,
+    tertiaryContainer = RtocLightTertiaryContainer,
+    onTertiaryContainer = RtocLightOnTertiaryContainer,
+    background = RtocLightBackground,
+    onBackground = RtocLightOnBackground,
+    surface = RtocLightSurface,
+    onSurface = RtocLightOnBackground,
+    surfaceVariant = RtocLightSurfaceAccent,
+    onSurfaceVariant = RtocLightOnSurfaceVariant,
+    outline = RtocLightOutline,
+    outlineVariant = RtocLightOutlineVariant,
+    error = SemanticWarningLight,
+    onError = Color.White,
+    errorContainer = Color(0xFFFFE6D6),
+    onErrorContainer = Color(0xFF5C2400)
+)
+
+private val RtocDarkColorScheme = darkColorScheme(
+    primary = RtocDarkPrimary,
+    onPrimary = RtocDarkOnPrimary,
+    primaryContainer = RtocDarkPrimaryContainer,
+    onPrimaryContainer = RtocDarkOnPrimaryContainer,
+    secondary = RtocDarkSecondary,
+    onSecondary = RtocDarkOnSecondary,
+    secondaryContainer = RtocDarkSecondaryContainer,
+    onSecondaryContainer = RtocDarkOnSecondaryContainer,
+    tertiary = RtocDarkTertiary,
+    onTertiary = RtocDarkOnTertiary,
+    tertiaryContainer = RtocDarkTertiaryContainer,
+    onTertiaryContainer = RtocDarkOnTertiaryContainer,
+    background = RtocDarkBackground,
+    onBackground = RtocDarkOnBackground,
+    surface = RtocDarkSurface,
+    onSurface = RtocDarkOnBackground,
+    surfaceVariant = RtocDarkSurfaceElevated,
+    onSurfaceVariant = RtocDarkOnSurfaceVariant,
+    outline = RtocDarkOutline,
+    outlineVariant = RtocDarkOutlineVariant,
+    error = SemanticWarningDark,
+    onError = Color(0xFF3E1800),
+    errorContainer = Color(0xFF4C2512),
+    onErrorContainer = Color(0xFFFFDBC7)
+)
+
 private val FireDarkColorScheme = darkColorScheme(
     primary = FireDarkPrimary,
     onPrimary = FireDarkOnPrimary,
@@ -388,6 +467,7 @@ fun ShiftHealthTheme(
     themeStyle: ThemeStyle = ThemeStyle.NATURE,
     natureThemeMode: ThemeMode = ThemeMode.LIGHT,
     warriorThemeMode: ThemeMode = ThemeMode.DARK,
+    rtocThemeMode: ThemeMode = ThemeMode.LIGHT,
     cultivationThemeMode: ThemeMode = ThemeMode.DARK,
     fireThemeMode: ThemeMode = ThemeMode.DARK,
     autoDarkOnK3OrSleep: Boolean = false,
@@ -397,6 +477,7 @@ fun ShiftHealthTheme(
     val activeMode = when (themeStyle) {
         ThemeStyle.NATURE -> natureThemeMode
         ThemeStyle.WARRIOR -> warriorThemeMode
+        ThemeStyle.RTOC -> rtocThemeMode
         ThemeStyle.CULTIVATION -> cultivationThemeMode
         ThemeStyle.FIRE -> fireThemeMode
     }
@@ -408,12 +489,14 @@ fun ShiftHealthTheme(
     val colorScheme = when (themeStyle) {
         ThemeStyle.NATURE -> if (isDark) NatureDarkColorScheme else NatureLightColorScheme
         ThemeStyle.WARRIOR -> if (isDark) WarriorDarkColorScheme else WarriorLightColorScheme
+        ThemeStyle.RTOC -> if (isDark) RtocDarkColorScheme else RtocLightColorScheme
         ThemeStyle.CULTIVATION -> if (isDark) CultivationDarkColorScheme else CultivationLightColorScheme
         ThemeStyle.FIRE -> if (isDark) FireDarkColorScheme else FireLightColorScheme
     }
     val gardenColors = when (themeStyle) {
         ThemeStyle.NATURE -> if (isDark) DarkGardenExtendedColors else LightGardenExtendedColors
         ThemeStyle.WARRIOR -> if (isDark) WarriorDarkExtendedColors else WarriorLightExtendedColors
+        ThemeStyle.RTOC -> if (isDark) RtocDarkExtendedColors else RtocLightExtendedColors
         ThemeStyle.CULTIVATION -> if (isDark) CultivationDarkExtendedColors else CultivationLightExtendedColors
         ThemeStyle.FIRE -> if (isDark) FireDarkExtendedColors else FireLightExtendedColors
     }

@@ -29,7 +29,7 @@ data class CompanionAlly(
     fun nameResFor(style: ThemeStyle): Int = when (style) {
         ThemeStyle.NATURE -> natureNameRes
         ThemeStyle.WARRIOR -> warriorNameRes
-        ThemeStyle.CULTIVATION -> cultivationNameRes
+        ThemeStyle.RTOC, ThemeStyle.CULTIVATION -> cultivationNameRes
         ThemeStyle.FIRE -> natureNameRes
     }
 
@@ -37,7 +37,7 @@ data class CompanionAlly(
     fun noteResFor(style: ThemeStyle): Int = when (style) {
         ThemeStyle.NATURE -> natureNoteRes
         ThemeStyle.WARRIOR -> warriorNoteRes
-        ThemeStyle.CULTIVATION -> cultivationNoteRes
+        ThemeStyle.RTOC, ThemeStyle.CULTIVATION -> cultivationNoteRes
         ThemeStyle.FIRE -> natureNoteRes
     }
 

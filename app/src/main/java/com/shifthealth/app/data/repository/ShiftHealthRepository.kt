@@ -242,6 +242,10 @@ class ShiftHealthRepository(
         preferences.updateWarriorThemeMode(themeMode)
     }
 
+    suspend fun updateRtocThemeMode(themeMode: ThemeMode) {
+        preferences.updateRtocThemeMode(themeMode)
+    }
+
     suspend fun updateCultivationThemeMode(themeMode: ThemeMode) {
         preferences.updateCultivationThemeMode(themeMode)
     }
@@ -333,6 +337,7 @@ class ShiftHealthRepository(
         themeStyle: ThemeStyle,
         natureMode: ThemeMode,
         warriorMode: ThemeMode,
+        rtocMode: ThemeMode,
         cultivationMode: ThemeMode,
         fireMode: ThemeMode,
         autoDarkOnK3OrSleep: Boolean,
@@ -341,6 +346,7 @@ class ShiftHealthRepository(
         themeStyle = themeStyle,
         natureMode = natureMode,
         warriorMode = warriorMode,
+        rtocMode = rtocMode,
         cultivationMode = cultivationMode,
         fireMode = fireMode,
         autoDarkOnK3OrSleep = autoDarkOnK3OrSleep,

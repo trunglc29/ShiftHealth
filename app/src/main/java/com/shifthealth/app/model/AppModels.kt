@@ -9,12 +9,17 @@ import java.time.ZonedDateTime
 enum class ThemeStyle(val code: String) {
     NATURE("NATURE"),
     WARRIOR("WARRIOR"),
+    RTOC("RTOC"),
     CULTIVATION("CULTIVATION"),
     FIRE("FIRE");
 
+    val isAnyCultivation: Boolean
+        get() = this == RTOC || this == CULTIVATION
+
     fun next(): ThemeStyle = when (this) {
         NATURE -> WARRIOR
-        WARRIOR -> CULTIVATION
+        WARRIOR -> RTOC
+        RTOC -> CULTIVATION
         CULTIVATION -> FIRE
         FIRE -> NATURE
     }
@@ -154,6 +159,7 @@ enum class WidgetBackgroundStyle(val code: String) {
     TRANSPARENT("TRANSPARENT"),
     LIGHT_GARDEN("LIGHT_GARDEN"),
     WARRIOR_RED("WARRIOR_RED"),
+    RTOC_INK("RTOC_INK"),
     CULTIVATION_STAR("CULTIVATION_STAR"),
     FIRE_FLAME("FIRE_FLAME");
 
@@ -202,6 +208,7 @@ data class UserSettings(
     val themeStyle: ThemeStyle = ThemeStyle.NATURE,
     val natureThemeMode: ThemeMode = ThemeMode.LIGHT,
     val warriorThemeMode: ThemeMode = ThemeMode.DARK,
+    val rtocThemeMode: ThemeMode = ThemeMode.LIGHT,
     val cultivationThemeMode: ThemeMode = ThemeMode.DARK,
     val fireThemeMode: ThemeMode = ThemeMode.DARK,
     val autoDarkOnK3OrSleep: Boolean = false,
@@ -225,6 +232,7 @@ data class UserSettings(
         get() = when (themeStyle) {
             ThemeStyle.NATURE -> natureThemeMode
             ThemeStyle.WARRIOR -> warriorThemeMode
+            ThemeStyle.RTOC -> rtocThemeMode
             ThemeStyle.CULTIVATION -> cultivationThemeMode
             ThemeStyle.FIRE -> fireThemeMode
         }

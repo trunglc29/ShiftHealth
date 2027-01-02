@@ -84,6 +84,7 @@ class UserPreferencesRepository(private val context: Context) {
         val THEME_STYLE = stringPreferencesKey("theme_style")
         val NATURE_THEME_MODE = stringPreferencesKey("nature_theme_mode")
         val WARRIOR_THEME_MODE = stringPreferencesKey("warrior_theme_mode")
+        val RTOC_THEME_MODE = stringPreferencesKey("rtoc_theme_mode")
         val CULTIVATION_THEME_MODE = stringPreferencesKey("cultivation_theme_mode")
         val FIRE_THEME_MODE = stringPreferencesKey("fire_theme_mode")
         val AUTO_DARK_K3_SLEEP = booleanPreferencesKey("auto_dark_k3_sleep")
@@ -177,6 +178,8 @@ class UserPreferencesRepository(private val context: Context) {
                 ?: ThemeMode.fromCode(prefs[Keys.THEME_MODE], ThemeMode.LIGHT),
             warriorThemeMode = prefs[Keys.WARRIOR_THEME_MODE]?.let { ThemeMode.fromCode(it, ThemeMode.DARK) }
                 ?: ThemeMode.DARK,
+            rtocThemeMode = prefs[Keys.RTOC_THEME_MODE]?.let { ThemeMode.fromCode(it, ThemeMode.LIGHT) }
+                ?: ThemeMode.LIGHT,
             cultivationThemeMode = prefs[Keys.CULTIVATION_THEME_MODE]?.let { ThemeMode.fromCode(it, ThemeMode.DARK) }
                 ?: ThemeMode.DARK,
             fireThemeMode = prefs[Keys.FIRE_THEME_MODE]?.let { ThemeMode.fromCode(it, ThemeMode.DARK) }
@@ -297,6 +300,7 @@ class UserPreferencesRepository(private val context: Context) {
                     prefs[Keys.OFF_BEDTIME_MINUTE] = config.minute.coerceIn(0, 59)
                 }
             }
+            prefs[Keys.SKIP_NEXT_BEDTIME_UNTIL] = 0L
         }
     }
 
@@ -344,6 +348,13 @@ class UserPreferencesRepository(private val context: Context) {
         }
     }
 
+    suspend fun updateRtocThemeMode(themeMode: ThemeMode) {
+        context.shiftHealthDataStore.edit { prefs ->
+            prefs[Keys.RTOC_THEME_MODE] = themeMode.code
+            prefs[Keys.THEME_UPDATED_AT] = System.currentTimeMillis()
+        }
+    }
+
     suspend fun updateCultivationThemeMode(themeMode: ThemeMode) {
         context.shiftHealthDataStore.edit { prefs ->
             prefs[Keys.CULTIVATION_THEME_MODE] = themeMode.code
@@ -381,6 +392,9 @@ class UserPreferencesRepository(private val context: Context) {
                 }
                 ThemeStyle.WARRIOR -> {
                     prefs[Keys.WARRIOR_THEME_MODE] = themeMode.code
+                }
+                ThemeStyle.RTOC -> {
+                    prefs[Keys.RTOC_THEME_MODE] = themeMode.code
                 }
                 ThemeStyle.CULTIVATION -> {
                     prefs[Keys.CULTIVATION_THEME_MODE] = themeMode.code
@@ -488,6 +502,7 @@ class UserPreferencesRepository(private val context: Context) {
             prefs[Keys.BUFFER_K3_BEDTIME_ENABLED] = config.enabled
             prefs[Keys.BUFFER_K3_BEDTIME_HOUR] = config.hour.coerceIn(0, 23)
             prefs[Keys.BUFFER_K3_BEDTIME_MINUTE] = config.minute.coerceIn(0, 59)
+            prefs[Keys.SKIP_NEXT_BEDTIME_UNTIL] = 0L
         }
     }
 
@@ -496,6 +511,7 @@ class UserPreferencesRepository(private val context: Context) {
             prefs[Keys.TIGHT_K2_K1_BEDTIME_ENABLED] = config.enabled
             prefs[Keys.TIGHT_K2_K1_BEDTIME_HOUR] = config.hour.coerceIn(0, 23)
             prefs[Keys.TIGHT_K2_K1_BEDTIME_MINUTE] = config.minute.coerceIn(0, 59)
+            prefs[Keys.SKIP_NEXT_BEDTIME_UNTIL] = 0L
         }
     }
 
@@ -586,6 +602,7 @@ class UserPreferencesRepository(private val context: Context) {
             prefs[Keys.THEME_STYLE] = settings.themeStyle.code
             prefs[Keys.NATURE_THEME_MODE] = settings.natureThemeMode.code
             prefs[Keys.WARRIOR_THEME_MODE] = settings.warriorThemeMode.code
+            prefs[Keys.RTOC_THEME_MODE] = settings.rtocThemeMode.code
             prefs[Keys.CULTIVATION_THEME_MODE] = settings.cultivationThemeMode.code
             prefs[Keys.FIRE_THEME_MODE] = settings.fireThemeMode.code
             prefs[Keys.AUTO_DARK_K3_SLEEP] = settings.autoDarkOnK3OrSleep
@@ -778,6 +795,7 @@ class UserPreferencesRepository(private val context: Context) {
         themeStyle: ThemeStyle,
         natureMode: ThemeMode,
         warriorMode: ThemeMode,
+        rtocMode: ThemeMode,
         cultivationMode: ThemeMode,
         fireMode: ThemeMode,
         autoDarkOnK3OrSleep: Boolean,
@@ -788,6 +806,7 @@ class UserPreferencesRepository(private val context: Context) {
             prefs[Keys.NATURE_THEME_MODE] = natureMode.code
             prefs[Keys.THEME_MODE] = natureMode.code
             prefs[Keys.WARRIOR_THEME_MODE] = warriorMode.code
+            prefs[Keys.RTOC_THEME_MODE] = rtocMode.code
             prefs[Keys.CULTIVATION_THEME_MODE] = cultivationMode.code
             prefs[Keys.FIRE_THEME_MODE] = fireMode.code
             prefs[Keys.AUTO_DARK_K3_SLEEP] = autoDarkOnK3OrSleep

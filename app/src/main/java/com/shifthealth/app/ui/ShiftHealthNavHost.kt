@@ -48,6 +48,7 @@ import com.shifthealth.app.model.ThemeStyle
 import com.shifthealth.app.ui.components.CultivationJadeSealIcon
 import com.shifthealth.app.ui.components.FireFlameIcon
 import com.shifthealth.app.ui.components.QuoteDetailDialog
+import com.shifthealth.app.ui.components.RtocInkBrushIcon
 import com.shifthealth.app.ui.components.WarriorShieldSwordIcon
 import com.shifthealth.app.ui.screens.DisciplineScreen
 import com.shifthealth.app.ui.screens.OverviewScreen
@@ -118,6 +119,7 @@ fun ShiftHealthNavHost(
                                 when (activeThemeStyle) {
                                     ThemeStyle.NATURE -> tab.labelRes
                                     ThemeStyle.WARRIOR -> R.string.nav_battlefield
+                                    ThemeStyle.RTOC -> R.string.nav_rtoc
                                     ThemeStyle.CULTIVATION -> R.string.nav_cultivation
                                     ThemeStyle.FIRE -> R.string.nav_fire
                                 }
@@ -132,6 +134,10 @@ fun ShiftHealthNavHost(
                                     if (tab == ShiftHealthTab.DISCIPLINE) {
                                         when (activeThemeStyle) {
                                             ThemeStyle.WARRIOR -> WarriorShieldSwordIcon(
+                                                tint = LocalContentColor.current,
+                                                modifier = Modifier.size(22.dp)
+                                            )
+                                            ThemeStyle.RTOC -> RtocInkBrushIcon(
                                                 tint = LocalContentColor.current,
                                                 modifier = Modifier.size(22.dp)
                                             )
@@ -360,6 +366,9 @@ fun ShiftHealthNavHost(
                     },
                     onUpdateWarriorThemeMode = { mode ->
                         viewModel.updateWarriorThemeMode(mode)
+                    },
+                    onUpdateRtocThemeMode = { mode ->
+                        viewModel.updateRtocThemeMode(mode)
                     },
                     onUpdateCultivationThemeMode = { mode ->
                         viewModel.updateCultivationThemeMode(mode)

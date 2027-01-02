@@ -197,34 +197,88 @@ val FireLightOnTertiaryContainer = Color(0xFF5C2B07)
 val FireLightOnBackground = Color(0xFF331B19)
 val FireLightOnSurfaceVariant = Color(0xFF78524E)
 
-// ==================== 8. Fire Dark ("Đêm Lửa Trại Hồng") ====================
-val FireDarkBackground = Color(0xFF291719)
-val FireDarkSurface = Color(0xFF361F22)
-val FireDarkSurfaceElevated = Color(0xFF42262A)
-val FireDarkSurfaceQuote = Color(0xFF3B2125)
-val FireDarkOutline = Color(0xFF633C41)
-val FireDarkOutlineVariant = Color(0xFF502E33)
+// ==================== 8. Fire Dark ("Hoàng Hôn Hồng Tím" — Rose Twilight, zero brown) ====================
+val FireDarkBackground = Color(0xFF241D24)
+val FireDarkSurface = Color(0xFF312731)
+val FireDarkSurfaceElevated = Color(0xFF3F323F)
+val FireDarkSurfaceQuote = Color(0xFF382C38)
+val FireDarkOutline = Color(0xFF634E61)
+val FireDarkOutlineVariant = Color(0xFF4F3E4E)
 
-val FireDarkPrimary = Color(0xFFFF6B57)
-val FireDarkBannerMuted = Color(0xFFE25545)
-val FireDarkOnPrimary = Color(0xFFFFFFFF)
-val FireDarkPrimaryContainer = Color(0xFF5E2424)
-val FireDarkOnPrimaryContainer = Color(0xFFFFDAD4)
+val FireDarkPrimary = Color(0xFFFF7268)
+val FireDarkBannerMuted = Color(0xFFE05D58)
+val FireDarkOnPrimary = Color(0xFF331113)
+val FireDarkPrimaryContainer = Color(0xFF592D3A)
+val FireDarkOnPrimaryContainer = Color(0xFFFFE0E3)
 
-val FireDarkSecondary = Color(0xFFF48A9A)
-val FireDarkOnSecondary = Color(0xFF42121C)
-val FireDarkSecondaryContainer = Color(0xFF5A2B36)
-val FireDarkOnSecondaryContainer = Color(0xFFFFDCE2)
+val FireDarkSecondary = Color(0xFFFF9BB0)
+val FireDarkOnSecondary = Color(0xFF3D1420)
+val FireDarkSecondaryContainer = Color(0xFF523041)
+val FireDarkOnSecondaryContainer = Color(0xFFFFE3EA)
 
-val FireDarkTertiary = Color(0xFFFFA447)
-val FireDarkOnTertiary = Color(0xFF422103)
-val FireDarkTertiaryContainer = Color(0xFF5C3516)
-val FireDarkOnTertiaryContainer = Color(0xFFFFE3C4)
+val FireDarkTertiary = Color(0xFFFFB35C)
+val FireDarkOnTertiary = Color(0xFF3B2004)
+val FireDarkTertiaryContainer = Color(0xFF573E2A)
+val FireDarkOnTertiaryContainer = Color(0xFFFFE7C8)
 
-val FireDarkOnBackground = Color(0xFFFDF0ED)
-val FireDarkOnSurfaceVariant = Color(0xFFCFAFA9)
+val FireDarkOnBackground = Color(0xFFFFF5F7)
+val FireDarkOnSurfaceVariant = Color(0xFFDFC8D2)
 
-// ==================== Shift Badge Colors (Zero Blue/Cyan across Quad-Skin) ====================
+val FireSuccessDark = Color(0xFF68CE96)
+
+// ==================== 9. RTOC Light ("Giấy Dó Thủy Mặc" — Hanji Sumi-e) ====================
+val RtocLightBackground = Color(0xFFF6F2E8)
+val RtocLightSurface = Color(0xFFFFFDF8)
+val RtocLightSurfaceAccent = Color(0xFFECEAE0)
+val RtocLightSurfaceQuote = Color(0xFFF2EFE4)
+val RtocLightOutline = Color(0xFFD5D2C4)
+val RtocLightOutlineVariant = Color(0xFFE5E2D5)
+
+val RtocLightPrimary = Color(0xFF3B6E57)
+val RtocLightOnPrimary = Color(0xFFFFFFFF)
+val RtocLightPrimaryContainer = Color(0xFFDCECE0)
+val RtocLightOnPrimaryContainer = Color(0xFF173829)
+
+val RtocLightSecondary = Color(0xFFB3534A)
+val RtocLightOnSecondary = Color(0xFFFFFFFF)
+val RtocLightSecondaryContainer = Color(0xFFF7DFDC)
+val RtocLightOnSecondaryContainer = Color(0xFF541C17)
+
+val RtocLightTertiary = Color(0xFFB88832)
+val RtocLightOnTertiary = Color(0xFFFFFFFF)
+val RtocLightTertiaryContainer = Color(0xFFF6EAD0)
+val RtocLightOnTertiaryContainer = Color(0xFF4D350A)
+
+val RtocLightOnBackground = Color(0xFF262420)
+val RtocLightOnSurfaceVariant = Color(0xFF5E5A51)
+
+// ==================== 10. RTOC Dark ("Mặc Đêm Tử Khí" — Twilight Ink-Plum) ====================
+val RtocDarkBackground = Color(0xFF221E26)
+val RtocDarkSurface = Color(0xFF2D2833)
+val RtocDarkSurfaceElevated = Color(0xFF393241)
+val RtocDarkSurfaceQuote = Color(0xFF332D3A)
+val RtocDarkOutline = Color(0xFF5A5066)
+val RtocDarkOutlineVariant = Color(0xFF463E50)
+
+val RtocDarkPrimary = Color(0xFF8CC4A3)
+val RtocDarkOnPrimary = Color(0xFF132E20)
+val RtocDarkPrimaryContainer = Color(0xFF2A4738)
+val RtocDarkOnPrimaryContainer = Color(0xFFD9F0E2)
+
+val RtocDarkSecondary = Color(0xFFE0857C)
+val RtocDarkOnSecondary = Color(0xFF3E1512)
+val RtocDarkSecondaryContainer = Color(0xFF542C2B)
+val RtocDarkOnSecondaryContainer = Color(0xFFFFDFDC)
+
+val RtocDarkTertiary = Color(0xFFE0BA6E)
+val RtocDarkOnTertiary = Color(0xFF3B2A07)
+val RtocDarkTertiaryContainer = Color(0xFF4D3E1F)
+val RtocDarkOnTertiaryContainer = Color(0xFFFFEBC2)
+
+val RtocDarkOnBackground = Color(0xFFF4EFE6)
+val RtocDarkOnSurfaceVariant = Color(0xFFC5BCC9)
+
+// ==================== Shift Badge Colors (Zero Blue/Cyan across 5 Skins) ====================
 @Composable
 fun shiftColor(shift: ShiftType): Color {
     val extended = LocalGardenColors.current
@@ -236,6 +290,12 @@ fun shiftColor(shift: ShiftType): Color {
             ShiftType.K3 -> if (isDark) Color(0xFFE04844) else Color(0xFFB71C1C)
             ShiftType.OFF -> if (isDark) SemanticSuccessDark else SemanticSuccessLight
         }
+        ThemeStyle.RTOC -> when (shift) {
+            ShiftType.K1 -> if (isDark) Color(0xFFE0BA6E) else Color(0xFFB88832)
+            ShiftType.K2 -> if (isDark) Color(0xFFC796D1) else Color(0xFF7D5382)
+            ShiftType.K3 -> if (isDark) Color(0xFFE0857C) else Color(0xFFB3534A)
+            ShiftType.OFF -> if (isDark) Color(0xFF8CC4A3) else Color(0xFF3B6E57)
+        }
         ThemeStyle.CULTIVATION -> when (shift) {
             ShiftType.K1 -> if (isDark) Color(0xFFD6A85C) else Color(0xFFC68B2C)
             ShiftType.K2 -> if (isDark) Color(0xFFB984C4) else Color(0xFF8A568C)
@@ -243,10 +303,10 @@ fun shiftColor(shift: ShiftType): Color {
             ShiftType.OFF -> if (isDark) Color(0xFF66B58B) else Color(0xFF2C7A5B)
         }
         ThemeStyle.FIRE -> when (shift) {
-            ShiftType.K1 -> if (isDark) Color(0xFFFFA447) else Color(0xFFC96A00)
-            ShiftType.K2 -> if (isDark) Color(0xFFF48A9A) else Color(0xFFE86F82)
-            ShiftType.K3 -> if (isDark) Color(0xFFFF6B57) else Color(0xFFD9483B)
-            ShiftType.OFF -> if (isDark) SemanticSuccessDark else SemanticSuccessLight
+            ShiftType.K1 -> if (isDark) Color(0xFFFFB35C) else Color(0xFFC96A00)
+            ShiftType.K2 -> if (isDark) Color(0xFFFF9BB0) else Color(0xFFE86F82)
+            ShiftType.K3 -> if (isDark) Color(0xFFFF7268) else Color(0xFFD9483B)
+            ShiftType.OFF -> if (isDark) FireSuccessDark else SemanticSuccessLight
         }
         ThemeStyle.NATURE -> when (shift) {
             ShiftType.K1 -> if (isDark) Color(0xFFE5BE67) else Color(0xFFC47D1A)

@@ -5,6 +5,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import com.shifthealth.app.MainActivity
 import com.shifthealth.app.data.repository.ShiftHealthRepository
 import com.shifthealth.app.model.NextBedtimeInfo
 import com.shifthealth.app.model.ShiftType
@@ -70,13 +71,21 @@ class BedtimeScheduler(
             true
         }
 
+        val showAppIntent = PendingIntent.getActivity(
+            context,
+            REQUEST_CODE_SHOW_APP,
+            Intent(context, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            },
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
         try {
             if (canUseExact) {
-                alarmManager.setExactAndAllowWhileIdle(
-                    AlarmManager.RTC_WAKEUP,
-                    triggerMillis,
-                    pendingIntent
-                )
+                // setAlarmClock is exempt from Android Doze & OEM (HyperOS/OneUI) throttling
+                // so bedtime reminders fire at the exact scheduled minute reliably.
+                val clockInfo = AlarmManager.AlarmClockInfo(triggerMillis, showAppIntent)
+                alarmManager.setAlarmClock(clockInfo, pendingIntent)
             } else {
                 alarmManager.setAndAllowWhileIdle(
                     AlarmManager.RTC_WAKEUP,
@@ -85,11 +94,19 @@ class BedtimeScheduler(
                 )
             }
         } catch (_: SecurityException) {
-            alarmManager.setAndAllowWhileIdle(
-                AlarmManager.RTC_WAKEUP,
-                triggerMillis,
-                pendingIntent
-            )
+            runCatching {
+                alarmManager.setExactAndAllowWhileIdle(
+                    AlarmManager.RTC_WAKEUP,
+                    triggerMillis,
+                    pendingIntent
+                )
+            }.onFailure {
+                alarmManager.setAndAllowWhileIdle(
+                    AlarmManager.RTC_WAKEUP,
+                    triggerMillis,
+                    pendingIntent
+                )
+            }
         }
 
         return next
@@ -114,6 +131,7 @@ class BedtimeScheduler(
 
     companion object {
         private const val REQUEST_CODE_BEDTIME = 2001
+        private const val REQUEST_CODE_SHOW_APP = 2002
         const val EXTRA_SHIFT_CODE = "extra_shift_code"
         const val EXTRA_BEDTIME_REASON = "extra_bedtime_reason"
 

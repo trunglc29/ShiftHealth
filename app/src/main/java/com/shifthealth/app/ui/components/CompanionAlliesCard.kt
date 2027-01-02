@@ -304,7 +304,7 @@ fun CompanionStaticBadge(
     val accentColor = if (unlocked) secondary else muted.copy(alpha = 0.40f)
     val bgColor = if (unlocked) {
         when (themeStyle) {
-            ThemeStyle.CULTIVATION -> tertiary.copy(alpha = 0.18f)
+            ThemeStyle.RTOC, ThemeStyle.CULTIVATION -> tertiary.copy(alpha = 0.18f)
             ThemeStyle.WARRIOR -> primary.copy(alpha = 0.18f)
             ThemeStyle.FIRE -> tertiary.copy(alpha = 0.20f)
             ThemeStyle.NATURE -> primary.copy(alpha = 0.16f)

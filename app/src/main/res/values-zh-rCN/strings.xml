@@ -514,8 +514,8 @@
     <!-- Tri-Skin Cultivation (RTOC) & Companion Allies -->
     <string name="nav_cultivation">道途</string>
     <string name="discipline_cultivation_title">修仙道途</string>
-    <string name="theme_style_cultivation_title">修仙 RTOC</string>
-    <string name="theme_style_cultivation_desc">活好此生 — 青云玉简与紫气须弥，武道与仙道双脉境界</string>
+    <string name="theme_style_cultivation_title">RTOC Cultivation</string>
+    <string name="theme_style_cultivation_desc">极简沙盒徐恩贤 — 青衫九大境界</string>
     <string name="theme_cultivation_light">浅色（青云）</string>
     <string name="theme_cultivation_dark">深色（紫气）</string>
     <string name="theme_cultivation_day_tag">青云玉简</string>
@@ -540,24 +540,24 @@
     <string name="rtoc_group_immortal_grand">大境</string>
     <string name="rtoc_group_immortal_transcendent">超越</string>
 
-    <string name="rtoc_martial_0_name">三流</string>
-    <string name="rtoc_martial_0_sub">立志筑基（0–1天）</string>
-    <string name="rtoc_martial_1_name">二流</string>
-    <string name="rtoc_martial_1_sub">调息稳步（2–3天）</string>
-    <string name="rtoc_martial_2_name">一流</string>
-    <string name="rtoc_martial_2_sub">内劲初成（4–6天）</string>
-    <string name="rtoc_martial_3_name">绝顶</string>
-    <string name="rtoc_martial_3_sub">剑气（7–13天）</string>
-    <string name="rtoc_martial_4_name">三花聚顶</string>
-    <string name="rtoc_martial_4_sub">剑丝（14–20天）</string>
-    <string name="rtoc_martial_5_name">五气朝元</string>
-    <string name="rtoc_martial_5_sub">剑罡（21–29天）</string>
-    <string name="rtoc_martial_6_name">登峰造极</string>
-    <string name="rtoc_martial_6_sub">罡球（30–44天）</string>
-    <string name="rtoc_martial_7_name">越道入天</string>
-    <string name="rtoc_martial_7_sub">心意显化（45–59天）</string>
-    <string name="rtoc_martial_8_name">越道踏天</string>
-    <string name="rtoc_martial_8_sub">踏云守定（60–89天）</string>
+    <string name="rtoc_martial_0_name">登峰造极</string>
+    <string name="rtoc_martial_0_sub">武道初境 · 淡青长袍</string>
+    <string name="rtoc_martial_1_name">越道入天</string>
+    <string name="rtoc_martial_1_sub">静坐澄心 · 无色琉璃剑</string>
+    <string name="rtoc_martial_2_name">越道踏天</string>
+    <string name="rtoc_martial_2_sub">一剑斩云 · 心剑破界</string>
+    <string name="rtoc_martial_3_name">御前一步</string>
+    <string name="rtoc_martial_3_sub">天人境 · 掌托微缩须弥山</string>
+    <string name="rtoc_martial_4_name">御前二步</string>
+    <string name="rtoc_martial_4_sub">分身徐利 · 落花难上枝</string>
+    <string name="rtoc_martial_5_name">御前三步</string>
+    <string name="rtoc_martial_5_sub">万剑林立 · 八芒神环</string>
+    <string name="rtoc_martial_6_name">三神性</string>
+    <string name="rtoc_martial_6_sub">正剑中分 · 青红双色袍</string>
+    <string name="rtoc_martial_7_name">武极</string>
+    <string name="rtoc_martial_7_sub">仙兽王 · 青龙华袍紫岚</string>
+    <string name="rtoc_martial_8_name">创星至高神</string>
+    <string name="rtoc_martial_8_sub">流苏冕冠 · 星河无极带</string>
     <string name="rtoc_martial_9_name">越道碎天</string>
     <string name="rtoc_martial_9_sub">破妄见真（90–134天）</string>
     <string name="rtoc_martial_10_name">第一步</string>
@@ -826,7 +826,7 @@
     <string name="theme_style_fire_title">烈焰（红炎篝火）</string>
     <string name="theme_style_fire_desc">晚霞红炎与温暖篝火山谷，炽热治愈</string>
     <string name="theme_fire_light">晚霞红炎</string>
-    <string name="theme_fire_dark">红炎篝火</string>
+    <string name="theme_fire_dark">暮玫瑰夜</string>
     <string name="theme_fire_day_tag">晚霞</string>
     <string name="theme_fire_night_tag">篝火夜</string>
     <string name="settings_widget_style_fire_flame">红炎篝火</string>
@@ -849,4 +849,12 @@
     <string name="fire_stage_7_desc">自律心火炽热不灭，照彻红霞长空。</string>
     <string name="fire_stage_8_title">不灭红炎</string>
     <string name="fire_stage_8_desc">壮丽圣火矗立于红枫繁花山谷之中，生生不息。</string>
+    <string name="nav_rtoc">RTOC</string>
+    <string name="discipline_rtoc_title">RTOC 水墨</string>
+    <string name="theme_style_rtoc_title">RTOC</string>
+    <string name="theme_style_rtoc_desc">水墨手绘徐恩贤 — 宣纸九大境界</string>
+    <string name="theme_rtoc_light">宣纸水墨</string>
+    <string name="theme_rtoc_dark">暮夜紫墨</string>
+    <string name="settings_widget_style_rtoc_ink">RTOC（水墨）</string>
+    <string name="settings_bedtime_next_scheduled">下次就寝提醒：%1$s（%2$s）</string>
 </resources>

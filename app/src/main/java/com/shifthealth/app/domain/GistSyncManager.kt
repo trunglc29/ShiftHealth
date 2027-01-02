@@ -279,11 +279,12 @@ class GistSyncManager(
             effectiveGardenUpdatedAt = remoteGardenUpdated
         }
 
-        // 5B. Merge Theme state (Quad-Skin style + per-skin Light/Dark/System + autoDarkOnK3OrSleep)
+        // 5B. Merge Theme state (5-Skin style + per-skin Light/Dark/System + autoDarkOnK3OrSleep)
         val localThemeUpdated = repository.preferences.getThemeUpdatedAt()
         var effectiveThemeStyle = settings.themeStyle
         var effectiveNatureMode = settings.natureThemeMode
         var effectiveWarriorMode = settings.warriorThemeMode
+        var effectiveRtocMode = settings.rtocThemeMode
         var effectiveCultivationMode = settings.cultivationThemeMode
         var effectiveFireMode = settings.fireThemeMode
         var effectiveAutoDarkK3 = settings.autoDarkOnK3OrSleep
@@ -295,6 +296,7 @@ class GistSyncManager(
                 effectiveThemeStyle = ThemeStyle.fromCode(rTheme.optString("themeStyle", settings.themeStyle.code))
                 effectiveNatureMode = ThemeMode.fromCode(rTheme.optString("natureThemeMode", settings.natureThemeMode.code))
                 effectiveWarriorMode = ThemeMode.fromCode(rTheme.optString("warriorThemeMode", settings.warriorThemeMode.code))
+                effectiveRtocMode = ThemeMode.fromCode(rTheme.optString("rtocThemeMode", settings.rtocThemeMode.code), ThemeMode.LIGHT)
                 effectiveCultivationMode = ThemeMode.fromCode(rTheme.optString("cultivationThemeMode", settings.cultivationThemeMode.code))
                 effectiveFireMode = ThemeMode.fromCode(rTheme.optString("fireThemeMode", settings.fireThemeMode.code))
                 effectiveAutoDarkK3 = rTheme.optBoolean("autoDarkOnK3OrSleep", settings.autoDarkOnK3OrSleep)
@@ -303,6 +305,7 @@ class GistSyncManager(
                     themeStyle = effectiveThemeStyle,
                     natureMode = effectiveNatureMode,
                     warriorMode = effectiveWarriorMode,
+                    rtocMode = effectiveRtocMode,
                     cultivationMode = effectiveCultivationMode,
                     fireMode = effectiveFireMode,
                     autoDarkOnK3OrSleep = effectiveAutoDarkK3,
@@ -435,6 +438,7 @@ class GistSyncManager(
                 put("themeStyle", effectiveThemeStyle.code)
                 put("natureThemeMode", effectiveNatureMode.code)
                 put("warriorThemeMode", effectiveWarriorMode.code)
+                put("rtocThemeMode", effectiveRtocMode.code)
                 put("cultivationThemeMode", effectiveCultivationMode.code)
                 put("fireThemeMode", effectiveFireMode.code)
                 put("autoDarkOnK3OrSleep", effectiveAutoDarkK3)

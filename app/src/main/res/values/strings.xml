@@ -514,8 +514,8 @@
     <!-- Tri-Skin Cultivation (RTOC) & Companion Allies -->
     <string name="nav_cultivation">Đạo Lộ</string>
     <string name="discipline_cultivation_title">Đạo Lộ Tự Chủ</string>
-    <string name="theme_style_cultivation_title">Tu Tiên RTOC</string>
-    <string name="theme_style_cultivation_desc">Sống trọn kiếp này — Thanh Vân Ngọc Giản &amp; Tử Khí Tu Di, 2 mạch Võ Đạo · Tiên Đạo</string>
+    <string name="theme_style_cultivation_title">RTOC Cultivation</string>
+    <string name="theme_style_cultivation_desc">Sandbox tối giản Seo Eun-hyun — 9 cảnh giới áo xanh nhạt</string>
     <string name="theme_cultivation_light">Sáng (Thanh Vân)</string>
     <string name="theme_cultivation_dark">Tối (Tử Khí)</string>
     <string name="theme_cultivation_day_tag">Thanh Vân Ngọc Giản</string>
@@ -540,24 +540,24 @@
     <string name="rtoc_group_immortal_grand">Đại Cảnh</string>
     <string name="rtoc_group_immortal_transcendent">Siêu Việt</string>
 
-    <string name="rtoc_martial_0_name">Tam Lưu</string>
-    <string name="rtoc_martial_0_sub">Khởi tâm rèn cốt (0–1 ngày)</string>
-    <string name="rtoc_martial_1_name">Nhị Lưu</string>
-    <string name="rtoc_martial_1_sub">Vững nhịp hô hấp (2–3 ngày)</string>
-    <string name="rtoc_martial_2_name">Nhất Lưu</string>
-    <string name="rtoc_martial_2_sub">Nội kình sơ thành (4–6 ngày)</string>
-    <string name="rtoc_martial_3_name">Tuyệt Đỉnh</string>
-    <string name="rtoc_martial_3_sub">Kiếm Khí (7–13 ngày)</string>
-    <string name="rtoc_martial_4_name">Tam Hoa Tụ Đỉnh</string>
-    <string name="rtoc_martial_4_sub">Kiếm Ti (14–20 ngày)</string>
-    <string name="rtoc_martial_5_name">Ngũ Khí Triều Nguyên</string>
-    <string name="rtoc_martial_5_sub">Kiếm Cương (21–29 ngày)</string>
-    <string name="rtoc_martial_6_name">Đăng Phong Tạo Cực</string>
-    <string name="rtoc_martial_6_sub">Cương Cầu (30–44 ngày)</string>
-    <string name="rtoc_martial_7_name">Việt Đạo Nhập Thiên</string>
-    <string name="rtoc_martial_7_sub">Khởi ý hiện hóa (45–59 ngày)</string>
-    <string name="rtoc_martial_8_name">Việt Đạo Đạp Thiên</string>
-    <string name="rtoc_martial_8_sub">Đạp mây giữ định (60–89 ngày)</string>
+    <string name="rtoc_martial_0_name">Đăng Phong Tạo Cực</string>
+    <string name="rtoc_martial_0_sub">Đầu giới Võ Đạo · Áo xanh lá nhạt</string>
+    <string name="rtoc_martial_1_name">Việt Đạo Nhập Thiên</string>
+    <string name="rtoc_martial_1_sub">Tọa thiền an nhiên · Vô Sắc Lưu Ly Kiếm</string>
+    <string name="rtoc_martial_2_name">Việt Đạo Đạp Thiên</string>
+    <string name="rtoc_martial_2_sub">Kiếm ý chém ngang mây trời</string>
+    <string name="rtoc_martial_3_name">Ngự Tiền Nhất Bộ</string>
+    <string name="rtoc_martial_3_sub">Thiên Nhân · Nâng Núi Tu Di thu nhỏ</string>
+    <string name="rtoc_martial_4_name">Ngự Tiền Nhị Bộ</string>
+    <string name="rtoc_martial_4_sub">Phân thân Seo Li · Lạc Hoa Nan Thượng Chi</string>
+    <string name="rtoc_martial_5_name">Ngự Tiền Tam Bộ</string>
+    <string name="rtoc_martial_5_sub">Rừng thủy tinh kiếm · Hào quang 8 tia</string>
+    <string name="rtoc_martial_6_name">Tam Thần Tính</string>
+    <string name="rtoc_martial_6_sub">Kiếm dọc chính diện · Nửa thanh nửa hồng</string>
+    <string name="rtoc_martial_7_name">Võ Cực</string>
+    <string name="rtoc_martial_7_sub">Tiên Thú Vương · Long bào xanh nhạt</string>
+    <string name="rtoc_martial_8_name">Sáng Tinh Tối Thượng Thần</string>
+    <string name="rtoc_martial_8_sub">Miện quan lưu tô · Dải tinh hà vô cực</string>
     <string name="rtoc_martial_9_name">Việt Đạo Toái Thiên</string>
     <string name="rtoc_martial_9_sub">Phá vọng hiển chân (90–134 ngày)</string>
     <string name="rtoc_martial_10_name">Đệ Nhất Bộ</string>
@@ -826,7 +826,7 @@
     <string name="theme_style_fire_title">Lửa (Hồng Hỏa)</string>
     <string name="theme_style_fire_desc">Ráng chiều hồng hỏa &amp; lửa trại ấm áp rực rỡ</string>
     <string name="theme_fire_light">Ráng Chiều</string>
-    <string name="theme_fire_dark">Lửa Trại</string>
+    <string name="theme_fire_dark">Hoàng Hôn Hồng Tím</string>
     <string name="theme_fire_day_tag">Ráng Chiều</string>
     <string name="theme_fire_night_tag">Đêm Lửa Trại</string>
     <string name="settings_widget_style_fire_flame">Lửa trại hồng</string>
@@ -849,4 +849,12 @@
     <string name="fire_stage_7_desc">Ngọn lửa ý chí bền bỉ không tắt, sưởi ấm cả bầu trời hồng cam.</string>
     <string name="fire_stage_8_title">Bất Diệt Hồng Viêm</string>
     <string name="fire_stage_8_desc">Đại hỏa diễm tráng lệ giữa thung lũng lá đỏ và hoa hồng lung linh.</string>
+    <string name="nav_rtoc">RTOC</string>
+    <string name="discipline_rtoc_title">RTOC Thủy Mặc</string>
+    <string name="theme_style_rtoc_title">RTOC</string>
+    <string name="theme_style_rtoc_desc">Thủy mặc vẽ tay Seo Eun-hyun — 9 cảnh giới giấy dó</string>
+    <string name="theme_rtoc_light">Giấy Dó Thủy Mặc</string>
+    <string name="theme_rtoc_dark">Mặc Đêm Tử Khí</string>
+    <string name="settings_widget_style_rtoc_ink">RTOC (Thủy mặc)</string>
+    <string name="settings_bedtime_next_scheduled">Lịch nhắc tiếp theo: %1$s (%2$s)</string>
 </resources>

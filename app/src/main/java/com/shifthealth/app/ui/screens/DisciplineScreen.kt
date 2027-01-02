@@ -228,6 +228,7 @@ fun DisciplineScreen(
                 text = stringResource(
                     when (themeStyle) {
                         ThemeStyle.WARRIOR -> R.string.discipline_battlefield_title
+                        ThemeStyle.RTOC -> R.string.discipline_rtoc_title
                         ThemeStyle.CULTIVATION -> R.string.discipline_cultivation_title
                         ThemeStyle.FIRE -> R.string.discipline_fire_title
                         ThemeStyle.NATURE -> R.string.discipline_title
@@ -782,7 +783,7 @@ fun DisciplineScreen(
                                     val apexTitleRes = when (themeStyle) {
                                         ThemeStyle.NATURE -> R.string.plant_stage_8_title
                                         ThemeStyle.WARRIOR -> R.string.warrior_stage_8_title
-                                        ThemeStyle.CULTIVATION -> R.string.rtoc_martial_13_name
+                                        ThemeStyle.RTOC, ThemeStyle.CULTIVATION -> R.string.rtoc_martial_8_name
                                         ThemeStyle.FIRE -> R.string.fire_stage_8_title
                                     }
                                     stringResource(

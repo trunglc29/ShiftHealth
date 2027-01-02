@@ -79,6 +79,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shifthealth.app.R
 import com.shifthealth.app.data.preferences.ScreenStateStore
+import com.shifthealth.app.domain.BedtimeScheduler
 import com.shifthealth.app.domain.GistSyncResult
 import com.shifthealth.app.model.BackupRestoreSummary
 import com.shifthealth.app.model.BedtimeAntiDisturbMode
@@ -92,6 +93,7 @@ import com.shifthealth.app.ui.ShiftHealthUiState
 import com.shifthealth.app.ui.components.CultivationJadeSealIcon
 import com.shifthealth.app.ui.components.FireFlameIcon
 import com.shifthealth.app.ui.components.NatureLeafIcon
+import com.shifthealth.app.ui.components.RtocInkBrushIcon
 import com.shifthealth.app.ui.components.SimpleTimePickerDialog
 import com.shifthealth.app.ui.components.WarriorShieldSwordIcon
 import com.shifthealth.app.ui.theme.CultivationDarkBackground
@@ -110,6 +112,11 @@ import com.shifthealth.app.ui.theme.FireLightSecondary
 import com.shifthealth.app.ui.theme.LightBackground
 import com.shifthealth.app.ui.theme.LightPrimary
 import com.shifthealth.app.ui.theme.LocalGardenColors
+import com.shifthealth.app.ui.theme.RtocDarkBackground
+import com.shifthealth.app.ui.theme.RtocDarkPrimary
+import com.shifthealth.app.ui.theme.RtocLightBackground
+import com.shifthealth.app.ui.theme.RtocLightPrimary
+import com.shifthealth.app.ui.theme.RtocLightSecondary
 import com.shifthealth.app.ui.theme.WarriorDarkBackground
 import com.shifthealth.app.ui.theme.WarriorDarkPrimary
 import com.shifthealth.app.ui.theme.WarriorDarkSecondary
@@ -134,6 +141,7 @@ fun SettingsScreen(
     onUpdateThemeStyle: (ThemeStyle) -> Unit,
     onUpdateNatureThemeMode: (ThemeMode) -> Unit,
     onUpdateWarriorThemeMode: (ThemeMode) -> Unit,
+    onUpdateRtocThemeMode: (ThemeMode) -> Unit,
     onUpdateCultivationThemeMode: (ThemeMode) -> Unit,
     onUpdateFireThemeMode: (ThemeMode) -> Unit,
     onUpdateAutoDarkOnK3OrSleep: (Boolean) -> Unit,
@@ -349,7 +357,31 @@ fun SettingsScreen(
                         onSelectMode = { mode -> onUpdateWarriorThemeMode(mode) }
                     )
 
-                    // Card 3: Cultivation RTOC Theme with its own Light / Dark / System brightness bar
+                    // Card 3: RTOC (Hand-drawn Sumi-e Ink Wash Seo Eun-hyun)
+                    ThemeStyleOptionCard(
+                        title = stringResource(R.string.theme_style_rtoc_title),
+                        subtitle = stringResource(R.string.theme_style_rtoc_desc),
+                        isActiveStyle = settings.themeStyle == ThemeStyle.RTOC,
+                        selectedMode = settings.rtocThemeMode,
+                        lightLabel = stringResource(R.string.theme_rtoc_light),
+                        darkLabel = stringResource(R.string.theme_rtoc_dark),
+                        systemLabel = stringResource(R.string.theme_system),
+                        accentColor = RtocLightPrimary,
+                        swatchColors = listOf(
+                            RtocLightBackground,
+                            RtocLightPrimary,
+                            RtocLightSecondary,
+                            RtocDarkPrimary,
+                            RtocDarkBackground
+                        ),
+                        iconContent = { tint ->
+                            RtocInkBrushIcon(tint = tint, modifier = Modifier.size(20.dp))
+                        },
+                        onSelectStyle = { onUpdateThemeStyle(ThemeStyle.RTOC) },
+                        onSelectMode = { mode -> onUpdateRtocThemeMode(mode) }
+                    )
+
+                    // Card 4: RTOC Cultivation (Minimal Sandbox Seo Eun-hyun)
                     ThemeStyleOptionCard(
                         title = stringResource(R.string.theme_style_cultivation_title),
                         subtitle = stringResource(R.string.theme_style_cultivation_desc),
@@ -601,6 +633,7 @@ fun SettingsScreen(
                 WidgetBackgroundStyle.DARK_GLASS to R.string.settings_widget_style_dark_glass,
                 WidgetBackgroundStyle.LIGHT_GARDEN to R.string.settings_widget_style_light_garden,
                 WidgetBackgroundStyle.WARRIOR_RED to R.string.settings_widget_style_warrior_red,
+                WidgetBackgroundStyle.RTOC_INK to R.string.settings_widget_style_rtoc_ink,
                 WidgetBackgroundStyle.CULTIVATION_STAR to R.string.settings_widget_style_cultivation_star,
                 WidgetBackgroundStyle.FIRE_FLAME to R.string.settings_widget_style_fire_flame,
                 WidgetBackgroundStyle.TRANSPARENT to R.string.settings_widget_style_transparent
@@ -685,6 +718,7 @@ fun SettingsScreen(
                                         ) {
                                             val dotColor = when (style) {
                                                 WidgetBackgroundStyle.WARRIOR_RED -> WarriorDarkPrimary
+                                                WidgetBackgroundStyle.RTOC_INK -> RtocLightPrimary
                                                 WidgetBackgroundStyle.CULTIVATION_STAR -> CultivationDarkPrimary
                                                 WidgetBackgroundStyle.FIRE_FLAME -> FireDarkPrimary
                                                 WidgetBackgroundStyle.AUTO_THEME -> MaterialTheme.colorScheme.primary
@@ -1094,6 +1128,32 @@ fun SettingsScreen(
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurface
                         )
+                    }
+
+                    uiState.nextBedtime?.let { nextInfo ->
+                        val nextTimeStr = String.format(
+                            "%02d:%02d",
+                            nextInfo.triggerAt.hour,
+                            nextInfo.triggerAt.minute
+                        )
+                        val reasonLabel = when (nextInfo.reason) {
+                            BedtimeScheduler.REASON_BUFFER_K3 -> stringResource(R.string.bedtime_buffer_k3_label)
+                            BedtimeScheduler.REASON_TIGHT_K2_K1 -> stringResource(R.string.bedtime_tight_k2_k1_label)
+                            else -> stringResource(nextInfo.shiftType.fullLabelRes)
+                        }
+                        Surface(
+                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f),
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = stringResource(R.string.settings_bedtime_next_scheduled, nextTimeStr, reasonLabel),
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp)
+                            )
+                        }
                     }
 
                     ShiftType.entries.forEachIndexed { index, shift ->

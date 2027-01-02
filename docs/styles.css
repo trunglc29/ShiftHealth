@@ -224,33 +224,93 @@ html[data-skin="FIRE"][data-mode="LIGHT"] {
   --warning: #C96A00;
 }
 
-/* ==================== 8. Fire Dark (Đêm Lửa Trại Hồng) ==================== */
+/* ==================== 8. Fire Dark (Hoàng Hôn Hồng Tím — Rose Twilight, zero brown) ==================== */
 html[data-skin="FIRE"][data-mode="DARK"] {
-  --bg: #291719;
-  --surface: #361F22;
-  --surface-glass: rgba(50, 27, 30, 0.88);
-  --surface-soft: #42262A;
-  --surface-well: #2E1A1D;
-  --surface-quote: #3B2125;
-  --outline: #633C41;
-  --outline-subtle: rgba(255, 107, 87, 0.20);
-  --primary: #FF6B57;
+  --bg: #241D24;
+  --surface: #312731;
+  --surface-glass: rgba(44, 34, 44, 0.88);
+  --surface-soft: #3F323F;
+  --surface-well: #2B222B;
+  --surface-quote: #382C38;
+  --outline: #634E61;
+  --outline-subtle: rgba(255, 114, 104, 0.22);
+  --primary: #FF7268;
+  --on-primary: #331113;
+  --primary-container: #592D3A;
+  --on-primary-container: #FFE0E3;
+  --secondary: #FF9BB0;
+  --secondary-container: #523041;
+  --on-secondary-container: #FFE3EA;
+  --tertiary: #FFB35C;
+  --tertiary-container: #573E2A;
+  --on-tertiary-container: #FFE7C8;
+  --text: #FFF5F7;
+  --muted: #DFC8D2;
+  --glow-a: rgba(255, 114, 104, 0.16);
+  --glow-b: rgba(255, 155, 176, 0.14);
+  --shadow-tint: rgba(20, 13, 22, 0.42);
+  --shadow-strong: rgba(16, 10, 18, 0.58);
+  --success: #68CE96;
+  --warning: #FFC266;
+}
+
+/* ==================== 9. RTOC Light (Giấy Dó Thủy Mặc — Hanji Sumi-e) ==================== */
+html[data-skin="RTOC"][data-mode="LIGHT"] {
+  --bg: #F6F2E8;
+  --surface: #FFFDF8;
+  --surface-glass: rgba(253, 250, 243, 0.88);
+  --surface-soft: #ECEAE0;
+  --surface-well: #E5E2D6;
+  --surface-quote: #F2EFE4;
+  --outline: #D5D2C4;
+  --outline-subtle: rgba(59, 110, 87, 0.16);
+  --primary: #3B6E57;
   --on-primary: #FFFFFF;
-  --primary-container: #5E2424;
-  --on-primary-container: #FFDAD4;
-  --secondary: #F48A9A;
-  --secondary-container: #5A2B36;
-  --on-secondary-container: #FFDCE2;
-  --tertiary: #FFA447;
-  --tertiary-container: #5C3516;
-  --on-tertiary-container: #FFE3C4;
-  --text: #FDF0ED;
-  --muted: #CFAFA9;
-  --glow-a: rgba(255, 107, 87, 0.16);
-  --glow-b: rgba(244, 138, 154, 0.14);
-  --shadow-tint: rgba(24, 11, 13, 0.42);
-  --shadow-strong: rgba(20, 9, 11, 0.58);
-  --success: #5EC28E;
+  --primary-container: #DCECE0;
+  --on-primary-container: #173829;
+  --secondary: #B3534A;
+  --secondary-container: #F7DFDC;
+  --on-secondary-container: #541C17;
+  --tertiary: #B88832;
+  --tertiary-container: #F6EAD0;
+  --on-tertiary-container: #4D350A;
+  --text: #262420;
+  --muted: #5E5A51;
+  --glow-a: rgba(59, 110, 87, 0.10);
+  --glow-b: rgba(179, 83, 74, 0.09);
+  --shadow-tint: rgba(46, 42, 34, 0.08);
+  --shadow-strong: rgba(46, 42, 34, 0.15);
+  --success: #2E8B57;
+  --warning: #D95F02;
+}
+
+/* ==================== 10. RTOC Dark (Mặc Đêm Tử Khí — Twilight Ink-Plum) ==================== */
+html[data-skin="RTOC"][data-mode="DARK"] {
+  --bg: #221E26;
+  --surface: #2D2833;
+  --surface-glass: rgba(42, 36, 49, 0.88);
+  --surface-soft: #393241;
+  --surface-well: #27222D;
+  --surface-quote: #332D3A;
+  --outline: #5A5066;
+  --outline-subtle: rgba(140, 196, 163, 0.20);
+  --primary: #8CC4A3;
+  --on-primary: #132E20;
+  --primary-container: #2A4738;
+  --on-primary-container: #D9F0E2;
+  --secondary: #E0857C;
+  --secondary-container: #542C2B;
+  --on-secondary-container: #FFDFDC;
+  --tertiary: #E0BA6E;
+  --tertiary-container: #4D3E1F;
+  --on-tertiary-container: #FFEBC2;
+  --text: #F4EFE6;
+  --muted: #C5BCC9;
+  --glow-a: rgba(140, 196, 163, 0.14);
+  --glow-b: rgba(224, 133, 124, 0.12);
+  --shadow-tint: rgba(16, 12, 22, 0.42);
+  --shadow-strong: rgba(13, 10, 18, 0.58);
+  --success: #68CE96;
   --warning: #FFB347;
 }
 

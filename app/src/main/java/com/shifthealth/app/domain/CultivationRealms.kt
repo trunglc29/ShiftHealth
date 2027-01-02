@@ -43,21 +43,17 @@ object CultivationRealms {
         @StringRes val subNoteRes: Int
     )
 
+    // 9 canonical Seo Eun-hyun stages mapped 1-to-1 to visualTier 0..8
     private val martialDefs = listOf(
         MartialDef(0, 0, R.string.rtoc_martial_0_name, R.string.rtoc_group_mortal_martial, R.string.rtoc_martial_0_sub),
-        MartialDef(2, 1, R.string.rtoc_martial_1_name, R.string.rtoc_group_mortal_martial, R.string.rtoc_martial_1_sub),
-        MartialDef(4, 1, R.string.rtoc_martial_2_name, R.string.rtoc_group_mortal_martial, R.string.rtoc_martial_2_sub),
-        MartialDef(7, 2, R.string.rtoc_martial_3_name, R.string.rtoc_group_mortal_martial, R.string.rtoc_martial_3_sub),
-        MartialDef(14, 3, R.string.rtoc_martial_4_name, R.string.rtoc_group_mortal_martial, R.string.rtoc_martial_4_sub),
-        MartialDef(21, 3, R.string.rtoc_martial_5_name, R.string.rtoc_group_mortal_martial, R.string.rtoc_martial_5_sub),
-        MartialDef(30, 4, R.string.rtoc_martial_6_name, R.string.rtoc_group_mortal_martial, R.string.rtoc_martial_6_sub),
-        MartialDef(45, 4, R.string.rtoc_martial_7_name, R.string.rtoc_group_manifest_three_heavens, R.string.rtoc_martial_7_sub),
-        MartialDef(60, 5, R.string.rtoc_martial_8_name, R.string.rtoc_group_manifest_three_heavens, R.string.rtoc_martial_8_sub),
-        MartialDef(90, 6, R.string.rtoc_martial_9_name, R.string.rtoc_group_manifest_three_heavens, R.string.rtoc_martial_9_sub),
-        MartialDef(135, 6, R.string.rtoc_martial_10_name, R.string.rtoc_group_heart_three_steps, R.string.rtoc_martial_10_sub),
-        MartialDef(180, 7, R.string.rtoc_martial_11_name, R.string.rtoc_group_heart_three_steps, R.string.rtoc_martial_11_sub),
-        MartialDef(270, 7, R.string.rtoc_martial_12_name, R.string.rtoc_group_heart_three_steps, R.string.rtoc_martial_12_sub),
-        MartialDef(365, 8, R.string.rtoc_martial_13_name, R.string.rtoc_group_martial_apex, R.string.rtoc_martial_13_sub)
+        MartialDef(3, 1, R.string.rtoc_martial_1_name, R.string.rtoc_group_manifest_three_heavens, R.string.rtoc_martial_1_sub),
+        MartialDef(7, 2, R.string.rtoc_martial_2_name, R.string.rtoc_group_manifest_three_heavens, R.string.rtoc_martial_2_sub),
+        MartialDef(14, 3, R.string.rtoc_martial_3_name, R.string.rtoc_group_heart_three_steps, R.string.rtoc_martial_3_sub),
+        MartialDef(30, 4, R.string.rtoc_martial_4_name, R.string.rtoc_group_heart_three_steps, R.string.rtoc_martial_4_sub),
+        MartialDef(60, 5, R.string.rtoc_martial_5_name, R.string.rtoc_group_heart_three_steps, R.string.rtoc_martial_5_sub),
+        MartialDef(90, 6, R.string.rtoc_martial_6_name, R.string.rtoc_group_martial_apex, R.string.rtoc_martial_6_sub),
+        MartialDef(180, 7, R.string.rtoc_martial_7_name, R.string.rtoc_group_martial_apex, R.string.rtoc_martial_7_sub),
+        MartialDef(365, 8, R.string.rtoc_martial_8_name, R.string.rtoc_group_immortal_transcendent, R.string.rtoc_martial_8_sub)
     )
 
     private data class ImmortalDef(

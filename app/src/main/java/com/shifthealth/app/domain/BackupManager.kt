@@ -65,6 +65,7 @@ class BackupManager(
                 put("themeStyle", settings.themeStyle.code)
                 put("natureThemeMode", settings.natureThemeMode.code)
                 put("warriorThemeMode", settings.warriorThemeMode.code)
+                put("rtocThemeMode", settings.rtocThemeMode.code)
                 put("cultivationThemeMode", settings.cultivationThemeMode.code)
                 put("fireThemeMode", settings.fireThemeMode.code)
                 put("autoDarkOnK3OrSleep", settings.autoDarkOnK3OrSleep)
@@ -207,6 +208,14 @@ class BackupManager(
             } else {
                 ThemeMode.DARK
             }
+            val restoredRtocThemeMode = if (settingsObj.has("rtocThemeMode")) {
+                ThemeMode.fromCode(
+                    settingsObj.optString("rtocThemeMode", ThemeMode.LIGHT.code),
+                    ThemeMode.LIGHT
+                )
+            } else {
+                ThemeMode.LIGHT
+            }
             val restoredCultivationThemeMode = if (settingsObj.has("cultivationThemeMode")) {
                 ThemeMode.fromCode(
                     settingsObj.optString("cultivationThemeMode", ThemeMode.DARK.code),
@@ -260,6 +269,7 @@ class BackupManager(
                 themeStyle = restoredThemeStyle,
                 natureThemeMode = restoredNatureThemeMode,
                 warriorThemeMode = restoredWarriorThemeMode,
+                rtocThemeMode = restoredRtocThemeMode,
                 cultivationThemeMode = restoredCultivationThemeMode,
                 fireThemeMode = restoredFireThemeMode,
                 autoDarkOnK3OrSleep = restoredAutoDarkOnK3OrSleep,

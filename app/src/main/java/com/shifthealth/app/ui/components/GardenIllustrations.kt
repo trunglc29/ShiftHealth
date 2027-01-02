@@ -93,7 +93,7 @@ fun formatStageDisplayTitle(stage: PlantGrowthStage, themeStyle: ThemeStyle): St
     if (stage.infiniteTierNumber < 2) return base
     val tierFormatRes = when (themeStyle) {
         ThemeStyle.NATURE -> R.string.nature_infinite_tier_format
-        ThemeStyle.WARRIOR, ThemeStyle.CULTIVATION, ThemeStyle.FIRE -> R.string.warrior_infinite_tier_format
+        ThemeStyle.WARRIOR, ThemeStyle.RTOC, ThemeStyle.CULTIVATION, ThemeStyle.FIRE -> R.string.warrior_infinite_tier_format
     }
     return stringResource(tierFormatRes, base, stage.infiniteTierNumber)
 }
@@ -147,7 +147,7 @@ fun DisciplineGardenCard(
     val starsText: String
     val cultVisualTier: Int
     when (themeStyle) {
-        ThemeStyle.CULTIVATION -> {
+        ThemeStyle.RTOC, ThemeStyle.CULTIVATION -> {
             if (cultivationTrackMode == CultivationTrackMode.IMMORTAL_DAO) {
                 val base = stringResource(immortalRealm.nameRes)
                 val withQiStar = if (immortalRealm.qiStarLevel != null) {
@@ -252,6 +252,7 @@ fun DisciplineGardenCard(
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     val tagRes = when (themeStyle) {
+                        ThemeStyle.RTOC -> if (isDark) R.string.theme_rtoc_dark else R.string.theme_rtoc_light
                         ThemeStyle.CULTIVATION -> if (isDark) R.string.theme_cultivation_night_tag else R.string.theme_cultivation_day_tag
                         ThemeStyle.WARRIOR -> if (isDark) R.string.theme_warrior_night_tag else R.string.theme_warrior_day_tag
                         ThemeStyle.FIRE -> if (isDark) R.string.theme_fire_night_tag else R.string.theme_fire_day_tag
@@ -266,7 +267,7 @@ fun DisciplineGardenCard(
                 }
             }
 
-            if (themeStyle == ThemeStyle.CULTIVATION) {
+            if (themeStyle.isAnyCultivation) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -316,7 +317,7 @@ fun DisciplineGardenCard(
                 }
             }
 
-            if (themeStyle == ThemeStyle.CULTIVATION && isMindDisturbed) {
+            if (themeStyle.isAnyCultivation && isMindDisturbed) {
                 Surface(
                     color = gardenColors.warning.copy(alpha = 0.14f),
                     border = BorderStroke(1.dp, gardenColors.warning.copy(alpha = 0.55f)),
@@ -364,8 +365,9 @@ fun DisciplineGardenCard(
                             .height(220.dp)
                             .clip(RoundedCornerShape(16.dp))
                     )
-                    ThemeStyle.CULTIVATION -> LivingCultivationCanvas(
+                    ThemeStyle.RTOC, ThemeStyle.CULTIVATION -> LivingCultivationCanvas(
                         visualTier = cultVisualTier,
+                        isInkWash = (style == ThemeStyle.RTOC),
                         weeklyWorkoutsDone = weeklyWorkoutsDone,
                         weeklyWorkoutGoal = weeklyWorkoutGoal,
                         goodSleepStreak = goodSleepStreak,
@@ -741,7 +743,7 @@ fun CalmLotusBreathingCanvas(
                     style = Stroke(width = 2.dp.toPx())
                 )
             }
-            ThemeStyle.CULTIVATION -> {
+            ThemeStyle.RTOC, ThemeStyle.CULTIVATION -> {
                 // RTOC Star-Constellation & Jade-Gold Qi Ring (Vòng Tinh Văn 4-7-8)
                 drawCircle(
                     brush = Brush.radialGradient(
