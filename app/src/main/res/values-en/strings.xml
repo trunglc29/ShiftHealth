@@ -649,7 +649,7 @@
     <!-- Healthy Pure IELTS 6.5 Roadmap, Separate English/Workout Shortcuts & Private Gist Sync -->
     <string name="nav_study">Study &amp; Fit</string>
     <string name="study_screen_title">Roadmap &amp; Library</string>
-    <string name="study_area_english">English (6.5)</string>
+    <string name="study_area_english">English</string>
     <string name="study_area_workout">Workout</string>
     <string name="ielts_roadmap_title">Pure IELTS 6.5 Roadmap</string>
     <string name="ielts_roadmap_target_sub">Practical target: L 7.0 • R 7.0 • W 6.0 • S 6.0 (6–7 months)</string>

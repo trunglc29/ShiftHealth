@@ -649,7 +649,7 @@
     <!-- Healthy Pure IELTS 6.5 Roadmap, Separate English/Workout Shortcuts & Private Gist Sync -->
     <string name="nav_study">学练</string>
     <string name="study_screen_title">路线与资料库</string>
-    <string name="study_area_english">英语 (6.5)</string>
+    <string name="study_area_english">英语</string>
     <string name="study_area_workout">锻炼</string>
     <string name="ielts_roadmap_title">Pure IELTS 6.5 路线图</string>
     <string name="ielts_roadmap_target_sub">实战目标：听 7.0 • 读 7.0 • 写 6.0 • 说 6.0（6–7个月）</string>

@@ -1,6 +1,7 @@
 package com.shifthealth.app.ui
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -9,6 +10,7 @@ import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Park
 import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -19,7 +21,10 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -93,63 +98,78 @@ fun ShiftHealthNavHost(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         bottomBar = {
             val activeThemeStyle = uiState.settings.themeStyle
-            NavigationBar(
-                containerColor = MaterialTheme.colorScheme.surface,
-                tonalElevation = 2.dp
+            Surface(
+                color = MaterialTheme.colorScheme.surface,
+                shadowElevation = 6.dp
             ) {
-                ShiftHealthTab.entries.forEach { tab ->
-                    val selected = currentRoute == tab.route
-                    val labelRes = if (tab == ShiftHealthTab.DISCIPLINE) {
-                        when (activeThemeStyle) {
-                            ThemeStyle.NATURE -> tab.labelRes
-                            ThemeStyle.WARRIOR -> R.string.nav_battlefield
-                            ThemeStyle.CULTIVATION -> R.string.nav_cultivation
-                        }
-                    } else {
-                        tab.labelRes
-                    }
-                    val label = stringResource(labelRes)
-                    NavigationBarItem(
-                        selected = selected,
-                        onClick = { navigateToTab(tab) },
-                        icon = {
-                            if (tab == ShiftHealthTab.DISCIPLINE) {
+                Column {
+                    HorizontalDivider(
+                        thickness = 0.8.dp,
+                        color = MaterialTheme.colorScheme.outlineVariant
+                    )
+                    NavigationBar(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        tonalElevation = 0.dp
+                    ) {
+                        ShiftHealthTab.entries.forEach { tab ->
+                            val selected = currentRoute == tab.route
+                            val labelRes = if (tab == ShiftHealthTab.DISCIPLINE) {
                                 when (activeThemeStyle) {
-                                    ThemeStyle.WARRIOR -> WarriorShieldSwordIcon(
-                                        tint = LocalContentColor.current,
-                                        modifier = Modifier.size(24.dp)
-                                    )
-                                    ThemeStyle.CULTIVATION -> CultivationJadeSealIcon(
-                                        tint = LocalContentColor.current,
-                                        modifier = Modifier.size(24.dp)
-                                    )
-                                    ThemeStyle.NATURE -> Icon(
-                                        imageVector = tab.icon,
-                                        contentDescription = label
-                                    )
+                                    ThemeStyle.NATURE -> tab.labelRes
+                                    ThemeStyle.WARRIOR -> R.string.nav_battlefield
+                                    ThemeStyle.CULTIVATION -> R.string.nav_cultivation
                                 }
                             } else {
-                                Icon(
-                                    imageVector = tab.icon,
-                                    contentDescription = label
-                                )
+                                tab.labelRes
                             }
-                        },
-                        label = {
-                            Text(
-                                text = label,
-                                style = MaterialTheme.typography.labelMedium,
-                                maxLines = 1
+                            val label = stringResource(labelRes)
+                            NavigationBarItem(
+                                selected = selected,
+                                onClick = { navigateToTab(tab) },
+                                icon = {
+                                    if (tab == ShiftHealthTab.DISCIPLINE) {
+                                        when (activeThemeStyle) {
+                                            ThemeStyle.WARRIOR -> WarriorShieldSwordIcon(
+                                                tint = LocalContentColor.current,
+                                                modifier = Modifier.size(22.dp)
+                                            )
+                                            ThemeStyle.CULTIVATION -> CultivationJadeSealIcon(
+                                                tint = LocalContentColor.current,
+                                                modifier = Modifier.size(22.dp)
+                                            )
+                                            ThemeStyle.NATURE -> Icon(
+                                                imageVector = tab.icon,
+                                                contentDescription = label,
+                                                modifier = Modifier.size(22.dp)
+                                            )
+                                        }
+                                    } else {
+                                        Icon(
+                                            imageVector = tab.icon,
+                                            contentDescription = label,
+                                            modifier = Modifier.size(22.dp)
+                                        )
+                                    }
+                                },
+                                label = {
+                                    Text(
+                                        text = label,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                },
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.82f),
+                                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.82f)
+                                )
                             )
-                        },
-                        colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                            selectedTextColor = MaterialTheme.colorScheme.primary,
-                            indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    )
+                        }
+                    }
                 }
             }
         }

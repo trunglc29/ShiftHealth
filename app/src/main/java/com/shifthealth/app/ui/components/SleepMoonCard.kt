@@ -128,8 +128,9 @@ fun HealingMoonCard(
         colors = CardDefaults.cardColors(
             containerColor = if (isDark && gardenColors.themeStyle == ThemeStyle.NATURE) Color(0xFF16241E) else gardenColors.softGreenSurface
         ),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.35f)),
-        shape = RoundedCornerShape(20.dp),
+        border = BorderStroke(0.8.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.28f)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        shape = RoundedCornerShape(22.dp),
         modifier = modifier.fillMaxWidth()
     ) {
         Row(

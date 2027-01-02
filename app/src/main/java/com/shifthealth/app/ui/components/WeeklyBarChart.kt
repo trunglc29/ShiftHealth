@@ -15,9 +15,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.shifthealth.app.R
@@ -54,7 +56,8 @@ fun WeeklyBarChart(
             entries.forEach { entry ->
                 Text(
                     text = entry.valueText,
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                    fontWeight = if (entry.highlight || entry.value >= targetValue) FontWeight.Bold else FontWeight.Medium,
                     color = if (entry.value >= targetValue && entry.value > 0f) reachedColor else textMuted,
                     textAlign = TextAlign.Center,
                     maxLines = 1,
@@ -108,7 +111,11 @@ fun WeeklyBarChart(
                 }
 
                 drawRoundRect(
-                    color = fill,
+                    brush = Brush.verticalGradient(
+                        colors = listOf(fill, fill.copy(alpha = 0.62f)),
+                        startY = top,
+                        endY = size.height
+                    ),
                     topLeft = Offset(left, top),
                     size = Size(barWidth, barHeight),
                     cornerRadius = corner

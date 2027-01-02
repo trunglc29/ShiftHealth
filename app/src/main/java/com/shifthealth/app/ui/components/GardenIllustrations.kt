@@ -198,8 +198,9 @@ fun DisciplineGardenCard(
 
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-        shape = RoundedCornerShape(20.dp),
+        border = BorderStroke(0.9.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.24f)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        shape = RoundedCornerShape(24.dp),
         modifier = modifier.fillMaxWidth()
     ) {
         Column(

@@ -92,7 +92,7 @@
       stageDayMeta: (s, d) => `Chặng ${s} • Ngày ${d}`,
       notSynced: "Chưa đồng bộ Gist",
       syncedAt: t => `Đồng bộ: ${t}`,
-      tabEnglish: "Tiếng Anh (6.5)",
+      tabEnglish: "Tiếng Anh",
       tabWorkout: "Tập luyện",
       tabQuotes: "Châm ngôn",
       quickTitle: "Lối tắt mở nhanh (1 chạm mở ngay)",
@@ -352,7 +352,7 @@
       stageDayMeta: (s, d) => `Stage ${s} • Day ${d}`,
       notSynced: "Not synced yet",
       syncedAt: t => `Synced: ${t}`,
-      tabEnglish: "English (6.5)",
+      tabEnglish: "English",
       tabWorkout: "Workout",
       tabQuotes: "Quotes",
       quickTitle: "Quick Shortcuts (1-Tap Launch)",
@@ -612,7 +612,7 @@
       stageDayMeta: (s, d) => `第 ${s} 阶段 • ${d}日`,
       notSynced: "尚未同步 Gist",
       syncedAt: t => `同步：${t}`,
-      tabEnglish: "英语 (6.5)",
+      tabEnglish: "英语",
       tabWorkout: "锻炼",
       tabQuotes: "箴言",
       quickTitle: "快捷入口（一键直达）",
@@ -2071,14 +2071,14 @@
         tile.className = `quick-tile ${shortcutToneClass(sc, idx)}`;
         const title = resolveShortcutTitle(sc);
         const pdfSub = sc.type === "LOCAL_PDF" ? `<span class="quick-tile-sub">${sc.pdfName ? dict.pdfReady : dict.pdfTapPick}</span>` : "";
-        tile.innerHTML = `${shortcutIconSvg(sc)}<span>${title} ↗</span>${pdfSub}`;
+        tile.innerHTML = `<span class="quick-tile-ico-wrap">${shortcutIconSvg(sc)}</span><span class="quick-tile-label">${title}</span>${pdfSub}`;
         tile.addEventListener("click", () => launchShortcut(sc));
         grid.appendChild(tile);
       });
       const addTile = document.createElement("button");
       addTile.type = "button";
       addTile.className = "quick-tile tone-add";
-      addTile.innerHTML = `<svg class="quick-tile-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span>${dict.tileAdd} ↗</span>`;
+      addTile.innerHTML = `<span class="quick-tile-ico-wrap"><svg class="quick-tile-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span><span class="quick-tile-label">${dict.tileAdd}</span>`;
       addTile.addEventListener("click", () => openShortcutEditor(null));
       grid.appendChild(addTile);
     }

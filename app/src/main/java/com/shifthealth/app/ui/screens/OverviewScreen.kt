@@ -8,6 +8,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -116,6 +117,8 @@ import com.shifthealth.app.ui.components.formatStageDisplayTitle
 import com.shifthealth.app.ui.components.plantStageForDays
 import com.shifthealth.app.ui.components.warriorStageForDays
 import com.shifthealth.app.ui.theme.LocalGardenColors
+import com.shifthealth.app.ui.theme.QuoteSerifTextStyle
+import com.shifthealth.app.ui.theme.QuoteSourceSerifStyle
 import com.shifthealth.app.ui.theme.shiftColor
 import com.shifthealth.app.util.LocaleHelper
 import com.shifthealth.app.util.TimeFormatters
@@ -330,10 +333,10 @@ fun OverviewScreen(
 
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(11.dp)
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(13.dp)
         ) {
-        // 1. COMPACT TOP BAR (Flower + Brand + Shift Pill + Optional Permission Warning Icon + Theme Toggle)
+        // 1. REFINED TOP BAR (Emblem Medallion + Brand + Shift Pill + Optional Permission Warning + Tri-Skin & Brightness)
         item {
             Row(
                 modifier = Modifier
@@ -344,19 +347,31 @@ fun OverviewScreen(
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                    horizontalArrangement = Arrangement.spacedBy(9.dp),
                     modifier = Modifier.weight(1f)
                 ) {
-                    when (themeStyle) {
-                        ThemeStyle.WARRIOR -> OverviewWarriorAccent(modifier = Modifier.size(26.dp))
-                        ThemeStyle.CULTIVATION -> OverviewCultivationAccent(modifier = Modifier.size(26.dp))
-                        ThemeStyle.NATURE -> OverviewBotanicalAccent(modifier = Modifier.size(26.dp))
+                    Surface(
+                        color = MaterialTheme.colorScheme.surface,
+                        border = BorderStroke(0.8.dp, MaterialTheme.colorScheme.outlineVariant),
+                        shape = RoundedCornerShape(12.dp),
+                        shadowElevation = 1.dp
+                    ) {
+                        Box(
+                            modifier = Modifier.size(36.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            when (themeStyle) {
+                                ThemeStyle.WARRIOR -> OverviewWarriorAccent(modifier = Modifier.size(24.dp))
+                                ThemeStyle.CULTIVATION -> OverviewCultivationAccent(modifier = Modifier.size(24.dp))
+                                ThemeStyle.NATURE -> OverviewBotanicalAccent(modifier = Modifier.size(24.dp))
+                            }
+                        }
                     }
                     Column {
                         Text(
                             text = stringResource(R.string.app_name),
                             style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = FontWeight.ExtraBold,
                             color = MaterialTheme.colorScheme.onBackground,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -372,7 +387,7 @@ fun OverviewScreen(
 
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     // Compact Shift Pill -> opens Quick Shift BottomSheet
                     val shiftAccent = shiftColor(uiState.todayShift)
@@ -383,22 +398,22 @@ fun OverviewScreen(
                         "${stringResource(uiState.todayShift.shortLabelRes)}: $compactRange"
                     }
                     Surface(
-                        color = shiftAccent.copy(alpha = 0.14f),
-                        border = BorderStroke(1.dp, shiftAccent.copy(alpha = 0.55f)),
-                        shape = RoundedCornerShape(12.dp),
+                        color = shiftAccent.copy(alpha = 0.13f),
+                        border = BorderStroke(0.9.dp, shiftAccent.copy(alpha = 0.42f)),
+                        shape = RoundedCornerShape(50),
                         modifier = Modifier
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(RoundedCornerShape(50))
                             .clickable { showShiftSheet = true }
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 5.dp),
+                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(1.dp)
+                            horizontalArrangement = Arrangement.spacedBy(2.dp)
                         ) {
                             Text(
                                 text = shiftCompactText,
                                 style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.SemiBold,
+                                fontWeight = FontWeight.Bold,
                                 color = shiftAccent,
                                 maxLines = 1
                             )
@@ -406,7 +421,7 @@ fun OverviewScreen(
                                 imageVector = Icons.Rounded.KeyboardArrowDown,
                                 contentDescription = null,
                                 tint = shiftAccent,
-                                modifier = Modifier.size(13.dp)
+                                modifier = Modifier.size(14.dp)
                             )
                         }
                     }
@@ -415,7 +430,7 @@ fun OverviewScreen(
                     if (!uiState.permissions.allCorePermissionsGranted) {
                         FilledTonalIconButton(
                             onClick = onOpenSettingsPermissions,
-                            modifier = Modifier.size(32.dp),
+                            modifier = Modifier.size(34.dp),
                             colors = IconButtonDefaults.filledTonalIconButtonColors(
                                 containerColor = gardenColors.warning.copy(alpha = 0.16f),
                                 contentColor = gardenColors.warning
@@ -432,7 +447,7 @@ fun OverviewScreen(
                     // 1-Tap Tri-Skin Switch (NATURE -> WARRIOR -> CULTIVATION, preserving each skin's Light/Dark mode)
                     FilledTonalIconButton(
                         onClick = onQuickToggleThemeStyle,
-                        modifier = Modifier.size(32.dp),
+                        modifier = Modifier.size(34.dp),
                         colors = IconButtonDefaults.filledTonalIconButtonColors(
                             containerColor = MaterialTheme.colorScheme.primaryContainer,
                             contentColor = MaterialTheme.colorScheme.onPrimaryContainer
@@ -457,7 +472,7 @@ fun OverviewScreen(
                     // 1-Tap Light/Dark Mode Toggle (only updates the currently active theme's brightness)
                     FilledTonalIconButton(
                         onClick = onQuickToggleLightDark,
-                        modifier = Modifier.size(32.dp),
+                        modifier = Modifier.size(34.dp),
                         colors = IconButtonDefaults.filledTonalIconButtonColors(
                             containerColor = MaterialTheme.colorScheme.secondaryContainer,
                             contentColor = MaterialTheme.colorScheme.onSecondaryContainer
@@ -473,15 +488,16 @@ fun OverviewScreen(
             }
         }
 
-        // 2. TOP QUOTE CARD (Immediate focal wisdom above the fold + subtle botanical twig watermark)
+        // 2. EDITORIAL QUOTE SANCTUARY CARD (Serif wisdom + left accent ribbon + subtle watermark)
         item {
             Card(
                 colors = CardDefaults.cardColors(containerColor = gardenColors.softPinkSurface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.42f)),
-                shape = RoundedCornerShape(18.dp),
+                border = BorderStroke(0.9.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.30f)),
+                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                shape = RoundedCornerShape(22.dp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(18.dp))
+                    .clip(RoundedCornerShape(22.dp))
                     .clickable { showQuoteDetail = true }
             ) {
                 Box(modifier = Modifier.fillMaxWidth()) {
@@ -490,113 +506,129 @@ fun OverviewScreen(
                             color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier
                                 .align(Alignment.BottomEnd)
-                                .size(92.dp)
+                                .size(96.dp)
                         )
                         ThemeStyle.CULTIVATION -> QuoteCultivationWatermark(
                             color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier
                                 .align(Alignment.BottomEnd)
-                                .size(92.dp)
+                                .size(96.dp)
                         )
                         ThemeStyle.NATURE -> QuoteBotanicalWatermark(
                             color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier
                                 .align(Alignment.BottomEnd)
-                                .size(92.dp)
+                                .size(96.dp)
                         )
                     }
-                    Column(
+                    Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 14.dp, vertical = 12.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                            .height(IntrinsicSize.Min)
                     ) {
-                        Text(
-                            text = "\u201C${currentQuote.text(effectiveQuoteLang)}\u201D",
-                            style = MaterialTheme.typography.bodyLarge.copy(
-                                fontSize = 15.sp,
-                                lineHeight = 21.sp,
-                                fontWeight = FontWeight.Medium
-                            ),
-                            color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 4,
-                            overflow = TextOverflow.Ellipsis
+                        Box(
+                            modifier = Modifier
+                                .width(4.dp)
+                                .fillMaxHeight()
+                                .background(
+                                    Brush.verticalGradient(
+                                        listOf(
+                                            MaterialTheme.colorScheme.primary,
+                                            MaterialTheme.colorScheme.secondary
+                                        )
+                                    )
+                                )
                         )
-
-                        if (showCompanionTranslation) {
-                            Text(
-                                text = currentQuote.text(appLanguage),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(horizontal = 15.dp, vertical = 14.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text(
-                                text = "\u2014 ${currentQuote.source(effectiveQuoteLang)}",
-                                style = MaterialTheme.typography.labelMedium,
-                                fontStyle = FontStyle.Italic,
-                                color = MaterialTheme.colorScheme.secondary,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f)
+                                text = "\u201C${currentQuote.text(effectiveQuoteLang)}\u201D",
+                                style = QuoteSerifTextStyle,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 4,
+                                overflow = TextOverflow.Ellipsis
                             )
 
+                            if (showCompanionTranslation) {
+                                Text(
+                                    text = currentQuote.text(appLanguage),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontStyle = FontStyle.Italic,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+
                             Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Surface(
-                                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
-                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                                    shape = RoundedCornerShape(10.dp),
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(10.dp))
-                                        .clickable {
-                                            val modes = QuoteLanguageMode.entries
-                                            val nextIdx = (modes.indexOf(settings.quoteLanguage) + 1) % modes.size
-                                            onUpdateQuoteLanguage(modes[nextIdx])
-                                        }
-                                ) {
-                                    Text(
-                                        text = settings.quoteLanguage.pillLabel,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                                    )
-                                }
+                                Text(
+                                    text = "\u2014 ${currentQuote.source(effectiveQuoteLang)}",
+                                    style = QuoteSourceSerifStyle,
+                                    fontStyle = FontStyle.Italic,
+                                    color = MaterialTheme.colorScheme.secondary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f)
+                                )
 
-                                IconButton(
-                                    onClick = {
-                                        currentQuote = DisciplineQuoteRepository.randomQuote(currentQuote.id)
-                                    },
-                                    modifier = Modifier.size(30.dp)
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Refresh,
-                                        contentDescription = stringResource(R.string.discipline_quote_shuffle),
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                }
+                                    Surface(
+                                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f),
+                                        border = BorderStroke(0.8.dp, MaterialTheme.colorScheme.outlineVariant),
+                                        shape = RoundedCornerShape(9.dp),
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(9.dp))
+                                            .clickable {
+                                                val modes = QuoteLanguageMode.entries
+                                                val nextIdx = (modes.indexOf(settings.quoteLanguage) + 1) % modes.size
+                                                onUpdateQuoteLanguage(modes[nextIdx])
+                                            }
+                                    ) {
+                                        Text(
+                                            text = settings.quoteLanguage.pillLabel,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                        )
+                                    }
 
-                                IconButton(
-                                    onClick = { showQuoteLibrary = true },
-                                    modifier = Modifier.size(30.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.MenuBook,
-                                        contentDescription = stringResource(R.string.discipline_quote_library),
-                                        tint = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(18.dp)
-                                    )
+                                    IconButton(
+                                        onClick = {
+                                            currentQuote = DisciplineQuoteRepository.randomQuote(currentQuote.id)
+                                        },
+                                        modifier = Modifier.size(30.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Refresh,
+                                            contentDescription = stringResource(R.string.discipline_quote_shuffle),
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                    }
+
+                                    IconButton(
+                                        onClick = { showQuoteLibrary = true },
+                                        modifier = Modifier.size(30.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.MenuBook,
+                                            contentDescription = stringResource(R.string.discipline_quote_library),
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -605,12 +637,13 @@ fun OverviewScreen(
             }
         }
 
-        // 3. HERO CARD: CUTE PLANT GARDEN (42%) + LIVE DISCIPLINE COUNTER (58%)
+        // 3. HERO CARD: LIVING SANCTUARY CANVAS (42%) + LIVE DISCIPLINE COUNTER (58%)
         item {
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.40f)),
-                shape = RoundedCornerShape(20.dp),
+                border = BorderStroke(0.9.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.28f)),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                shape = RoundedCornerShape(24.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.fillMaxWidth()) {
@@ -625,7 +658,7 @@ fun OverviewScreen(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                                    .padding(horizontal = 14.dp, vertical = 7.dp),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
@@ -670,18 +703,18 @@ fun OverviewScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(12.dp),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            .padding(14.dp),
+                        horizontalArrangement = Arrangement.spacedBy(14.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        // Left Column (~42%): Mini Tri-Skin Canvas + Stage/Realm Pill
+                        // Left Column (~43%): Mini Tri-Skin Canvas + Stage/Realm Pill
                         Column(
                             modifier = Modifier
-                                .weight(0.42f)
-                                .clip(RoundedCornerShape(14.dp))
+                                .weight(0.43f)
+                                .clip(RoundedCornerShape(16.dp))
                                 .clickable { onOpenGardenTab() },
                             horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                            verticalArrangement = Arrangement.spacedBy(7.dp)
                         ) {
                             Crossfade(
                                 targetState = themeStyle,
@@ -700,8 +733,8 @@ fun OverviewScreen(
                                         compact = true,
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .height(148.dp)
-                                            .clip(RoundedCornerShape(14.dp))
+                                            .height(152.dp)
+                                            .clip(RoundedCornerShape(16.dp))
                                     )
                                     ThemeStyle.CULTIVATION -> LivingCultivationCanvas(
                                         visualTier = cultVisualTier,
@@ -715,8 +748,8 @@ fun OverviewScreen(
                                         compact = true,
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .height(148.dp)
-                                            .clip(RoundedCornerShape(14.dp))
+                                            .height(152.dp)
+                                            .clip(RoundedCornerShape(16.dp))
                                     )
                                     ThemeStyle.NATURE -> LivingGardenCanvas(
                                         completeDays = currentCompleteDays,
@@ -729,24 +762,24 @@ fun OverviewScreen(
                                         compact = true,
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .height(148.dp)
-                                            .clip(RoundedCornerShape(14.dp))
+                                            .height(152.dp)
+                                            .clip(RoundedCornerShape(16.dp))
                                     )
                                 }
                             }
                             Surface(
                                 color = gardenColors.softGreenSurface,
-                                shape = RoundedCornerShape(10.dp)
+                                shape = RoundedCornerShape(50)
                             ) {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(3.dp),
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                                 ) {
                                     Text(
                                         text = heroStageTitle,
                                         style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = FontWeight.SemiBold,
+                                        fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.primary,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
@@ -765,43 +798,49 @@ fun OverviewScreen(
                             }
                         }
 
-                        // Right Column (~58%): Live Counter + Milestone + Meta + Calm/Reset Actions
+                        // Right Column (~57%): Live Counter + Milestone + Meta + Calm/Reset Actions
                         Column(
-                            modifier = Modifier.weight(0.58f),
-                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                            modifier = Modifier.weight(0.57f),
+                            verticalArrangement = Arrangement.spacedBy(7.dp)
                         ) {
                             Text(
                                 text = stringResource(R.string.home_hero_discipline_label),
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.primary,
-                                letterSpacing = 0.6.sp,
                                 maxLines = 1
                             )
 
-                            Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text(
                                     text = stringResource(R.string.home_hero_days_value, currentCompleteDays.toInt()),
                                     style = MaterialTheme.typography.headlineMedium.copy(
-                                        fontSize = 27.sp,
-                                        lineHeight = 31.sp,
-                                        fontWeight = FontWeight.ExtraBold
+                                        fontSize = 28.sp,
+                                        lineHeight = 32.sp,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        fontFeatureSettings = "tnum"
                                     ),
                                     color = MaterialTheme.colorScheme.onSurface,
                                     maxLines = 1
                                 )
-                                Text(
-                                    text = clockText,
-                                    style = MaterialTheme.typography.titleMedium.copy(
-                                        fontWeight = FontWeight.SemiBold,
-                                        fontFeatureSettings = "tnum"
-                                    ),
-                                    color = MaterialTheme.colorScheme.primary,
-                                    maxLines = 1
-                                )
+                                Surface(
+                                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f),
+                                    shape = RoundedCornerShape(9.dp)
+                                ) {
+                                    Text(
+                                        text = clockText,
+                                        style = MaterialTheme.typography.labelLarge.copy(
+                                            fontWeight = FontWeight.Bold,
+                                            fontFeatureSettings = "tnum"
+                                        ),
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        maxLines = 1,
+                                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp)
+                                    )
+                                }
                             }
 
-                            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -817,8 +856,8 @@ fun OverviewScreen(
                                     )
                                     Text(
                                         text = "${(milestoneProgress * 100f).toInt()}%",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = FontWeight.SemiBold,
+                                        style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                                        fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.primary
                                     )
                                 }
@@ -826,8 +865,8 @@ fun OverviewScreen(
                                     progress = { milestoneProgress },
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .height(6.dp)
-                                        .clip(RoundedCornerShape(3.dp)),
+                                        .height(7.dp)
+                                        .clip(RoundedCornerShape(4.dp)),
                                     color = MaterialTheme.colorScheme.primary,
                                     trackColor = MaterialTheme.colorScheme.primaryContainer
                                 )
@@ -854,7 +893,7 @@ fun OverviewScreen(
                             ) {
                                 Button(
                                     onClick = { showCalmMode = true },
-                                    shape = RoundedCornerShape(12.dp),
+                                    shape = RoundedCornerShape(13.dp),
                                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
                                     colors = ButtonDefaults.buttonColors(
                                         containerColor = MaterialTheme.colorScheme.primary,
@@ -862,14 +901,14 @@ fun OverviewScreen(
                                     ),
                                     modifier = Modifier
                                         .weight(1f)
-                                        .height(36.dp)
+                                        .height(38.dp)
                                 ) {
                                     Icon(
                                         imageVector = Icons.Rounded.SelfImprovement,
                                         contentDescription = null,
                                         modifier = Modifier.size(16.dp)
                                     )
-                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Spacer(modifier = Modifier.width(5.dp))
                                     Text(
                                         text = stringResource(R.string.discipline_calm_mode),
                                         style = MaterialTheme.typography.labelMedium,
@@ -880,12 +919,12 @@ fun OverviewScreen(
 
                                 OutlinedIconButton(
                                     onClick = { showResetStep1 = true },
-                                    shape = RoundedCornerShape(12.dp),
-                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.65f)),
+                                    shape = RoundedCornerShape(13.dp),
+                                    border = BorderStroke(0.9.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.55f)),
                                     colors = IconButtonDefaults.outlinedIconButtonColors(
                                         contentColor = MaterialTheme.colorScheme.tertiary
                                     ),
-                                    modifier = Modifier.size(36.dp)
+                                    modifier = Modifier.size(38.dp)
                                 ) {
                                     Icon(
                                         imageVector = Icons.Rounded.RestartAlt,
@@ -900,118 +939,118 @@ fun OverviewScreen(
             }
         }
 
-        // 4. COMPACT 2-COLUMN HEALTH ROW (Today's Workout | Sleep & Healing Moon)
+        // 4. REFINED 2-COLUMN HEALTH BENTO ROW (Today's Workout | Sleep & Healing Moon)
         item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(11.dp)
             ) {
                 // Left Tile: Today's Home Workout + Weekly Progress Bar -> opens Quick Workout BottomSheet
                 val recommendedWorkout = uiState.todayRecommendedWorkout
                 Card(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                     border = BorderStroke(
-                        1.dp,
-                        if (uiState.isWorkoutDoneToday) MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)
-                        else MaterialTheme.colorScheme.outline
+                        0.9.dp,
+                        if (uiState.isWorkoutDoneToday) MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)
+                        else MaterialTheme.colorScheme.outlineVariant
                     ),
-                    shape = RoundedCornerShape(18.dp),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                    shape = RoundedCornerShape(20.dp),
                     modifier = Modifier
                         .weight(1f)
-                        .clip(RoundedCornerShape(18.dp))
+                        .clip(RoundedCornerShape(20.dp))
                         .clickable { showWorkoutQuickSheet = true }
                 ) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                            .padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                modifier = Modifier.weight(1f)
+                            Box(
+                                modifier = Modifier
+                                    .size(30.dp)
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(MaterialTheme.colorScheme.primaryContainer),
+                                contentAlignment = Alignment.Center
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.FitnessCenter,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
+                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                     modifier = Modifier.size(16.dp)
-                                )
-                                Text(
-                                    text = stringResource(R.string.home_health_workout_title),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
                             if (uiState.isWorkoutDoneToday) {
                                 Surface(
                                     color = gardenColors.success.copy(alpha = 0.16f),
-                                    shape = RoundedCornerShape(6.dp)
+                                    shape = RoundedCornerShape(50)
                                 ) {
                                     Text(
                                         text = stringResource(R.string.workout_done_badge),
                                         style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = FontWeight.SemiBold,
+                                        fontWeight = FontWeight.Bold,
                                         color = gardenColors.success,
-                                        modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp)
+                                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
                                     )
                                 }
+                            } else {
+                                Text(
+                                    text = stringResource(
+                                        R.string.workout_week_ratio_short,
+                                        uiState.weeklyWorkoutsDone,
+                                        settings.workoutWeeklyGoal
+                                    ),
+                                    style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
                             }
                         }
 
-                        Text(
-                            text = stringResource(recommendedWorkout.titleRes),
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                text = stringResource(R.string.home_health_workout_title),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                text = stringResource(recommendedWorkout.titleRes),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
 
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(6.dp)
+                                .clip(RoundedCornerShape(4.dp))
+                                .background(MaterialTheme.colorScheme.primaryContainer)
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .weight(1f)
-                                    .height(7.dp)
+                                    .fillMaxHeight()
+                                    .fillMaxWidth(workoutProgress)
                                     .clip(RoundedCornerShape(4.dp))
-                                    .background(MaterialTheme.colorScheme.primaryContainer)
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxHeight()
-                                        .fillMaxWidth(workoutProgress)
-                                        .clip(RoundedCornerShape(4.dp))
-                                        .background(
-                                            Brush.horizontalGradient(
-                                                colors = listOf(
-                                                    MaterialTheme.colorScheme.primary,
-                                                    MaterialTheme.colorScheme.secondary
-                                                )
+                                    .background(
+                                        Brush.horizontalGradient(
+                                            colors = listOf(
+                                                MaterialTheme.colorScheme.primary,
+                                                MaterialTheme.colorScheme.secondary
                                             )
                                         )
-                                )
-                            }
-                            Text(
-                                text = stringResource(
-                                    R.string.workout_week_ratio_short,
-                                    uiState.weeklyWorkoutsDone,
-                                    settings.workoutWeeklyGoal
-                                ),
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.primary
+                                    )
                             )
                         }
                     }
@@ -1022,93 +1061,98 @@ fun OverviewScreen(
                 val nextBedtime = uiState.nextBedtime
                 Card(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                    shape = RoundedCornerShape(18.dp),
+                    border = BorderStroke(0.9.dp, MaterialTheme.colorScheme.outlineVariant),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                    shape = RoundedCornerShape(20.dp),
                     modifier = Modifier
                         .weight(1f)
-                        .clip(RoundedCornerShape(18.dp))
+                        .clip(RoundedCornerShape(20.dp))
                         .clickable { showSleepQuickSheet = true }
                 ) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                            .padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                modifier = Modifier.weight(1f)
+                            Box(
+                                modifier = Modifier
+                                    .size(30.dp)
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(MaterialTheme.colorScheme.secondaryContainer),
+                                contentAlignment = Alignment.Center
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.NightsStay,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.secondary,
+                                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
                                     modifier = Modifier.size(16.dp)
-                                )
-                                Text(
-                                    text = stringResource(R.string.home_health_sleep_title),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
                             if (latestSleep?.isGoodSleep == true) {
                                 Surface(
                                     color = gardenColors.success.copy(alpha = 0.16f),
-                                    shape = RoundedCornerShape(6.dp)
+                                    shape = RoundedCornerShape(50)
                                 ) {
                                     Text(
                                         text = stringResource(R.string.home_health_sleep_early_ok),
                                         style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = FontWeight.SemiBold,
+                                        fontWeight = FontWeight.Bold,
                                         color = gardenColors.success,
-                                        modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp)
+                                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
                                     )
                                 }
                             } else if (latestSleep != null) {
                                 Surface(
                                     color = gardenColors.warning.copy(alpha = 0.15f),
-                                    shape = RoundedCornerShape(6.dp)
+                                    shape = RoundedCornerShape(50)
                                 ) {
                                     Icon(
                                         imageVector = Icons.Rounded.WarningAmber,
                                         contentDescription = null,
                                         tint = gardenColors.warning,
                                         modifier = Modifier
-                                            .padding(horizontal = 4.dp, vertical = 2.dp)
+                                            .padding(horizontal = 6.dp, vertical = 3.dp)
                                             .size(13.dp)
                                     )
                                 }
                             }
                         }
 
-                        Text(
-                            text = if (latestSleep != null) {
-                                TimeFormatters.formatDuration(context, latestSleep.durationMinutes)
-                            } else {
-                                stringResource(R.string.home_health_sleep_none)
-                            },
-                            style = if (latestSleep != null) {
-                                MaterialTheme.typography.titleLarge
-                            } else {
-                                MaterialTheme.typography.titleSmall
-                            },
-                            fontWeight = FontWeight.Bold,
-                            color = if (latestSleep != null) {
-                                MaterialTheme.colorScheme.secondary
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            },
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                text = stringResource(R.string.home_health_sleep_title),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                text = if (latestSleep != null) {
+                                    TimeFormatters.formatDuration(context, latestSleep.durationMinutes)
+                                } else {
+                                    stringResource(R.string.home_health_sleep_none)
+                                },
+                                style = if (latestSleep != null) {
+                                    MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum")
+                                } else {
+                                    MaterialTheme.typography.titleSmall
+                                },
+                                fontWeight = FontWeight.ExtraBold,
+                                color = if (latestSleep != null) {
+                                    MaterialTheme.colorScheme.secondary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
 
                         Text(
                             text = if (nextBedtime != null) {
@@ -1158,8 +1202,9 @@ fun OverviewScreen(
         item {
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                shape = RoundedCornerShape(20.dp)
+                border = BorderStroke(0.8.dp, MaterialTheme.colorScheme.outlineVariant),
+                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                shape = RoundedCornerShape(22.dp)
             ) {
                 Column(
                     modifier = Modifier
@@ -1226,8 +1271,9 @@ fun OverviewScreen(
             val isCurrentlySkipped = skipUntil > nowMillis
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                shape = RoundedCornerShape(20.dp)
+                border = BorderStroke(0.8.dp, MaterialTheme.colorScheme.outlineVariant),
+                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                shape = RoundedCornerShape(22.dp)
             ) {
                 Column(
                     modifier = Modifier

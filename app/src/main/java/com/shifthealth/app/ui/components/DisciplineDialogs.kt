@@ -78,6 +78,8 @@ import com.shifthealth.app.domain.QuoteTopic
 import com.shifthealth.app.model.IronWillImportResult
 import com.shifthealth.app.model.QuoteLanguageMode
 import com.shifthealth.app.ui.theme.LocalGardenColors
+import com.shifthealth.app.ui.theme.QuoteSerifTextStyle
+import com.shifthealth.app.ui.theme.QuoteSourceSerifStyle
 import com.shifthealth.app.util.AppLanguage
 import com.shifthealth.app.util.TimeFormatters
 import kotlinx.coroutines.delay
@@ -150,12 +152,11 @@ fun QuoteDisplayBody(
         Text(
             text = "“${quote.text(effectiveLang)}”",
             style = if (effectiveLang == AppLanguage.ZH) {
-                MaterialTheme.typography.titleMedium
+                QuoteSerifTextStyle.copy(fontWeight = FontWeight.SemiBold)
             } else {
-                MaterialTheme.typography.bodyLarge
+                QuoteSerifTextStyle
             },
             color = MaterialTheme.colorScheme.onSurface,
-            fontStyle = if (effectiveLang == AppLanguage.ZH) FontStyle.Normal else FontStyle.Italic,
             textAlign = textAlign,
             modifier = Modifier.fillMaxWidth()
         )
@@ -165,6 +166,7 @@ fun QuoteDisplayBody(
                 Text(
                     text = quote.text(appLanguage),
                     style = MaterialTheme.typography.bodySmall,
+                    fontStyle = FontStyle.Italic,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = textAlign,
                     modifier = Modifier.fillMaxWidth()
@@ -186,14 +188,16 @@ fun QuoteDisplayBody(
                 )
                 Text(
                     text = "— ${quote.source(effectiveLang)}",
-                    style = MaterialTheme.typography.labelMedium,
+                    style = QuoteSourceSerifStyle,
+                    fontStyle = FontStyle.Italic,
                     color = MaterialTheme.colorScheme.primary
                 )
             }
         } else {
             Text(
                 text = "— ${quote.source(effectiveLang)}",
-                style = MaterialTheme.typography.labelMedium,
+                style = QuoteSourceSerifStyle,
+                fontStyle = FontStyle.Italic,
                 color = MaterialTheme.colorScheme.primary,
                 textAlign = TextAlign.End,
                 modifier = Modifier.fillMaxWidth()

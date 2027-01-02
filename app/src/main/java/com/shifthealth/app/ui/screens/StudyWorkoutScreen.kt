@@ -10,6 +10,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -34,6 +35,7 @@ import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CloudSync
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Edit
@@ -246,8 +248,8 @@ fun StudyWorkoutScreen(
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         // ==================== HEADER ====================
         item {
@@ -303,32 +305,33 @@ fun StudyWorkoutScreen(
             }
         }
 
-        // ==================== STRICT 2-AREA SWITCH ====================
+        // ==================== STRICT 2-AREA SEGMENTED DOCK ====================
         item {
             Surface(
-                color = MaterialTheme.colorScheme.surface,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant,
+                border = BorderStroke(0.8.dp, MaterialTheme.colorScheme.outlineVariant),
+                shape = RoundedCornerShape(18.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        .padding(5.dp),
+                    horizontalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
                     val engSelected = selectedArea == ShortcutCategory.ENGLISH
                     val woSelected = selectedArea == ShortcutCategory.WORKOUT
                     Surface(
-                        color = if (engSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
-                        shape = RoundedCornerShape(12.dp),
+                        color = if (engSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
+                        shadowElevation = if (engSelected) 3.dp else 0.dp,
+                        shape = RoundedCornerShape(13.dp),
                         modifier = Modifier
                             .weight(1f)
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(RoundedCornerShape(13.dp))
                             .clickable { selectedArea = ShortcutCategory.ENGLISH }
                     ) {
                         Row(
-                            modifier = Modifier.padding(vertical = 10.dp, horizontal = 8.dp),
+                            modifier = Modifier.padding(vertical = 11.dp, horizontal = 8.dp),
                             horizontalArrangement = Arrangement.Center,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
@@ -350,15 +353,16 @@ fun StudyWorkoutScreen(
                     }
 
                     Surface(
-                        color = if (woSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
-                        shape = RoundedCornerShape(12.dp),
+                        color = if (woSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
+                        shadowElevation = if (woSelected) 3.dp else 0.dp,
+                        shape = RoundedCornerShape(13.dp),
                         modifier = Modifier
                             .weight(1f)
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(RoundedCornerShape(13.dp))
                             .clickable { selectedArea = ShortcutCategory.WORKOUT }
                     ) {
                         Row(
-                            modifier = Modifier.padding(vertical = 10.dp, horizontal = 8.dp),
+                            modifier = Modifier.padding(vertical = 11.dp, horizontal = 8.dp),
                             horizontalArrangement = Arrangement.Center,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
@@ -403,8 +407,9 @@ fun StudyWorkoutScreen(
 
                 Card(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                    shape = RoundedCornerShape(20.dp)
+                    border = BorderStroke(0.8.dp, MaterialTheme.colorScheme.outlineVariant),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                    shape = RoundedCornerShape(22.dp)
                 ) {
                     Column(
                         modifier = Modifier
@@ -516,36 +521,41 @@ fun StudyWorkoutScreen(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
 
-                                // 3 Stage Selector Buttons
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                // 3 Stage Selector Segmented Track
+                                Surface(
+                                    color = MaterialTheme.colorScheme.surfaceVariant,
+                                    shape = RoundedCornerShape(13.dp),
+                                    modifier = Modifier.fillMaxWidth()
                                 ) {
-                                    IeltsRoadmapEngine.stages.forEach { st ->
-                                        val isCurrent = roadmap.currentStage == st.stage
-                                        Surface(
-                                            color = if (isCurrent) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface,
-                                            border = BorderStroke(
-                                                width = if (isCurrent) 1.2.dp else 1.dp,
-                                                color = if (isCurrent) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.outline
-                                            ),
-                                            shape = RoundedCornerShape(10.dp),
-                                            modifier = Modifier
-                                                .weight(1f)
-                                                .clip(RoundedCornerShape(10.dp))
-                                                .clickable { onUpdateRoadmapStage(st.stage) }
-                                        ) {
-                                            Text(
-                                                text = stringResource(R.string.ielts_stage_chip, st.stage),
-                                                style = MaterialTheme.typography.labelMedium,
-                                                fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium,
-                                                color = if (isCurrent) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-                                                textAlign = TextAlign.Center,
-                                                maxLines = 1,
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(4.dp),
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                    ) {
+                                        IeltsRoadmapEngine.stages.forEach { st ->
+                                            val isCurrent = roadmap.currentStage == st.stage
+                                            Surface(
+                                                color = if (isCurrent) MaterialTheme.colorScheme.surface else Color.Transparent,
+                                                shadowElevation = if (isCurrent) 2.dp else 0.dp,
+                                                shape = RoundedCornerShape(10.dp),
                                                 modifier = Modifier
-                                                    .fillMaxWidth()
-                                                    .padding(vertical = 8.dp, horizontal = 4.dp)
-                                            )
+                                                    .weight(1f)
+                                                    .clip(RoundedCornerShape(10.dp))
+                                                    .clickable { onUpdateRoadmapStage(st.stage) }
+                                            ) {
+                                                Text(
+                                                    text = stringResource(R.string.ielts_stage_chip, st.stage),
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium,
+                                                    color = if (isCurrent) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    textAlign = TextAlign.Center,
+                                                    maxLines = 1,
+                                                    modifier = Modifier
+                                                        .fillMaxWidth()
+                                                        .padding(vertical = 8.dp, horizontal = 4.dp)
+                                                )
+                                            }
                                         }
                                     }
                                 }
@@ -638,11 +648,12 @@ fun StudyWorkoutScreen(
                 Card(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                     border = BorderStroke(
-                        1.dp,
-                        if (englishPlan.isSleepProtectionMode) gardenColors.warning.copy(alpha = 0.55f)
-                        else MaterialTheme.colorScheme.outline
+                        0.9.dp,
+                        if (englishPlan.isSleepProtectionMode) gardenColors.warning.copy(alpha = 0.50f)
+                        else MaterialTheme.colorScheme.outlineVariant
                     ),
-                    shape = RoundedCornerShape(20.dp)
+                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                    shape = RoundedCornerShape(22.dp)
                 ) {
                     Column(
                         modifier = Modifier
@@ -808,8 +819,9 @@ fun StudyWorkoutScreen(
                 val weekProgress = (uiState.weeklyWorkoutsDone.toFloat() / weeklyGoal.toFloat()).coerceIn(0f, 1f)
                 Card(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                    shape = RoundedCornerShape(20.dp)
+                    border = BorderStroke(0.8.dp, MaterialTheme.colorScheme.outlineVariant),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                    shape = RoundedCornerShape(22.dp)
                 ) {
                     Column(
                         modifier = Modifier
@@ -1186,14 +1198,15 @@ private fun QuickShortcutsGridCard(
 
     Card(
         colors = CardDefaults.cardColors(containerColor = cs.surface),
-        border = BorderStroke(1.dp, cs.outline),
-        shape = RoundedCornerShape(20.dp)
+        border = BorderStroke(0.8.dp, cs.outlineVariant),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        shape = RoundedCornerShape(22.dp)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -1203,14 +1216,22 @@ private fun QuickShortcutsGridCard(
                 Row(
                     modifier = Modifier.weight(1f),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Bolt,
-                        contentDescription = null,
-                        tint = cs.secondary,
-                        modifier = Modifier.size(19.dp)
-                    )
+                    Box(
+                        modifier = Modifier
+                            .size(28.dp)
+                            .clip(RoundedCornerShape(9.dp))
+                            .background(cs.secondaryContainer),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Bolt,
+                            contentDescription = null,
+                            tint = cs.onSecondaryContainer,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
                     Text(
                         text = stringResource(R.string.shortcuts_quick_title),
                         style = MaterialTheme.typography.titleSmall,
@@ -1229,7 +1250,7 @@ private fun QuickShortcutsGridCard(
                         .clickable { onOpenManage() }
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
@@ -1249,11 +1270,11 @@ private fun QuickShortcutsGridCard(
                 }
             }
 
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 rows.forEachIndexed { rowIdx, rowCells ->
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(9.dp)
                     ) {
                         rowCells.forEachIndexed { colIdx, cell ->
                             if (cell != null) {
@@ -1263,12 +1284,12 @@ private fun QuickShortcutsGridCard(
 
                                 Surface(
                                     color = visual.containerColor,
-                                    border = BorderStroke(1.dp, visual.borderColor),
-                                    shape = RoundedCornerShape(14.dp),
+                                    border = BorderStroke(0.8.dp, visual.borderColor),
+                                    shape = RoundedCornerShape(16.dp),
                                     modifier = Modifier
                                         .weight(1f)
-                                        .height(74.dp)
-                                        .clip(RoundedCornerShape(14.dp))
+                                        .height(84.dp)
+                                        .clip(RoundedCornerShape(16.dp))
                                         .combinedClickable(
                                             onClick = { onTapShortcut(cell) },
                                             onLongClick = onLongPressShortcut
@@ -1281,20 +1302,28 @@ private fun QuickShortcutsGridCard(
                                         horizontalAlignment = Alignment.CenterHorizontally,
                                         verticalArrangement = Arrangement.Center
                                     ) {
-                                        Icon(
-                                            imageVector = visual.icon,
-                                            contentDescription = null,
-                                            tint = visual.contentColor,
-                                            modifier = Modifier.size(22.dp)
-                                        )
-                                        Spacer(modifier = Modifier.height(5.dp))
+                                        Box(
+                                            modifier = Modifier
+                                                .size(34.dp)
+                                                .clip(RoundedCornerShape(11.dp))
+                                                .background(cs.surface.copy(alpha = 0.72f)),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Icon(
+                                                imageVector = visual.icon,
+                                                contentDescription = null,
+                                                tint = visual.contentColor,
+                                                modifier = Modifier.size(19.dp)
+                                            )
+                                        }
+                                        Spacer(modifier = Modifier.height(6.dp))
                                         Text(
-                                            text = "$displayTitle ↗",
+                                            text = displayTitle,
                                             style = MaterialTheme.typography.labelSmall.copy(
                                                 fontSize = 11.sp,
                                                 lineHeight = 13.sp
                                             ),
-                                            fontWeight = FontWeight.SemiBold,
+                                            fontWeight = FontWeight.Bold,
                                             color = visual.contentColor,
                                             textAlign = TextAlign.Center,
                                             maxLines = 2,
@@ -1308,16 +1337,16 @@ private fun QuickShortcutsGridCard(
                                 Box(
                                     modifier = Modifier
                                         .weight(1f)
-                                        .height(74.dp)
-                                        .clip(RoundedCornerShape(14.dp))
+                                        .height(84.dp)
+                                        .clip(RoundedCornerShape(16.dp))
                                         .clickable { onAddNew() },
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Canvas(modifier = Modifier.fillMaxSize()) {
-                                        val strokePx = 1.4.dp.toPx()
-                                        val cornerPx = 14.dp.toPx()
+                                        val strokePx = 1.3.dp.toPx()
+                                        val cornerPx = 16.dp.toPx()
                                         drawRoundRect(
-                                            color = cs.surfaceVariant.copy(alpha = 0.45f),
+                                            color = cs.surfaceVariant.copy(alpha = 0.40f),
                                             cornerRadius = CornerRadius(cornerPx, cornerPx)
                                         )
                                         drawRoundRect(
@@ -1337,15 +1366,23 @@ private fun QuickShortcutsGridCard(
                                         verticalArrangement = Arrangement.Center,
                                         modifier = Modifier.padding(horizontal = 6.dp)
                                     ) {
-                                        Icon(
-                                            imageVector = Icons.Rounded.Add,
-                                            contentDescription = null,
-                                            tint = cs.onSurfaceVariant,
-                                            modifier = Modifier.size(22.dp)
-                                        )
-                                        Spacer(modifier = Modifier.height(3.dp))
+                                        Box(
+                                            modifier = Modifier
+                                                .size(34.dp)
+                                                .clip(RoundedCornerShape(11.dp))
+                                                .background(cs.surfaceVariant),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Rounded.Add,
+                                                contentDescription = null,
+                                                tint = cs.onSurfaceVariant,
+                                                modifier = Modifier.size(19.dp)
+                                            )
+                                        }
+                                        Spacer(modifier = Modifier.height(6.dp))
                                         Text(
-                                            text = "${stringResource(R.string.shortcuts_tile_add)} ↗",
+                                            text = stringResource(R.string.shortcuts_tile_add),
                                             style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
                                             fontWeight = FontWeight.SemiBold,
                                             color = cs.onSurfaceVariant,
@@ -1511,33 +1548,48 @@ private fun ChecklistTaskRow(
 ) {
     val gardenColors = LocalGardenColors.current
     Surface(
-        color = if (checked) gardenColors.success.copy(alpha = 0.08f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
-        border = BorderStroke(
-            1.dp,
-            if (checked) gardenColors.success.copy(alpha = 0.45f) else MaterialTheme.colorScheme.outline
-        ),
-        shape = RoundedCornerShape(14.dp),
+        color = if (checked) gardenColors.success.copy(alpha = 0.09f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
+        border = if (checked) BorderStroke(0.9.dp, gardenColors.success.copy(alpha = 0.38f)) else null,
+        shape = RoundedCornerShape(16.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 10.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+                .padding(horizontal = 12.dp, vertical = 11.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .clip(RoundedCornerShape(10.dp))
                     .clickable { onToggle() },
                 verticalAlignment = Alignment.Top
             ) {
-                Checkbox(
-                    checked = checked,
-                    onCheckedChange = { onToggle() },
-                    modifier = Modifier.size(34.dp)
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Surface(
+                    color = if (checked) gardenColors.success else MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(
+                        width = 1.5.dp,
+                        color = if (checked) gardenColors.success else MaterialTheme.colorScheme.outline
+                    ),
+                    shape = RoundedCornerShape(8.dp),
+                    modifier = Modifier
+                        .padding(top = 1.dp)
+                        .size(22.dp)
+                ) {
+                    if (checked) {
+                        Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+                            Icon(
+                                imageVector = Icons.Rounded.Check,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onPrimary,
+                                modifier = Modifier.size(15.dp)
+                            )
+                        }
+                    }
+                }
+                Spacer(modifier = Modifier.width(10.dp))
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -1546,22 +1598,23 @@ private fun ChecklistTaskRow(
                         Text(
                             text = stringResource(task.titleRes),
                             style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold,
+                            fontWeight = FontWeight.Bold,
                             color = if (checked) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
                             textDecoration = if (checked) TextDecoration.LineThrough else TextDecoration.None,
                             modifier = Modifier.weight(1f)
                         )
-                        Spacer(modifier = Modifier.width(6.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
                         Surface(
-                            color = MaterialTheme.colorScheme.secondaryContainer,
-                            shape = RoundedCornerShape(6.dp)
+                            color = MaterialTheme.colorScheme.surface,
+                            border = BorderStroke(0.7.dp, MaterialTheme.colorScheme.outlineVariant),
+                            shape = RoundedCornerShape(8.dp)
                         ) {
                             Text(
                                 text = stringResource(task.durationLabelRes),
                                 style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
-                                fontWeight = FontWeight.SemiBold,
+                                fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp)
                             )
                         }
                     }
