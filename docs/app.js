@@ -1357,12 +1357,21 @@
       ctx.fillStyle = orbHalo;
       ctx.beginPath(); ctx.arc(orbX, orbY, 64, 0, Math.PI * 2); ctx.fill();
 
-      ctx.fillStyle = isDark ? "#F7E5B7" : "#FBE09B";
-      ctx.beginPath(); ctx.arc(orbX, orbY, isDark ? 19 : 22, 0, Math.PI * 2); ctx.fill();
       if (isDark) {
-        // Crescent shadow cut matching sky tone
-        ctx.fillStyle = "#22182C";
-        ctx.beginPath(); ctx.arc(orbX - 7, orbY - 3, 16.5, 0, Math.PI * 2); ctx.fill();
+        // True transparent crescent moon (never leaves a dark eclipse disc over the halo)
+        ctx.save();
+        ctx.translate(orbX, orbY);
+        ctx.rotate(-0.35);
+        ctx.fillStyle = "#F7E5B7";
+        ctx.beginPath();
+        ctx.arc(0, 0, 19, -Math.PI * 0.62, Math.PI * 0.62, false);
+        ctx.quadraticCurveTo(6, 0, Math.cos(-Math.PI * 0.62) * 19, Math.sin(-Math.PI * 0.62) * 19);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      } else {
+        ctx.fillStyle = "#FBE09B";
+        ctx.beginPath(); ctx.arc(orbX, orbY, 22, 0, Math.PI * 2); ctx.fill();
       }
 
       // Layer 2: Layered Mount Sumeru (Tu Di Sơn) Cloud Peaks + Classical Stone Pavilion
@@ -1556,61 +1565,89 @@
         }
       }
 
-      // Seated RTOC Cultivator in Layered Classical Robes (Đạo bào)
-      const robeOuter = isDark ? "#332742" : "#24664C";
-      const robeInner = isDark ? "#EAE2D6" : "#F8F3E6";
-      const robeTrim = isDark ? "#D6A85C" : "#C68B2C";
-      const robeAccent = isDark ? "#66B58B" : "#3E916F";
+      // Seated RTOC Cultivator in Layered Classical Robes (High-contrast moonlit ivory in Dark, deep jade in Light)
+      const robeOuter = isDark ? "#E5DCCB" : "#215A44";
+      const robeShade = isDark ? "#CFC3AE" : "#184634";
+      const robeInner = isDark ? "#FBF6EC" : "#F8F3E6";
+      const robeTrim = isDark ? "#D6A85C" : "#D49B3D";
+      const robeAccent = isDark ? "#4EA17A" : "#56B087";
 
-      // Crossed lotus legs & wide draped robe hem
-      ctx.fillStyle = robeOuter;
+      // Soft ground shadow beneath seated lotus legs for crisp depth separation
+      ctx.fillStyle = isDark ? "rgba(18,12,24,0.62)" : "rgba(26,46,38,0.28)";
       ctx.beginPath();
-      ctx.moveTo(cx - 34, figY + 3);
-      ctx.quadraticCurveTo(cx - 36, figY - 11, cx - 18, figY - 18);
-      ctx.lineTo(cx + 18, figY - 18);
-      ctx.quadraticCurveTo(cx + 36, figY - 11, cx + 34, figY + 3);
-      ctx.quadraticCurveTo(cx, figY + 8, cx - 34, figY + 3);
-      ctx.closePath();
+      ctx.ellipse(cx, figY + 6, 40, 7.5, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Upper torso & wide flowing sleeves
+      // Crossed lotus legs & wide draped robe hem (high contrast + clear knee silhouette & gold border)
+      const hemGrad = ctx.createLinearGradient(cx, figY - 20, cx, figY + 7);
+      hemGrad.addColorStop(0, robeOuter);
+      hemGrad.addColorStop(1, robeShade);
+      ctx.fillStyle = hemGrad;
       ctx.beginPath();
-      ctx.moveTo(cx - 22, figY - 14);
-      ctx.quadraticCurveTo(cx - 20, figY - 44, cx - 11, figY - 52);
-      ctx.lineTo(cx + 11, figY - 52);
-      ctx.quadraticCurveTo(cx + 20, figY - 44, cx + 22, figY - 14);
+      ctx.moveTo(cx - 38, figY + 3);
+      ctx.quadraticCurveTo(cx - 40, figY - 12, cx - 22, figY - 18);
+      ctx.lineTo(cx + 22, figY - 18);
+      ctx.quadraticCurveTo(cx + 40, figY - 12, cx + 38, figY + 3);
+      ctx.quadraticCurveTo(cx, figY + 10, cx - 38, figY + 3);
       ctx.closePath();
       ctx.fill();
-
-      // Robe outer gold/jade edge contour
       ctx.strokeStyle = robeTrim;
       ctx.lineWidth = 1.6;
       ctx.stroke();
 
-      // Diagonal crossed collar lapel (Giao lĩnh cổ trang)
+      // Sculpted crossed-knee & draped-fold lines so the lotus posture reads clearly
+      ctx.strokeStyle = isDark ? "rgba(78,161,122,0.72)" : "rgba(248,243,230,0.45)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(cx - 30, figY + 1);
+      ctx.quadraticCurveTo(cx - 10, figY - 9, cx + 10, figY + 2);
+      ctx.moveTo(cx + 30, figY + 1);
+      ctx.quadraticCurveTo(cx + 12, figY - 8, cx - 6, figY + 4);
+      ctx.stroke();
+
+      // Upper torso & wide flowing sleeves
+      ctx.fillStyle = robeOuter;
+      ctx.beginPath();
+      ctx.moveTo(cx - 22, figY - 14);
+      ctx.quadraticCurveTo(cx - 21, figY - 44, cx - 11, figY - 52);
+      ctx.lineTo(cx + 11, figY - 52);
+      ctx.quadraticCurveTo(cx + 21, figY - 44, cx + 22, figY - 14);
+      ctx.closePath();
+      ctx.fill();
+
+      // Robe outer gold trim contour
+      ctx.strokeStyle = robeTrim;
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      // Flowing jade outer collar & diagonal crossed lapel (Giao lĩnh cổ trang)
       ctx.fillStyle = robeInner;
       ctx.beginPath();
       ctx.moveTo(cx - 7, figY - 52);
       ctx.lineTo(cx + 7, figY - 52);
-      ctx.lineTo(cx + 1, figY - 32);
+      ctx.lineTo(cx + 1, figY - 31);
       ctx.closePath();
       ctx.fill();
       ctx.strokeStyle = robeAccent;
-      ctx.lineWidth = 1.8;
+      ctx.lineWidth = 2.2;
       ctx.beginPath();
-      ctx.moveTo(cx - 7, figY - 51);
-      ctx.lineTo(cx + 5, figY - 30);
+      ctx.moveTo(cx - 8, figY - 51);
+      ctx.lineTo(cx + 6, figY - 28);
+      ctx.moveTo(cx + 8, figY - 51);
+      ctx.lineTo(cx + 1, figY - 38);
       ctx.stroke();
 
-      // Waist sash (Đai lưng vàng kim + ngọc bội)
+      // Waist sash (Đai lưng vàng kim + ngọc bội xanh ngọc)
       ctx.fillStyle = robeTrim;
-      ctx.fillRect(cx - 12, figY - 24, 24, 4);
+      ctx.fillRect(cx - 13, figY - 24, 26, 4.5);
       ctx.fillStyle = robeAccent;
-      ctx.beginPath(); ctx.arc(cx, figY - 19, 3.2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx, figY - 18.5, 3.4, 0, Math.PI * 2); ctx.fill();
 
-      // Hands folded calmly in meditation mudra
-      ctx.fillStyle = robeInner;
-      ctx.beginPath(); ctx.ellipse(cx, figY - 12, 9, 4, 0, 0, Math.PI * 2); ctx.fill();
+      // Hands folded calmly in meditation mudra on lap
+      ctx.fillStyle = isDark ? "#F5E7D6" : "#F3DEC8";
+      ctx.strokeStyle = robeTrim;
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.ellipse(cx, figY - 12, 9, 4.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
       // Head, topknot hair bun & golden hairpin (Trâm vàng)
       ctx.fillStyle = isDark ? "#F0E4D7" : "#F3DEC8";
