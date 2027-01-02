@@ -119,16 +119,20 @@ object IronWillParser {
             }
         }
 
-        // MANDATORY: When single-timestamp line is present, immediately set currentStreakStartTime
-        if (parsed.activeStreakStartMillis != null) {
-            repository.updateCurrentStreakStartTime(parsed.activeStreakStartMillis)
+        // MANDATORY: When single-timestamp line is present, immediately set currentStreakStartTime.
+        // Otherwise, if history was imported without a trailing single-timestamp line, anchor to latest end time.
+        val resolvedActiveStart = parsed.activeStreakStartMillis
+            ?: parsed.completedStreaks.maxOfOrNull { it.endTimeMillis }
+        if (resolvedActiveStart != null) {
+            repository.updateCurrentStreakStartTime(resolvedActiveStart)
+            repository.preferences.stampGardenUpdatedAt()
         }
 
         return IronWillImportResult(
             importedCount = insertedCount,
             skippedDuplicates = skippedDuplicates,
             invalidLines = parsed.invalidLines,
-            updatedActiveStartMillis = parsed.activeStreakStartMillis
+            updatedActiveStartMillis = resolvedActiveStart
         )
     }
 

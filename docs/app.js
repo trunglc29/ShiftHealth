@@ -1019,8 +1019,20 @@
   }
 
   // ==================== Streak & Rank Helpers ====================
+  function getLatestHistoryEndMillis() {
+    const hist = state.garden && Array.isArray(state.garden.streaksHistory) ? state.garden.streaksHistory : [];
+    let latest = 0;
+    for (const item of hist) {
+      const e = Number(item && item.e) || 0;
+      if (e > latest) latest = e;
+    }
+    return latest;
+  }
+
   function getEffectiveStartMillis() {
     if (state.streak.currentStartMillis > 0) return state.streak.currentStartMillis;
+    const latestEnd = getLatestHistoryEndMillis();
+    if (latestEnd > 0) return latestEnd;
     if (state.streak.currentDays > 0) return Date.now() - state.streak.currentDays * 86400000;
     return Date.now();
   }
@@ -1567,7 +1579,9 @@
     const engPlan = buildEnglishPlan(activeShift, yestShift, stage, dayType);
     const woTasks = buildWorkoutTasks(activeShift);
 
-    const liveDays = state.streak.currentStartMillis > 0 ? getLiveElapsedDays() : (state.streak.currentDays || 0);
+    const liveDays = (state.streak.currentStartMillis > 0 || getLatestHistoryEndMillis() > 0)
+      ? getLiveElapsedDays()
+      : (state.streak.currentDays || 0);
     const bestDays = Math.max(liveDays, state.streak.longestDays || 0);
     const prog = resolveProgression(liveDays);
     document.getElementById("streakDaysVal").textContent = dict.daysUnit(liveDays);
@@ -2437,10 +2451,19 @@
   // ==================== Bulk Import Parser (100% Compatible with Android IronWillParser) ====================
   function parseIronWillDateTime(raw) {
     const s = (raw || "").trim();
-    const m = s.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?$/);
-    if (!m) return null;
-    const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]), Number(m[6] || 0), 0);
-    return isNaN(d.getTime()) ? null : d.getTime();
+    // YYYY-MM-DD HH:mm(:ss) or YYYY/MM/DD HH:mm(:ss) or ISO T
+    let m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
+    if (m) {
+      const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4] || 0), Number(m[5] || 0), Number(m[6] || 0), 0);
+      return isNaN(d.getTime()) ? null : d.getTime();
+    }
+    // DD/MM/YYYY HH:mm(:ss) or DD-MM-YYYY HH:mm(:ss)
+    m = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
+    if (m) {
+      const d = new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]), Number(m[4] || 0), Number(m[5] || 0), Number(m[6] || 0), 0);
+      return isNaN(d.getTime()) ? null : d.getTime();
+    }
+    return null;
   }
 
   function recomputeGardenStatsFromHistory() {
@@ -2528,13 +2551,19 @@
     }
     if (activeStart !== null) {
       state.streak.currentStartMillis = activeStart;
+    } else {
+      // No trailing single-timestamp line: anchor live clock to the latest historical streak end!
+      const latestEnd = getLatestHistoryEndMillis();
+      if (latestEnd > 0) {
+        state.streak.currentStartMillis = latestEnd;
+      }
     }
     const now = Date.now();
     state.streak.updatedAt = now;
     state.garden.updatedAt = now;
     recomputeGardenStatsFromHistory();
     saveState(false);
-    return { added, skipped, invalid, updatedActive: activeStart !== null };
+    return { added, skipped, invalid, updatedActive: activeStart !== null || getLatestHistoryEndMillis() > 0 };
   }
 
   document.getElementById("btnOpenBulkImport").addEventListener("click", () => {
@@ -2592,6 +2621,13 @@
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) autoPullIfDue();
   });
+
+  // Auto-snap live start time if history was already imported without a single-timestamp line
+  if (state.streak.currentStartMillis <= 0 && getLatestHistoryEndMillis() > 0) {
+    state.streak.currentStartMillis = getLatestHistoryEndMillis();
+    recomputeGardenStatsFromHistory();
+    saveState(true);
+  }
 
   render();
   // Auto-pull once on initial open if Token & Gist ID already configured
