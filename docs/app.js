@@ -118,7 +118,15 @@
       maxGoal: (name, tier, rem) => `${name} • Cảnh ${tier} (còn ${rem} ngày lên Cảnh ${tier + 1})`,
       calmBtn: "Định tâm 4-7-8",
       editStartBtn: "Sửa mốc bắt đầu",
+      bulkImportBtn: "Nhập hàng loạt",
       resetBtn: "Đặt lại chuỗi",
+      bulkTitle: "Nhập hàng loạt lịch sử (Iron Will)",
+      bulkDesc: "Mỗi dòng 1 mốc: YYYY-MM-DD HH:mm -> YYYY-MM-DD HH:mm | ghi chú. Dòng chỉ có 1 mốc thời gian sẽ cập nhật chuỗi đang chạy. Tự chống trùng lặp & đồng bộ về điện thoại.",
+      bulkPickFile: "Chọn file .txt",
+      bulkTextareaLabel: "Hoặc dán nội dung trực tiếp",
+      bulkRunBtn: "Nhập & Đồng bộ ngay",
+      bulkSummary: (add, dup, inv, upd) => `Đã nhập ${add} mốc mới · Bỏ qua trùng: ${dup}${inv ? ` · Lỗi dòng: ${inv}` : ""}${upd ? " · Đã cập nhật chuỗi hiện tại" : ""} ✓`,
+      bulkEmpty: "Hãy chọn file .txt hoặc dán dữ liệu trước khi nhập",
       shieldTitle: "🛡 Lá chắn 24 giờ đang kích hoạt",
       shieldDesc: "24 giờ đầu sau vấp ngã là thời điểm dễ tái phạm dây chuyền nhất — giữ tâm bình tĩnh và bảo vệ hạt mầm mới.",
       recoveryTitle: "🌱 Nhiệm vụ Tưới mầm hồi phục",
@@ -353,7 +361,15 @@
       maxGoal: (name, tier, rem) => `${name} • Tier ${tier} (${rem}d to Tier ${tier + 1})`,
       calmBtn: "Calm 4-7-8",
       editStartBtn: "Edit Start",
+      bulkImportBtn: "Bulk Import",
       resetBtn: "Reset Streak",
+      bulkTitle: "Bulk Import History (Iron Will)",
+      bulkDesc: "One record per line: YYYY-MM-DD HH:mm -> YYYY-MM-DD HH:mm | note. A single-timestamp line updates your active running streak. Auto-deduplicated & synced to Android.",
+      bulkPickFile: "Pick .txt File",
+      bulkTextareaLabel: "Or paste text directly",
+      bulkRunBtn: "Import & Sync Now",
+      bulkSummary: (add, dup, inv, upd) => `Imported ${add} new · Skipped duplicates: ${dup}${inv ? ` · Invalid: ${inv}` : ""}${upd ? " · Active streak updated" : ""} ✓`,
+      bulkEmpty: "Please select a .txt file or paste text first",
       shieldTitle: "🛡 24-Hour Shield Active",
       shieldDesc: "The first 24 hours after a slip are the most vulnerable — stay calm and protect your new seed.",
       recoveryTitle: "🌱 Recovery Sprout Quest",
@@ -588,7 +604,15 @@
       maxGoal: (name, tier, rem) => `${name} • 第 ${tier} 境（距下境还差 ${rem} 天）`,
       calmBtn: "定心 4-7-8",
       editStartBtn: "修改起点",
+      bulkImportBtn: "批量导入",
       resetBtn: "重置连胜",
+      bulkTitle: "批量导入历程 (Iron Will)",
+      bulkDesc: "每行一条：YYYY-MM-DD HH:mm -> YYYY-MM-DD HH:mm | 备注。仅含单个时间点的行会更新当前连胜起点。自动去重并同步至手机。",
+      bulkPickFile: "选择 .txt 文件",
+      bulkTextareaLabel: "或直接粘贴文本",
+      bulkRunBtn: "导入并立即同步",
+      bulkSummary: (add, dup, inv, upd) => `已导入 ${add} 条新记录 · 跳过重复：${dup}${inv ? ` · 无效行：${inv}` : ""}${upd ? " · 已更新当前连胜" : ""} ✓`,
+      bulkEmpty: "请先选择 .txt 文件或粘贴内容",
       shieldTitle: "🛡 24 小时护盾已激活",
       shieldDesc: "重启后的前 24 小时最易连续破功——保持平静，守护新芽。",
       recoveryTitle: "🌱 浇芽恢复任务",
@@ -1750,6 +1774,7 @@
 
     document.getElementById("lblCalmBtn").textContent = dict.calmBtn;
     document.getElementById("lblEditStartBtn").textContent = dict.editStartBtn;
+    document.getElementById("lblBulkImportBtn").textContent = dict.bulkImportBtn;
     document.getElementById("lblResetBtn").textContent = dict.resetBtn;
     document.getElementById("shield24hTitle").textContent = dict.shieldTitle;
     document.getElementById("shield24hDesc").textContent = dict.shieldDesc;
@@ -2406,6 +2431,153 @@
       showToast(t().jsonImported);
     } catch {
       showToast(t().jsonInvalid);
+    }
+  });
+
+  // ==================== Bulk Import Parser (100% Compatible with Android IronWillParser) ====================
+  function parseIronWillDateTime(raw) {
+    const s = (raw || "").trim();
+    const m = s.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?$/);
+    if (!m) return null;
+    const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]), Number(m[6] || 0), 0);
+    return isNaN(d.getTime()) ? null : d.getTime();
+  }
+
+  function recomputeGardenStatsFromHistory() {
+    const now = Date.now();
+    const hist = state.garden.streaksHistory || [];
+    const curStart = getEffectiveStartMillis();
+    const curDays = Math.max(0, Math.floor((now - curStart) / 86400000));
+    const bestHistDays = hist.reduce((mx, x) => Math.max(mx, Math.floor(Math.max(0, (x.e || 0) - (x.s || 0)) / 86400000)), 0);
+    state.streak.currentDays = curDays;
+    state.streak.longestDays = Math.max(curDays, bestHistDays);
+
+    const resetDates = new Set(hist.map(x => localDateIso(new Date(Number(x.e) || 0))));
+    let resets30 = 0;
+    for (let i = 0; i < 30; i++) {
+      const d = new Date(); d.setDate(d.getDate() - i);
+      if (resetDates.has(localDateIso(d))) resets30++;
+    }
+    const clean30 = Math.max(0, 30 - resets30);
+    state.streak.cleanDays30 = clean30;
+    state.streak.totalDays30 = 30;
+    state.streak.cleanRate30Percent = Math.round((clean30 / 30) * 100);
+
+    const startDateStr = state.streak.startDate || "2023-04-18";
+    const jStart = new Date(startDateStr + "T00:00:00");
+    const todayDate = new Date(localDateIso() + "T00:00:00");
+    const totalAll = Math.max(1, Math.floor((todayDate.getTime() - jStart.getTime()) / 86400000) + 1);
+    let resetsAll = 0;
+    resetDates.forEach(iso => { if (iso >= startDateStr && iso <= localDateIso()) resetsAll++; });
+    state.streak.cleanRateAllPercent = Math.max(0, Math.min(100, Math.round(((totalAll - resetsAll) / totalAll) * 100)));
+  }
+
+  function runIronWillBulkImport(rawText) {
+    const cleaned = (rawText || "").replace(/^\uFEFF/, "");
+    const lines = cleaned.split(/\r?\n/);
+    const existingKeys = new Set((state.garden.streaksHistory || []).map(x => `${x.s}_${x.e}`));
+    let added = 0, skipped = 0, invalid = 0;
+    let activeStart = null;
+    let earliestMs = Infinity;
+
+    for (const rawLine of lines) {
+      const line = rawLine.trim();
+      if (!line || line.startsWith("#")) continue;
+      const arrowIdx = line.includes("->") ? line.indexOf("->") : line.indexOf("→");
+      if (arrowIdx >= 0) {
+        const arrowLen = line.startsWith("->", arrowIdx) ? 2 : 1;
+        const left = line.slice(0, arrowIdx).trim();
+        const rightAndNote = line.slice(arrowIdx + arrowLen).trim();
+        const pipeIdx = rightAndNote.indexOf("|");
+        const right = pipeIdx >= 0 ? rightAndNote.slice(0, pipeIdx).trim() : rightAndNote;
+        const note = pipeIdx >= 0 ? rightAndNote.slice(pipeIdx + 1).trim() : "";
+        const sMs = parseIronWillDateTime(left);
+        const eMs = parseIronWillDateTime(right);
+        if (sMs !== null && eMs !== null && eMs >= sMs) {
+          if (sMs < earliestMs) earliestMs = sMs;
+          const key = `${sMs}_${eMs}`;
+          if (existingKeys.has(key)) {
+            skipped++;
+          } else {
+            existingKeys.add(key);
+            state.garden.streaksHistory.push(note ? { s: sMs, e: eMs, n: note } : { s: sMs, e: eMs });
+            added++;
+          }
+        } else {
+          invalid++;
+        }
+      } else {
+        const pipeIdx = line.indexOf("|");
+        const datePart = pipeIdx >= 0 ? line.slice(0, pipeIdx).trim() : line;
+        const sMs = parseIronWillDateTime(datePart);
+        if (sMs !== null) {
+          activeStart = sMs;
+          if (sMs < earliestMs) earliestMs = sMs;
+        } else {
+          invalid++;
+        }
+      }
+    }
+
+    state.garden.streaksHistory.sort((a, b) => (b.e || 0) - (a.e || 0));
+    if (earliestMs < Infinity) {
+      const candIso = localDateIso(new Date(earliestMs));
+      if (!state.streak.startDate || candIso < state.streak.startDate) {
+        state.streak.startDate = candIso;
+      }
+    }
+    if (activeStart !== null) {
+      state.streak.currentStartMillis = activeStart;
+    }
+    const now = Date.now();
+    state.streak.updatedAt = now;
+    state.garden.updatedAt = now;
+    recomputeGardenStatsFromHistory();
+    saveState(false);
+    return { added, skipped, invalid, updatedActive: activeStart !== null };
+  }
+
+  document.getElementById("btnOpenBulkImport").addEventListener("click", () => {
+    const dict = t();
+    document.getElementById("bulkModalTitle").textContent = dict.bulkTitle;
+    document.getElementById("bulkModalDesc").textContent = dict.bulkDesc;
+    const pickLbl = document.getElementById("lblPickBulkFile");
+    pickLbl.childNodes[0].textContent = dict.bulkPickFile + " ";
+    document.getElementById("lblBulkTextarea").textContent = dict.bulkTextareaLabel;
+    document.getElementById("btnRunBulkImport").textContent = dict.bulkRunBtn;
+    document.getElementById("btnCloseBulkModal").textContent = dict.closeBtn;
+    document.getElementById("bulkFileName").textContent = "—";
+    document.getElementById("bulkResultMsg").textContent = "";
+    document.getElementById("bulkResultMsg").className = "sync-msg";
+    document.getElementById("bulkTextarea").value = "";
+    document.getElementById("bulkImportModal").showModal();
+  });
+  document.getElementById("btnCloseBulkModal").addEventListener("click", () => document.getElementById("bulkImportModal").close());
+  document.getElementById("bulkFileInput").addEventListener("change", async e => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    document.getElementById("bulkFileName").textContent = f.name;
+    document.getElementById("bulkTextarea").value = await f.text();
+  });
+  document.getElementById("bulkImportForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const dict = t();
+    const text = document.getElementById("bulkTextarea").value;
+    const msgEl = document.getElementById("bulkResultMsg");
+    if (!text.trim()) {
+      msgEl.className = "sync-msg error";
+      msgEl.textContent = dict.bulkEmpty;
+      return;
+    }
+    const res = runIronWillBulkImport(text);
+    const summary = dict.bulkSummary(res.added, res.skipped, res.invalid, res.updatedActive);
+    msgEl.className = "sync-msg";
+    msgEl.textContent = summary;
+    showToast(summary);
+    render();
+    // Immediately push imported history to Gist if configured!
+    if (gistConfig.token && gistConfig.gistId) {
+      await syncWithGist(true);
     }
   });
 

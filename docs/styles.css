@@ -813,7 +813,7 @@ button:active { transform: scale(0.98); }
   gap: 12px;
 }
 .field { display: flex; flex-direction: column; gap: 4px; font-size: 0.84rem; }
-.field input, .field select {
+.field input, .field select, .field textarea {
   width: 100%;
   padding: 8px 10px;
   border-radius: 10px;
@@ -821,6 +821,12 @@ button:active { transform: scale(0.98); }
   background: var(--surface-soft);
   color: var(--text);
   font: inherit;
+}
+.field textarea {
+  resize: vertical;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.8rem;
+  line-height: 1.45;
 }
 .pdf-pick-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .modal-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }

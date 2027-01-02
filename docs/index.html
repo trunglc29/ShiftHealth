@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Healthy — Pure IELTS 6.5, Khu Vườn, Châm Ngôn &amp; Tập Luyện (PC)</title>
-  <link rel="icon" type="image/png" href="favicon.png?v=4.0" />
-  <link rel="apple-touch-icon" href="favicon.png?v=4.0" />
-  <link rel="stylesheet" href="styles.css?v=4.0" />
+  <link rel="icon" type="image/png" href="favicon.png?v=4.1" />
+  <link rel="apple-touch-icon" href="favicon.png?v=4.1" />
+  <link rel="stylesheet" href="styles.css?v=4.1" />
 </head>
 <body>
   <div class="top-glow"></div>
@@ -257,6 +257,7 @@
             <div class="garden-action-row">
               <button type="button" class="btn-primary" id="btnOpenCalmMode">🫧 <span id="lblCalmBtn">Định tâm 4-7-8</span></button>
               <button type="button" class="btn-chip" id="btnEditStreakStart">✏ <span id="lblEditStartBtn">Sửa mốc bắt đầu</span></button>
+              <button type="button" class="btn-chip" id="btnOpenBulkImport">📥 <span id="lblBulkImportBtn">Nhập hàng loạt</span></button>
               <button type="button" class="btn-outline-warn" id="btnResetStreak">↺ <span id="lblResetBtn">Đặt lại chuỗi</span></button>
             </div>
           </div>
@@ -524,8 +525,36 @@
     </form>
   </dialog>
 
+  <!-- Bulk Import Iron Will Modal -->
+  <dialog id="bulkImportModal" class="modal">
+    <form method="dialog" class="modal-card" id="bulkImportForm">
+      <div class="card-head compact-head">
+        <h2 id="bulkModalTitle">Nhập hàng loạt lịch sử (Iron Will)</h2>
+        <button type="button" class="btn-ghost" id="btnCloseBulkModal">Đóng</button>
+      </div>
+      <p class="muted" id="bulkModalDesc">
+        Mỗi dòng 1 mốc: <code>YYYY-MM-DD HH:mm -> YYYY-MM-DD HH:mm | ghi chú</code>. Dòng chỉ có 1 mốc thời gian sẽ cập nhật chuỗi đang chạy. Tự chống trùng lặp &amp; đồng bộ về điện thoại.
+      </p>
+      <div class="pdf-pick-row">
+        <label class="btn-chip file-btn" id="lblPickBulkFile">
+          Chọn file .txt
+          <input type="file" id="bulkFileInput" accept=".txt,text/plain" hidden />
+        </label>
+        <span class="muted" id="bulkFileName">—</span>
+      </div>
+      <label class="field">
+        <span id="lblBulkTextarea">Hoặc dán nội dung trực tiếp</span>
+        <textarea id="bulkTextarea" rows="8" placeholder="2023-04-18 22:00 -> 2023-05-02 10:30 | Ghi chú&#10;2026-12-01 08:00"></textarea>
+      </label>
+      <p class="sync-msg" id="bulkResultMsg"></p>
+      <div class="modal-actions">
+        <button type="submit" class="btn-primary" id="btnRunBulkImport">Nhập &amp; Đồng bộ ngay</button>
+      </div>
+    </form>
+  </dialog>
+
   <div class="toast" id="toast"></div>
-  <script src="quotes.js?v=4.0"></script>
-  <script src="app.js?v=4.0"></script>
+  <script src="quotes.js?v=4.1"></script>
+  <script src="app.js?v=4.1"></script>
 </body>
 </html>
