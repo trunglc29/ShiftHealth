@@ -156,7 +156,9 @@ class SleepWindowScheduler(
 
     companion object {
         private const val REQUEST_CODE_SLEEP_WINDOW = 2002
-        private const val CHECK_INTERVAL_MILLIS = 30L * 60_000L
+        private const val CHECK_INTERVAL_MILLIS = 20L * 60_000L
+        private const val RECENT_HEARTBEAT_GRACE_MILLIS = 45L * 60_000L
+        private const val HEARTBEAT_END_PADDING_MILLIS = 10L * 60_000L
         private val evalLock = Any()
 
         /**
@@ -189,26 +191,38 @@ class SleepWindowScheduler(
                 }
             } ?: return false
 
-            val effectiveEnd = if (snapshot.firstWakeTimeMillis > snapshot.idleStartTimeMillis &&
-                (now - snapshot.firstWakeTimeMillis) <= 45L * 60_000L
-            ) {
-                snapshot.firstWakeTimeMillis
-            } else {
-                now
+            val hasVerifiedOfflineHeartbeats = snapshot.offlineAsleepCheckCount >= 2 &&
+                snapshot.lastVerifiedOfflineAsleepMillis > snapshot.idleStartTimeMillis
+
+            val effectiveEnd = when {
+                snapshot.firstWakeTimeMillis > snapshot.idleStartTimeMillis &&
+                    (now - snapshot.firstWakeTimeMillis) <= RECENT_HEARTBEAT_GRACE_MILLIS ->
+                    snapshot.firstWakeTimeMillis
+                snapshot.lastVerifiedOfflineAsleepMillis > snapshot.idleStartTimeMillis &&
+                    (now - snapshot.lastVerifiedOfflineAsleepMillis) <= RECENT_HEARTBEAT_GRACE_MILLIS ->
+                    now
+                snapshot.lastVerifiedOfflineAsleepMillis > snapshot.idleStartTimeMillis ->
+                    minOf(now, snapshot.lastVerifiedOfflineAsleepMillis + HEARTBEAT_END_PADDING_MILLIS)
+                else -> now
             }
 
             if (effectiveEnd <= snapshot.idleStartTimeMillis) return false
+
+            val effectiveOfflineAtWake = snapshot.wasOfflineAtWake || (
+                hasVerifiedOfflineHeartbeats &&
+                    (effectiveEnd - snapshot.lastVerifiedOfflineAsleepMillis) <= RECENT_HEARTBEAT_GRACE_MILLIS
+                )
 
             val container = app.container
             val result = container.sleepAnalyzer.evaluateIdleWindow(
                 startMillis = snapshot.idleStartTimeMillis,
                 endMillis = effectiveEnd,
                 wasOfflineAtStart = snapshot.wasOfflineAtSleepStart,
-                wasOfflineAtWake = snapshot.wasOfflineAtWake
+                wasOfflineAtWake = effectiveOfflineAtWake
             )
 
             val modeTag = if (fromRecovery) "window/resume" else "unlock"
-            val offlineTag = "off=${snapshot.wasOfflineAtSleepStart}/${snapshot.wasOfflineAtWake}"
+            val offlineTag = "off=${snapshot.wasOfflineAtSleepStart}/$effectiveOfflineAtWake(hb=${snapshot.offlineAsleepCheckCount})"
 
             return when (result) {
                 is SleepEvaluationResult.Recorded -> {

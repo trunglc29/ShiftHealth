@@ -4,16 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Healthy — Pure IELTS 6.5, Khu Vườn, Châm Ngôn &amp; Tập Luyện (PC)</title>
-  <link rel="icon" type="image/png" href="favicon.png?v=4.2" />
-  <link rel="apple-touch-icon" href="favicon.png?v=4.2" />
-  <link rel="stylesheet" href="styles.css?v=4.2" />
+  <link rel="icon" type="image/png" href="favicon.png?v=4.3" />
+  <link rel="apple-touch-icon" href="favicon.png?v=4.3" />
+  <link rel="stylesheet" href="styles.css?v=4.3" />
 </head>
 <body>
   <div class="top-glow"></div>
 
   <header class="topbar">
     <div class="brand">
-      <img src="favicon.png?v=4.0" alt="Healthy" class="brand-logo" />
+      <img src="favicon.png?v=4.3" alt="Healthy" class="brand-logo" />
       <div>
         <div class="brand-title-row">
           <h1>Healthy</h1>
@@ -51,7 +51,7 @@
         <span id="skinIcon">🌿</span>
         <span id="skinLabel">Khu vườn</span>
       </button>
-      <button class="btn-chip" id="btnToggleMode" title="Light / Dark">
+      <button class="btn-chip" id="btnToggleMode" title="Light / Dark / System">
         <span id="modeIcon">☀</span>
         <span id="modeLabel">Sáng</span>
       </button>
@@ -234,7 +234,7 @@
       <article class="card garden-hero-card">
         <div class="garden-hero-grid">
           <div class="garden-canvas-wrap">
-            <canvas id="gardenCanvas" width="560" height="280"></canvas>
+            <canvas id="gardenCanvas" width="720" height="360"></canvas>
             <span class="canvas-stage-badge" id="gardenStageBadge">—</span>
           </div>
           <div class="garden-hero-info">
@@ -310,33 +310,20 @@
         </article>
       </section>
 
-      <div class="two-col">
-        <!-- Evolution Milestones / Cultivation Realms -->
-        <article class="card">
-          <div class="card-head compact-head">
-            <div>
-              <h2 id="gardenMilestonesTitle">9 Mốc Tiến Hóa &amp; Trần Vô Hạn</h2>
-              <p class="muted" id="gardenMilestonesSub">Sau 365 ngày, cứ mỗi +180 ngày tự động tăng thêm 1 Cảnh giới ★</p>
-            </div>
-            <div class="cultivation-track-toggle hidden" id="cultivationTrackToggle">
-              <button type="button" class="q-pill" data-ctrack="MARTIAL_HEART" id="btnTrackMartial">Võ Đạo</button>
-              <button type="button" class="q-pill" data-ctrack="IMMORTAL_DAO" id="btnTrackImmortal">Tiên Đạo</button>
-            </div>
+      <!-- Evolution Milestones / Cultivation Realms (Full Width) -->
+      <article class="card">
+        <div class="card-head compact-head">
+          <div>
+            <h2 id="gardenMilestonesTitle">9 Mốc Tiến Hóa &amp; Trần Vô Hạn</h2>
+            <p class="muted" id="gardenMilestonesSub">Sau 365 ngày, cứ mỗi +180 ngày tự động tăng thêm 1 Cảnh giới ★</p>
           </div>
-          <div class="milestones-grid" id="gardenMilestonesGrid"></div>
-        </article>
-
-        <!-- 6 Companion Allies -->
-        <article class="card">
-          <div class="card-head compact-head">
-            <div>
-              <h2 id="alliesTitle">6 Đồng Minh Đồng Hành</h2>
-              <p class="muted" id="alliesSub">Mở khóa theo cột mốc chuỗi kỷ luật &amp; giấc ngủ chuẩn ca K3</p>
-            </div>
+          <div class="cultivation-track-toggle hidden" id="cultivationTrackToggle">
+            <button type="button" class="q-pill" data-ctrack="MARTIAL_HEART" id="btnTrackMartial">Võ Đạo</button>
+            <button type="button" class="q-pill" data-ctrack="IMMORTAL_DAO" id="btnTrackImmortal">Tiên Đạo</button>
           </div>
-          <div class="allies-grid" id="alliesGrid"></div>
-        </article>
-      </div>
+        </div>
+        <div class="milestones-grid" id="gardenMilestonesGrid"></div>
+      </article>
 
       <!-- Full Streak History (2023+, Synced with Android) -->
       <article class="card">
@@ -513,6 +500,10 @@
         <input type="checkbox" id="chkAutoSync" checked />
         <span id="lblAutoSync">Tự động đồng bộ thông minh (mở trang tự kéo + sau thao tác 2,5s tự đẩy)</span>
       </label>
+      <label class="toggle-inline">
+        <input type="checkbox" id="chkAutoDarkK3" />
+        <span id="lblAutoDarkK3">Tự động chuyển Tối theo ca K3 / giờ ngủ (22:00 – 06:00)</span>
+      </label>
       <div class="modal-actions">
         <button type="button" class="btn-ghost" id="btnExportJson">Xuất JSON</button>
         <label class="btn-ghost file-btn" id="lblImportJson">
@@ -544,7 +535,11 @@
       </div>
       <label class="field">
         <span id="lblBulkTextarea">Hoặc dán nội dung trực tiếp</span>
-        <textarea id="bulkTextarea" rows="8" placeholder="2023-04-18 22:00 -> 2023-05-02 10:30 | Ghi chú&#10;2026-12-01 08:00"></textarea>
+        <textarea id="bulkTextarea" rows="8" placeholder="2023-04-18 22:00 -> 2023-05-02 10:30 | Ghi chú&#10;2026-12-31 17:21"></textarea>
+      </label>
+      <label class="toggle-inline">
+        <input type="checkbox" id="chkBulkSyncClock" checked />
+        <span id="lblBulkSyncClock">Đồng bộ bộ đếm giờ theo mốc mới nhất trong dữ liệu nhập</span>
       </label>
       <p class="sync-msg" id="bulkResultMsg"></p>
       <div class="modal-actions">
@@ -554,7 +549,7 @@
   </dialog>
 
   <div class="toast" id="toast"></div>
-  <script src="quotes.js?v=4.2"></script>
-  <script src="app.js?v=4.2"></script>
+  <script src="quotes.js?v=4.3"></script>
+  <script src="app.js?v=4.3"></script>
 </body>
 </html>

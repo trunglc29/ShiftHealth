@@ -43,29 +43,25 @@ class SleepWindowAlarmReceiver : BroadcastReceiver() {
                 val isOffline = NetworkUtils.isCompletelyOffline(appContext)
 
                 if (!isInteractive) {
-                    // Screen is OFF inside sleep window: seed start timestamp if not already captured
-                    ScreenStateStore.seedScreenOffIfMissing(
-                        context = appContext,
-                        timestampMillis = now,
-                        isCompletelyOffline = isOffline
-                    )
                     if (isOffline) {
-                        // Also record offline continuity while asleep
-                        ScreenStateStore.recordScreenOff(
+                        // Screen OFF + completely offline inside sleep window -> record verified overnight heartbeat
+                        ScreenStateStore.recordOfflineAsleepHeartbeat(
+                            context = appContext,
+                            timestampMillis = now
+                        )
+                    } else {
+                        // Screen OFF while still online -> only seed passive anchor, never mark offline
+                        ScreenStateStore.seedScreenOffIfMissing(
                             context = appContext,
                             timestampMillis = now,
-                            isCompletelyOffline = true
+                            isCompletelyOffline = false
                         )
                     }
                 } else if (!isLocked) {
                     // Device is awake & unlocked -> evaluate any accumulated overnight sleep right away
+                    // Do NOT overwrite wake offline status with false if user just re-enabled Wi-Fi after waking
                     val peek = ScreenStateStore.peekIdleSleepSnapshot(appContext)
                     if (peek.idleStartTimeMillis > 0L) {
-                        ScreenStateStore.recordScreenOn(
-                            context = appContext,
-                            timestampMillis = now,
-                            isCompletelyOffline = isOffline
-                        )
                         sleepCompletedThisWindow = SleepWindowScheduler.evaluatePendingSleepIfUnlocked(
                             context = appContext,
                             fromRecovery = true

@@ -322,6 +322,22 @@ class ShiftHealthRepository(
         updatedAt: Long
     ) = preferences.applyMergedRecoveryQuest(quest, updatedAt)
 
+    suspend fun applyMergedTheme(
+        themeStyle: ThemeStyle,
+        natureMode: ThemeMode,
+        warriorMode: ThemeMode,
+        cultivationMode: ThemeMode,
+        autoDarkOnK3OrSleep: Boolean,
+        updatedAt: Long
+    ) = preferences.applyMergedTheme(
+        themeStyle = themeStyle,
+        natureMode = natureMode,
+        warriorMode = warriorMode,
+        cultivationMode = cultivationMode,
+        autoDarkOnK3OrSleep = autoDarkOnK3OrSleep,
+        updatedAt = updatedAt
+    )
+
     suspend fun replaceAllDataFromBackup(
         settings: UserSettings,
         sleeps: List<SleepSessionEntity>,

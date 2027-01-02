@@ -70,6 +70,9 @@
       gardenTabNames: { NATURE: "Khu vườn", WARRIOR: "Chiến trường", CULTIVATION: "Tu tiên" },
       modeLight: "Sáng",
       modeDark: "Tối",
+      modeSystem: "Hệ thống",
+      autoDarkK3Label: "Tự động chuyển Tối theo ca K3 / giờ ngủ (22:00 – 06:00)",
+      bulkSyncClockLabel: "Đồng bộ bộ đếm giờ theo mốc mới nhất trong dữ liệu nhập",
       syncBtn: "Đồng bộ",
       syncingBtn: "Đang sync...",
       gistBtn: "Gist",
@@ -125,7 +128,7 @@
       bulkPickFile: "Chọn file .txt",
       bulkTextareaLabel: "Hoặc dán nội dung trực tiếp",
       bulkRunBtn: "Nhập & Đồng bộ ngay",
-      bulkSummary: (add, dup, inv, upd) => `Đã nhập ${add} mốc mới · Bỏ qua trùng: ${dup}${inv ? ` · Lỗi dòng: ${inv}` : ""}${upd ? " · Đã cập nhật chuỗi hiện tại" : ""} ✓`,
+      bulkSummary: (add, dup, inv, startStr) => `Đã nhập ${add} mốc mới · Bỏ qua trùng: ${dup}${inv ? ` · Lỗi dòng: ${inv}` : ""}${startStr ? ` · Bộ đếm đặt từ: ${startStr}` : ""} ✓`,
       bulkEmpty: "Hãy chọn file .txt hoặc dán dữ liệu trước khi nhập",
       shieldTitle: "🛡 Lá chắn 24 giờ đang kích hoạt",
       shieldDesc: "24 giờ đầu sau vấp ngã là thời điểm dễ tái phạm dây chuyền nhất — giữ tâm bình tĩnh và bảo vệ hạt mầm mới.",
@@ -151,8 +154,6 @@
       cultivationTitle: "Cảnh Giới Tu Tiên (RTOC)",
       trackMartial: "Võ Đạo",
       trackImmortal: "Tiên Đạo",
-      alliesTitle: "6 Đồng Minh Đồng Hành",
-      alliesSub: "Mở khóa theo cột mốc chuỗi kỷ luật & giấc ngủ chuẩn ca K3",
       streakHistTitle: "Lịch sử hành trình Tự chủ (2023+)",
       streakHistSub: "Đồng bộ đầy đủ các mốc lịch sử từ điện thoại",
       allYears: "Tất cả năm",
@@ -291,14 +292,6 @@
         MARTIAL: ["Tam Lưu", "Nhị Lưu", "Nhất Lưu", "Tuyệt Đỉnh", "Tam Hoa Tụ Đỉnh", "Ngũ Khí Triều Nguyên", "Đăng Phong Tạo Cực", "Việt Đạo Nhập Thiên", "Việt Đạo Đạp Thiên", "Việt Đạo Toái Thiên", "Đệ Nhất Bộ", "Đệ Nhị Bộ", "Đệ Tam Bộ", "Võ Cực"],
         IMMORTAL: ["Luyện Khí", "Trúc Khí", "Kết Đan", "Nguyên Anh", "Thiên Tượng", "Tứ Trục", "Hợp Thể", "Toái Tinh", "Thánh Khí", "Nhập Niết", "Thi Giải Tiên", "Thượng Tiên", "Đại La Tiên", "Tiên Quân / Thiên Vương", "Tối Thượng Thần", "Thiên Tôn", "Chân Đế"]
       },
-      allies: [
-        { req: "Mở sẵn", days: 0, k3: false, NATURE: ["Cáo Rừng", "Từng bước nhỏ hôm nay sẽ nuôi lớn tán cây bình an."], WARRIOR: ["Tiền Phong Tướng", "Giữ chặt khí thế ngay từ ngày đầu, không lùi một bước."], CULTIVATION: ["Kim Vĩnh Huân", "Đừng coi nhẹ hôm nay — mỗi nhịp thở đều là đạo tâm."] },
-        { req: "7 ngày", days: 7, k3: false, NATURE: ["Sóc Tích Hạt", "Tích góp đều đặn từng giấc ngủ và buổi tập mỗi tuần."], WARRIOR: ["Thư Lại Ký Lục", "Ghi chép kỷ luật rõ ràng giúp tướng sĩ giữ vững trận tuyến."], CULTIVATION: ["Thanh Môn Lệnh", "Bảy ngày thành nếp, tâm tĩnh thì kiếm khí tự hiển."] },
-        { req: "14d / Giấc K3", days: 14, k3: true, NATURE: ["Cú Đêm Đọc Sách", "Sau ca đêm K3, tắt mạng ngủ sâu để khu vườn hồi sinh."], WARRIOR: ["Hiệu Úy Trực Canh", "Canh đêm vững vàng, tan ca K3 nhớ nghỉ đủ dưỡng lực."], CULTIVATION: ["Bắc Hướng Hoa", "Trong đêm tĩnh lặng vẫn nở hoa — giữ giấc chuẩn sau ca K3."] },
-        { req: "30 ngày", days: 30, k3: false, NATURE: ["Chim Chích Chòe", "Ba mươi ngày xanh tươi — lắng nghe cơ thể trước khi mệt."], WARRIOR: ["Thám Báo Nhĩ Mục", "Nhận diện sớm cám dỗ và sự mệt mỏi để ứng phó trước."], CULTIVATION: ["Kim Nghiên", "Tỉnh thức và sáng suốt sẽ hóa giải mọi dao động nhỏ."] },
-        { req: "60 ngày", days: 60, k3: false, NATURE: ["Nhím Ghi Chép", "Hai tháng bền bỉ: kỷ luật đã trở thành thói quen tự nhiên."], WARRIOR: ["Quân Sư Mưu Sĩ", "Mưu định trước khi hành — ngủ đúng khung ca là thắng nửa trận."], CULTIVATION: ["Ngô Huyền Thạch", "Tâm vững như huyền thạch, sóng gió xoay ca khó lay chuyển."] },
-        { req: "90+ ngày", days: 90, k3: false, NATURE: ["Hươu Cổ Thụ", "Chín mươi ngày tỏa bóng — giữ tâm bình thản đi tiếp đường dài."], WARRIOR: ["Đại Tướng Hộ Quốc", "Khí phách đại tướng được rèn từ trăm ngày kiên định không dứt."], CULTIVATION: ["Toàn Minh Huân", "Sống trọn vẹn từng ngày kiếp này, hào quang tự nhiên viên mãn."] }
-      ],
       tierLabel: t => `Cảnh ${t}`
     },
 
@@ -313,6 +306,9 @@
       gardenTabNames: { NATURE: "Garden", WARRIOR: "Battlefield", CULTIVATION: "Cultivation" },
       modeLight: "Light",
       modeDark: "Dark",
+      modeSystem: "System",
+      autoDarkK3Label: "Auto-Dark on Shift K3 or Night Hours (22:00 – 06:00)",
+      bulkSyncClockLabel: "Sync live streak timer to the latest imported timestamp",
       syncBtn: "Sync",
       syncingBtn: "Syncing...",
       gistBtn: "Gist",
@@ -368,7 +364,7 @@
       bulkPickFile: "Pick .txt File",
       bulkTextareaLabel: "Or paste text directly",
       bulkRunBtn: "Import & Sync Now",
-      bulkSummary: (add, dup, inv, upd) => `Imported ${add} new · Skipped duplicates: ${dup}${inv ? ` · Invalid: ${inv}` : ""}${upd ? " · Active streak updated" : ""} ✓`,
+      bulkSummary: (add, dup, inv, startStr) => `Imported ${add} new · Skipped duplicates: ${dup}${inv ? ` · Invalid: ${inv}` : ""}${startStr ? ` · Timer set from: ${startStr}` : ""} ✓`,
       bulkEmpty: "Please select a .txt file or paste text first",
       shieldTitle: "🛡 24-Hour Shield Active",
       shieldDesc: "The first 24 hours after a slip are the most vulnerable — stay calm and protect your new seed.",
@@ -394,8 +390,6 @@
       cultivationTitle: "Cultivation Realms (RTOC)",
       trackMartial: "Martial Dao",
       trackImmortal: "Immortal Dao",
-      alliesTitle: "6 Companion Allies",
-      alliesSub: "Unlocked via streak milestones & healthy K3 shift sleep",
       streakHistTitle: "Discipline History (2023+)",
       streakHistSub: "Full history synced seamlessly from your phone",
       allYears: "All years",
@@ -534,14 +528,6 @@
         MARTIAL: ["3rd-Rate", "2nd-Rate", "1st-Rate", "Peak", "Three Flowers", "Five Qi", "Pinnacle", "Entering Heaven", "Treading Heaven", "Shattering Heaven", "First Step", "Second Step", "Third Step", "Martial Apex"],
         IMMORTAL: ["Qi Refining", "Qi Building", "Core Formation", "Nascent Soul", "Heavenly Being", "Four-Axis", "Integration", "Star Shattering", "Sacred Vessel", "Entering Nirvana", "Corpse-Release", "True Immortal", "Daluo Immortal", "Immortal Lord", "Supreme Deity", "Heavenly Venerable", "True Emperor"]
       },
-      allies: [
-        { req: "Starter", days: 0, k3: false, NATURE: ["Forest Fox", "Small gentle steps today nourish a peaceful canopy."], WARRIOR: ["Vanguard Officer", "Hold your resolve from day one — never step back."], CULTIVATION: ["Kim Young-hoon", "Treasure today — every steady breath tempers your Dao heart."] },
-        { req: "7 days", days: 7, k3: false, NATURE: ["Acorn Squirrel", "Store up good sleep and home workouts each week."], WARRIOR: ["Camp Chronicler", "Clear discipline logs keep the frontline unbroken."], CULTIVATION: ["Azure Gate Seal", "Seven days form rhythm; calm mind reveals sword qi."] },
-        { req: "14d / K3 Sleep", days: 14, k3: true, NATURE: ["Reading Night Owl", "After K3 night shift, go offline and rest deeply."], WARRIOR: ["Night Watch Captain", "Night watch held strong — recover fully after K3."], CULTIVATION: ["Buk Hyang-hwa", "Blooming softly in the quiet night — guard your K3 rest."] },
-        { req: "30 days", days: 30, k3: false, NATURE: ["Forest Songbird", "Thirty bright days — listen to fatigue before burnout."], WARRIOR: ["Eyes & Ears Scout", "Spot temptation and fatigue early to stay ahead."], CULTIVATION: ["Kim Yeon", "Clear awareness dissolves ripples before they grow."] },
-        { req: "60 days", days: 60, k3: false, NATURE: ["Note Hedgehog", "Sixty steady days: discipline is now second nature."], WARRIOR: ["Grand Strategist", "Plan before acting — sleeping on shift schedule wins half the war."], CULTIVATION: ["Oh Hyun-seok", "Steady as dark stone — rotating shifts cannot shake your center."] },
-        { req: "90+ days", days: 90, k3: false, NATURE: ["Ancient Grove Stag", "Ninety days of shade — walk the long road calmly."], WARRIOR: ["Protector General", "A protector's aura is forged in a hundred unbroken days."], CULTIVATION: ["Jeon Myeong-hoon", "Live this single life with clarity and radiance naturally follows."] }
-      ],
       tierLabel: t => `Tier ${t}`
     },
 
@@ -556,6 +542,9 @@
       gardenTabNames: { NATURE: "花园", WARRIOR: "战场", CULTIVATION: "修仙" },
       modeLight: "浅色",
       modeDark: "深色",
+      modeSystem: "跟随系统",
+      autoDarkK3Label: "K3 夜班或夜间时段 (22:00 – 06:00) 自动切换深色",
+      bulkSyncClockLabel: "按导入数据的最新时间自动同步当前计时器",
       syncBtn: "同步",
       syncingBtn: "同步中...",
       gistBtn: "Gist",
@@ -611,7 +600,7 @@
       bulkPickFile: "选择 .txt 文件",
       bulkTextareaLabel: "或直接粘贴文本",
       bulkRunBtn: "导入并立即同步",
-      bulkSummary: (add, dup, inv, upd) => `已导入 ${add} 条新记录 · 跳过重复：${dup}${inv ? ` · 无效行：${inv}` : ""}${upd ? " · 已更新当前连胜" : ""} ✓`,
+      bulkSummary: (add, dup, inv, startStr) => `已导入 ${add} 条新记录 · 跳过重复：${dup}${inv ? ` · 无效行：${inv}` : ""}${startStr ? ` · 计时起点：${startStr}` : ""} ✓`,
       bulkEmpty: "请先选择 .txt 文件或粘贴内容",
       shieldTitle: "🛡 24 小时护盾已激活",
       shieldDesc: "重启后的前 24 小时最易连续破功——保持平静，守护新芽。",
@@ -633,8 +622,6 @@
       cultivationTitle: "修仙境界（RTOC）",
       trackMartial: "武道",
       trackImmortal: "仙道",
-      alliesTitle: "六位同行盟友",
-      alliesSub: "随自律天数与 K3 夜班达标睡眠解锁",
       streakHistTitle: "自律历程记录 (2023+)",
       streakHistSub: "与手机端完整同步全部历史里程碑",
       allYears: "全部年份",
@@ -773,14 +760,6 @@
         MARTIAL: ["三流", "二流", "一流", "绝顶", "三花聚顶", "五气朝元", "登峰造极", "越道入天", "越道踏天", "越道碎天", "第一步", "第二步", "第三步", "武极"],
         IMMORTAL: ["炼气", "筑气", "结丹", "元婴", "天象", "四轴", "合体", "碎星", "圣气", "入涅", "尸解仙", "上仙", "大罗仙", "仙君 / 天王", "至上神", "天尊", "真帝"]
       },
-      allies: [
-        { req: "初始解锁", days: 0, k3: false, NATURE: ["林间小狐", "今日的每一步都在滋养未来的浓荫。"], WARRIOR: ["先锋将", "从第一天起守住阵脚，绝不后退半步。"], CULTIVATION: ["金永勋", "莫轻视今日——每一口平稳呼吸皆是道心。"] },
-        { req: "7天", days: 7, k3: false, NATURE: ["储果松鼠", "每周稳步积累好睡眠与居家锻炼。"], WARRIOR: ["记室书吏", "记录清晰有序，方能久守军心不乱。"], CULTIVATION: ["青门令", "七日成韵，心静则剑气自生。"] },
-        { req: "14天 / K3眠", days: 14, k3: true, NATURE: ["夜读猫头鹰", "K3夜班后断网深睡，让花园重焕生机。"], WARRIOR: ["值更校尉", "夜更已稳，下K3班记得补足元气。"], CULTIVATION: ["北向花", "静夜绽放——守护好K3后的每一段深眠。"] },
-        { req: "30天", days: 30, k3: false, NATURE: ["林间歌雀", "三十日青翠——在疲惫前学会倾听身体。"], WARRIOR: ["耳目探马", "提前察觉疲惫与诱惑，方能从容化解。"], CULTIVATION: ["金妍", "清明觉察，可于微澜处稳住心境。"] },
-        { req: "60天", days: 60, k3: false, NATURE: ["笔记刺猬", "六十日坚守，自律已成为自然习惯。"], WARRIOR: ["军师谋士", "谋定而后动——顺应班次作息已胜半局。"], CULTIVATION: ["吴玄石", "心如玄石稳固，倒班风浪难移其志。"] },
-        { req: "90+天", days: 90, k3: false, NATURE: ["古树灵鹿", "九十日成荫——以平和之心继续前行。"], WARRIOR: ["护国大将", "百日不辍之志，方铸护国大将气象。"], CULTIVATION: ["全明勋", "专注活好此生每日，清光自会圆满。"] }
-      ],
       tierLabel: t => `第 ${t} 境`
     }
   };
@@ -838,8 +817,24 @@
         showTranslation: true,
         favoriteIds: [],
         updatedAt: 0
+      },
+      theme: {
+        themeStyle: "NATURE",
+        natureThemeMode: "LIGHT",
+        warriorThemeMode: "DARK",
+        cultivationThemeMode: "DARK",
+        autoDarkOnK3OrSleep: false,
+        updatedAt: 0
       }
     };
+  }
+
+  function normalizeMode(m, fallback) {
+    return m === "LIGHT" || m === "DARK" || m === "SYSTEM" ? m : fallback;
+  }
+
+  function normalizeSkin(s) {
+    return s === "WARRIOR" || s === "CULTIVATION" ? s : "NATURE";
   }
 
   function normalizeState(raw) {
@@ -851,6 +846,7 @@
     const garden = s.garden && typeof s.garden === "object" ? s.garden : {};
     const rq = garden.recoveryQuest && typeof garden.recoveryQuest === "object" ? garden.recoveryQuest : {};
     const quotes = s.quotes && typeof s.quotes === "object" ? s.quotes : {};
+    const th = s.theme && typeof s.theme === "object" ? s.theme : {};
     const dailyLogs = s.dailyLogs && typeof s.dailyLogs === "object" ? s.dailyLogs : {};
     return {
       schemaVersion: 1,
@@ -881,7 +877,7 @@
         updatedAt: Number(streak.updatedAt) || 0
       },
       garden: {
-        themeStyle: garden.themeStyle || "NATURE",
+        themeStyle: normalizeSkin(garden.themeStyle || th.themeStyle),
         cultivationTrackMode: garden.cultivationTrackMode === "IMMORTAL_DAO" ? "IMMORTAL_DAO" : "MARTIAL_HEART",
         goodSleepStreak: Number(garden.goodSleepStreak) || 0,
         totalGoodSleeps: Number(garden.totalGoodSleeps) || 0,
@@ -901,6 +897,14 @@
         showTranslation: quotes.showTranslation !== false,
         favoriteIds: Array.isArray(quotes.favoriteIds) ? quotes.favoriteIds : [],
         updatedAt: Number(quotes.updatedAt) || 0
+      },
+      theme: {
+        themeStyle: normalizeSkin(th.themeStyle || garden.themeStyle),
+        natureThemeMode: normalizeMode(th.natureThemeMode, "LIGHT"),
+        warriorThemeMode: normalizeMode(th.warriorThemeMode, "DARK"),
+        cultivationThemeMode: normalizeMode(th.cultivationThemeMode, "DARK"),
+        autoDarkOnK3OrSleep: !!th.autoDarkOnK3OrSleep,
+        updatedAt: Number(th.updatedAt) || 0
       }
     };
   }
@@ -915,9 +919,18 @@
   }
 
   let state = normalizeState(loadJson(STORAGE_STATE, null));
-  let theme = loadJson(STORAGE_THEME, { skin: "NATURE", modes: { NATURE: "LIGHT", WARRIOR: "DARK", CULTIVATION: "DARK" } });
-  if (!theme || typeof theme !== "object") theme = { skin: "NATURE", modes: { NATURE: "LIGHT", WARRIOR: "DARK", CULTIVATION: "DARK" } };
-  if (!theme.modes || typeof theme.modes !== "object") theme.modes = { NATURE: "LIGHT", WARRIOR: "DARK", CULTIVATION: "DARK" };
+  let legacyTheme = loadJson(STORAGE_THEME, null);
+  if (legacyTheme && typeof legacyTheme === "object" && state.theme.updatedAt === 0) {
+    if (legacyTheme.skin) state.theme.themeStyle = normalizeSkin(legacyTheme.skin);
+    if (legacyTheme.modes) {
+      if (legacyTheme.modes.NATURE) state.theme.natureThemeMode = normalizeMode(legacyTheme.modes.NATURE, "LIGHT");
+      if (legacyTheme.modes.WARRIOR) state.theme.warriorThemeMode = normalizeMode(legacyTheme.modes.WARRIOR, "DARK");
+      if (legacyTheme.modes.CULTIVATION) state.theme.cultivationThemeMode = normalizeMode(legacyTheme.modes.CULTIVATION, "DARK");
+    }
+  }
+  const prefersDarkMedia = typeof window.matchMedia === "function"
+    ? window.matchMedia("(prefers-color-scheme: dark)")
+    : { matches: false, addEventListener: null };
   let gistConfig = loadJson(STORAGE_GIST, { token: "", gistId: "", lastSyncMillis: 0, autoSync: true });
   if (!gistConfig || typeof gistConfig !== "object") gistConfig = { token: "", gistId: "", lastSyncMillis: 0, autoSync: true };
   if (typeof gistConfig.autoSync !== "boolean") gistConfig.autoSync = true;
@@ -1041,9 +1054,33 @@
     return Math.max(0, Math.floor((Date.now() - getEffectiveStartMillis()) / 86400000));
   }
 
+  function getSkinMode(skin) {
+    if (skin === "WARRIOR") return state.theme.warriorThemeMode || "DARK";
+    if (skin === "CULTIVATION") return state.theme.cultivationThemeMode || "DARK";
+    return state.theme.natureThemeMode || "LIGHT";
+  }
+
+  function setSkinMode(skin, mode) {
+    if (skin === "WARRIOR") state.theme.warriorThemeMode = mode;
+    else if (skin === "CULTIVATION") state.theme.cultivationThemeMode = mode;
+    else state.theme.natureThemeMode = mode;
+  }
+
+  function resolveEffectiveIsDark(skin) {
+    const mode = getSkinMode(skin);
+    const hour = new Date().getHours();
+    const isNightHour = hour >= 22 || hour < 6;
+    const isK3 = (state.shifts && state.shifts.todayShift) === "K3";
+    if (state.theme.autoDarkOnK3OrSleep && (isK3 || isNightHour)) return true;
+    if (mode === "DARK") return true;
+    if (mode === "LIGHT") return false;
+    // SYSTEM mode: follows OS prefers-color-scheme, and also respects night hours if OS doesn't advertise dark preference
+    return !!(prefersDarkMedia && prefersDarkMedia.matches);
+  }
+
   function resolveProgression(days) {
     const dict = t();
-    const skin = theme.skin || "NATURE";
+    const skin = state.theme.themeStyle || "NATURE";
     let cuts = MILESTONE_DAYS;
     let names = dict.ranks.NATURE;
     if (skin === "WARRIOR") {
@@ -1093,9 +1130,8 @@
     const ctx = canvas.getContext("2d");
     const w = canvas.width;
     const h = canvas.height;
-    const skin = theme.skin || "NATURE";
-    const mode = (theme.modes && theme.modes[skin]) || (skin === "NATURE" ? "LIGHT" : "DARK");
-    const isDark = mode === "DARK";
+    const skin = state.theme.themeStyle || "NATURE";
+    const isDark = resolveEffectiveIsDark(skin);
 
     ctx.clearRect(0, 0, w, h);
 
@@ -1265,72 +1301,356 @@
       ctx.strokeStyle = stageIdx >= 6 ? "#FFE2B6" : "#E5D5D2"; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.moveTo(wx + 12, wy - 42); ctx.lineTo(wx + 44, wy - 84); ctx.stroke();
     } else {
-      // CULTIVATION (RTOC: Thanh Vân Ngọc Giản / Tử Khí Tu Di — ZERO blue!)
+      // CULTIVATION (5-Layer RTOC: Thanh Vân Ngọc Giản / Tử Khí Tu Di — ZERO blue / cyan / pure #000)
+      // Layer 1: Sky gradient, Tử Khí nebula mist, stars/clouds, crisp upper-right moon/sun
       const sky = ctx.createLinearGradient(0, 0, 0, h);
-      sky.addColorStop(0, isDark ? "#281D31" : "#F7F1E1");
-      sky.addColorStop(1, isDark ? "#3E293B" : "#E8F2E8");
+      if (isDark) {
+        sky.addColorStop(0, "#1E1526");
+        sky.addColorStop(0.55, "#2C1F38");
+        sky.addColorStop(1, "#3F2A3C");
+      } else {
+        sky.addColorStop(0, "#F7F1E1");
+        sky.addColorStop(0.58, "#EFF2E7");
+        sky.addColorStop(1, "#E2EFE6");
+      }
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, w, h);
 
-      // Golden Dao Moon & soft mist
-      const halo = ctx.createRadialGradient(w * 0.5, h * 0.34, 6, w * 0.5, h * 0.34, 86);
-      halo.addColorStop(0, isDark ? "rgba(214,168,92,0.52)" : "rgba(198,139,44,0.38)");
-      halo.addColorStop(1, "rgba(214,168,92,0)");
-      ctx.fillStyle = halo;
-      ctx.beginPath(); ctx.arc(w * 0.5, h * 0.34, 86, 0, Math.PI * 2); ctx.fill();
-
-      // Mount Sumeru cloud peaks
-      ctx.fillStyle = isDark ? "#3A2C47" : "#C9DEC9";
+      // Diagonal Tử Khí / Dawn Mist band
+      ctx.save();
+      const band = ctx.createLinearGradient(0, h * 0.12, w, h * 0.52);
+      band.addColorStop(0, "rgba(214,168,92,0)");
+      band.addColorStop(0.45, isDark ? "rgba(185,132,196,0.16)" : "rgba(198,139,44,0.12)");
+      band.addColorStop(0.7, isDark ? "rgba(214,168,92,0.14)" : "rgba(102,181,139,0.14)");
+      band.addColorStop(1, "rgba(214,168,92,0)");
+      ctx.fillStyle = band;
       ctx.beginPath();
-      ctx.moveTo(0, h * 0.8);
-      ctx.quadraticCurveTo(w * 0.18, h * 0.36, w * 0.36, h * 0.72);
-      ctx.quadraticCurveTo(w * 0.52, h * 0.44, w * 0.72, h * 0.7);
-      ctx.quadraticCurveTo(w * 0.88, h * 0.42, w, h * 0.75);
-      ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath();
-      ctx.fill();
-
-      // Ancient jade cliff foreground
-      ctx.fillStyle = isDark ? "#233B30" : "#5F9479";
-      ctx.beginPath();
-      ctx.moveTo(0, h * 0.8);
-      ctx.quadraticCurveTo(w * 0.5, h * 0.69, w, h * 0.82);
-      ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath();
-      ctx.fill();
-
-      // Meditating cultivator + golden/jade sword qi ring
-      const cx = w * 0.5;
-      const cy = h * 0.72;
-      ctx.strokeStyle = isDark ? "rgba(214,168,92,0.75)" : "rgba(44,122,91,0.6)";
-      ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(cx, cy - 26, 36 + Math.min(20, stageIdx * 2), 0, Math.PI * 2); ctx.stroke();
-
-      ctx.fillStyle = isDark ? "#D6A85C" : "#2C7A5B";
-      ctx.beginPath();
-      ctx.moveTo(cx - 22, cy + 4);
-      ctx.quadraticCurveTo(cx, cy - 42, cx + 22, cy + 4);
+      ctx.moveTo(0, h * 0.08);
+      ctx.quadraticCurveTo(w * 0.48, h * 0.28, w, h * 0.14);
+      ctx.lineTo(w, h * 0.46);
+      ctx.quadraticCurveTo(w * 0.52, h * 0.54, 0, h * 0.34);
       ctx.closePath();
       ctx.fill();
-      ctx.beginPath(); ctx.arc(cx, cy - 34, 9, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
 
-      // Floating golden sword qi blades
-      const blades = Math.min(5, 1 + Math.floor(stageIdx / 2));
-      ctx.strokeStyle = isDark ? "#FBE7C0" : "#C68B2C";
-      ctx.lineWidth = 2.2;
-      for (let i = 0; i < blades; i++) {
-        const bx = cx + (i - (blades - 1) / 2) * 26;
-        const by = cy - 68 - (i % 2) * 10;
-        ctx.beginPath(); ctx.moveTo(bx, by + 16); ctx.lineTo(bx, by - 12); ctx.stroke();
+      if (isDark) {
+        // Subtle warm-ivory & plum-gold starfield
+        const stars = [
+          [0.08, 0.13, 1.3], [0.15, 0.22, 1.0], [0.23, 0.11, 1.6], [0.31, 0.19, 1.1],
+          [0.41, 0.10, 1.4], [0.54, 0.15, 1.0], [0.63, 0.09, 1.5], [0.71, 0.18, 1.1],
+          [0.91, 0.14, 1.3], [0.94, 0.28, 1.0], [0.12, 0.33, 1.0], [0.67, 0.28, 1.2]
+        ];
+        stars.forEach(([sx, sy, sr], idx) => {
+          ctx.fillStyle = idx % 3 === 0 ? "rgba(246,215,148,0.75)" : "rgba(242,237,230,0.62)";
+          ctx.beginPath();
+          ctx.arc(w * sx, h * sy, sr, 0, Math.PI * 2);
+          ctx.fill();
+        });
       }
+
+      // Upper-right Moon (Dark) or Warm Sun (Light) — cleanly separated from cultivator
+      const orbX = w * 0.83;
+      const orbY = h * 0.21;
+      const orbHalo = ctx.createRadialGradient(orbX, orbY, 6, orbX, orbY, 64);
+      orbHalo.addColorStop(0, isDark ? "rgba(246,215,148,0.34)" : "rgba(245,204,116,0.42)");
+      orbHalo.addColorStop(1, "rgba(246,215,148,0)");
+      ctx.fillStyle = orbHalo;
+      ctx.beginPath(); ctx.arc(orbX, orbY, 64, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = isDark ? "#F7E5B7" : "#FBE09B";
+      ctx.beginPath(); ctx.arc(orbX, orbY, isDark ? 19 : 22, 0, Math.PI * 2); ctx.fill();
+      if (isDark) {
+        // Crescent shadow cut matching sky tone
+        ctx.fillStyle = "#22182C";
+        ctx.beginPath(); ctx.arc(orbX - 7, orbY - 3, 16.5, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Layer 2: Layered Mount Sumeru (Tu Di Sơn) Cloud Peaks + Classical Stone Pavilion
+      // Far mountain silhouettes
+      ctx.fillStyle = isDark ? "#33243E" : "#C9DEC9";
+      ctx.beginPath();
+      ctx.moveTo(0, h * 0.72);
+      ctx.lineTo(w * 0.08, h * 0.46);
+      ctx.quadraticCurveTo(w * 0.16, h * 0.34, w * 0.24, h * 0.50);
+      ctx.lineTo(w * 0.36, h * 0.64);
+      ctx.lineTo(w * 0.46, h * 0.42);
+      ctx.quadraticCurveTo(w * 0.52, h * 0.33, w * 0.59, h * 0.48);
+      ctx.lineTo(w * 0.73, h * 0.62);
+      ctx.lineTo(w * 0.86, h * 0.38);
+      ctx.quadraticCurveTo(w * 0.93, h * 0.32, w, h * 0.54);
+      ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath();
+      ctx.fill();
+
+      // Valley cloud sea ribbon between far & mid peaks
+      const valleyMist = ctx.createLinearGradient(0, h * 0.50, 0, h * 0.74);
+      valleyMist.addColorStop(0, isDark ? "rgba(214,168,92,0)" : "rgba(255,253,245,0)");
+      valleyMist.addColorStop(0.55, isDark ? "rgba(185,132,196,0.14)" : "rgba(255,253,246,0.68)");
+      valleyMist.addColorStop(1, isDark ? "rgba(42,29,51,0)" : "rgba(255,253,245,0)");
+      ctx.fillStyle = valleyMist;
+      ctx.fillRect(0, h * 0.50, w, h * 0.24);
+
+      // Mid mountain ridges (left cliff & right spire)
+      ctx.fillStyle = isDark ? "#281C32" : "#9EC4B2";
+      ctx.beginPath();
+      ctx.moveTo(0, h * 0.58);
+      ctx.lineTo(w * 0.12, h * 0.53);
+      ctx.lineTo(w * 0.26, h * 0.62);
+      ctx.lineTo(w * 0.38, h * 0.74);
+      ctx.lineTo(w * 0.66, h * 0.73);
+      ctx.lineTo(w * 0.82, h * 0.57);
+      ctx.lineTo(w, h * 0.65);
+      ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath();
+      ctx.fill();
+
+      // Classical Eastern Stone Pavilion (Đình đá) on the left cliff
+      const px = w * 0.155;
+      const py = h * 0.55;
+      ctx.fillStyle = isDark ? "#1C1324" : "#3E6354";
+      // Base & slender pillars
+      ctx.fillRect(px - 18, py + 4, 36, 4);
+      ctx.fillRect(px - 12, py - 12, 2.5, 16);
+      ctx.fillRect(px + 9.5, py - 12, 2.5, 16);
+      ctx.fillRect(px - 1.2, py - 12, 2.4, 16);
+      // Lower curved eave
+      ctx.beginPath();
+      ctx.moveTo(px - 24, py - 11);
+      ctx.quadraticCurveTo(px, py - 16, px + 24, py - 11);
+      ctx.lineTo(px + 18, py - 18);
+      ctx.quadraticCurveTo(px, py - 21, px - 18, py - 18);
+      ctx.closePath(); ctx.fill();
+      // Upper roof spire
+      ctx.beginPath();
+      ctx.moveTo(px - 16, py - 20);
+      ctx.quadraticCurveTo(px, py - 23, px + 16, py - 20);
+      ctx.lineTo(px, py - 33);
+      ctx.closePath(); ctx.fill();
+
+      // Soft drifting cloud wisps
+      ctx.fillStyle = isDark ? "rgba(214,168,92,0.09)" : "rgba(255,254,248,0.62)";
+      [[0.26, 0.67, 68, 9], [0.74, 0.66, 76, 10], [0.50, 0.72, 92, 8]].forEach(([cxp, cyp, rx, ry]) => {
+        ctx.beginPath();
+        ctx.ellipse(w * cxp, h * cyp, rx, ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Layer 3: Sculpted Ancient Mossy Stone Terrace + Perspective Constellation Rune Array
+      const cx = w * 0.5;
+      const terraceY = h * 0.78;
+      // Front cliff face
+      ctx.fillStyle = isDark ? "#23192C" : "#4A6D5D";
+      ctx.beginPath();
+      ctx.moveTo(0, h * 0.85);
+      ctx.lineTo(w * 0.19, terraceY + 8);
+      ctx.lineTo(w * 0.34, terraceY);
+      ctx.lineTo(w * 0.66, terraceY);
+      ctx.lineTo(w * 0.81, terraceY + 8);
+      ctx.lineTo(w, h * 0.85);
+      ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath();
+      ctx.fill();
+      // Top illuminated stone slab facet
+      ctx.fillStyle = isDark ? "#382A44" : "#6D9381";
+      ctx.beginPath();
+      ctx.moveTo(w * 0.22, terraceY + 8);
+      ctx.lineTo(w * 0.34, terraceY - 3);
+      ctx.lineTo(w * 0.66, terraceY - 3);
+      ctx.lineTo(w * 0.78, terraceY + 8);
+      ctx.lineTo(w * 0.68, terraceY + 18);
+      ctx.lineTo(w * 0.32, terraceY + 18);
+      ctx.closePath();
+      ctx.fill();
+      // Jade moss trim along stone edge
+      ctx.strokeStyle = isDark ? "rgba(102,181,139,0.45)" : "rgba(155,212,182,0.75)";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(w * 0.27, terraceY + 10);
+      ctx.quadraticCurveTo(cx, terraceY + 19, w * 0.73, terraceY + 10);
+      ctx.stroke();
+
+      // Perspective Văn Trận Tinh Tú (Starlight Rune Array on terrace floor)
+      ctx.save();
+      ctx.strokeStyle = isDark ? "rgba(214,168,92,0.55)" : "rgba(198,139,44,0.55)";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.ellipse(cx, terraceY + 6, 86, 15, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([5, 6]);
+      ctx.strokeStyle = isDark ? "rgba(102,181,139,0.65)" : "rgba(44,122,91,0.55)";
+      ctx.beginPath();
+      ctx.ellipse(cx, terraceY + 6, 62, 10, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+
+      // Layer 4: Seated RTOC Cultivator + Stage-Progressive Dao Halo, Flying Swords & Udumbara Lotus
+      const figY = terraceY + 4;
+      const glowR = 56 + Math.min(40, stageIdx * 5);
+      const figAura = ctx.createRadialGradient(cx, figY - 46, 6, cx, figY - 46, glowR);
+      figAura.addColorStop(0, isDark ? "rgba(214,168,92,0.28)" : "rgba(198,139,44,0.24)");
+      figAura.addColorStop(0.55, isDark ? "rgba(102,181,139,0.14)" : "rgba(44,122,91,0.12)");
+      figAura.addColorStop(1, "rgba(214,168,92,0)");
+      ctx.fillStyle = figAura;
+      ctx.beginPath(); ctx.arc(cx, figY - 46, glowR, 0, Math.PI * 2); ctx.fill();
+
+      // Thin celestial Dao halo ring behind shoulders (cleanly centered behind torso/head, NOT muddying face)
+      const haloR = 44 + Math.min(18, stageIdx * 2);
+      ctx.strokeStyle = isDark ? "rgba(214,168,92,0.45)" : "rgba(198,139,44,0.45)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(cx, figY - 52, haloR, 0, Math.PI * 2); ctx.stroke();
+
+      // Upper realms: Udumbara Golden Lotus (Hoa Ưu Đàm Ba La) subtle petals behind halo
+      if (stageIdx >= 4) {
+        ctx.save();
+        ctx.translate(cx, figY - 52);
+        const petals = 8;
+        ctx.strokeStyle = isDark ? "rgba(246,215,148,0.42)" : "rgba(198,139,44,0.45)";
+        ctx.lineWidth = 1.2;
+        for (let p = 0; p < petals; p++) {
+          const ang = (p / petals) * Math.PI * 2 - Math.PI / 2;
+          ctx.save();
+          ctx.rotate(ang);
+          ctx.beginPath();
+          ctx.moveTo(0, -haloR + 3);
+          ctx.quadraticCurveTo(8, -haloR - 10, 0, -haloR - 18);
+          ctx.quadraticCurveTo(-8, -haloR - 10, 0, -haloR + 3);
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
+      // Symmetrical hovering Phi Kiếm (Flying Sword Qi Blades) arranged in a clean fan arc
+      const bladeCount = Math.min(7, 1 + Math.floor((stageIdx + 1) / 1.4));
+      const drawJian = (bx, by, rot, len) => {
+        ctx.save();
+        ctx.translate(bx, by);
+        ctx.rotate(rot);
+        // Subtle sword aura
+        ctx.strokeStyle = isDark ? "rgba(102,181,139,0.45)" : "rgba(44,122,91,0.35)";
+        ctx.lineWidth = 4.5;
+        ctx.beginPath(); ctx.moveTo(0, len * 0.4); ctx.lineTo(0, -len * 0.55); ctx.stroke();
+        // Sharp tapered blade
+        ctx.fillStyle = isDark ? "#FBF0D6" : "#FFFDF7";
+        ctx.beginPath();
+        ctx.moveTo(0, -len * 0.6);
+        ctx.lineTo(2.4, len * 0.35);
+        ctx.lineTo(0, len * 0.42);
+        ctx.lineTo(-2.4, len * 0.35);
+        ctx.closePath();
+        ctx.fill();
+        // Gold crossguard & hilt
+        ctx.fillStyle = "#D6A85C";
+        ctx.fillRect(-5.5, len * 0.34, 11, 2.4);
+        ctx.fillRect(-1.3, len * 0.36, 2.6, 8);
+        ctx.restore();
+      };
+      if (bladeCount === 1) {
+        drawJian(cx + 58, figY - 62, 0.25, 42);
+      } else {
+        for (let i = 0; i < bladeCount; i++) {
+          const frac = bladeCount === 1 ? 0 : (i / (bladeCount - 1)) * 2 - 1; // -1..1
+          const ang = frac * 1.08;
+          const dist = haloR + 24;
+          const bx = cx + Math.sin(ang) * dist;
+          const by = (figY - 46) - Math.cos(ang) * (dist * 0.72);
+          drawJian(bx, by, ang * 0.7, 36 + (1 - Math.abs(frac)) * 10);
+        }
+      }
+
+      // Seated RTOC Cultivator in Layered Classical Robes (Đạo bào)
+      const robeOuter = isDark ? "#332742" : "#24664C";
+      const robeInner = isDark ? "#EAE2D6" : "#F8F3E6";
+      const robeTrim = isDark ? "#D6A85C" : "#C68B2C";
+      const robeAccent = isDark ? "#66B58B" : "#3E916F";
+
+      // Crossed lotus legs & wide draped robe hem
+      ctx.fillStyle = robeOuter;
+      ctx.beginPath();
+      ctx.moveTo(cx - 34, figY + 3);
+      ctx.quadraticCurveTo(cx - 36, figY - 11, cx - 18, figY - 18);
+      ctx.lineTo(cx + 18, figY - 18);
+      ctx.quadraticCurveTo(cx + 36, figY - 11, cx + 34, figY + 3);
+      ctx.quadraticCurveTo(cx, figY + 8, cx - 34, figY + 3);
+      ctx.closePath();
+      ctx.fill();
+
+      // Upper torso & wide flowing sleeves
+      ctx.beginPath();
+      ctx.moveTo(cx - 22, figY - 14);
+      ctx.quadraticCurveTo(cx - 20, figY - 44, cx - 11, figY - 52);
+      ctx.lineTo(cx + 11, figY - 52);
+      ctx.quadraticCurveTo(cx + 20, figY - 44, cx + 22, figY - 14);
+      ctx.closePath();
+      ctx.fill();
+
+      // Robe outer gold/jade edge contour
+      ctx.strokeStyle = robeTrim;
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      // Diagonal crossed collar lapel (Giao lĩnh cổ trang)
+      ctx.fillStyle = robeInner;
+      ctx.beginPath();
+      ctx.moveTo(cx - 7, figY - 52);
+      ctx.lineTo(cx + 7, figY - 52);
+      ctx.lineTo(cx + 1, figY - 32);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = robeAccent;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(cx - 7, figY - 51);
+      ctx.lineTo(cx + 5, figY - 30);
+      ctx.stroke();
+
+      // Waist sash (Đai lưng vàng kim + ngọc bội)
+      ctx.fillStyle = robeTrim;
+      ctx.fillRect(cx - 12, figY - 24, 24, 4);
+      ctx.fillStyle = robeAccent;
+      ctx.beginPath(); ctx.arc(cx, figY - 19, 3.2, 0, Math.PI * 2); ctx.fill();
+
+      // Hands folded calmly in meditation mudra
+      ctx.fillStyle = robeInner;
+      ctx.beginPath(); ctx.ellipse(cx, figY - 12, 9, 4, 0, 0, Math.PI * 2); ctx.fill();
+
+      // Head, topknot hair bun & golden hairpin (Trâm vàng)
+      ctx.fillStyle = isDark ? "#F0E4D7" : "#F3DEC8";
+      ctx.beginPath(); ctx.arc(cx, figY - 62, 9.5, 0, Math.PI * 2); ctx.fill();
+      // Hair cap & topknot
+      ctx.fillStyle = isDark ? "#1C1424" : "#26211C";
+      ctx.beginPath(); ctx.arc(cx, figY - 64, 9.6, Math.PI * 1.05, Math.PI * 1.95); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx, figY - 74, 4.4, 0, Math.PI * 2); ctx.fill();
+      // Horizontal gold hairpin
+      ctx.strokeStyle = "#E5BE67";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(cx - 10, figY - 74); ctx.lineTo(cx + 10, figY - 74); ctx.stroke();
+
+      // Layer 5: Floating Golden & Jade Spirit Motes
+      const motes = [
+        [0.24, 0.44, 2.2], [0.32, 0.62, 1.8], [0.39, 0.34, 2.0], [0.61, 0.36, 2.1],
+        [0.68, 0.56, 1.9], [0.76, 0.42, 2.2], [0.45, 0.25, 1.6], [0.56, 0.24, 1.7],
+        [0.29, 0.72, 1.5], [0.71, 0.71, 1.6], [0.42, 0.64, 1.8], [0.58, 0.63, 1.8]
+      ];
+      motes.forEach(([mx, my, mr], idx) => {
+        ctx.fillStyle = idx % 2 === 0
+          ? (isDark ? "rgba(246,215,148,0.72)" : "rgba(198,139,44,0.58)")
+          : (isDark ? "rgba(102,181,139,0.68)" : "rgba(44,122,91,0.52)");
+        ctx.beginPath();
+        ctx.arc(w * mx, h * my, mr, 0, Math.PI * 2);
+        ctx.fill();
+      });
     }
   }
 
-  // ==================== Theme & Live Clock ====================
+  // ==================== Theme & Live Clock (Synced 2-Way with Android + OS System & Time-of-Day) ====================
   function applyTheme() {
     const dict = t();
-    const skin = theme.skin || "NATURE";
-    const mode = (theme.modes && theme.modes[skin]) || (skin === "NATURE" ? "LIGHT" : "DARK");
+    const skin = state.theme.themeStyle || "NATURE";
+    const prefMode = getSkinMode(skin);
+    const isDark = resolveEffectiveIsDark(skin);
+    const effectiveMode = isDark ? "DARK" : "LIGHT";
+
     document.documentElement.setAttribute("data-skin", skin);
-    document.documentElement.setAttribute("data-mode", mode);
+    document.documentElement.setAttribute("data-mode", effectiveMode);
     document.documentElement.setAttribute("lang", uiPrefs.lang);
 
     const icons = { NATURE: "🌿", WARRIOR: "⚔", CULTIVATION: "✦" };
@@ -1338,9 +1658,27 @@
     document.getElementById("skinLabel").textContent = dict.skinNames[skin] || skin;
     document.getElementById("tabGardenIcon").textContent = icons[skin] || "🌿";
     document.getElementById("tabGardenText").textContent = dict.gardenTabNames[skin] || dict.skinNames[skin];
-    document.getElementById("modeIcon").textContent = mode === "DARK" ? "☾" : "☀";
-    document.getElementById("modeLabel").textContent = mode === "DARK" ? dict.modeDark : dict.modeLight;
-    localStorage.setItem(STORAGE_THEME, JSON.stringify(theme));
+
+    if (prefMode === "SYSTEM") {
+      document.getElementById("modeIcon").textContent = "◐";
+      document.getElementById("modeLabel").textContent = dict.modeSystem;
+    } else if (prefMode === "DARK") {
+      document.getElementById("modeIcon").textContent = "☾";
+      document.getElementById("modeLabel").textContent = dict.modeDark;
+    } else {
+      document.getElementById("modeIcon").textContent = "☀";
+      document.getElementById("modeLabel").textContent = dict.modeLight;
+    }
+
+    localStorage.setItem(STORAGE_THEME, JSON.stringify({
+      skin,
+      modes: {
+        NATURE: state.theme.natureThemeMode,
+        WARRIOR: state.theme.warriorThemeMode,
+        CULTIVATION: state.theme.cultivationThemeMode
+      },
+      autoDarkOnK3OrSleep: state.theme.autoDarkOnK3OrSleep
+    }));
   }
 
   function updateLiveClock() {
@@ -1518,6 +1856,7 @@
     document.getElementById("lblGistToken").textContent = dict.tokenLabel;
     document.getElementById("lblGistId").textContent = dict.gistIdLabel;
     document.getElementById("lblAutoSync").textContent = dict.autoSyncLabel;
+    document.getElementById("lblAutoDarkK3").textContent = dict.autoDarkK3Label;
     document.getElementById("btnExportJson").textContent = dict.exportJson;
     document.getElementById("btnCloseSyncModal").textContent = dict.closeBtn;
     document.getElementById("btnSaveAndSync").textContent = dict.saveAndSync;
@@ -1766,7 +2105,7 @@
 
   function renderGardenTab(liveDays, bestDays, prog) {
     const dict = t();
-    const skin = theme.skin || "NATURE";
+    const skin = state.theme.themeStyle || "NATURE";
     const startMs = getEffectiveStartMillis();
     const startStr = new Date(startMs).toLocaleString(dict.locale, { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
 
@@ -1845,20 +2184,6 @@
       el.className = `m-badge${unlocked ? " unlocked" : ""}${isCur ? " current" : ""}`;
       el.innerHTML = `<span class="m-badge-title">${unlocked ? "✓ " : ""}${name}</span><span class="m-badge-days">${req === 365 ? "365+" : req} ${dict.clkLabels[0]}</span>`;
       mGrid.appendChild(el);
-    });
-
-    // 6 Companion Allies
-    document.getElementById("alliesTitle").textContent = dict.alliesTitle;
-    document.getElementById("alliesSub").textContent = dict.alliesSub;
-    const aGrid = document.getElementById("alliesGrid");
-    aGrid.innerHTML = "";
-    dict.allies.forEach(a => {
-      const unlocked = liveDays >= a.days || (a.k3 && state.garden.hasGoodK3Sleep);
-      const [name, note] = a[skin] || a.NATURE;
-      const el = document.createElement("div");
-      el.className = `ally-card${unlocked ? " unlocked" : ""}`;
-      el.innerHTML = `<div class="ally-head"><span class="ally-name">${unlocked ? "✦ " : "🔒 "}${name}</span><span class="ally-req">${a.req}</span></div><span class="ally-note">${note}</span>`;
-      aGrid.appendChild(el);
     });
 
     // Streak History (2023+)
@@ -2082,10 +2407,11 @@
         }
       }
     }
-    // Merge Streak & Garden
+    // Merge Streak & Garden (strict > when local has a timestamp so fresh PC imports are never overwritten)
     const remoteGardenTs = Math.max(Number(remote.garden?.updatedAt) || 0, Number(remote.streak?.updatedAt) || 0);
     const localGardenTs = Math.max(Number(state.garden.updatedAt) || 0, Number(state.streak.updatedAt) || 0);
-    if (remote.streak && remoteGardenTs >= localGardenTs) {
+    const remoteGardenWins = localGardenTs === 0 ? remoteGardenTs >= 0 : remoteGardenTs > localGardenTs;
+    if (remote.streak && remoteGardenWins) {
       state.streak = { ...state.streak, ...remote.streak };
     }
     if (remote.garden && typeof remote.garden === "object") {
@@ -2095,7 +2421,7 @@
         if (it && it.s && it.e) byKey.set(`${it.s}_${it.e}`, it);
       });
       const mergedHist = Array.from(byKey.values()).sort((a, b) => (b.e || 0) - (a.e || 0));
-      if (remoteGardenTs >= localGardenTs) {
+      if (remoteGardenWins) {
         state.garden = {
           ...state.garden,
           ...remote.garden,
@@ -2117,6 +2443,22 @@
         favoriteIds: Array.isArray(remote.quotes.favoriteIds) ? remote.quotes.favoriteIds : state.quotes.favoriteIds,
         updatedAt: Number(remote.quotes.updatedAt) || Date.now()
       };
+    }
+    // Merge Theme state (2-way sync with Android Tri-Skin + Light/Dark/System + AutoDarkK3)
+    if (remote.theme && typeof remote.theme === "object") {
+      const rThemeTs = Number(remote.theme.updatedAt) || 0;
+      const lThemeTs = Number(state.theme.updatedAt) || 0;
+      if (lThemeTs === 0 || rThemeTs > lThemeTs) {
+        state.theme = {
+          themeStyle: normalizeSkin(remote.theme.themeStyle || state.theme.themeStyle),
+          natureThemeMode: normalizeMode(remote.theme.natureThemeMode, state.theme.natureThemeMode),
+          warriorThemeMode: normalizeMode(remote.theme.warriorThemeMode, state.theme.warriorThemeMode),
+          cultivationThemeMode: normalizeMode(remote.theme.cultivationThemeMode, state.theme.cultivationThemeMode),
+          autoDarkOnK3OrSleep: !!remote.theme.autoDarkOnK3OrSleep,
+          updatedAt: rThemeTs || Date.now()
+        };
+        state.garden.themeStyle = state.theme.themeStyle;
+      }
     }
     saveState(false);
   }
@@ -2191,6 +2533,7 @@
     document.getElementById("gistTokenInput").value = gistConfig.token || "";
     document.getElementById("gistIdInput").value = gistConfig.gistId || "";
     document.getElementById("chkAutoSync").checked = !!gistConfig.autoSync;
+    document.getElementById("chkAutoDarkK3").checked = !!state.theme.autoDarkOnK3OrSleep;
     document.getElementById("syncModalMsg").textContent = "";
     document.getElementById("syncModal").showModal();
   }
@@ -2199,14 +2542,36 @@
   document.getElementById("langSelect").addEventListener("change", e => { uiPrefs.lang = e.target.value; saveUi(); render(); });
   document.getElementById("btnCycleSkin").addEventListener("click", () => {
     const order = ["NATURE", "WARRIOR", "CULTIVATION"];
-    theme.skin = order[(order.indexOf(theme.skin) + 1) % order.length];
-    applyTheme(); render();
+    const nextSkin = order[(order.indexOf(state.theme.themeStyle) + 1) % order.length];
+    state.theme.themeStyle = nextSkin;
+    state.garden.themeStyle = nextSkin;
+    state.theme.updatedAt = Date.now();
+    saveState(true);
+    render();
   });
   document.getElementById("btnToggleMode").addEventListener("click", () => {
-    const cur = theme.modes[theme.skin] || "LIGHT";
-    theme.modes[theme.skin] = cur === "DARK" ? "LIGHT" : "DARK";
-    applyTheme(); render();
+    const skin = state.theme.themeStyle || "NATURE";
+    const order = ["LIGHT", "DARK", "SYSTEM"];
+    const cur = getSkinMode(skin);
+    const nextMode = order[(order.indexOf(cur) + 1) % order.length];
+    setSkinMode(skin, nextMode);
+    state.theme.updatedAt = Date.now();
+    saveState(true);
+    render();
   });
+  document.getElementById("chkAutoDarkK3").addEventListener("change", e => {
+    state.theme.autoDarkOnK3OrSleep = e.target.checked;
+    state.theme.updatedAt = Date.now();
+    saveState(true);
+    render();
+  });
+  if (prefersDarkMedia && typeof prefersDarkMedia.addEventListener === "function") {
+    prefersDarkMedia.addEventListener("change", () => {
+      if (getSkinMode(state.theme.themeStyle || "NATURE") === "SYSTEM") {
+        render();
+      }
+    });
+  }
 
   document.getElementById("todayShiftSelect").addEventListener("change", e => {
     const today = localDateIso();
@@ -2495,12 +2860,18 @@
     state.streak.cleanRateAllPercent = Math.max(0, Math.min(100, Math.round(((totalAll - resetsAll) / totalAll) * 100)));
   }
 
-  function runIronWillBulkImport(rawText) {
+  const ACTIVE_END_KEYWORDS = new Set([
+    "", "now", "present", "current", "ongoing", "active",
+    "hiện tại", "hien tai", "đang chạy", "dang chay", "现在", "当前", "进行中", "..."
+  ]);
+
+  function runIronWillBulkImport(rawText, syncClockToLatest = true) {
     const cleaned = (rawText || "").replace(/^\uFEFF/, "");
     const lines = cleaned.split(/\r?\n/);
     const existingKeys = new Set((state.garden.streaksHistory || []).map(x => `${x.s}_${x.e}`));
     let added = 0, skipped = 0, invalid = 0;
     let activeStart = null;
+    let latestImportedEnd = 0;
     let earliestMs = Infinity;
 
     for (const rawLine of lines) {
@@ -2515,9 +2886,18 @@
         const right = pipeIdx >= 0 ? rightAndNote.slice(0, pipeIdx).trim() : rightAndNote;
         const note = pipeIdx >= 0 ? rightAndNote.slice(pipeIdx + 1).trim() : "";
         const sMs = parseIronWillDateTime(left);
+
+        if (sMs !== null && ACTIVE_END_KEYWORDS.has(right.toLowerCase())) {
+          // Open-ended active line: e.g. "2026-12-31 17:21 ->" or "-> Now" / "-> Hiện tại"
+          if (activeStart === null || sMs > activeStart) activeStart = sMs;
+          if (sMs < earliestMs) earliestMs = sMs;
+          continue;
+        }
+
         const eMs = parseIronWillDateTime(right);
         if (sMs !== null && eMs !== null && eMs >= sMs) {
           if (sMs < earliestMs) earliestMs = sMs;
+          if (eMs > latestImportedEnd) latestImportedEnd = eMs;
           const key = `${sMs}_${eMs}`;
           if (existingKeys.has(key)) {
             skipped++;
@@ -2534,7 +2914,7 @@
         const datePart = pipeIdx >= 0 ? line.slice(0, pipeIdx).trim() : line;
         const sMs = parseIronWillDateTime(datePart);
         if (sMs !== null) {
-          activeStart = sMs;
+          if (activeStart === null || sMs > activeStart) activeStart = sMs;
           if (sMs < earliestMs) earliestMs = sMs;
         } else {
           invalid++;
@@ -2549,21 +2929,24 @@
         state.streak.startDate = candIso;
       }
     }
-    if (activeStart !== null) {
-      state.streak.currentStartMillis = activeStart;
-    } else {
-      // No trailing single-timestamp line: anchor live clock to the latest historical streak end!
-      const latestEnd = getLatestHistoryEndMillis();
-      if (latestEnd > 0) {
-        state.streak.currentStartMillis = latestEnd;
+
+    let snappedStartMs = 0;
+    if (syncClockToLatest) {
+      const candidateStart = activeStart !== null
+        ? activeStart
+        : (latestImportedEnd > 0 ? latestImportedEnd : getLatestHistoryEndMillis());
+      if (candidateStart > 0) {
+        state.streak.currentStartMillis = candidateStart;
+        snappedStartMs = candidateStart;
       }
     }
+
     const now = Date.now();
     state.streak.updatedAt = now;
     state.garden.updatedAt = now;
     recomputeGardenStatsFromHistory();
     saveState(false);
-    return { added, skipped, invalid, updatedActive: activeStart !== null || getLatestHistoryEndMillis() > 0 };
+    return { added, skipped, invalid, snappedStartMs };
   }
 
   document.getElementById("btnOpenBulkImport").addEventListener("click", () => {
@@ -2573,6 +2956,8 @@
     const pickLbl = document.getElementById("lblPickBulkFile");
     pickLbl.childNodes[0].textContent = dict.bulkPickFile + " ";
     document.getElementById("lblBulkTextarea").textContent = dict.bulkTextareaLabel;
+    document.getElementById("lblBulkSyncClock").textContent = dict.bulkSyncClockLabel;
+    document.getElementById("chkBulkSyncClock").checked = true;
     document.getElementById("btnRunBulkImport").textContent = dict.bulkRunBtn;
     document.getElementById("btnCloseBulkModal").textContent = dict.closeBtn;
     document.getElementById("bulkFileName").textContent = "—";
@@ -2598,15 +2983,23 @@
       msgEl.textContent = dict.bulkEmpty;
       return;
     }
-    const res = runIronWillBulkImport(text);
-    const summary = dict.bulkSummary(res.added, res.skipped, res.invalid, res.updatedActive);
+    const syncClock = document.getElementById("chkBulkSyncClock").checked;
+    const res = runIronWillBulkImport(text, syncClock);
+    const startLabel = res.snappedStartMs > 0
+      ? new Date(res.snappedStartMs).toLocaleString(dict.locale, { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })
+      : "";
+    const summary = dict.bulkSummary(res.added, res.skipped, res.invalid, startLabel);
     msgEl.className = "sync-msg";
     msgEl.textContent = summary;
     showToast(summary);
     render();
-    // Immediately push imported history to Gist if configured!
+    // Immediately push imported history & new timer start to Gist (retry via debounce if another sync is in-flight)
     if (gistConfig.token && gistConfig.gistId) {
-      await syncWithGist(true);
+      if (isSyncInFlight) {
+        scheduleDebouncedAutoSync();
+      } else {
+        await syncWithGist(true);
+      }
     }
   });
 
@@ -2616,6 +3009,14 @@
       updateLiveClock();
     }
   }, 1000);
+
+  // Re-evaluate time-of-day Auto-Dark (22:00 - 06:00) every 5 minutes when tab is visible
+  setInterval(() => {
+    if (!document.hidden && state.theme.autoDarkOnK3OrSleep) {
+      applyTheme();
+      if (uiPrefs.area === "GARDEN") render();
+    }
+  }, 300000);
 
   // Auto-pull when returning to tab
   document.addEventListener("visibilitychange", () => {

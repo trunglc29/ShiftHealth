@@ -8,6 +8,8 @@ import com.shifthealth.app.model.QuoteLanguageMode
 import com.shifthealth.app.model.RecoveryQuestState
 import com.shifthealth.app.model.RoadmapState
 import com.shifthealth.app.model.ShiftType
+import com.shifthealth.app.model.ThemeMode
+import com.shifthealth.app.model.ThemeStyle
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.BufferedReader
@@ -259,7 +261,39 @@ class GistSyncManager(
                 effectiveCultivationTrack = CultivationTrackMode.fromCode(code)
                 repository.updateCultivationTrackMode(effectiveCultivationTrack)
             }
+            // CRITICAL: Always persist the remote garden timestamp so Android's next sync
+            // never treats localGardenUpdated == 0 as "now" and clobbers Web's imported start time!
+            repository.preferences.stampGardenUpdatedAt(remoteGardenUpdated)
             effectiveGardenUpdatedAt = remoteGardenUpdated
+        }
+
+        // 5B. Merge Theme state (Tri-Skin style + per-skin Light/Dark/System + autoDarkOnK3OrSleep)
+        val localThemeUpdated = repository.preferences.getThemeUpdatedAt()
+        var effectiveThemeStyle = settings.themeStyle
+        var effectiveNatureMode = settings.natureThemeMode
+        var effectiveWarriorMode = settings.warriorThemeMode
+        var effectiveCultivationMode = settings.cultivationThemeMode
+        var effectiveAutoDarkK3 = settings.autoDarkOnK3OrSleep
+        var effectiveThemeUpdatedAt = localThemeUpdated.takeIf { it > 0L } ?: now
+
+        remoteJson?.optJSONObject("theme")?.let { rTheme ->
+            val rUpdated = rTheme.optLong("updatedAt", 0L)
+            if (rUpdated > localThemeUpdated) {
+                effectiveThemeStyle = ThemeStyle.fromCode(rTheme.optString("themeStyle", settings.themeStyle.code))
+                effectiveNatureMode = ThemeMode.fromCode(rTheme.optString("natureThemeMode", settings.natureThemeMode.code))
+                effectiveWarriorMode = ThemeMode.fromCode(rTheme.optString("warriorThemeMode", settings.warriorThemeMode.code))
+                effectiveCultivationMode = ThemeMode.fromCode(rTheme.optString("cultivationThemeMode", settings.cultivationThemeMode.code))
+                effectiveAutoDarkK3 = rTheme.optBoolean("autoDarkOnK3OrSleep", settings.autoDarkOnK3OrSleep)
+                effectiveThemeUpdatedAt = rUpdated
+                repository.applyMergedTheme(
+                    themeStyle = effectiveThemeStyle,
+                    natureMode = effectiveNatureMode,
+                    warriorMode = effectiveWarriorMode,
+                    cultivationMode = effectiveCultivationMode,
+                    autoDarkOnK3OrSleep = effectiveAutoDarkK3,
+                    updatedAt = rUpdated
+                )
+            }
         }
 
         // 6. Compute authoritative Garden / Streak / Sleep stats for Web PC
@@ -348,7 +382,7 @@ class GistSyncManager(
             })
 
             put("garden", JSONObject().apply {
-                put("themeStyle", settings.themeStyle.code)
+                put("themeStyle", effectiveThemeStyle.code)
                 put("cultivationTrackMode", effectiveCultivationTrack.code)
                 put("goodSleepStreak", sleepStats.currentStreak)
                 put("totalGoodSleeps", sleepStats.totalGoodSleeps)
@@ -379,6 +413,15 @@ class GistSyncManager(
                     effectiveFavorites.sorted().forEach { put(it) }
                 })
                 put("updatedAt", effectiveQuotesUpdatedAt)
+            })
+
+            put("theme", JSONObject().apply {
+                put("themeStyle", effectiveThemeStyle.code)
+                put("natureThemeMode", effectiveNatureMode.code)
+                put("warriorThemeMode", effectiveWarriorMode.code)
+                put("cultivationThemeMode", effectiveCultivationMode.code)
+                put("autoDarkOnK3OrSleep", effectiveAutoDarkK3)
+                put("updatedAt", effectiveThemeUpdatedAt)
             })
         }
 

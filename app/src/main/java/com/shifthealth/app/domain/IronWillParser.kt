@@ -5,6 +5,7 @@ import com.shifthealth.app.data.local.DisciplineStreakEntity
 import com.shifthealth.app.data.repository.ShiftHealthRepository
 import com.shifthealth.app.model.IronWillImportResult
 import java.time.Instant
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -17,11 +18,35 @@ data class ParsedIronWillData(
 
 object IronWillParser {
 
-    private val formatters = listOf(
+    private val dateTimeFormatters = listOf(
         DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"),
         DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"),
+        DateTimeFormatter.ofPattern("yyyy-M-d H:mm:ss"),
+        DateTimeFormatter.ofPattern("yyyy-M-d H:mm"),
+        DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm:ss"),
+        DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm"),
+        DateTimeFormatter.ofPattern("yyyy/M/d H:mm:ss"),
+        DateTimeFormatter.ofPattern("yyyy/M/d H:mm"),
         DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss"),
-        DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm")
+        DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm"),
+        DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss"),
+        DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"),
+        DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss"),
+        DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm")
+    )
+
+    private val dateOnlyFormatters = listOf(
+        DateTimeFormatter.ofPattern("yyyy-MM-dd"),
+        DateTimeFormatter.ofPattern("yyyy/MM/dd"),
+        DateTimeFormatter.ofPattern("yyyy-M-d"),
+        DateTimeFormatter.ofPattern("yyyy/M/d"),
+        DateTimeFormatter.ofPattern("dd/MM/yyyy"),
+        DateTimeFormatter.ofPattern("dd-MM-yyyy")
+    )
+
+    private val activeEndKeywords = setOf(
+        "", "now", "present", "current", "ongoing", "active",
+        "hiện tại", "hien tai", "đang chạy", "dang chay", "现在", "当前", "进行中", "..."
     )
 
     fun parseText(
@@ -62,6 +87,14 @@ object IronWillParser {
                 }
 
                 val startMillis = parseDateTimeMillis(leftPart, zoneId)
+                if (startMillis != null && rightPart.lowercase() in activeEndKeywords) {
+                    // Open-ended active streak line: e.g. "2026-12-31 17:21 ->" or "-> Now" / "-> Hiện tại"
+                    if (activeStartMillis == null || startMillis > activeStartMillis) {
+                        activeStartMillis = startMillis
+                    }
+                    continue
+                }
+
                 val endMillis = parseDateTimeMillis(rightPart, zoneId)
 
                 if (startMillis != null && endMillis != null && endMillis >= startMillis) {
@@ -83,7 +116,9 @@ object IronWillParser {
                 val datePart = if (pipeIndex >= 0) line.substring(0, pipeIndex).trim() else line
                 val startMillis = parseDateTimeMillis(datePart, zoneId)
                 if (startMillis != null) {
-                    activeStartMillis = startMillis
+                    if (activeStartMillis == null || startMillis > activeStartMillis) {
+                        activeStartMillis = startMillis
+                    }
                 } else {
                     invalidCount++
                 }
@@ -168,10 +203,17 @@ object IronWillParser {
     }
 
     private fun parseDateTimeMillis(input: String, zoneId: ZoneId): Long? {
-        val trimmed = input.trim()
-        for (formatter in formatters) {
+        val trimmed = input.trim().replace(Regex("\\s+"), " ")
+        if (trimmed.isEmpty()) return null
+        for (formatter in dateTimeFormatters) {
             val parsed = runCatching {
                 LocalDateTime.parse(trimmed, formatter).atZone(zoneId).toInstant().toEpochMilli()
+            }.getOrNull()
+            if (parsed != null) return parsed
+        }
+        for (formatter in dateOnlyFormatters) {
+            val parsed = runCatching {
+                LocalDate.parse(trimmed, formatter).atStartOfDay(zoneId).toInstant().toEpochMilli()
             }.getOrNull()
             if (parsed != null) return parsed
         }

@@ -7,7 +7,9 @@ data class IdleSleepSnapshot(
     val wasOfflineAtSleepStart: Boolean = false,
     val wasOfflineAtWake: Boolean = false,
     val wakeSnapshotCaptured: Boolean = false,
-    val firstWakeTimeMillis: Long = 0L
+    val firstWakeTimeMillis: Long = 0L,
+    val lastVerifiedOfflineAsleepMillis: Long = 0L,
+    val offlineAsleepCheckCount: Int = 0
 )
 
 data class SleepDiagnosticInfo(
@@ -38,6 +40,8 @@ object ScreenStateStore {
     private const val KEY_OFFLINE_AT_WAKE = "was_offline_at_wake"
     private const val KEY_WAKE_CAPTURED = "wake_snapshot_captured"
     private const val KEY_FIRST_WAKE_TS = "first_wake_timestamp"
+    private const val KEY_LAST_OFFLINE_ASLEEP_TS = "last_offline_asleep_timestamp"
+    private const val KEY_OFFLINE_ASLEEP_COUNT = "offline_asleep_check_count"
     private const val KEY_LAST_EVAL_TS = "last_eval_timestamp"
     private const val KEY_LAST_EVAL_CODE = "last_eval_code"
     private const val KEY_LAST_EVAL_DETAIL = "last_eval_detail"
@@ -75,6 +79,44 @@ object ScreenStateStore {
                 .putBoolean(KEY_OFFLINE_AT_WAKE, false)
                 .putBoolean(KEY_WAKE_CAPTURED, false)
                 .putLong(KEY_FIRST_WAKE_TS, 0L)
+                .putLong(KEY_LAST_OFFLINE_ASLEEP_TS, if (isCompletelyOffline) timestampMillis else 0L)
+                .putInt(KEY_OFFLINE_ASLEEP_COUNT, if (isCompletelyOffline) 1 else 0)
+        }
+        editor.apply()
+    }
+
+    /**
+     * Records a verified offline + screen-off heartbeat from SleepWindowAlarmReceiver or BedtimeAlarmReceiver.
+     * Tracks overnight offline continuity so sleep still auto-confirms cleanly even when HyperOS kills
+     * the app process overnight and the user turns Wi-Fi/4G back ON immediately upon waking.
+     */
+    fun recordOfflineAsleepHeartbeat(
+        context: Context,
+        timestampMillis: Long = System.currentTimeMillis()
+    ) {
+        val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val existingStart = prefs.getLong(KEY_IDLE_START_TS, -1L)
+        val editor = prefs.edit().putLong(KEY_LAST_SCREEN_OFF_TS, timestampMillis)
+
+        if (existingStart <= 0L) {
+            editor
+                .putLong(KEY_IDLE_START_TS, timestampMillis)
+                .putBoolean(KEY_OFFLINE_AT_START, true)
+                .putBoolean(KEY_OFFLINE_AT_WAKE, false)
+                .putBoolean(KEY_WAKE_CAPTURED, false)
+                .putLong(KEY_FIRST_WAKE_TS, 0L)
+                .putLong(KEY_LAST_OFFLINE_ASLEEP_TS, timestampMillis)
+                .putInt(KEY_OFFLINE_ASLEEP_COUNT, 1)
+        } else {
+            val prevCount = prefs.getInt(KEY_OFFLINE_ASLEEP_COUNT, 0)
+            val elapsedSinceStart = timestampMillis - existingStart
+            // If user locked screen first and toggled Airplane/Wi-Fi off shortly after (<= 25 min), promote offline-at-start
+            if (!prefs.getBoolean(KEY_OFFLINE_AT_START, false) && elapsedSinceStart <= 25L * 60_000L) {
+                editor.putBoolean(KEY_OFFLINE_AT_START, true)
+            }
+            editor
+                .putLong(KEY_LAST_OFFLINE_ASLEEP_TS, timestampMillis)
+                .putInt(KEY_OFFLINE_ASLEEP_COUNT, prevCount + 1)
         }
         editor.apply()
     }
@@ -132,7 +174,9 @@ object ScreenStateStore {
             wasOfflineAtSleepStart = prefs.getBoolean(KEY_OFFLINE_AT_START, false),
             wasOfflineAtWake = prefs.getBoolean(KEY_OFFLINE_AT_WAKE, false),
             wakeSnapshotCaptured = prefs.getBoolean(KEY_WAKE_CAPTURED, false),
-            firstWakeTimeMillis = prefs.getLong(KEY_FIRST_WAKE_TS, 0L)
+            firstWakeTimeMillis = prefs.getLong(KEY_FIRST_WAKE_TS, 0L),
+            lastVerifiedOfflineAsleepMillis = prefs.getLong(KEY_LAST_OFFLINE_ASLEEP_TS, 0L),
+            offlineAsleepCheckCount = prefs.getInt(KEY_OFFLINE_ASLEEP_COUNT, 0)
         )
     }
 
@@ -149,6 +193,8 @@ object ScreenStateStore {
         val offlineStart = prefs.getBoolean(KEY_OFFLINE_AT_START, false)
         val wakeCaptured = prefs.getBoolean(KEY_WAKE_CAPTURED, false)
         val firstWakeTs = prefs.getLong(KEY_FIRST_WAKE_TS, 0L)
+        val lastOfflineAsleepTs = prefs.getLong(KEY_LAST_OFFLINE_ASLEEP_TS, 0L)
+        val offlineAsleepCount = prefs.getInt(KEY_OFFLINE_ASLEEP_COUNT, 0)
         val offlineWake = if (wakeCaptured) {
             prefs.getBoolean(KEY_OFFLINE_AT_WAKE, false)
         } else {
@@ -162,6 +208,8 @@ object ScreenStateStore {
             .putBoolean(KEY_OFFLINE_AT_WAKE, false)
             .putBoolean(KEY_WAKE_CAPTURED, false)
             .putLong(KEY_FIRST_WAKE_TS, 0L)
+            .putLong(KEY_LAST_OFFLINE_ASLEEP_TS, 0L)
+            .putInt(KEY_OFFLINE_ASLEEP_COUNT, 0)
             .apply()
 
         return IdleSleepSnapshot(
@@ -169,7 +217,9 @@ object ScreenStateStore {
             wasOfflineAtSleepStart = offlineStart,
             wasOfflineAtWake = offlineWake,
             wakeSnapshotCaptured = wakeCaptured,
-            firstWakeTimeMillis = firstWakeTs
+            firstWakeTimeMillis = firstWakeTs,
+            lastVerifiedOfflineAsleepMillis = lastOfflineAsleepTs,
+            offlineAsleepCheckCount = offlineAsleepCount
         )
     }
 
@@ -222,6 +272,8 @@ object ScreenStateStore {
             .putBoolean(KEY_OFFLINE_AT_WAKE, false)
             .putBoolean(KEY_WAKE_CAPTURED, false)
             .putLong(KEY_FIRST_WAKE_TS, 0L)
+            .putLong(KEY_LAST_OFFLINE_ASLEEP_TS, 0L)
+            .putInt(KEY_OFFLINE_ASLEEP_COUNT, 0)
             .apply()
     }
 

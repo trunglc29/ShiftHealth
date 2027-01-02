@@ -83,7 +83,6 @@ import com.shifthealth.app.model.ThemeStyle
 import com.shifthealth.app.ui.ShiftHealthUiState
 import com.shifthealth.app.ui.components.BulkImportDialog
 import com.shifthealth.app.ui.components.CalmModeDialog
-import com.shifthealth.app.ui.components.CompanionAlliesCard
 import com.shifthealth.app.ui.components.DisciplineGardenCard
 import com.shifthealth.app.ui.components.DisciplineStreakEditorDialog
 import com.shifthealth.app.ui.components.EditStartTimeDialog
@@ -647,14 +646,6 @@ fun DisciplineScreen(
                     }
                 }
             }
-        }
-
-        // 5B. 6 Companion Allies Showcase Card (Static badges across all 3 skins)
-        item {
-            CompanionAlliesCard(
-                bestOrCurrentDays = maxOf(currentCompleteDays, bestHistoricalCompleteDays),
-                hasGoodK3Sleep = uiState.hasGoodK3Sleep
-            )
         }
 
         // 6. Milestones Grid Card (9 Badges + Infinite Realm/Tier)

@@ -651,9 +651,10 @@ button:active { transform: scale(0.98); }
 
 .milestones-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 8px;
 }
+@media (max-width: 900px) { .milestones-grid { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 560px) { .milestones-grid { grid-template-columns: repeat(2, 1fr); } }
 .m-badge {
   padding: 9px 10px;
@@ -676,32 +677,6 @@ button:active { transform: scale(0.98); }
 .m-badge-title { font-size: 0.82rem; font-weight: 700; color: var(--text); }
 .m-badge.unlocked .m-badge-title { color: var(--on-primary-container); }
 .m-badge-days { font-size: 0.72rem; color: var(--muted); }
-
-.allies-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
-}
-@media (max-width: 520px) { .allies-grid { grid-template-columns: 1fr; } }
-.ally-card {
-  padding: 10px;
-  border-radius: 12px;
-  border: 1px solid var(--outline);
-  background: var(--surface-soft);
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  opacity: 0.58;
-}
-.ally-card.unlocked {
-  opacity: 1;
-  background: var(--surface);
-  border-color: color-mix(in srgb, var(--primary) 35%, transparent);
-}
-.ally-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-.ally-name { font-weight: 700; font-size: 0.85rem; }
-.ally-req { font-size: 0.7rem; padding: 2px 6px; border-radius: 6px; background: var(--secondary-container); color: var(--on-secondary-container); font-weight: 700; }
-.ally-note { font-size: 0.76rem; color: var(--muted); }
 
 .history-filters { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .search-input-sm, .search-input {

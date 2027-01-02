@@ -125,6 +125,7 @@ class UserPreferencesRepository(private val context: Context) {
         val GIST_AUTO_SYNC_ENABLED = booleanPreferencesKey("gist_auto_sync_enabled")
         val QUOTES_UPDATED_AT = longPreferencesKey("quotes_updated_at")
         val GARDEN_UPDATED_AT = longPreferencesKey("garden_updated_at")
+        val THEME_UPDATED_AT = longPreferencesKey("theme_updated_at")
     }
 
     val userSettingsFlow: Flow<UserSettings> = context.shiftHealthDataStore.data.map { prefs ->
@@ -285,6 +286,7 @@ class UserPreferencesRepository(private val context: Context) {
     suspend fun updateCurrentStreakStartTime(startTimeMillis: Long) {
         context.shiftHealthDataStore.edit { prefs ->
             prefs[Keys.CURRENT_STREAK_START_TIME] = startTimeMillis
+            prefs[Keys.GARDEN_UPDATED_AT] = System.currentTimeMillis()
         }
     }
 
@@ -297,6 +299,7 @@ class UserPreferencesRepository(private val context: Context) {
     suspend fun updateThemeStyle(themeStyle: ThemeStyle) {
         context.shiftHealthDataStore.edit { prefs ->
             prefs[Keys.THEME_STYLE] = themeStyle.code
+            prefs[Keys.THEME_UPDATED_AT] = System.currentTimeMillis()
         }
     }
 
@@ -305,6 +308,7 @@ class UserPreferencesRepository(private val context: Context) {
             val current = ThemeStyle.fromCode(prefs[Keys.THEME_STYLE])
             val next = current.next()
             prefs[Keys.THEME_STYLE] = next.code
+            prefs[Keys.THEME_UPDATED_AT] = System.currentTimeMillis()
         }
     }
 
@@ -312,30 +316,35 @@ class UserPreferencesRepository(private val context: Context) {
         context.shiftHealthDataStore.edit { prefs ->
             prefs[Keys.NATURE_THEME_MODE] = themeMode.code
             prefs[Keys.THEME_MODE] = themeMode.code
+            prefs[Keys.THEME_UPDATED_AT] = System.currentTimeMillis()
         }
     }
 
     suspend fun updateWarriorThemeMode(themeMode: ThemeMode) {
         context.shiftHealthDataStore.edit { prefs ->
             prefs[Keys.WARRIOR_THEME_MODE] = themeMode.code
+            prefs[Keys.THEME_UPDATED_AT] = System.currentTimeMillis()
         }
     }
 
     suspend fun updateCultivationThemeMode(themeMode: ThemeMode) {
         context.shiftHealthDataStore.edit { prefs ->
             prefs[Keys.CULTIVATION_THEME_MODE] = themeMode.code
+            prefs[Keys.THEME_UPDATED_AT] = System.currentTimeMillis()
         }
     }
 
     suspend fun updateAutoDarkOnK3OrSleep(enabled: Boolean) {
         context.shiftHealthDataStore.edit { prefs ->
             prefs[Keys.AUTO_DARK_K3_SLEEP] = enabled
+            prefs[Keys.THEME_UPDATED_AT] = System.currentTimeMillis()
         }
     }
 
     suspend fun updateCultivationTrackMode(mode: CultivationTrackMode) {
         context.shiftHealthDataStore.edit { prefs ->
             prefs[Keys.CULTIVATION_TRACK_MODE] = mode.code
+            prefs[Keys.GARDEN_UPDATED_AT] = System.currentTimeMillis()
         }
     }
 
@@ -353,6 +362,7 @@ class UserPreferencesRepository(private val context: Context) {
                     prefs[Keys.CULTIVATION_THEME_MODE] = themeMode.code
                 }
             }
+            prefs[Keys.THEME_UPDATED_AT] = System.currentTimeMillis()
         }
     }
 
@@ -716,6 +726,30 @@ class UserPreferencesRepository(private val context: Context) {
     suspend fun getGardenUpdatedAt(): Long {
         val prefs = context.shiftHealthDataStore.data.first()
         return prefs[Keys.GARDEN_UPDATED_AT] ?: 0L
+    }
+
+    suspend fun getThemeUpdatedAt(): Long {
+        val prefs = context.shiftHealthDataStore.data.first()
+        return prefs[Keys.THEME_UPDATED_AT] ?: 0L
+    }
+
+    suspend fun applyMergedTheme(
+        themeStyle: ThemeStyle,
+        natureMode: ThemeMode,
+        warriorMode: ThemeMode,
+        cultivationMode: ThemeMode,
+        autoDarkOnK3OrSleep: Boolean,
+        updatedAt: Long
+    ) {
+        context.shiftHealthDataStore.edit { prefs ->
+            prefs[Keys.THEME_STYLE] = themeStyle.code
+            prefs[Keys.NATURE_THEME_MODE] = natureMode.code
+            prefs[Keys.THEME_MODE] = natureMode.code
+            prefs[Keys.WARRIOR_THEME_MODE] = warriorMode.code
+            prefs[Keys.CULTIVATION_THEME_MODE] = cultivationMode.code
+            prefs[Keys.AUTO_DARK_K3_SLEEP] = autoDarkOnK3OrSleep
+            prefs[Keys.THEME_UPDATED_AT] = updatedAt
+        }
     }
 
     suspend fun stampQuotesUpdatedAt(ts: Long = System.currentTimeMillis()) {

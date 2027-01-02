@@ -350,6 +350,7 @@ class ShiftHealthViewModel(
         viewModelScope.launch {
             repository.updateThemeStyle(themeStyle)
             QuoteWidgetUpdater.updateAllWidgets(getApplication())
+            triggerDebouncedAutoSync()
         }
     }
 
@@ -357,6 +358,7 @@ class ShiftHealthViewModel(
         viewModelScope.launch {
             repository.toggleThemeStyle()
             QuoteWidgetUpdater.updateAllWidgets(getApplication())
+            triggerDebouncedAutoSync()
         }
     }
 
@@ -364,6 +366,7 @@ class ShiftHealthViewModel(
         viewModelScope.launch {
             repository.updateNatureThemeMode(themeMode)
             QuoteWidgetUpdater.updateAllWidgets(getApplication())
+            triggerDebouncedAutoSync()
         }
     }
 
@@ -371,6 +374,7 @@ class ShiftHealthViewModel(
         viewModelScope.launch {
             repository.updateWarriorThemeMode(themeMode)
             QuoteWidgetUpdater.updateAllWidgets(getApplication())
+            triggerDebouncedAutoSync()
         }
     }
 
@@ -378,6 +382,7 @@ class ShiftHealthViewModel(
         viewModelScope.launch {
             repository.updateCultivationThemeMode(themeMode)
             QuoteWidgetUpdater.updateAllWidgets(getApplication())
+            triggerDebouncedAutoSync()
         }
     }
 
@@ -385,6 +390,7 @@ class ShiftHealthViewModel(
         viewModelScope.launch {
             repository.updateAutoDarkOnK3OrSleep(enabled)
             QuoteWidgetUpdater.updateAllWidgets(getApplication())
+            triggerDebouncedAutoSync()
         }
     }
 
@@ -392,6 +398,7 @@ class ShiftHealthViewModel(
         viewModelScope.launch {
             repository.updateCultivationTrackMode(mode)
             QuoteWidgetUpdater.updateAllWidgets(getApplication())
+            triggerDebouncedAutoSync()
         }
     }
 
@@ -399,6 +406,7 @@ class ShiftHealthViewModel(
         viewModelScope.launch {
             repository.updateActiveThemeMode(themeMode)
             QuoteWidgetUpdater.updateAllWidgets(getApplication())
+            triggerDebouncedAutoSync()
         }
     }
 
@@ -642,6 +650,7 @@ class ShiftHealthViewModel(
             }
             QuoteWidgetUpdater.updateAllWidgets(getApplication())
             refreshTickFlow.value = System.currentTimeMillis()
+            triggerDebouncedAutoSync()
             onComplete(result)
         }
     }

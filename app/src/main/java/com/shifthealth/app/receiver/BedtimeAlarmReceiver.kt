@@ -44,11 +44,18 @@ class BedtimeAlarmReceiver : BroadcastReceiver() {
 
                 // If screen is already off at bedtime, seed start anchor and schedule sleep-window checks (zero FGS)
                 if (!powerManager.isInteractive) {
-                    ScreenStateStore.seedScreenOffIfMissing(
-                        context = context,
-                        timestampMillis = nowMillis,
-                        isCompletelyOffline = isCompletelyOffline
-                    )
+                    if (isCompletelyOffline) {
+                        ScreenStateStore.recordOfflineAsleepHeartbeat(
+                            context = context,
+                            timestampMillis = nowMillis
+                        )
+                    } else {
+                        ScreenStateStore.seedScreenOffIfMissing(
+                            context = context,
+                            timestampMillis = nowMillis,
+                            isCompletelyOffline = false
+                        )
+                    }
                 }
                 container.sleepWindowScheduler.scheduleNextSleepCheck()
 
