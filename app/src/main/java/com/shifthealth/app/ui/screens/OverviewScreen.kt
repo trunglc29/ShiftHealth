@@ -92,7 +92,6 @@ import com.shifthealth.app.model.QuoteLanguageMode
 import com.shifthealth.app.model.ShiftType
 import com.shifthealth.app.model.ThemeStyle
 import com.shifthealth.app.ui.ShiftHealthUiState
-import com.shifthealth.app.ui.components.ActiveCompanionStrip
 import com.shifthealth.app.ui.components.CalmModeDialog
 import com.shifthealth.app.ui.components.CultivationJadeSealIcon
 import com.shifthealth.app.ui.components.HealingMoonCard
@@ -899,17 +898,6 @@ fun OverviewScreen(
                     }
                 }
             }
-        }
-
-        // 3B. ACTIVE COMPANION ALLY STRIP (Static emblem + short daily nudge)
-        item {
-            ActiveCompanionStrip(
-                bestOrCurrentDays = maxOf(currentCompleteDays, bestHistoricalCompleteDays),
-                hasGoodK3Sleep = uiState.hasGoodK3Sleep,
-                modifier = Modifier
-                    .clip(RoundedCornerShape(14.dp))
-                    .clickable { onOpenGardenTab() }
-            )
         }
 
         // 4. COMPACT 2-COLUMN HEALTH ROW (Today's Workout | Sleep & Healing Moon)
