@@ -693,13 +693,50 @@
     }
   }
 
-  let state = loadJson(STORAGE_STATE, defaultState());
+  function normalizeState(raw) {
+    const base = defaultState();
+    const s = raw && typeof raw === "object" ? raw : {};
+    const shifts = s.shifts && typeof s.shifts === "object" ? s.shifts : {};
+    const roadmap = s.roadmap && typeof s.roadmap === "object" ? s.roadmap : {};
+    const streak = s.streak && typeof s.streak === "object" ? s.streak : {};
+    const dailyLogs = s.dailyLogs && typeof s.dailyLogs === "object" ? s.dailyLogs : {};
+    return {
+      schemaVersion: 1,
+      updatedAt: Number(s.updatedAt) || 0,
+      shifts: {
+        todayDate: shifts.todayDate || base.shifts.todayDate,
+        todayShift: shifts.todayShift || "K1",
+        tomorrowShift: shifts.tomorrowShift || "K1",
+        yesterdayShift: shifts.yesterdayShift || "OFF",
+        calendarOverrides: shifts.calendarOverrides && typeof shifts.calendarOverrides === "object" ? shifts.calendarOverrides : {}
+      },
+      roadmap: {
+        currentStage: Number(roadmap.currentStage) || 1,
+        dayTypeOverride: roadmap.dayTypeOverride === "A" || roadmap.dayTypeOverride === "B" ? roadmap.dayTypeOverride : null,
+        checkedMilestones: Array.isArray(roadmap.checkedMilestones) ? roadmap.checkedMilestones : [],
+        updatedAt: Number(roadmap.updatedAt) || 0
+      },
+      dailyLogs,
+      streak: {
+        startDate: streak.startDate || "2023-04-18",
+        currentDays: Number(streak.currentDays) || 0,
+        longestDays: Number(streak.longestDays) || 0,
+        updatedAt: Number(streak.updatedAt) || 0
+      }
+    };
+  }
+
+  let state = normalizeState(loadJson(STORAGE_STATE, null));
   let theme = loadJson(STORAGE_THEME, {
     skin: "NATURE",
     modes: { NATURE: "LIGHT", WARRIOR: "DARK", CULTIVATION: "DARK" }
   });
+  if (!theme || typeof theme !== "object") theme = { skin: "NATURE", modes: { NATURE: "LIGHT", WARRIOR: "DARK", CULTIVATION: "DARK" } };
+  if (!theme.modes || typeof theme.modes !== "object") theme.modes = { NATURE: "LIGHT", WARRIOR: "DARK", CULTIVATION: "DARK" };
   let gistConfig = loadJson(STORAGE_GIST, { token: "", gistId: "", lastSyncMillis: 0 });
+  if (!gistConfig || typeof gistConfig !== "object") gistConfig = { token: "", gistId: "", lastSyncMillis: 0 };
   let uiPrefs = loadJson(STORAGE_UI, { lang: "vi", area: "ENGLISH", roadmapCollapsed: false });
+  if (!uiPrefs || typeof uiPrefs !== "object") uiPrefs = { lang: "vi", area: "ENGLISH", roadmapCollapsed: false };
   let shortcuts = loadJson(STORAGE_SHORTCUTS, defaultShortcuts());
   if (!Array.isArray(shortcuts) || shortcuts.length === 0) shortcuts = defaultShortcuts();
 
@@ -874,7 +911,8 @@
 
   function getTodayLog() {
     const today = localDateIso();
-    if (!state.dailyLogs[today]) {
+    const cur = state.dailyLogs[today];
+    if (!cur || typeof cur !== "object") {
       state.dailyLogs[today] = {
         englishDoneIds: [],
         workoutDoneIds: [],
@@ -882,6 +920,11 @@
         sleepStatus: "NONE",
         updatedAt: 0
       };
+    } else {
+      if (!Array.isArray(cur.englishDoneIds)) cur.englishDoneIds = [];
+      if (!Array.isArray(cur.workoutDoneIds)) cur.workoutDoneIds = [];
+      if (typeof cur.sleepMinutes !== "number") cur.sleepMinutes = Number(cur.sleepMinutes) || 0;
+      if (!cur.sleepStatus) cur.sleepStatus = "NONE";
     }
     return state.dailyLogs[today];
   }
