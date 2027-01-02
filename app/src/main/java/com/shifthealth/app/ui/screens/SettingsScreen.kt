@@ -149,6 +149,7 @@ fun SettingsScreen(
     onExportBackup: ((Result<String>) -> Unit) -> Unit,
     onImportBackup: (String, (Result<BackupRestoreSummary>) -> Unit) -> Unit,
     onUpdateGistSyncConfig: (token: String, gistId: String) -> Unit,
+    onUpdateGistAutoSync: (Boolean) -> Unit,
     onSyncGistNow: ((Result<GistSyncResult>) -> Unit) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -1496,6 +1497,30 @@ fun SettingsScreen(
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.gist_auto_sync_title),
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = stringResource(R.string.gist_auto_sync_desc),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Switch(
+                            checked = settings.gistSync.autoSyncEnabled,
+                            onCheckedChange = onUpdateGistAutoSync
+                        )
+                    }
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),

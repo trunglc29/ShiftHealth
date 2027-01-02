@@ -1,7 +1,11 @@
 package com.shifthealth.app.domain
 
+import com.shifthealth.app.data.local.DisciplineStreakEntity
 import com.shifthealth.app.data.repository.ShiftHealthRepository
+import com.shifthealth.app.model.CultivationTrackMode
 import com.shifthealth.app.model.DailyLogEntry
+import com.shifthealth.app.model.QuoteLanguageMode
+import com.shifthealth.app.model.RecoveryQuestState
 import com.shifthealth.app.model.RoadmapState
 import com.shifthealth.app.model.ShiftType
 import org.json.JSONArray
@@ -14,6 +18,8 @@ import java.net.URL
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import java.time.temporal.ChronoUnit
+import kotlin.math.roundToInt
 
 data class GistSyncResult(
     val gistId: String,
@@ -24,7 +30,9 @@ data class GistSyncResult(
 
 /**
  * Event-driven, zero-background-drain 2-way sync between Healthy Android & PC Web App (/docs)
- * via a single Private (Secret) GitHub Gist file: `healthy-sync.json` (< 50 KB).
+ * via a single Private (Secret) GitHub Gist file: `healthy-sync.json`.
+ * Syncs Shifts, Pure IELTS 6.5 Roadmap, Daily Logs (English/Workout/Sleep), Full Garden & Streak
+ * (live start time, recovery quest, history, clean rates, sleep allies), and Quotes state (favorites & language).
  * Uses standard HttpURLConnection on Dispatchers.IO; never hardcodes any GitHub token.
  */
 class GistSyncManager(
@@ -61,7 +69,7 @@ class GistSyncManager(
             .associate { it.date to ShiftType.fromCode(it.shiftType) }
             .toMutableMap()
         val confirmedSleeps = repository.getAllSleepSessions().filter { it.isConfirmed }
-        val streaks = repository.getAllDisciplineStreaks()
+        var streaks = repository.getAllDisciplineStreaks()
 
         // 1. Merge calendar overrides (remote future/manual overrides + local Room manual shifts)
         remoteJson?.optJSONObject("shifts")?.optJSONObject("calendarOverrides")?.let { remoteOverrides ->
@@ -95,7 +103,8 @@ class GistSyncManager(
                     currentStage = rObj.optInt("currentStage", localRoadmap.currentStage).coerceIn(1, 3),
                     dayTypeOverride = rOverride,
                     checkedMilestones = rMilestones,
-                    updatedAt = rUpdated
+                    updatedAt = rUpdated,
+                    isCollapsed = localRoadmap.isCollapsed
                 )
             } else {
                 localRoadmap
@@ -111,7 +120,6 @@ class GistSyncManager(
         }
         val mergedLogs = settings.dailyLogs.toMutableMap()
 
-        // Ensure recent sleep & workout dates are reflected into dailyLogs
         for (offset in 0L..13L) {
             val dIso = today.minusDays(offset).toString()
             val daySleeps = sleepByDate[dIso].orEmpty()
@@ -163,19 +171,124 @@ class GistSyncManager(
         }
         repository.applyMergedDailyLogs(mergedLogs)
 
-        // 4. Build final unified healthy-sync.json payload
-        val todayShift = ShiftRotationCalculator.resolveShift(today, manualShifts, settings)
-        val tomorrowShift = ShiftRotationCalculator.resolveShift(today.plusDays(1), manualShifts, settings)
-        val yesterdayShift = ShiftRotationCalculator.resolveShift(today.minusDays(1), manualShifts, settings)
+        // 4. Merge Quotes state (favorites, languageMode, showTranslation)
+        val localQuotesUpdated = repository.preferences.getQuotesUpdatedAt()
+        var effectiveQuoteLang = settings.quoteLanguage
+        var effectiveShowTrans = settings.showQuoteTranslation
+        var effectiveFavorites = settings.favoriteQuoteIds
+        var effectiveQuotesUpdatedAt = localQuotesUpdated.takeIf { it > 0L } ?: now
 
-        val currentStartMillis = if (settings.currentStreakStartTimeMillis > 0L) {
+        remoteJson?.optJSONObject("quotes")?.let { rQuotes ->
+            val rUpdated = rQuotes.optLong("updatedAt", 0L)
+            if (rUpdated > localQuotesUpdated) {
+                effectiveQuoteLang = QuoteLanguageMode.fromCode(rQuotes.optString("languageMode", settings.quoteLanguage.code))
+                effectiveShowTrans = rQuotes.optBoolean("showTranslation", settings.showQuoteTranslation)
+                effectiveFavorites = jsonArrayToSet(rQuotes.optJSONArray("favoriteIds"))
+                effectiveQuotesUpdatedAt = rUpdated
+                repository.applyMergedQuotes(
+                    mode = effectiveQuoteLang,
+                    showTranslation = effectiveShowTrans,
+                    favoriteIds = effectiveFavorites,
+                    updatedAt = rUpdated
+                )
+            }
+        }
+
+        // 5. Merge Garden & Streak state (live startMillis, recovery quest, history, cultivation track)
+        val localGardenUpdated = repository.preferences.getGardenUpdatedAt()
+        var effectiveStartMillis = if (settings.currentStreakStartTimeMillis > 0L) {
             settings.currentStreakStartTimeMillis
         } else {
             now
         }
-        val currentDays = ((now - currentStartMillis).coerceAtLeast(0L) / 86_400_000L).toInt()
+        var effectiveRecoveryQuest = settings.recoveryQuest
+        var effectiveCultivationTrack = settings.cultivationTrackMode
+        var effectiveGardenUpdatedAt = localGardenUpdated.takeIf { it > 0L } ?: now
+
+        // Merge any new historical streaks recorded on Web PC (deduplicated by start+end)
+        remoteJson?.optJSONObject("garden")?.optJSONArray("streaksHistory")?.let { rHist ->
+            val incoming = mutableListOf<DisciplineStreakEntity>()
+            for (i in 0 until rHist.length()) {
+                val item = rHist.optJSONObject(i) ?: continue
+                val s = item.optLong("s", 0L)
+                val e = item.optLong("e", 0L)
+                val n = item.optString("n", "")
+                if (s > 0L && e > s) {
+                    incoming.add(
+                        DisciplineStreakEntity(
+                            id = 0L,
+                            startTimeMillis = s,
+                            endTimeMillis = e,
+                            durationMillis = e - s,
+                            note = n
+                        )
+                    )
+                }
+            }
+            if (incoming.isNotEmpty()) {
+                val (added, _) = repository.addDisciplineStreaksIfNotDuplicate(incoming)
+                if (added > 0) {
+                    streaks = repository.getAllDisciplineStreaks()
+                }
+            }
+        }
+
+        val remoteGardenObj = remoteJson?.optJSONObject("garden")
+        val remoteStreakObj = remoteJson?.optJSONObject("streak")
+        val remoteGardenUpdated = maxOf(
+            remoteGardenObj?.optLong("updatedAt", 0L) ?: 0L,
+            remoteStreakObj?.optLong("updatedAt", 0L) ?: 0L
+        )
+        if (remoteGardenUpdated > localGardenUpdated) {
+            val rStartMillis = remoteStreakObj?.optLong("currentStartMillis", 0L) ?: 0L
+            if (rStartMillis > 0L && rStartMillis != effectiveStartMillis) {
+                effectiveStartMillis = rStartMillis
+                repository.updateCurrentStreakStartTime(rStartMillis)
+            }
+            remoteGardenObj?.optJSONObject("recoveryQuest")?.let { rq ->
+                effectiveRecoveryQuest = RecoveryQuestState(
+                    isActive = rq.optBoolean("isActive", false),
+                    step1BodyDone = rq.optBoolean("step1BodyDone", false),
+                    step2EnvDone = rq.optBoolean("step2EnvDone", false),
+                    step3EnergyDone = rq.optBoolean("step3EnergyDone", false),
+                    triggeredAtMillis = rq.optLong("triggeredAtMillis", 0L)
+                )
+                repository.applyMergedRecoveryQuest(effectiveRecoveryQuest, remoteGardenUpdated)
+            }
+            remoteGardenObj?.optString("cultivationTrackMode", "")?.takeIf { it.isNotBlank() }?.let { code ->
+                effectiveCultivationTrack = CultivationTrackMode.fromCode(code)
+                repository.updateCultivationTrackMode(effectiveCultivationTrack)
+            }
+            effectiveGardenUpdatedAt = remoteGardenUpdated
+        }
+
+        // 6. Compute authoritative Garden / Streak / Sleep stats for Web PC
+        val todayShift = ShiftRotationCalculator.resolveShift(today, manualShifts, settings)
+        val tomorrowShift = ShiftRotationCalculator.resolveShift(today.plusDays(1), manualShifts, settings)
+        val yesterdayShift = ShiftRotationCalculator.resolveShift(today.minusDays(1), manualShifts, settings)
+
+        val currentDays = ((now - effectiveStartMillis).coerceAtLeast(0L) / 86_400_000L).toInt()
         val bestHistDays = ((streaks.maxOfOrNull { it.durationMillis } ?: 0L) / 86_400_000L).toInt()
         val longestDays = maxOf(currentDays, bestHistDays)
+
+        val resetDates = streaks.map {
+            Instant.ofEpochMilli(it.endTimeMillis).atZone(zone).toLocalDate()
+        }.toSet()
+        val resetsIn30 = (0L until 30L).count { offset -> today.minusDays(offset) in resetDates }
+        val cleanDays30 = (30 - resetsIn30).coerceIn(0, 30)
+        val cleanRate30Pct = ((cleanDays30 * 100.0) / 30.0).roundToInt().coerceIn(0, 100)
+
+        val journeyStart = runCatching { LocalDate.parse(settings.journeyStartDate) }.getOrElse {
+            LocalDate.of(2023, 4, 18)
+        }
+        val effJourneyStart = if (journeyStart.isAfter(today)) today else journeyStart
+        val totalAllDays = (ChronoUnit.DAYS.between(effJourneyStart, today) + 1L).coerceAtLeast(1L)
+        val resetsAll = resetDates.count { !it.isBefore(effJourneyStart) && !it.isAfter(today) }.toLong()
+        val cleanAllPct = (((totalAllDays - resetsAll).coerceAtLeast(0L) * 100.0) / totalAllDays.toDouble())
+            .roundToInt().coerceIn(0, 100)
+
+        val sleepStats = SleepAnalyzer.computeSleepStreakStats(confirmedSleeps)
+        val hasGoodK3Sleep = confirmedSleeps.any { it.isGoodSleep && it.shiftContext.equals(ShiftType.K3.code, ignoreCase = true) }
 
         val payload = JSONObject().apply {
             put("schemaVersion", SCHEMA_VERSION)
@@ -224,13 +337,52 @@ class GistSyncManager(
 
             put("streak", JSONObject().apply {
                 put("startDate", settings.journeyStartDate)
+                put("currentStartMillis", effectiveStartMillis)
                 put("currentDays", currentDays)
                 put("longestDays", longestDays)
-                put("updatedAt", now)
+                put("cleanRate30Percent", cleanRate30Pct)
+                put("cleanDays30", cleanDays30)
+                put("totalDays30", 30)
+                put("cleanRateAllPercent", cleanAllPct)
+                put("updatedAt", effectiveGardenUpdatedAt)
+            })
+
+            put("garden", JSONObject().apply {
+                put("themeStyle", settings.themeStyle.code)
+                put("cultivationTrackMode", effectiveCultivationTrack.code)
+                put("goodSleepStreak", sleepStats.currentStreak)
+                put("totalGoodSleeps", sleepStats.totalGoodSleeps)
+                put("hasGoodK3Sleep", hasGoodK3Sleep)
+                put("recoveryQuest", JSONObject().apply {
+                    put("isActive", effectiveRecoveryQuest.isActive)
+                    put("step1BodyDone", effectiveRecoveryQuest.step1BodyDone)
+                    put("step2EnvDone", effectiveRecoveryQuest.step2EnvDone)
+                    put("step3EnergyDone", effectiveRecoveryQuest.step3EnergyDone)
+                    put("triggeredAtMillis", effectiveRecoveryQuest.triggeredAtMillis)
+                })
+                put("streaksHistory", JSONArray().apply {
+                    streaks.sortedByDescending { it.endTimeMillis }.forEach { st ->
+                        put(JSONObject().apply {
+                            put("s", st.startTimeMillis)
+                            put("e", st.endTimeMillis)
+                            if (st.note.isNotBlank()) put("n", st.note)
+                        })
+                    }
+                })
+                put("updatedAt", effectiveGardenUpdatedAt)
+            })
+
+            put("quotes", JSONObject().apply {
+                put("languageMode", effectiveQuoteLang.code)
+                put("showTranslation", effectiveShowTrans)
+                put("favoriteIds", JSONArray().apply {
+                    effectiveFavorites.sorted().forEach { put(it) }
+                })
+                put("updatedAt", effectiveQuotesUpdatedAt)
             })
         }
 
-        val jsonContent = payload.toString(2)
+        val jsonContent = payload.toString()
         if (gistId.isBlank()) {
             gistId = createPrivateGist(token, jsonContent)
             createdNew = true

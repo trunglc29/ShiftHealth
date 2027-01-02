@@ -800,4 +800,6 @@
     <string name="gist_sync_success_short">Đã đồng bộ Gist (%1$d ngày) ✓</string>
     <string name="gist_last_sync_label">Đồng bộ gần nhất: %1$s</string>
     <string name="gist_sync_error_generic">Không thể đồng bộ Gist</string>
+    <string name="gist_auto_sync_title">Tự động đồng bộ thông minh</string>
+    <string name="gist_auto_sync_desc">Tự kéo khi mở app &amp; tự đẩy sau khi thao tác 2,5 giây (không chạy nền khi ẩn app/tắt mạng)</string>
 </resources>

@@ -122,6 +122,9 @@ class UserPreferencesRepository(private val context: Context) {
         val GIST_SYNC_TOKEN = stringPreferencesKey("gist_sync_token")
         val GIST_SYNC_ID = stringPreferencesKey("gist_sync_id")
         val GIST_LAST_SYNC_MILLIS = longPreferencesKey("gist_last_sync_millis")
+        val GIST_AUTO_SYNC_ENABLED = booleanPreferencesKey("gist_auto_sync_enabled")
+        val QUOTES_UPDATED_AT = longPreferencesKey("quotes_updated_at")
+        val GARDEN_UPDATED_AT = longPreferencesKey("garden_updated_at")
     }
 
     val userSettingsFlow: Flow<UserSettings> = context.shiftHealthDataStore.data.map { prefs ->
@@ -207,7 +210,8 @@ class UserPreferencesRepository(private val context: Context) {
             gistSync = GistSyncConfig(
                 token = prefs[Keys.GIST_SYNC_TOKEN] ?: "",
                 gistId = prefs[Keys.GIST_SYNC_ID] ?: "",
-                lastSyncMillis = prefs[Keys.GIST_LAST_SYNC_MILLIS] ?: 0L
+                lastSyncMillis = prefs[Keys.GIST_LAST_SYNC_MILLIS] ?: 0L,
+                autoSyncEnabled = prefs[Keys.GIST_AUTO_SYNC_ENABLED] ?: true
             )
         )
     }
@@ -379,12 +383,14 @@ class UserPreferencesRepository(private val context: Context) {
     suspend fun updateQuoteLanguage(mode: QuoteLanguageMode) {
         context.shiftHealthDataStore.edit { prefs ->
             prefs[Keys.QUOTE_LANGUAGE] = mode.code
+            prefs[Keys.QUOTES_UPDATED_AT] = System.currentTimeMillis()
         }
     }
 
     suspend fun updateShowQuoteTranslation(show: Boolean) {
         context.shiftHealthDataStore.edit { prefs ->
             prefs[Keys.SHOW_QUOTE_TRANSLATION] = show
+            prefs[Keys.QUOTES_UPDATED_AT] = System.currentTimeMillis()
         }
     }
 
@@ -396,6 +402,7 @@ class UserPreferencesRepository(private val context: Context) {
             } else {
                 current + quoteId
             }
+            prefs[Keys.QUOTES_UPDATED_AT] = System.currentTimeMillis()
         }
     }
 
@@ -406,6 +413,7 @@ class UserPreferencesRepository(private val context: Context) {
             prefs[Keys.RECOVERY_QUEST_STEP2] = false
             prefs[Keys.RECOVERY_QUEST_STEP3] = false
             prefs[Keys.RECOVERY_QUEST_TRIGGERED_AT] = triggeredAtMillis
+            prefs[Keys.GARDEN_UPDATED_AT] = System.currentTimeMillis()
         }
     }
 
@@ -416,12 +424,14 @@ class UserPreferencesRepository(private val context: Context) {
                 2 -> prefs[Keys.RECOVERY_QUEST_STEP2] = done
                 3 -> prefs[Keys.RECOVERY_QUEST_STEP3] = done
             }
+            prefs[Keys.GARDEN_UPDATED_AT] = System.currentTimeMillis()
         }
     }
 
     suspend fun dismissRecoveryQuest() {
         context.shiftHealthDataStore.edit { prefs ->
             prefs[Keys.RECOVERY_QUEST_ACTIVE] = false
+            prefs[Keys.GARDEN_UPDATED_AT] = System.currentTimeMillis()
         }
     }
 
@@ -689,6 +699,62 @@ class UserPreferencesRepository(private val context: Context) {
                 prefs[Keys.GIST_SYNC_ID] = gistId.trim()
             }
             prefs[Keys.GIST_LAST_SYNC_MILLIS] = syncedAtMillis
+        }
+    }
+
+    suspend fun updateGistAutoSyncEnabled(enabled: Boolean) {
+        context.shiftHealthDataStore.edit { prefs ->
+            prefs[Keys.GIST_AUTO_SYNC_ENABLED] = enabled
+        }
+    }
+
+    suspend fun getQuotesUpdatedAt(): Long {
+        val prefs = context.shiftHealthDataStore.data.first()
+        return prefs[Keys.QUOTES_UPDATED_AT] ?: 0L
+    }
+
+    suspend fun getGardenUpdatedAt(): Long {
+        val prefs = context.shiftHealthDataStore.data.first()
+        return prefs[Keys.GARDEN_UPDATED_AT] ?: 0L
+    }
+
+    suspend fun stampQuotesUpdatedAt(ts: Long = System.currentTimeMillis()) {
+        context.shiftHealthDataStore.edit { prefs ->
+            prefs[Keys.QUOTES_UPDATED_AT] = ts
+        }
+    }
+
+    suspend fun stampGardenUpdatedAt(ts: Long = System.currentTimeMillis()) {
+        context.shiftHealthDataStore.edit { prefs ->
+            prefs[Keys.GARDEN_UPDATED_AT] = ts
+        }
+    }
+
+    suspend fun applyMergedQuotes(
+        mode: QuoteLanguageMode,
+        showTranslation: Boolean,
+        favoriteIds: Set<String>,
+        updatedAt: Long
+    ) {
+        context.shiftHealthDataStore.edit { prefs ->
+            prefs[Keys.QUOTE_LANGUAGE] = mode.code
+            prefs[Keys.SHOW_QUOTE_TRANSLATION] = showTranslation
+            prefs[Keys.FAVORITE_QUOTE_IDS] = favoriteIds
+            prefs[Keys.QUOTES_UPDATED_AT] = updatedAt
+        }
+    }
+
+    suspend fun applyMergedRecoveryQuest(
+        quest: RecoveryQuestState,
+        updatedAt: Long
+    ) {
+        context.shiftHealthDataStore.edit { prefs ->
+            prefs[Keys.RECOVERY_QUEST_ACTIVE] = quest.isActive
+            prefs[Keys.RECOVERY_QUEST_STEP1] = quest.step1BodyDone
+            prefs[Keys.RECOVERY_QUEST_STEP2] = quest.step2EnvDone
+            prefs[Keys.RECOVERY_QUEST_STEP3] = quest.step3EnergyDone
+            prefs[Keys.RECOVERY_QUEST_TRIGGERED_AT] = quest.triggeredAtMillis
+            prefs[Keys.GARDEN_UPDATED_AT] = updatedAt
         }
     }
 

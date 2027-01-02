@@ -34,11 +34,14 @@ import com.shifthealth.app.model.ThemeMode
 import com.shifthealth.app.model.ThemeStyle
 import com.shifthealth.app.model.UserSettings
 import com.shifthealth.app.model.WidgetBackgroundStyle
+import com.shifthealth.app.util.NetworkUtils
 import com.shifthealth.app.util.NotificationHelper
 import com.shifthealth.app.util.PermissionHelper
 import com.shifthealth.app.util.ShortcutLauncher
 import com.shifthealth.app.widget.QuoteWidgetUpdater
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -95,6 +98,8 @@ class ShiftHealthViewModel(
 
     private val permissionFlow = MutableStateFlow(PermissionHelper.checkAll(application))
     private val refreshTickFlow = MutableStateFlow(0L)
+    private var autoSyncDebounceJob: Job? = null
+    private var lastAutoSyncMillis: Long = 0L
 
     private val coreDataFlow = combine(
         repository.userSettingsFlow,
@@ -247,6 +252,7 @@ class ShiftHealthViewModel(
             sleepWindowScheduler.scheduleNextSleepCheck()
             QuoteWidgetUpdater.updateAllWidgets(getApplication())
             refreshTickFlow.value = System.currentTimeMillis()
+            triggerDebouncedAutoSync()
         }
     }
 
@@ -254,6 +260,7 @@ class ShiftHealthViewModel(
         viewModelScope.launch {
             repository.toggleWorkoutCompleted(date)
             QuoteWidgetUpdater.updateAllWidgets(getApplication())
+            triggerDebouncedAutoSync()
         }
     }
 
@@ -501,9 +508,11 @@ class ShiftHealthViewModel(
                 )
             }
             repository.updateCurrentStreakStartTime(resetTimeMillis)
+            repository.preferences.stampGardenUpdatedAt()
             repository.activateRecoveryQuest(resetTimeMillis)
             QuoteWidgetUpdater.updateAllWidgets(getApplication())
             refreshTickFlow.value = System.currentTimeMillis()
+            triggerDebouncedAutoSync()
         }
     }
 
@@ -511,6 +520,7 @@ class ShiftHealthViewModel(
         viewModelScope.launch {
             repository.updateQuoteLanguage(mode)
             QuoteWidgetUpdater.updateAllWidgets(getApplication())
+            triggerDebouncedAutoSync()
         }
     }
 
@@ -518,24 +528,28 @@ class ShiftHealthViewModel(
         viewModelScope.launch {
             repository.updateShowQuoteTranslation(show)
             QuoteWidgetUpdater.updateAllWidgets(getApplication())
+            triggerDebouncedAutoSync()
         }
     }
 
     fun toggleFavoriteQuote(quoteId: String) {
         viewModelScope.launch {
             repository.toggleFavoriteQuote(quoteId)
+            triggerDebouncedAutoSync()
         }
     }
 
     fun updateRecoveryQuestStep(stepIndex: Int, done: Boolean) {
         viewModelScope.launch {
             repository.updateRecoveryQuestStep(stepIndex, done)
+            triggerDebouncedAutoSync()
         }
     }
 
     fun dismissRecoveryQuest() {
         viewModelScope.launch {
             repository.dismissRecoveryQuest()
+            triggerDebouncedAutoSync()
         }
     }
 
@@ -578,8 +592,10 @@ class ShiftHealthViewModel(
     fun editCurrentStreakStartTime(newStartMillis: Long) {
         viewModelScope.launch {
             repository.updateCurrentStreakStartTime(newStartMillis)
+            repository.preferences.stampGardenUpdatedAt()
             QuoteWidgetUpdater.updateAllWidgets(getApplication())
             refreshTickFlow.value = System.currentTimeMillis()
+            triggerDebouncedAutoSync()
         }
     }
 
@@ -603,12 +619,16 @@ class ShiftHealthViewModel(
             } else {
                 repository.addDisciplineStreak(entity)
             }
+            repository.preferences.stampGardenUpdatedAt()
+            triggerDebouncedAutoSync()
         }
     }
 
     fun deleteDisciplineStreak(streak: DisciplineStreakEntity) {
         viewModelScope.launch {
             repository.deleteDisciplineStreak(streak)
+            repository.preferences.stampGardenUpdatedAt()
+            triggerDebouncedAutoSync()
         }
     }
 
@@ -662,18 +682,21 @@ class ShiftHealthViewModel(
     fun updateRoadmapStage(stage: Int) {
         viewModelScope.launch {
             repository.updateRoadmapStage(stage)
+            triggerDebouncedAutoSync()
         }
     }
 
     fun updateDayTypeOverride(override: String?) {
         viewModelScope.launch {
             repository.updateDayTypeOverride(override)
+            triggerDebouncedAutoSync()
         }
     }
 
     fun toggleRoadmapMilestone(milestoneId: String) {
         viewModelScope.launch {
             repository.toggleRoadmapMilestone(milestoneId)
+            triggerDebouncedAutoSync()
         }
     }
 
@@ -686,6 +709,7 @@ class ShiftHealthViewModel(
     fun toggleDailyTask(date: LocalDate, taskId: String, category: ShortcutCategory) {
         viewModelScope.launch {
             repository.toggleDailyTask(date.toString(), taskId, category)
+            triggerDebouncedAutoSync()
         }
     }
 
@@ -734,6 +758,53 @@ class ShiftHealthViewModel(
     fun updateGistSyncConfig(token: String, gistId: String) {
         viewModelScope.launch {
             repository.updateGistSyncConfig(token, gistId)
+        }
+    }
+
+    fun updateGistAutoSyncEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            repository.updateGistAutoSyncEnabled(enabled)
+        }
+    }
+
+    /**
+     * Event-driven, zero-background-drain auto-sync:
+     * Waits 2.5s after user edits (coalescing rapid clicks into 1 request) and skips silently if offline.
+     */
+    private fun triggerDebouncedAutoSync() {
+        autoSyncDebounceJob?.cancel()
+        autoSyncDebounceJob = viewModelScope.launch {
+            delay(2_500L)
+            runSilentAutoSyncIfReady()
+        }
+    }
+
+    /**
+     * Called on MainActivity.onResume: pulls latest changes from PC Web if >= 45s since last sync.
+     * Runs only while app is in foreground and online — zero background battery drain.
+     */
+    fun syncOnAppResumeIfNeeded() {
+        viewModelScope.launch {
+            val now = System.currentTimeMillis()
+            if (now - lastAutoSyncMillis < 45_000L) return@launch
+            runSilentAutoSyncIfReady()
+        }
+    }
+
+    private suspend fun runSilentAutoSyncIfReady() {
+        val app = getApplication<Application>()
+        if (NetworkUtils.isCompletelyOffline(app)) return
+        val cfg = repository.preferences.getUserSettings().gistSync
+        if (!cfg.isConfigured || !cfg.autoSyncEnabled || cfg.gistId.isBlank()) return
+        lastAutoSyncMillis = System.currentTimeMillis()
+        val res = withContext(Dispatchers.IO) {
+            runCatching { gistSyncManager.syncNow() }
+        }
+        if (res.isSuccess) {
+            bedtimeScheduler.scheduleNextBedtimeAlarm()
+            sleepWindowScheduler.scheduleNextSleepCheck()
+            QuoteWidgetUpdater.updateAllWidgets(app)
+            refreshTickFlow.value = System.currentTimeMillis()
         }
     }
 

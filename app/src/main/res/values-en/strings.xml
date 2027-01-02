@@ -800,4 +800,6 @@
     <string name="gist_sync_success_short">Gist synced (%1$d days) ✓</string>
     <string name="gist_last_sync_label">Last synced: %1$s</string>
     <string name="gist_sync_error_generic">Gist sync failed</string>
+    <string name="gist_auto_sync_title">Smart Auto-Sync</string>
+    <string name="gist_auto_sync_desc">Auto-pull on app open &amp; auto-push 2.5s after edits (zero background drain when closed or offline)</string>
 </resources>

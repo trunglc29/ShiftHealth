@@ -401,6 +401,9 @@ fun ShiftHealthNavHost(
                     onUpdateGistSyncConfig = { token, gistId ->
                         viewModel.updateGistSyncConfig(token, gistId)
                     },
+                    onUpdateGistAutoSync = { enabled ->
+                        viewModel.updateGistAutoSyncEnabled(enabled)
+                    },
                     onSyncGistNow = { onResult ->
                         viewModel.syncWithGistNow(onResult)
                     }

@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Healthy — Lộ trình Pure IELTS 6.5, Lịch Ca & Tập Luyện (PC)</title>
-  <link rel="icon" type="image/png" href="favicon.png?v=3.2" />
-  <link rel="apple-touch-icon" href="favicon.png?v=3.2" />
-  <link rel="stylesheet" href="styles.css?v=3.2" />
+  <title>Healthy — Pure IELTS 6.5, Khu Vườn, Châm Ngôn &amp; Tập Luyện (PC)</title>
+  <link rel="icon" type="image/png" href="favicon.png?v=4.0" />
+  <link rel="apple-touch-icon" href="favicon.png?v=4.0" />
+  <link rel="stylesheet" href="styles.css?v=4.0" />
 </head>
 <body>
   <div class="top-glow"></div>
 
   <header class="topbar">
     <div class="brand">
-      <img src="favicon.png" alt="Healthy" class="brand-logo" />
+      <img src="favicon.png?v=4.0" alt="Healthy" class="brand-logo" />
       <div>
         <div class="brand-title-row">
           <h1>Healthy</h1>
@@ -49,7 +49,7 @@
 
       <button class="btn-chip" id="btnCycleSkin" title="Tri-Skin">
         <span id="skinIcon">🌿</span>
-        <span id="skinLabel">Nature</span>
+        <span id="skinLabel">Khu vườn</span>
       </button>
       <button class="btn-chip" id="btnToggleMode" title="Light / Dark">
         <span id="modeIcon">☀</span>
@@ -61,9 +61,32 @@
   </header>
 
   <main class="container">
-    <!-- Summary Strip (Synced with Android) -->
+    <!-- Daily Quote Banner (Synced Favorites & Quote Language with Android) -->
+    <section class="card quote-banner" id="dailyQuoteBanner">
+      <div class="quote-banner-top">
+        <div class="quote-meta-left">
+          <span class="quote-badge" id="quoteOfDayLabel">Châm ngôn hôm nay</span>
+          <span class="muted" id="quoteSourceMeta">—</span>
+        </div>
+        <div class="quote-controls">
+          <div class="quote-lang-pills" id="quoteLangPills">
+            <button type="button" class="q-pill" data-qlang="FOLLOW_APP">Auto</button>
+            <button type="button" class="q-pill" data-qlang="VI">VI</button>
+            <button type="button" class="q-pill" data-qlang="EN">EN</button>
+            <button type="button" class="q-pill" data-qlang="ZH">中文</button>
+          </div>
+          <button type="button" class="btn-icon-sm" id="btnToggleQuoteFav" title="Yêu thích">♡</button>
+          <button type="button" class="btn-icon-sm" id="btnRandomQuote" title="Đổi câu khác">↻</button>
+          <button type="button" class="btn-outline-sm" id="btnOpenQuotesTab">Kho 220</button>
+        </div>
+      </div>
+      <blockquote class="quote-main-text" id="dailyQuoteText">—</blockquote>
+      <p class="quote-sub-trans hidden" id="dailyQuoteTranslation"></p>
+    </section>
+
+    <!-- Summary Strip -->
     <section class="summary-grid">
-      <article class="card stat-card">
+      <article class="card stat-card clickable-stat" id="statCardStreak">
         <span class="stat-label" id="lblStatStreak">Chuỗi Kỷ Luật</span>
         <strong class="stat-value" id="streakDaysVal">0 ngày</strong>
         <span class="stat-sub" id="streakMetaVal">—</span>
@@ -73,20 +96,20 @@
         <strong class="stat-value" id="sleepVal">—</strong>
         <span class="stat-sub" id="sleepStatusVal">—</span>
       </article>
-      <article class="card stat-card">
+      <article class="card stat-card clickable-stat" id="statCardEnglish">
         <span class="stat-label" id="lblStatEnglish">Tiếng Anh Hôm Nay</span>
         <strong class="stat-value" id="engProgressVal">0 / 0</strong>
         <span class="stat-sub" id="engWindowShort">—</span>
       </article>
-      <article class="card stat-card">
+      <article class="card stat-card clickable-stat" id="statCardWorkout">
         <span class="stat-label" id="lblStatWorkout">Tập Luyện Hôm Nay</span>
         <strong class="stat-value" id="woProgressVal">0 / 0</strong>
         <span class="stat-sub" id="syncTimeVal">—</span>
       </article>
     </section>
 
-    <!-- Strict 2-Area Segmented Switch (Identical to Phone) -->
-    <nav class="area-tabs" role="tablist">
+    <!-- 4-Area Main Navigation Tabs (Matches Android) -->
+    <nav class="area-tabs area-tabs-4" role="tablist">
       <button class="area-tab active" data-area="ENGLISH" id="tabEnglish">
         <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/></svg>
         <span id="tabEnglishText">Tiếng Anh (6.5)</span>
@@ -95,10 +118,18 @@
         <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6.5 6.5 11 11"/><path d="m21 21-1-1"/><path d="m3 3 1 1"/><path d="m18 22 4-4"/><path d="m2 6 4-4"/><path d="m3 10 7-7"/><path d="m14 21 7-7"/></svg>
         <span id="tabWorkoutText">Tập luyện</span>
       </button>
+      <button class="area-tab" data-area="GARDEN" id="tabGarden">
+        <span id="tabGardenIcon">🌿</span>
+        <span id="tabGardenText">Khu vườn</span>
+      </button>
+      <button class="area-tab" data-area="QUOTES" id="tabQuotes">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1z"/><path d="M15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2h.75c0 2.25.25 4-2.75 4v3c0 1 0 1 1 1z"/></svg>
+        <span id="tabQuotesText">Châm ngôn</span>
+      </button>
     </nav>
 
-    <!-- CARD 1 (TOP POSITION — ZERO SCROLLING): 3-Column Quick Shortcuts Grid -->
-    <section class="card quick-shortcuts-card">
+    <!-- QUICK SHORTCUTS CARD (Shown at TOP for ENGLISH & WORKOUT tabs) -->
+    <section class="card quick-shortcuts-card" id="quickShortcutsSection">
       <div class="card-head compact-head">
         <div class="title-with-ico">
           <span class="bolt-ico" aria-hidden="true">⚡</span>
@@ -112,9 +143,8 @@
       <div class="quick-grid" id="quickShortcutsGrid"></div>
     </section>
 
-    <!-- AREA 1: ENGLISH -->
+    <!-- ==================== TAB 1: ENGLISH ==================== -->
     <section id="areaEnglish" class="two-col">
-      <!-- Left / Primary Column: Today's Checklist + 7-Day History -->
       <div class="col-main">
         <article class="card" id="englishChecklistCard">
           <div class="card-head">
@@ -133,17 +163,15 @@
           <div id="englishTaskList" class="task-list"></div>
         </article>
 
-        <!-- Compact 7-Day Synced Activity Strip -->
         <article class="card">
           <div class="card-head compact-head">
-            <h2 id="history7dTitle">Nhật ký 7 ngày gần nhất (đồng bộ Android ↔ PC)</h2>
+            <h2 id="history7dTitle">Nhật ký 7 ngày gần nhất (Android ↔ PC)</h2>
             <span class="muted" id="history7dSub">Giấc ngủ · Tiếng Anh · Tập luyện</span>
           </div>
           <div class="history-strip" id="historyStrip"></div>
         </article>
       </div>
 
-      <!-- Right / Side Column: Collapsible Pure IELTS 6.5 Roadmap -->
       <div class="col-side">
         <article class="card">
           <div class="card-head roadmap-head" id="roadmapHeaderToggle" role="button" tabindex="0">
@@ -184,7 +212,7 @@
       </div>
     </section>
 
-    <!-- AREA 2: WORKOUT (100% SEPARATE) -->
+    <!-- ==================== TAB 2: WORKOUT ==================== -->
     <section id="areaWorkout" class="single-col hidden">
       <article class="card">
         <div class="card-head">
@@ -199,12 +227,168 @@
         <div id="workoutTaskList" class="task-list"></div>
       </article>
     </section>
+
+    <!-- ==================== TAB 3: GARDEN / BATTLEFIELD / CULTIVATION (FULL SYNC) ==================== -->
+    <section id="areaGarden" class="single-col hidden">
+      <!-- Hero Landscape Canvas + Live Clock -->
+      <article class="card garden-hero-card">
+        <div class="garden-hero-grid">
+          <div class="garden-canvas-wrap">
+            <canvas id="gardenCanvas" width="560" height="280"></canvas>
+            <span class="canvas-stage-badge" id="gardenStageBadge">—</span>
+          </div>
+          <div class="garden-hero-info">
+            <div class="garden-rank-header">
+              <span class="pill" id="gardenRealmPill">—</span>
+              <span class="muted" id="gardenStartDateLabel">—</span>
+            </div>
+            <div class="live-clock-grid">
+              <div class="clock-cell"><strong id="clkDays">0</strong><span id="lblClkDays">Ngày</span></div>
+              <div class="clock-cell"><strong id="clkHours">00</strong><span id="lblClkHours">Giờ</span></div>
+              <div class="clock-cell"><strong id="clkMins">00</strong><span id="lblClkMins">Phút</span></div>
+              <div class="clock-cell"><strong id="clkSecs">00</strong><span id="lblClkSecs">Giây</span></div>
+            </div>
+            <div class="milestone-header">
+              <span id="gardenNextGoalLabel">—</span>
+              <strong id="gardenNextPct">0%</strong>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" id="gardenNextBar"></div></div>
+
+            <div class="garden-action-row">
+              <button type="button" class="btn-primary" id="btnOpenCalmMode">🫧 <span id="lblCalmBtn">Định tâm 4-7-8</span></button>
+              <button type="button" class="btn-chip" id="btnEditStreakStart">✏ <span id="lblEditStartBtn">Sửa mốc bắt đầu</span></button>
+              <button type="button" class="btn-outline-warn" id="btnResetStreak">↺ <span id="lblResetBtn">Đặt lại chuỗi</span></button>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 24h Shield Banner (Shown only < 24h after reset) -->
+      <article class="card shield-banner hidden" id="shield24hBanner">
+        <strong id="shield24hTitle">🛡 Lá chắn 24 giờ đang kích hoạt</strong>
+        <p class="muted" id="shield24hDesc">24 giờ đầu sau vấp ngã là thời điểm dễ tái phạm dây chuyền nhất — hãy giữ tâm bình tĩnh, đứng dậy ngay và bảo vệ hạt mầm mới.</p>
+      </article>
+
+      <!-- 3-Step Recovery Quest (Synced 2-way with Android) -->
+      <article class="card recovery-card hidden" id="recoveryQuestCard">
+        <div class="card-head compact-head">
+          <div>
+            <h2 id="recoveryTitle">🌱 Nhiệm vụ Tưới mầm hồi phục</h2>
+            <p class="muted" id="recoverySub">Hoàn thành 3 bước nhỏ để ổn định thân tâm ngay lập tức</p>
+          </div>
+          <button type="button" class="btn-ghost" id="btnDismissRecovery">Ẩn</button>
+        </div>
+        <div class="milestone-list">
+          <label class="milestone-row"><input type="checkbox" id="rqStep1" /><span id="lblRq1">Uống 1 ly nước đầy &amp; hít thở sâu 4-7-8</span></label>
+          <label class="milestone-row"><input type="checkbox" id="rqStep2" /><span id="lblRq2">Rời khỏi phòng / thay đổi môi trường hiện tại 10 phút</span></label>
+          <label class="milestone-row"><input type="checkbox" id="rqStep3" /><span id="lblRq3">Chuyển năng lượng sang việc có ích (tập nhẹ, đọc sách hoặc đi ngủ sớm)</span></label>
+        </div>
+      </article>
+
+      <!-- Clean Rate & Discipline Metrics Row -->
+      <section class="summary-grid">
+        <article class="card stat-card">
+          <span class="stat-label" id="lblClean30">Tỷ lệ sạch 30 ngày</span>
+          <strong class="stat-value" id="valClean30">100%</strong>
+          <span class="stat-sub" id="subClean30">30/30 ngày</span>
+        </article>
+        <article class="card stat-card">
+          <span class="stat-label" id="lblCleanAll">Tỷ lệ sạch toàn hành trình</span>
+          <strong class="stat-value" id="valCleanAll">100%</strong>
+          <span class="stat-sub" id="subCleanAll">Từ 2023-04-18</span>
+        </article>
+        <article class="card stat-card">
+          <span class="stat-label" id="lblBestStreak">Kỷ lục dài nhất</span>
+          <strong class="stat-value" id="valBestStreak">0 ngày</strong>
+          <span class="stat-sub" id="subTotalRecords">0 cột mốc lịch sử</span>
+        </article>
+        <article class="card stat-card">
+          <span class="stat-label" id="lblGoodSleepStreak">Chuỗi ngủ dưỡng sinh</span>
+          <strong class="stat-value" id="valGoodSleepStreak">0 đêm</strong>
+          <span class="stat-sub" id="subTotalGoodSleeps">Tổng: 0 giấc chuẩn</span>
+        </article>
+      </section>
+
+      <div class="two-col">
+        <!-- Evolution Milestones / Cultivation Realms -->
+        <article class="card">
+          <div class="card-head compact-head">
+            <div>
+              <h2 id="gardenMilestonesTitle">9 Mốc Tiến Hóa &amp; Trần Vô Hạn</h2>
+              <p class="muted" id="gardenMilestonesSub">Sau 365 ngày, cứ mỗi +180 ngày tự động tăng thêm 1 Cảnh giới ★</p>
+            </div>
+            <div class="cultivation-track-toggle hidden" id="cultivationTrackToggle">
+              <button type="button" class="q-pill" data-ctrack="MARTIAL_HEART" id="btnTrackMartial">Võ Đạo</button>
+              <button type="button" class="q-pill" data-ctrack="IMMORTAL_DAO" id="btnTrackImmortal">Tiên Đạo</button>
+            </div>
+          </div>
+          <div class="milestones-grid" id="gardenMilestonesGrid"></div>
+        </article>
+
+        <!-- 6 Companion Allies -->
+        <article class="card">
+          <div class="card-head compact-head">
+            <div>
+              <h2 id="alliesTitle">6 Đồng Minh Đồng Hành</h2>
+              <p class="muted" id="alliesSub">Mở khóa theo cột mốc chuỗi kỷ luật &amp; giấc ngủ chuẩn ca K3</p>
+            </div>
+          </div>
+          <div class="allies-grid" id="alliesGrid"></div>
+        </article>
+      </div>
+
+      <!-- Full Streak History (2023+, Synced with Android) -->
+      <article class="card">
+        <div class="card-head compact-head">
+          <div>
+            <h2 id="streakHistoryTitle">Lịch sử hành trình Tự chủ (2023+)</h2>
+            <p class="muted" id="streakHistorySub">Đồng bộ đầy đủ các mốc lịch sử từ điện thoại</p>
+          </div>
+          <div class="history-filters">
+            <select id="streakYearFilter" class="lang-select"></select>
+            <input type="search" id="streakSearchInput" class="search-input-sm" placeholder="Tìm ghi chú..." />
+          </div>
+        </div>
+        <div class="streak-history-list" id="streakHistoryList"></div>
+      </article>
+    </section>
+
+    <!-- ==================== TAB 4: 220 QUOTES LIBRARY ==================== -->
+    <section id="areaQuotes" class="single-col hidden">
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h2 id="quotesLibTitle">Kho 220 Châm Ngôn Kinh Điển (14 Nguồn)</h2>
+            <p class="muted" id="quotesLibSub">Tìm kiếm, lọc theo chủ đề/nguồn, đối chiếu song ngữ &amp; đồng bộ yêu thích ♥ với điện thoại</p>
+          </div>
+          <label class="toggle-inline">
+            <input type="checkbox" id="chkShowQuoteTrans" />
+            <span id="lblShowQuoteTrans">Hiện đối chiếu song ngữ</span>
+          </label>
+        </div>
+
+        <div class="quotes-toolbar">
+          <input type="search" id="quoteSearchInput" class="search-input" placeholder="Tìm từ khóa (tinh khí, nhẫn, dục, an tĩnh...)..." />
+          <select id="quoteSourceFilter" class="lang-select"></select>
+          <div class="topic-pills" id="quoteTopicPills">
+            <button type="button" class="q-pill active" data-qtopic="ALL" id="qTopicAll">Tất cả</button>
+            <button type="button" class="q-pill" data-qtopic="FAV" id="qTopicFav">♥ Yêu thích</button>
+            <button type="button" class="q-pill" data-qtopic="SELF_MASTERY" id="qTopicSelf">Tiết Dục · Dưỡng Sinh</button>
+            <button type="button" class="q-pill" data-qtopic="MIND_CULTIVATION" id="qTopicMind">Tu Tâm · Đạo Học</button>
+            <button type="button" class="q-pill" data-qtopic="DESTINY_VIRTUE" id="qTopicVirtue">Tích Phước · Cải Mệnh</button>
+          </div>
+        </div>
+
+        <p class="muted" id="quotesCountLine" style="margin-bottom: 10px;">—</p>
+        <div class="quotes-grid" id="quotesGrid"></div>
+      </article>
+    </section>
   </main>
 
   <!-- Hidden file input for 1-tap local PDF binding on PC -->
   <input type="file" id="hiddenPdfFileInput" accept="application/pdf" hidden />
 
-  <!-- Manage Shortcuts Modal (Matches Android Manage BottomSheet) -->
+  <!-- Manage Shortcuts Modal -->
   <dialog id="manageShortcutsModal" class="modal">
     <div class="modal-card">
       <div class="card-head compact-head">
@@ -242,7 +426,7 @@
         <input type="url" id="editorUrlInput" placeholder="https://..." />
       </label>
       <div class="field hidden" id="editorPdfField">
-        <span id="lblEditorPdf">File PDF trên máy tính (lưu an toàn bằng IndexedDB)</span>
+        <span id="lblEditorPdf">File PDF trên máy tính (lưu trong trình duyệt)</span>
         <div class="pdf-pick-row">
           <button type="button" class="btn-chip" id="btnPickEditorPdf">Chọn file PDF</button>
           <span class="muted" id="editorPdfStatus">—</span>
@@ -254,7 +438,59 @@
     </form>
   </dialog>
 
-  <!-- Gist Sync & Backup Modal -->
+  <!-- Calm Mode 4-7-8 Breathing Modal -->
+  <dialog id="calmModal" class="modal">
+    <div class="modal-card calm-card">
+      <div class="card-head compact-head">
+        <h2 id="calmModalTitle">Định tâm — Thở 4-7-8</h2>
+        <button type="button" class="btn-ghost" id="btnCloseCalmModal">Đóng</button>
+      </div>
+      <div class="calm-ring-wrap">
+        <div class="calm-ring" id="calmRing">
+          <strong id="calmPhaseText">Hít vào</strong>
+          <span id="calmCountdown">4</span>
+        </div>
+      </div>
+      <p class="muted" id="calmGuideText" style="text-align:center;">Hít sâu qua mũi 4 giây · Giữ hơi 7 giây · Thở ra chậm rãi 8 giây</p>
+    </div>
+  </dialog>
+
+  <!-- Reset Streak Modal -->
+  <dialog id="resetStreakModal" class="modal">
+    <form method="dialog" class="modal-card" id="resetStreakForm">
+      <div class="card-head compact-head">
+        <h2 id="resetModalTitle">Đặt lại chuỗi Tự chủ</h2>
+        <button type="button" class="btn-ghost" id="btnCloseResetModal">Hủy</button>
+      </div>
+      <p class="muted" id="resetModalDesc">Đừng tự trách bản thân. Chuỗi hiện tại sẽ được lưu vào lịch sử và mở nhiệm vụ Tưới mầm hồi phục.</p>
+      <label class="field">
+        <span id="lblResetNote">Bài học rút ra / Ghi chú (tùy chọn)</span>
+        <input type="text" id="resetNoteInput" placeholder="VD: Thức khuya sau ca K2, lần sau tắt mạng sớm hơn..." />
+      </label>
+      <div class="modal-actions">
+        <button type="submit" class="btn-primary" id="btnConfirmReset">Xác nhận đặt lại</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Edit Streak Start Time Modal -->
+  <dialog id="editStartModal" class="modal">
+    <form method="dialog" class="modal-card" id="editStartForm">
+      <div class="card-head compact-head">
+        <h2 id="editStartTitle">Chỉnh sửa mốc bắt đầu chuỗi</h2>
+        <button type="button" class="btn-ghost" id="btnCloseEditStart">Hủy</button>
+      </div>
+      <label class="field">
+        <span id="lblEditStartInput">Ngày &amp; giờ bắt đầu</span>
+        <input type="datetime-local" id="editStartInput" required />
+      </label>
+      <div class="modal-actions">
+        <button type="submit" class="btn-primary" id="btnSaveEditStart">Lưu</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Gist Sync & Auto-Sync Modal -->
   <dialog id="syncModal" class="modal">
     <form method="dialog" class="modal-card" id="syncForm">
       <div class="card-head compact-head">
@@ -262,7 +498,7 @@
         <button type="button" class="btn-ghost" id="btnCloseSyncModal">Đóng</button>
       </div>
       <p class="muted" id="syncModalDesc">
-        Dùng 1 Secret Gist chứa file <code>healthy-sync.json</code> (&lt; 50 KB). Token chỉ lưu cục bộ trong <code>localStorage</code> trình duyệt, không lưu vào mã nguồn.
+        Dùng 1 Secret Gist chứa file <code>healthy-sync.json</code>. Token chỉ lưu cục bộ trong <code>localStorage</code> trình duyệt, không lưu vào mã nguồn.
       </p>
       <label class="field">
         <span id="lblGistToken">GitHub Token (chỉ cần quyền <code>gist</code>)</span>
@@ -271,6 +507,10 @@
       <label class="field">
         <span id="lblGistId">Gist ID (để trống để tự tạo Secret Gist mới)</span>
         <input type="text" id="gistIdInput" placeholder="1400f39c1e771ce34b82697bb51a378e" />
+      </label>
+      <label class="toggle-inline">
+        <input type="checkbox" id="chkAutoSync" checked />
+        <span id="lblAutoSync">Tự động đồng bộ thông minh (mở trang tự kéo + sau thao tác 2,5s tự đẩy)</span>
       </label>
       <div class="modal-actions">
         <button type="button" class="btn-ghost" id="btnExportJson">Xuất JSON</button>
@@ -285,6 +525,7 @@
   </dialog>
 
   <div class="toast" id="toast"></div>
-  <script src="app.js?v=3.2"></script>
+  <script src="quotes.js?v=4.0"></script>
+  <script src="app.js?v=4.0"></script>
 </body>
 </html>

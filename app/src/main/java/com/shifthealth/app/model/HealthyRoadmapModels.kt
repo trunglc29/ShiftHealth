@@ -53,7 +53,8 @@ data class DailyLogEntry(
 data class GistSyncConfig(
     val token: String = "",
     val gistId: String = "",
-    val lastSyncMillis: Long = 0L
+    val lastSyncMillis: Long = 0L,
+    val autoSyncEnabled: Boolean = true
 ) {
     val isConfigured: Boolean
         get() = token.isNotBlank()

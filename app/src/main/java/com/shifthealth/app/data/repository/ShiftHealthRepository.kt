@@ -15,6 +15,7 @@ import com.shifthealth.app.model.BedtimeConfig
 import com.shifthealth.app.model.CultivationTrackMode
 import com.shifthealth.app.model.DailyLogEntry
 import com.shifthealth.app.model.QuoteLanguageMode
+import com.shifthealth.app.model.RecoveryQuestState
 import com.shifthealth.app.model.RoadmapState
 import com.shifthealth.app.model.ShiftType
 import com.shifthealth.app.model.ShortcutCategory
@@ -308,6 +309,18 @@ class ShiftHealthRepository(
         preferences.updateGistSyncConfig(token, gistId)
     suspend fun updateGistSyncAfterSuccess(gistId: String, syncedAtMillis: Long) =
         preferences.updateGistSyncAfterSuccess(gistId, syncedAtMillis)
+    suspend fun updateGistAutoSyncEnabled(enabled: Boolean) =
+        preferences.updateGistAutoSyncEnabled(enabled)
+    suspend fun applyMergedQuotes(
+        mode: QuoteLanguageMode,
+        showTranslation: Boolean,
+        favoriteIds: Set<String>,
+        updatedAt: Long
+    ) = preferences.applyMergedQuotes(mode, showTranslation, favoriteIds, updatedAt)
+    suspend fun applyMergedRecoveryQuest(
+        quest: RecoveryQuestState,
+        updatedAt: Long
+    ) = preferences.applyMergedRecoveryQuest(quest, updatedAt)
 
     suspend fun replaceAllDataFromBackup(
         settings: UserSettings,

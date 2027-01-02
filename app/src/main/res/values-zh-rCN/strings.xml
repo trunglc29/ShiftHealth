@@ -800,4 +800,6 @@
     <string name="gist_sync_success_short">Gist 已同步 (%1$d 天) ✓</string>
     <string name="gist_last_sync_label">最近同步：%1$s</string>
     <string name="gist_sync_error_generic">Gist 同步失败</string>
+    <string name="gist_auto_sync_title">智能自动同步</string>
+    <string name="gist_auto_sync_desc">打开应用时自动拉取，操作后 2.5 秒自动推送（熄屏或离线时零后台耗电）</string>
 </resources>

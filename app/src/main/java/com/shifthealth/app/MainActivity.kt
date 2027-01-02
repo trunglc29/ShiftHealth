@@ -150,6 +150,7 @@ class MainActivity : AppCompatActivity() {
             container.sleepWindowScheduler.scheduleNextSleepCheck()
         }
         viewModel.refreshPermissionsAndSchedule()
+        viewModel.syncOnAppResumeIfNeeded()
     }
 
     private fun registerInProcessScreenReceiver() {
