@@ -804,6 +804,59 @@ fun CalmLotusBreathingCanvas(
                     center = center
                 )
             }
+            ThemeStyle.FIRE -> {
+                // Warm Coral-Rose & Peach-Amber Flame-Lotus Breathing Halo
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(
+                            tertiary.copy(alpha = 0.24f),
+                            secondary.copy(alpha = 0.14f),
+                            Color.Transparent
+                        ),
+                        center = center,
+                        radius = maxR
+                    ),
+                    radius = maxR,
+                    center = center
+                )
+                drawCircle(
+                    color = secondary.copy(alpha = 0.34f),
+                    radius = maxR * (0.72f + animatedScale * 0.22f),
+                    center = center,
+                    style = Stroke(width = 2.4.dp.toPx())
+                )
+                val petalDist = maxR * 0.34f * animatedScale
+                val petalR = maxR * 0.24f * animatedScale
+                for (i in 0 until 6) {
+                    val angleRad = (i * 60.0 - 90.0) * PI / 180.0
+                    val px = center.x + (cos(angleRad) * petalDist).toFloat()
+                    val py = center.y + (sin(angleRad) * petalDist).toFloat()
+                    val lobeColor = when {
+                        completed -> tertiary.copy(alpha = 0.46f)
+                        i % 2 == 0 -> primary.copy(alpha = 0.38f)
+                        else -> secondary.copy(alpha = 0.38f)
+                    }
+                    drawCircle(
+                        color = lobeColor,
+                        radius = petalR,
+                        center = Offset(px, py)
+                    )
+                }
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(
+                            Color(0xFFFFE5CC).copy(alpha = 0.80f),
+                            tertiary.copy(alpha = 0.52f),
+                            primary.copy(alpha = 0.22f),
+                            Color.Transparent
+                        ),
+                        center = center,
+                        radius = maxR * 0.54f * animatedScale
+                    ),
+                    radius = maxR * 0.50f * animatedScale,
+                    center = center
+                )
+            }
             ThemeStyle.NATURE -> {
                 // Original Nature Mode: Soft pastel lotus breathing rings
                 drawCircle(

@@ -56,7 +56,7 @@ fun fireStageForDays(completeDays: Long): PlantGrowthStage {
 
 /**
  * 5-Layer Campfire Valley & 9-Stage Evolving Flame Scene
- * ("Ráng Chiều Hồng Hỏa" Light / "Đêm Lửa Trại Hồng" Dark) — ZERO blue / cyan / pure #000000.
+ * ("Ráng Chiều Hồng Hỏa" Light / "Đêm Lửa Trại Hồng" Dark) — ZERO blue, cyan, or pure black.
  *
  * - Layers 1–4 are drawn in a static Canvas using remembered Paths & Colors (zero blur, zero per-frame allocs).
  * - Layer 5 (rising warm embers + gentle flame flicker) is isolated in an independent leaf composable
@@ -177,9 +177,9 @@ fun LivingFireCanvas(
 
             hillFarPath.reset()
             hillFarPath.moveTo(0f, h * 0.64f)
-            hillFarPath.quadraticCurveTo(w * 0.18f, h * 0.44f, w * 0.38f, h * 0.58f)
-            hillFarPath.quadraticCurveTo(w * 0.56f, h * 0.46f, w * 0.76f, h * 0.56f)
-            hillFarPath.quadraticCurveTo(w * 0.90f, h * 0.48f, w, h * 0.58f)
+            hillFarPath.quadraticTo(w * 0.18f, h * 0.44f, w * 0.38f, h * 0.58f)
+            hillFarPath.quadraticTo(w * 0.56f, h * 0.46f, w * 0.76f, h * 0.56f)
+            hillFarPath.quadraticTo(w * 0.90f, h * 0.48f, w, h * 0.58f)
             hillFarPath.lineTo(w, h)
             hillFarPath.lineTo(0f, h)
             hillFarPath.close()
@@ -187,8 +187,8 @@ fun LivingFireCanvas(
 
             hillMidPath.reset()
             hillMidPath.moveTo(0f, h * 0.70f)
-            hillMidPath.quadraticCurveTo(w * 0.24f, h * 0.56f, w * 0.48f, h * 0.66f)
-            hillMidPath.quadraticCurveTo(w * 0.74f, h * 0.54f, w, h * 0.68f)
+            hillMidPath.quadraticTo(w * 0.24f, h * 0.56f, w * 0.48f, h * 0.66f)
+            hillMidPath.quadraticTo(w * 0.74f, h * 0.54f, w, h * 0.68f)
             hillMidPath.lineTo(w, h)
             hillMidPath.lineTo(0f, h)
             hillMidPath.close()
@@ -206,11 +206,11 @@ fun LivingFireCanvas(
             if (stageIdx >= 3) {
                 streamPath.reset()
                 streamPath.moveTo(w * 0.10f, h * 0.68f)
-                streamPath.quadraticCurveTo(w * 0.34f, h * 0.64f, w * 0.54f, h * 0.69f)
-                streamPath.quadraticCurveTo(w * 0.76f, h * 0.73f, w * 0.94f, h * 0.67f)
+                streamPath.quadraticTo(w * 0.34f, h * 0.64f, w * 0.54f, h * 0.69f)
+                streamPath.quadraticTo(w * 0.76f, h * 0.73f, w * 0.94f, h * 0.67f)
                 streamPath.lineTo(w * 0.96f, h * 0.72f)
-                streamPath.quadraticCurveTo(w * 0.74f, h * 0.77f, w * 0.52f, h * 0.73f)
-                streamPath.quadraticCurveTo(w * 0.30f, h * 0.69f, w * 0.08f, h * 0.72f)
+                streamPath.quadraticTo(w * 0.74f, h * 0.77f, w * 0.52f, h * 0.73f)
+                streamPath.quadraticTo(w * 0.30f, h * 0.69f, w * 0.08f, h * 0.72f)
                 streamPath.close()
                 drawPath(
                     path = streamPath,

@@ -306,6 +306,7 @@ fun CompanionStaticBadge(
         when (themeStyle) {
             ThemeStyle.CULTIVATION -> tertiary.copy(alpha = 0.18f)
             ThemeStyle.WARRIOR -> primary.copy(alpha = 0.18f)
+            ThemeStyle.FIRE -> tertiary.copy(alpha = 0.20f)
             ThemeStyle.NATURE -> primary.copy(alpha = 0.16f)
         }
     } else {
