@@ -57,7 +57,7 @@
       locale: "vi-VN",
       pageTitle: "Healthy — Lộ trình Pure IELTS 6.5, Lịch Ca & Tập Luyện (PC)",
       todayShift: "Hôm nay:",
-      yesterdayShift: "Hôm qua:",
+      tomorrowShift: "Ngày mai:",
       shiftFull: {
         K1: "Ca 1 (K1) · 07:30 – 15:30",
         K2: "Ca 2 (K2) · 15:30 – 23:30",
@@ -251,7 +251,7 @@
       locale: "en-US",
       pageTitle: "Healthy — Pure IELTS 6.5 Roadmap, Shifts & Workout (PC)",
       todayShift: "Today:",
-      yesterdayShift: "Yesterday:",
+      tomorrowShift: "Tomorrow:",
       shiftFull: {
         K1: "Shift 1 (K1) · 07:30 – 15:30",
         K2: "Shift 2 (K2) · 15:30 – 23:30",
@@ -445,7 +445,7 @@
       locale: "zh-CN",
       pageTitle: "Healthy — Pure IELTS 6.5 路线、倒班与锻炼 (PC)",
       todayShift: "今日：",
-      yesterdayShift: "昨日：",
+      tomorrowShift: "明日：",
       shiftFull: {
         K1: "早班 (K1) · 07:30 – 15:30",
         K2: "中班 (K2) · 15:30 – 23:30",
@@ -938,7 +938,7 @@
 
     // Static localized labels
     document.getElementById("lblTodayShift").textContent = dict.todayShift;
-    document.getElementById("lblYesterdayShift").textContent = dict.yesterdayShift;
+    document.getElementById("lblTomorrowShift").textContent = dict.tomorrowShift;
     document.getElementById("btnSyncNow").textContent = dict.syncBtn;
     document.getElementById("btnOpenSyncModal").textContent = dict.gistBtn;
     document.getElementById("lblStatStreak").textContent = dict.statStreak;
@@ -987,9 +987,13 @@
       opt.textContent = dict.shiftOptions[opt.value] || opt.value;
     });
     const activeShift = state.shifts.todayShift || "K1";
-    const yestShift = state.shifts.yesterdayShift || "OFF";
+    const tomorrowShift = state.shifts.tomorrowShift || "K1";
+    const yestDate = new Date();
+    yestDate.setDate(yestDate.getDate() - 1);
+    const yestIso = localDateIso(yestDate);
+    const yestShift = (state.shifts.calendarOverrides && state.shifts.calendarOverrides[yestIso]) || state.shifts.yesterdayShift || "OFF";
     todayShiftSel.value = activeShift;
-    document.getElementById("yesterdayShiftSelect").value = yestShift;
+    document.getElementById("tomorrowShiftSelect").value = tomorrowShift;
     document.getElementById("headerShiftPill").textContent = dict.shiftFull[activeShift] || activeShift;
 
     // Area Tabs
@@ -1429,8 +1433,13 @@
     render();
   });
 
-  document.getElementById("yesterdayShiftSelect").addEventListener("change", e => {
-    state.shifts.yesterdayShift = e.target.value;
+  document.getElementById("tomorrowShiftSelect").addEventListener("change", e => {
+    const tmr = new Date();
+    tmr.setDate(tmr.getDate() + 1);
+    const tmrIso = localDateIso(tmr);
+    state.shifts.tomorrowShift = e.target.value;
+    if (!state.shifts.calendarOverrides) state.shifts.calendarOverrides = {};
+    state.shifts.calendarOverrides[tmrIso] = e.target.value;
     saveState();
     render();
   });
