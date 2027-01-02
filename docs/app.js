@@ -783,6 +783,13 @@
     return `${y}-${m}-${day}`;
   }
 
+  function formatDateTimeExact(ms) {
+    const d = new Date(ms);
+    if (isNaN(d.getTime())) return "—";
+    const pad = n => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
   function defaultState() {
     const today = localDateIso();
     return {
@@ -2144,7 +2151,7 @@
     const dict = t();
     const skin = state.theme.themeStyle || "NATURE";
     const startMs = getEffectiveStartMillis();
-    const startStr = new Date(startMs).toLocaleString(dict.locale, { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+    const startStr = formatDateTimeExact(startMs);
 
     drawGardenCanvas(liveDays, Math.min(8, prog.idx));
     document.getElementById("gardenStageBadge").textContent = prog.label;
@@ -2248,11 +2255,15 @@
       hList.innerHTML = filteredHist.slice(0, 120).map(item => {
         const sMs = Number(item.s) || 0;
         const eMs = Number(item.e) || 0;
-        const durDays = Math.floor(Math.max(0, eMs - sMs) / 86400000);
-        const durHrs = Math.floor((Math.max(0, eMs - sMs) % 86400000) / 3600000);
-        const dFmt = ms => new Date(ms).toLocaleDateString(dict.locale, { day: "2-digit", month: "2-digit", year: "numeric" });
-        const durStr = durDays > 0 ? `${durDays} ${dict.clkLabels[0]} ${durHrs}${dict.clkLabels[1]}` : `${durHrs} ${dict.clkLabels[1]}`;
-        return `<div class="sh-row"><div><div class="sh-dates">${dFmt(sMs)} → ${dFmt(eMs)}</div>${item.n ? `<div class="sh-note">${item.n.replace(/</g, "&lt;")}</div>` : ""}</div><strong class="sh-dur">${durStr}</strong></div>`;
+        const diffMs = Math.max(0, eMs - sMs);
+        const durDays = Math.floor(diffMs / 86400000);
+        const durHrs = Math.floor((diffMs % 86400000) / 3600000);
+        const durMins = Math.floor((diffMs % 3600000) / 60000);
+        const minStr = durMins > 0 ? ` ${durMins}${dict.clkLabels[2]}` : "";
+        const durStr = durDays > 0
+          ? `${durDays} ${dict.clkLabels[0]} ${durHrs}${dict.clkLabels[1]}${minStr}`
+          : (durHrs > 0 ? `${durHrs} ${dict.clkLabels[1]}${minStr}` : `${durMins} ${dict.clkLabels[2]}`);
+        return `<div class="sh-row"><div><div class="sh-dates">${formatDateTimeExact(sMs)} → ${formatDateTimeExact(eMs)}</div>${item.n ? `<div class="sh-note">${item.n.replace(/</g, "&lt;")}</div>` : ""}</div><strong class="sh-dur">${durStr}</strong></div>`;
       }).join("");
     }
   }
@@ -2497,6 +2508,7 @@
         state.garden.themeStyle = state.theme.themeStyle;
       }
     }
+    healFutureStreakStart(false);
     saveState(false);
   }
 
@@ -2853,19 +2865,58 @@
   // ==================== Bulk Import Parser (100% Compatible with Android IronWillParser) ====================
   function parseIronWillDateTime(raw) {
     const s = (raw || "").trim();
+    const nowPlusGrace = Date.now() + 5 * 60000;
     // YYYY-MM-DD HH:mm(:ss) or YYYY/MM/DD HH:mm(:ss) or ISO T
     let m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
     if (m) {
       const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4] || 0), Number(m[5] || 0), Number(m[6] || 0), 0);
       return isNaN(d.getTime()) ? null : d.getTime();
     }
-    // DD/MM/YYYY HH:mm(:ss) or DD-MM-YYYY HH:mm(:ss)
+    // DD/MM/YYYY or MM/DD/YYYY with smart future-date disambiguation (prevents 01/02/2027 freezing clock as Feb 1!)
     m = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
     if (m) {
-      const d = new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]), Number(m[4] || 0), Number(m[5] || 0), Number(m[6] || 0), 0);
-      return isNaN(d.getTime()) ? null : d.getTime();
+      const p1 = Number(m[1]), p2 = Number(m[2]), yr = Number(m[3]);
+      const hr = Number(m[4] || 0), mn = Number(m[5] || 0), sc = Number(m[6] || 0);
+      const asDM = (p2 >= 1 && p2 <= 12 && p1 >= 1 && p1 <= 31) ? new Date(yr, p2 - 1, p1, hr, mn, sc, 0).getTime() : NaN;
+      const asMD = (p1 >= 1 && p1 <= 12 && p2 >= 1 && p2 <= 31) ? new Date(yr, p1 - 1, p2, hr, mn, sc, 0).getTime() : NaN;
+      if (p1 > 12 && !isNaN(asDM)) return asDM;
+      if (p2 > 12 && !isNaN(asMD)) return asMD;
+      // Both p1 & p2 <= 12: prefer DD/MM unless it falls in the future while MM/DD is in the past/present!
+      if (!isNaN(asDM) && asDM > nowPlusGrace && !isNaN(asMD) && asMD <= nowPlusGrace) {
+        return asMD;
+      }
+      if (!isNaN(asDM)) return asDM;
+      if (!isNaN(asMD)) return asMD;
     }
     return null;
+  }
+
+  function healFutureStreakStart(scheduleSync = true) {
+    const now = Date.now();
+    const cur = Number(state.streak.currentStartMillis) || 0;
+    if (cur <= now + 60000) return false;
+    // Detect swapped day/month accidentally pushed into the future (e.g. 2027-02-01 instead of 2027-01-02)
+    const d = new Date(cur);
+    let healed = 0;
+    const mon = d.getMonth() + 1;
+    const day = d.getDate();
+    if (day >= 1 && day <= 12 && mon >= 1 && mon <= 31) {
+      const swapped = new Date(d.getFullYear(), day - 1, mon, d.getHours(), d.getMinutes(), d.getSeconds(), 0).getTime();
+      if (!isNaN(swapped) && swapped <= now + 60000) {
+        healed = swapped;
+      }
+    }
+    const latestEnd = getLatestHistoryEndMillis();
+    if (healed <= 0 || (latestEnd > 0 && latestEnd <= now + 60000 && Math.abs(latestEnd - healed) < 86400000 * 365)) {
+      if (latestEnd > 0 && latestEnd <= now + 60000) healed = Math.max(healed, latestEnd);
+    }
+    if (healed <= 0) healed = now;
+    state.streak.currentStartMillis = healed;
+    state.streak.updatedAt = now;
+    state.garden.updatedAt = now;
+    recomputeGardenStatsFromHistory();
+    saveState(scheduleSync);
+    return true;
   }
 
   function recomputeGardenStatsFromHistory() {
@@ -3023,7 +3074,7 @@
     const syncClock = document.getElementById("chkBulkSyncClock").checked;
     const res = runIronWillBulkImport(text, syncClock);
     const startLabel = res.snappedStartMs > 0
-      ? new Date(res.snappedStartMs).toLocaleString(dict.locale, { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })
+      ? formatDateTimeExact(res.snappedStartMs)
       : "";
     const summary = dict.bulkSummary(res.added, res.skipped, res.invalid, startLabel);
     msgEl.className = "sync-msg";
@@ -3060,8 +3111,8 @@
     if (!document.hidden) autoPullIfDue();
   });
 
-  // Auto-snap live start time if history was already imported without a single-timestamp line
-  if (state.streak.currentStartMillis <= 0 && getLatestHistoryEndMillis() > 0) {
+  // Auto-heal accidental future start time (e.g. swapped DD/MM vs MM/DD) OR snap unset clock to latest history end
+  if (!healFutureStreakStart(true) && state.streak.currentStartMillis <= 0 && getLatestHistoryEndMillis() > 0) {
     state.streak.currentStartMillis = getLatestHistoryEndMillis();
     recomputeGardenStatsFromHistory();
     saveState(true);
